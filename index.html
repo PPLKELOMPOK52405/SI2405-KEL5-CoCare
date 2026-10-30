@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Co-Care - Kolaborasi Nyata, Dampak Berkelanjutan</title>
+  <meta name="description" content="Co-Care adalah platform kolaborasi CSR digital yang mempertemukan perusahaan dengan organisasi dan mitra pelaksana untuk menciptakan program sosial dan lingkungan yang terukur, transparan, dan berkelanjutan.">
+  
+  <!-- Modern Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <svg aria-hidden="true" class="icon-sprite" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C11 3.5 5 6.5 5 13a6 6 0 0 0 6 6c6.5 0 9.5-6 9.5-15.5Z"/><path d="M3.5 21c3.5-5 7-8 12-11"/></symbol>
+    <symbol id="icon-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 15c-5 0-8-2.5-8-7 5 0 8 2.5 8 7Z"/><path d="M12 11c0-4 2.5-7 7-7 0 4.5-2.5 7-7 7Z"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-tree" viewBox="0 0 24 24"><path d="M12 21v-7"/><path d="M8 21h8"/><path d="m12 3 5 7h-3l4 5H6l4-5H7l5-7Z"/></symbol>
+    <symbol id="icon-water" viewBox="0 0 24 24"><path d="M12 3c-3 4-6.5 7.5-6.5 11a6.5 6.5 0 0 0 13 0c0-3.5-3.5-7-6.5-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+    <symbol id="icon-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M3 10 5 4h14l2 6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M9 20v-5h6v5"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+
+  <!-- ========================================== -->
+  <!-- TOP NAVIGATION BAR (Structured UX)         -->
+  <!-- ========================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      
+      <!-- Brand Logo -->
+      <a href="javascript:void(0)" class="brand-area" onclick="switchView('landing')">
+        <div class="brand-logo-icon">
+          <svg class="line-icon"><use href="#icon-leaf"></use></svg>
+        </div>
+        <div class="brand-text">
+          Co-<strong>Care</strong>
+          <span>CSR Collaboration Platform</span>
+        </div>
+      </a>
+
+      <!-- Structured Navigation Hub â€” rendered dynamically by renderNavForRole() -->
+      <nav class="main-nav-hub" id="mainNavHub"></nav>
+
+
+      <!-- Navigation Actions -->
+      <div class="nav-actions">
+        <!-- Role Switcher Pill -->
+        <div class="role-badge-selector" onclick="toggleRoleModal()" title="Ganti Role Simulasi Demo">
+          <svg class="line-icon" id="currentRoleIcon"><use href="#icon-user"></use></svg>
+          <span id="currentRoleText">Pengunjung</span>
+          <svg class="line-icon chevron-icon"><use href="#icon-chevron"></use></svg>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Sticky Contextual Breadcrumb Bar (UX Elevation) -->
+  <div class="context-breadcrumb-bar">
+    <div class="context-breadcrumb-inner">
+      <div class="breadcrumb-trail" id="breadcrumbTrail">
+        <a href="javascript:void(0)" onclick="switchView('landing')">Co-Care</a>
+        <i class="fa-solid fa-chevron-right text-xs text-muted" style="font-size: 0.65rem;"></i>
+        <span class="font-semibold text-primary">Beranda</span>
+      </div>
+      <div>
+        <span class="text-xs text-muted"><i class="fa-solid fa-shield-halved text-green"></i> Platform Kolaborasi CSR Terverifikasi</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW A: LANDING PAGE (Ref Image 1 & 2)     -->
+  <!-- ========================================== -->
+  <main class="view-section active" id="view-landing">
+    
+    <!-- Hero Section (Strictly inspired by Reference Image 1) -->
+    <section class="landing-hero">
+      <div class="hero-editorial-card">
+        
+        <!-- Left Column: Editorial Typography & Content Flow -->
+        <div class="hero-editorial-left">
+          <div class="hero-editorial-content">
+            <div class="hero-editorial-kicker">
+              <svg class="line-icon"><use href="#icon-sprout"></use></svg>
+              <span>Platform Kolaborasi CSR &amp; ESG</span>
+            </div>
+            <h1 class="hero-main-heading">
+              Program baik,<br><span class="highlight">dampak yang terasa.</span>
+            </h1>
+            <p class="hero-lead-text">
+              Temukan inisiatif sosial dan lingkungan yang nyata, kenali mitra pelaksananya, dan wujudkan kolaborasi terukur yang memberi manfaat langsung bagi masyarakat.
+            </p>
+            <div class="hero-btn-row">
+              <button class="btn btn-primary" onclick="switchView('explore')">
+                Jelajahi program <svg class="line-icon"><use href="#icon-arrow"></use></svg>
+              </button>
+              <button class="btn btn-secondary" onclick="switchView('mitra')">
+                Kenali mitra pelaksana
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-proof-row">
+            <svg class="line-icon text-green"><use href="#icon-shield"></use></svg>
+            <span>Seluruh mitra pelaksana dan program melalui proses kurasi serta verifikasi legalitas resmi.</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Full Bleed Visual & Anchored Story Card -->
+        <div class="hero-editorial-right">
+          <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80" alt="Konservasi Lingkungan Indonesia" class="hero-cover-image">
+          
+          <!-- Anchored Information Card (Ref Image 1 Bottom Right Card) -->
+          <div class="hero-floating-card">
+            <div class="floating-thumb-row">
+              <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=200&q=80" alt="Program Unggulan" class="floating-thumb-img">
+              <div class="floating-info">
+                <span class="floating-stats-pill"><svg class="line-icon"><use href="#icon-leaf"></use></svg> Cerita Program Pilihan</span>
+                <h4 class="floating-title">Pulihkan pesisir, jaga mata pencaharian nelayan</h4>
+                <p class="floating-location">Demak, Jawa Tengah</p>
+              </div>
+            </div>
+            <p class="floating-desc">
+              Inisiatif penanaman 15.000 mangrove untuk menahan abrasi pesisir dan memberdayakan tambak silvofishery kelompok nelayan lokal.
+            </p>
+            <button class="btn btn-primary btn-sm w-full" onclick="openProgramDetailModal(1)">
+              Pelajari Rincian Program
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Search & Category Discovery Section -->
+    <section class="landing-search-container">
+      <div class="landing-discovery-card">
+        <div class="discovery-header">
+          <div class="discovery-title-wrap">
+            <h2 class="discovery-heading">Temukan Program &amp; Mitra Terverifikasi</h2>
+            <p class="discovery-subheading">Cari berdasarkan kata kunci topik, nama yayasan, atau pilih kategori fokus di bawah.</p>
+          </div>
+        </div>
+        <div class="editorial-search-bar">
+          <svg class="line-icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input type="text" class="editorial-search-input" id="landingSearchInput" placeholder="Ketik topik: mangrove, air bersih, beasiswa coding, UMKM..." onkeydown="if(event.key === 'Enter') handleLandingSearch()">
+          <button class="btn btn-primary btn-sm" onclick="handleLandingSearch()">Cari Program</button>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="category-chips-wrap">
+          <div class="category-chips-row">
+            <button type="button" class="category-chip active" onclick="selectCategoryFromLanding('all')">Semua Kategori</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Lingkungan')"><svg class="line-icon"><use href="#icon-tree"></use></svg> Lingkungan</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Air Bersih')"><svg class="line-icon"><use href="#icon-water"></use></svg> Air Bersih</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Pendidikan')"><svg class="line-icon"><use href="#icon-book"></use></svg> Pendidikan</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Pemberdayaan UMKM')"><svg class="line-icon"><use href="#icon-store"></use></svg> Pemberdayaan UMKM</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Energi Terbarukan')"><svg class="line-icon"><use href="#icon-sun"></use></svg> Energi Terbarukan</button>
+            <button type="button" class="category-chip" onclick="selectCategoryFromLanding('Kesehatan')"><svg class="line-icon"><use href="#icon-heart"></use></svg> Kesehatan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase Strip: Program CSR Pilihan (Reference Image 2 Style) -->
+    <section class="showcase-strip-wrap">
+      <div class="section-editorial-header">
+        <div>
+          <span class="editorial-section-tag">Kurasi Pilihan</span>
+          <h2 class="section-editorial-title">Inisiatif Siap Didanai</h2>
+          <p class="section-editorial-subtitle">Program dengan proposal matang, timeline terukur, dan kesesuaian dampak SDGs yang teruji.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="switchView('explore')">
+          Lihat Semua Program <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Horizontal Carousel (Ref Image 2) -->
+      <div class="popular-cards-carousel" id="landingPopularCarousel">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Platform Impact Metrics Strip -->
+    <section class="landing-metrics-strip">
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <div class="metric-number" id="landingMetricPrograms">0</div>
+          <div class="metric-label">Program Siap Berjalan</div>
+          <div class="metric-sub">Inisiatif terkurasi dalam platform Co-Care</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number" id="landingMetricCategories">0</div>
+          <div class="metric-label">Fokus Isu Pembangunan</div>
+          <div class="metric-sub">Mencakup lingkungan, pendidikan, sanitasi, hingga ESG</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number" id="landingMetricPartners">0</div>
+          <div class="metric-label">Mitra Pelaksana</div>
+          <div class="metric-sub">Organisasi dan yayasan terverifikasi legalitasnya</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-number" id="landingMetricBeneficiaries">0</div>
+          <div class="metric-label">Penerima Manfaat Sasaran</div>
+          <div class="metric-sub">Keluarga nelayan, pelajar vokasi, dan warga desa</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section (Deep Green Theme) -->
+    <section class="landing-cta-container">
+      <div class="landing-editorial-cta">
+        <h2 class="cta-heading">
+          Wujudkan Kolaborasi CSR yang Transparan &amp; Berdampak Nyata
+        </h2>
+        <p class="cta-description">
+          Hubungkan dana CSR perusahaan Anda dengan mitra pelaksana tepercaya, pantau setiap milestone proyek secara terstruktur, dan laporkan metrik ESG secara akuntabel.
+        </p>
+        <div class="cta-buttons-wrap">
+          <button class="btn btn-primary cta-btn-main" onclick="toggleRoleModal()">
+            <svg class="line-icon"><use href="#icon-user"></use></svg> Mulai Berkolaborasi
+          </button>
+          <button class="btn btn-secondary cta-btn-sub" onclick="switchView('mitra')">
+            <svg class="line-icon"><use href="#icon-store"></use></svg> Lihat Direktori Mitra
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Elegan & Proporsional -->
+    <footer class="site-footer">
+      <div class="container-editorial flex justify-between items-center footer-inner">
+        <div class="brand-area">
+          <div class="brand-logo-icon">
+            <svg class="line-icon"><use href="#icon-leaf"></use></svg>
+          </div>
+          <div class="brand-text">
+            Co-<strong>Care</strong> <span class="footer-copy">© 2026. Platform Kolaborasi CSR &amp; ESG Terpadu.</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="javascript:void(0)" onclick="switchView('landing')">Beranda</a>
+          <a href="javascript:void(0)" onclick="switchView('explore')">Jelajahi Program</a>
+          <a href="javascript:void(0)" onclick="switchView('mitra')">Mitra CSR</a>
+          <a href="javascript:void(0)" onclick="switchView('workspace')">Ruang Kolaborasi</a>
+          <a href="javascript:void(0)" onclick="switchView('dash-admin')">Tata Kelola &amp; Audit</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW B: EXPLORE PROGRAM (Ref Image 2)      -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-explore">
+    <div class="container-editorial">
+      
+      <!-- Big Minimalist Search Header (Exact Reference Image 2 Style) -->
+      <div class="explore-hero-strip">
+        <div class="explore-big-search-box">
+          <h1 class="explore-search-title">
+            Temukan <span>program yang tepat</span>
+          </h1>
+          <div class="explore-input-wrap">
+            <i class="fa-solid fa-magnifying-glass text-muted" style="margin-right: 0.85rem;"></i>
+            <input type="text" id="exploreSearchInput" placeholder="Cari berdasarkan nama program, yayasan, lokasi, atau SDGs..." oninput="filterAndRenderPrograms()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Carousel: Program Populer (Ref Image 2) -->
+      <div style="margin-bottom: 2rem;">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-lg">Program Populer</h3>
+          <span class="text-xs text-muted">Geser untuk melihat kurasi teratas</span>
+        </div>
+        <div class="popular-cards-carousel" id="explorePopularCarousel">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Filter Controls Panel (PBI-07) -->
+      <div class="explore-controls-panel">
+        <div class="filter-grid-row">
+          <div class="filter-group">
+            <label class="filter-label">Kategori CSR</label>
+            <select class="filter-select" id="filterCategory" onchange="filterAndRenderPrograms()">
+              <option value="all">Semua Kategori</option>
+              <option value="Lingkungan">Lingkungan</option>
+              <option value="Air Bersih">Air Bersih</option>
+              <option value="Pendidikan">Pendidikan</option>
+              <option value="Pemberdayaan UMKM">Pemberdayaan UMKM</option>
+              <option value="Energi Terbarukan">Energi Terbarukan</option>
+              <option value="Kesehatan">Kesehatan</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Wilayah / Lokasi</label>
+            <select class="filter-select" id="filterLocation" onchange="filterAndRenderPrograms()">
+              <option value="all">Semua Wilayah</option>
+              <option value="Jawa Tengah">Jawa Tengah</option>
+              <option value="Yogyakarta">DI Yogyakarta</option>
+              <option value="Kalimantan Timur">Kalimantan Timur</option>
+              <option value="Bali">Bali</option>
+              <option value="Sulawesi">Sulawesi Selatan</option>
+              <option value="NTT">Nusa Tenggara Timur</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Status Program</label>
+            <select class="filter-select" id="filterStatus" onchange="filterAndRenderPrograms()">
+              <option value="all">Semua Status</option>
+              <option value="Membuka Mitra">Membuka Mitra</option>
+              <option value="Sedang Berjalan">Sedang Berjalan</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Urutkan Berdasarkan</label>
+            <select class="filter-select" id="sortPrograms" onchange="filterAndRenderPrograms()">
+              <option value="newest">Terbaru Diterbitkan</option>
+              <option value="match">Match Score Tertinggi</option>
+              <option value="budget-low">Anggaran Terendah</option>
+              <option value="budget-high">Anggaran Tertinggi</option>
+            </select>
+          </div>
+
+          <div class="filter-group" style="align-self: flex-end;">
+            <button class="btn btn-green w-full" onclick="openCreateProgramModal()" title="Tambah Program CSR Baru (PBI-05 & PBI-06)">
+              <i class="fa-solid fa-plus"></i> Buat Program CSR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filter Chips Bar (UX Clarity) -->
+      <div class="active-filters-bar hidden" id="activeFilterChips"></div>
+
+      <!-- Program Cards Grid Section -->
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg" id="exploreResultCount">Memuat Program...</h3>
+        <span class="badge badge-sand"><span class="badge-pbi">PBI-07</span> Filter & Pencarian Aktif</span>
+      </div>
+
+      <div class="programs-grid" id="exploreGridContainer">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW D: DIREKTORI MITRA CSR                -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-mitra">
+    <div class="container-editorial">
+      
+      <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+        <div>
+          <span class="badge badge-green mb-2"><i class="fa-solid fa-users"></i> Direktori Mitra Pelaksana</span>
+          <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em;">Organisasi & Mitra Terverifikasi</h1>
+          <p class="text-muted text-sm mt-1">Lembaga nirlaba, yayasan, dan pelaksana program sosial teruji di seluruh Indonesia.</p>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Form registrasi mitra baru dibuka!')">
+          <i class="fa-solid fa-plus"></i> Daftarkan Mitra Baru
+        </button>
+      </div>
+
+      <div class="partners-grid" id="partnersGridContainer">
+        <!-- Rendered by app.js -->
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW E: PROGRAM PILIHANMU / SAVED (Dark)   -->
+  <!-- Strictly aligned with Reference Image 3    -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-saved">
+    <div class="saved-dark-view">
+      <div class="dark-page-container">
+        
+        <!-- Top row with minimal mark & close button -->
+        <div class="dark-header-row">
+          <div class="dark-brand-mark">
+            <i class="fa-solid fa-bookmark"></i>
+          </div>
+          <span class="badge badge-sand" style="background: rgba(255,255,255,0.1); color: #FFF;">
+            Co-Care Shortlist Hub
+          </span>
+          <button class="menu-trigger-btn" style="background: transparent; border-color: rgba(255,255,255,0.2); color: #FFF;" onclick="switchView('landing')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Shortlist Hub Editorial Header -->
+        <div class="saved-hub-hero">
+          <div class="saved-hub-badge">
+            <span class="hub-pill-tag"><i class="fa-solid fa-layer-group text-green"></i> Workspace Pipeline</span>
+          </div>
+          <h2 class="saved-hub-title">Program Pilihan & Jalur Kolaborasi</h2>
+          <p class="saved-hub-subtitle">Kelola shortlist program CSR yang tersimpan, pantau status pengajuan ketertarikan, dan akses mutual match kolaborasi Anda.</p>
+        </div>
+
+        <!-- Clean Segmented Navigation Tab Bar -->
+        <div class="saved-nav-segmented-tabs">
+          <button class="saved-tab-pill active-pill" data-tab="saved" onclick="setSavedSubTab('saved')">
+            <i class="fa-regular fa-bookmark"></i>
+            <span>Tersimpan</span>
+            <span class="tab-counter" id="darkSavedCounter">3</span>
+          </button>
+          <button class="saved-tab-pill" data-tab="interests" onclick="setSavedSubTab('interests')">
+            <i class="fa-regular fa-paper-plane"></i>
+            <span>Ketertarikan</span>
+            <span class="tab-counter">2</span>
+          </button>
+          <button class="saved-tab-pill" data-tab="mutual" onclick="setSavedSubTab('mutual')">
+            <i class="fa-solid fa-handshake"></i>
+            <span>Mutual Match</span>
+            <span class="tab-counter highlight">1</span>
+          </button>
+          <button class="saved-tab-pill" data-tab="collabs" onclick="setSavedSubTab('collabs')">
+            <i class="fa-solid fa-spinner"></i>
+            <span>Kolaborasi Aktif</span>
+            <span class="tab-counter">1</span>
+          </button>
+        </div>
+
+        <!-- Saved Results Section -->
+        <div class="saved-results-container">
+          <div class="saved-results-header">
+            <h3 style="color: #FFF; font-size: 1.25rem;" id="savedSectionTitle">Daftar Program Tersimpan</h3>
+            <span class="badge badge-sand" style="background: rgba(255,255,255,0.1); color: #FFF;">
+              <span class="badge-pbi">PBI-08 & PBI-09</span> Shortlist & Matching
+            </span>
+          </div>
+
+          <div id="savedResultsContainer">
+            <!-- Dynamically populated by app.js -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW F: DASHBOARD PERUSAHAAN (PBI-03, 08)  -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-dash-company">
+    <div class="container-editorial">
+      
+      <!-- Greeting Header Card -->
+      <div class="dash-header-card">
+        <div>
+          <span class="badge badge-green mb-2"><i class="fa-solid fa-building"></i> Dashboard Perusahaan</span>
+          <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;">PT Pertiwi Nusantara Tbk</h1>
+          <p class="text-muted text-sm mt-1">Prioritas CSR: <strong>SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih</strong> â€¢ Periode 2026</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Ekspor laporan CSR/ESG berhasil diunduh (PDF)!')">
+            <i class="fa-solid fa-download"></i> Ekspor Laporan ESG
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="switchView('explore')">
+            <i class="fa-solid fa-plus"></i> Cari Program Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 High Level Stat Cards -->
+      <div class="dash-metrics-grid">
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Program CSR Aktif</span>
+          <div class="dash-stat-value">6 Inisiatif</div>
+          <span class="text-xs text-muted">4 sedang berjalan, 2 persiapan</span>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Total Anggaran CSR</span>
+          <div class="dash-stat-value" id="dashTotalBudgetVal">Rp 4.5 Miliar</div>
+          <div class="dash-stat-progress"><div class="dash-stat-bar" style="width: 65%;"></div></div>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Realisasi Anggaran</span>
+          <div class="dash-stat-value text-green">Rp 2.95 Miliar</div>
+          <span class="text-xs text-muted">65.5% anggaran terserap tertib</span>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Penerima Manfaat</span>
+          <div class="dash-stat-value" id="dashTotalBeneficiariesVal">42.500+ Jiwa</div>
+          <span class="text-xs text-muted">Tersebar di 12 kabupaten</span>
+        </div>
+      </div>
+
+      <!-- Two Columns: Active Programs & Proposals -->
+      <div class="dash-two-cols">
+        
+        <!-- Left: Active Programs Table -->
+        <div class="dash-panel">
+          <div class="dash-panel-header">
+            <h3 class="font-bold text-base">Program CSR yang Sedang Berjalan</h3>
+            <span class="badge badge-sand"><span class="badge-pbi">PBI-03</span> Prioritas Aktif</span>
+          </div>
+
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Nama Program</th>
+                <th>Mitra Pelaksana</th>
+                <th>Realisasi Dana</th>
+                <th>Progres</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Restorasi Mangrove Demak</strong></td>
+                <td>Yayasan Hutan Lestari</td>
+                <td>Rp 600jt / Rp 750jt</td>
+                <td><span class="badge badge-green">68%</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="switchView('workspace')">Buka Workspace</button></td>
+              </tr>
+              <tr>
+                <td><strong>Air Bersih Gunungkidul</strong></td>
+                <td>Yayasan Tirta Mandiri</td>
+                <td>Rp 260jt / Rp 520jt</td>
+                <td><span class="badge badge-green">50%</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Membuka workspace Air Bersih...')">Buka</button></td>
+              </tr>
+              <tr>
+                <td><strong>Coding Pelajar Pelosok</strong></td>
+                <td>Yayasan Generasi Maju</td>
+                <td>Rp 200jt / Rp 680jt</td>
+                <td><span class="badge badge-sand">30%</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Membuka workspace Coding Pelajar...')">Buka</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right: Proposal Masuk & Jadwal -->
+        <div class="dash-panel">
+          <div class="dash-panel-header">
+            <h3 class="font-bold text-base">Proposal Masuk & Rekomendasi</h3>
+            <span class="badge badge-sand"><span class="badge-pbi">PBI-08</span> Rekomendasi</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem;">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-bold text-sm">Desa Mandiri Energi Mikrohidro</h4>
+                  <p class="text-xs text-muted">Yayasan Sahabat Bumi â€¢ Enrekang</p>
+                </div>
+                <span class="badge badge-green">91% Match</span>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <button class="btn btn-primary btn-sm" onclick="openProgramDetailModal(5)">Tinjau Proposal</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Disimpan ke shortlist')">Simpan</button>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem;">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-bold text-sm">Pencegahan Stunting Pangan Lokal</h4>
+                  <p class="text-xs text-muted">Yayasan Sehat Anak â€¢ TTS NTT</p>
+                </div>
+                <span class="badge badge-green">96% Match</span>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <button class="btn btn-primary btn-sm" onclick="openProgramDetailModal(6)">Tinjau Proposal</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Disimpan ke shortlist')">Simpan</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW G: RUANG KOLABORASI / WORKSPACE       -->
+  <!-- 3 Structured Modules (11 Complete Tabs)    -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-workspace">
+    <div class="container-editorial">
+      
+      <!-- Project Workspace Header Card (Redesigned) -->
+      <div class="workspace-header-card">
+        <div class="workspace-title-row">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="badge badge-green"><i class="fa-solid fa-handshake"></i> Ruang Proyek Kolaborasi Aktif</span>
+              <span class="badge-pbi" title="Product Backlog Item">PBI-10</span>
+            </div>
+            <h1 style="font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; color: var(--color-charcoal);">
+              Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon
+            </h1>
+            <p class="text-muted text-sm mt-1">
+              Kemitraan antara: <strong style="color: var(--color-deep-green);">PT Pertiwi Nusantara</strong> (Sponsor) & <strong style="color: var(--color-deep-green);">Yayasan Hutan Lestari Indonesia</strong> (Pelaksana)
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="badge badge-green" id="wsProgressText" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">68% Selesai</span>
+            <p class="text-xs text-muted mt-1 font-medium">Status: <strong style="color: var(--color-primary-green);">Sedang Berjalan</strong></p>
+          </div>
+        </div>
+
+        <!-- Workspace Progress Bar -->
+        <div class="dash-stat-progress" style="height: 10px; background: var(--color-pale-green); border: 1px solid var(--color-soft-green);">
+          <div class="dash-stat-bar" id="wsProgressBar" style="width: 68%; background: linear-gradient(90deg, var(--color-primary-green), var(--color-deep-green));"></div>
+        </div>
+
+        <!-- Quick Summary Metrics Bar (Baru: Informasi Langsung Tanpa Harus Pindah Halaman) -->
+        <div class="ws-quick-stats-grid">
+          <div class="ws-stat-item">
+            <div class="ws-stat-icon"><i class="fa-solid fa-list-check"></i></div>
+            <div>
+              <div class="ws-stat-label">Tugas Selesai</div>
+              <div class="ws-stat-value">3 / 5 Tugas</div>
+            </div>
+          </div>
+          <div class="ws-stat-item highlight">
+            <div class="ws-stat-icon"><i class="fa-solid fa-coins"></i></div>
+            <div>
+              <div class="ws-stat-label">Realisasi Dana</div>
+              <div class="ws-stat-value" style="color: var(--color-deep-green);">Rp 600 Juta <span style="font-size: 0.72rem; font-weight: normal; color: var(--color-muted-gray);">/ 750 Jt</span></div>
+            </div>
+          </div>
+          <div class="ws-stat-item">
+            <div class="ws-stat-icon"><i class="fa-regular fa-calendar-check"></i></div>
+            <div>
+              <div class="ws-stat-label">Jadwal Terdekat</div>
+              <div class="ws-stat-value">18 Okt 2026</div>
+            </div>
+          </div>
+          <div class="ws-stat-item">
+            <div class="ws-stat-icon"><i class="fa-solid fa-seedling"></i></div>
+            <div>
+              <div class="ws-stat-label">Capaian Dampak</div>
+              <div class="ws-stat-value" style="color: var(--color-primary-green);">10.000 Pohon (67%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Module Navigation (Redesigned: Jelas, Bersih, PBI sebagai Metadata Sekunder) -->
+      <div class="ws-nav-container">
+        
+        <!-- Module 1: Manajemen Proyek -->
+        <div class="ws-group-row">
+          <div class="ws-group-label">
+            <i class="fa-solid fa-diagram-project" style="color: var(--color-primary-green);"></i> 1. Manajemen
+          </div>
+          <div class="ws-pills-row">
+            <button class="ws-tab-btn active" data-tab="ws-ringkasan" onclick="switchWorkspaceTab('ws-ringkasan')">
+              <i class="fa-solid fa-table-cells-large"></i> Ringkasan Proyek
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-milestone" onclick="switchWorkspaceTab('ws-milestone')">
+              <i class="fa-solid fa-list-check"></i> Tugas & Milestone <span class="tab-pbi-sub">PBI-15</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-anggota" onclick="switchWorkspaceTab('ws-anggota')">
+              <i class="fa-solid fa-user-group"></i> Tim Proyek <span class="tab-pbi-sub">PBI-11</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-jadwal" onclick="switchWorkspaceTab('ws-jadwal')">
+              <i class="fa-regular fa-calendar"></i> Jadwal Koordinasi <span class="tab-pbi-sub">PBI-13</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 2: Komunikasi & Dokumen Legal -->
+        <div class="ws-group-row">
+          <div class="ws-group-label">
+            <i class="fa-solid fa-comments" style="color: var(--color-primary-green);"></i> 2. Komunikasi
+          </div>
+          <div class="ws-pills-row">
+            <button class="ws-tab-btn" data-tab="ws-pesan" onclick="switchWorkspaceTab('ws-pesan')">
+              <i class="fa-regular fa-comment-dots"></i> Pesan & Lampiran <span class="tab-pbi-sub">PBI-14</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-dokumen" onclick="switchWorkspaceTab('ws-dokumen')">
+              <i class="fa-solid fa-file-contract"></i> Dokumen & MoU <span class="tab-pbi-sub">PBI-12</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-laporan" onclick="switchWorkspaceTab('ws-laporan')">
+              <i class="fa-solid fa-file-lines"></i> Laporan Progres <span class="tab-pbi-sub">PBI-19</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 3: Keuangan & Dampak ESG -->
+        <div class="ws-group-row">
+          <div class="ws-group-label">
+            <i class="fa-solid fa-coins" style="color: var(--color-primary-green);"></i> 3. Keuangan & ESG
+          </div>
+          <div class="ws-pills-row">
+            <button class="ws-tab-btn" data-tab="ws-anggaran" onclick="switchWorkspaceTab('ws-anggaran')">
+              <i class="fa-solid fa-wallet"></i> Alokasi Anggaran <span class="tab-pbi-sub">PBI-16</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-termin" onclick="switchWorkspaceTab('ws-termin')">
+              <i class="fa-solid fa-money-bill-transfer"></i> Termin Dana <span class="tab-pbi-sub">PBI-17</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-bukti" onclick="switchWorkspaceTab('ws-bukti')">
+              <i class="fa-solid fa-receipt"></i> Bukti Pengeluaran <span class="tab-pbi-sub">PBI-18</span>
+            </button>
+            <button class="ws-tab-btn" data-tab="ws-dampak" onclick="switchWorkspaceTab('ws-dampak')">
+              <i class="fa-solid fa-chart-pie"></i> Dampak ESG <span class="tab-pbi-sub">PBI-20</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 1: RINGKASAN PROYEK (Dashboard Terintegrasi) -->
+      <div class="ws-tab-content active" id="ws-ringkasan">
+        <div class="dash-two-cols">
+          
+          <!-- Kolom Kiri: Tugas Utama & Aksi -->
+          <div class="dash-panel">
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <h3 class="font-bold text-base" style="color: var(--color-charcoal);">Tugas Prioritas Lapangan</h3>
+                <p class="text-xs text-muted">Centang tugas yang telah diselesaikan untuk memperbarui progres real-time:</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="switchWorkspaceTab('ws-milestone')">
+                Lihat Semua <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </div>
+
+            <div id="wsTasksList">
+              <!-- Rendered dynamically by app.js -->
+            </div>
+            
+            <div class="flex gap-2 mt-4 pt-3" style="border-top: 1px solid var(--border-subtle);">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Membuka modal tambah tugas baru...')">
+                <i class="fa-solid fa-plus"></i> Tambah Tugas Proyek
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="switchWorkspaceTab('ws-laporan')">
+                <i class="fa-solid fa-file-circle-check"></i> Unggah Laporan
+              </button>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Koordinasi & Dokumen Terakhir -->
+          <div class="flex flex-col gap-4">
+            
+            <!-- Panel Jadwal Koordinasi -->
+            <div class="dash-panel">
+              <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-base" style="color: var(--color-charcoal);">Jadwal Koordinasi Terdekat</h3>
+                <button class="btn btn-secondary btn-sm" onclick="switchWorkspaceTab('ws-jadwal')">
+                  Lihat Jadwal
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div style="background: var(--color-pale-green); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-soft-green); border-left: 4px solid var(--color-primary-green);">
+                  <div class="flex justify-between items-start">
+                    <p class="font-bold text-sm" style="color: var(--color-charcoal);">Kick-off Meeting Koordinasi Lapangan Tahap II</p>
+                    <span class="badge badge-green" style="font-size: 0.7rem;">Wajib Hadir</span>
+                  </div>
+                  <p class="text-xs text-muted mt-1"><i class="fa-regular fa-clock" style="color: var(--color-primary-green);"></i> 18 Okt 2026, 14:00 WIB â€¢ Google Meet</p>
+                  <p class="text-xs text-muted">Host: Siti Rahmawati (Yayasan Hutan Lestari)</p>
+                  <div class="mt-3">
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Membuka tautan Google Meet: meet.google.com/cocare-csr-demak')">
+                      <i class="fa-solid fa-video"></i> Gabung Pertemuan
+                    </button>
+                  </div>
+                </div>
+
+                <div style="background: var(--bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <p class="font-bold text-sm">Review Progres Triwulan II & Audit Anggaran</p>
+                  <p class="text-xs text-muted mt-1"><i class="fa-regular fa-clock"></i> 25 Okt 2026, 10:00 WIB</p>
+                  <p class="text-xs text-muted">Host: Bambang Sudiro (PT Pertiwi Nusantara)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Status Keuangan & Legalitas Cepat -->
+            <div class="dash-panel" style="background: var(--color-pale-green); border-color: var(--color-soft-green);">
+              <h4 class="font-bold text-sm mb-2" style="color: var(--color-deep-green);">
+                <i class="fa-solid fa-file-contract"></i> Status Legalitas & Termin
+              </h4>
+              <p class="text-xs text-muted mb-3">
+                MoU Kerja Sama: <strong style="color: var(--color-deep-green);"><i class="fa-solid fa-check text-green"></i> E-Signed Sah</strong> â€¢ Termin Aktif: <strong style="color: var(--color-deep-green);">Termin 2 (Sedang Berjalan)</strong>
+              </p>
+              <div class="flex gap-2">
+                <button class="btn btn-secondary btn-sm" onclick="switchWorkspaceTab('ws-dokumen')">
+                  Buka Dokumen MoU
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="switchWorkspaceTab('ws-termin')">
+                  Detail Termin Dana
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 2: ANGGOTA & PERAN (PBI-11) -->
+      <div class="ws-tab-content" id="ws-anggota">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Anggota Tim Kolaborasi & Hak Akses</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Form undang anggota baru dibuka!')">
+              <i class="fa-solid fa-user-plus"></i> Tambah Anggota
+            </button>
+          </div>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Nama Anggota</th>
+                <th>Peran dalam Proyek</th>
+                <th>Organisasi Asal</th>
+                <th>Email Kontak</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bambang Sudiro</strong></td>
+                <td><span class="badge badge-green">Project Sponsor</span></td>
+                <td>PT Pertiwi Nusantara</td>
+                <td>bambang@pertiwi.co.id</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Siti Rahmawati, S.Hut</strong></td>
+                <td><span class="badge badge-sand">Field Project Lead</span></td>
+                <td>Yayasan Hutan Lestari</td>
+                <td>siti@hutanlestari.org</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Arif Wicaksono</strong></td>
+                <td><span class="badge badge-sand">M&E Specialist</span></td>
+                <td>Konsultan Independen</td>
+                <td>arif.mne@gmail.com</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Dewi Lestari</strong></td>
+                <td><span class="badge badge-sand">CSR Finance PIC</span></td>
+                <td>PT Pertiwi Nusantara</td>
+                <td>dewi.fin@pertiwi.co.id</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: DOKUMEN & MOU (PBI-12) -->
+      <div class="ws-tab-content" id="ws-dokumen">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Dokumen Kerja Sama & Nota Kesepahaman (MoU)</h3>
+            <button class="btn btn-green btn-sm" onclick="showToast('Simulasi unggah dokumen kontrak berhasil!')">
+              <i class="fa-solid fa-upload"></i> Unggah Dokumen Baru
+            </button>
+          </div>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Nama Dokumen</th>
+                <th>Kategori</th>
+                <th>Tanggal Unggah</th>
+                <th>Status Legalitas</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Perjanjian_Kerjasama_MoU_CoCare_2026.pdf</strong></td>
+                <td>MoU Bersama</td>
+                <td>15 Jan 2026</td>
+                <td><span class="badge badge-green"><i class="fa-solid fa-signature"></i> E-Signed Sah</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh dokumen MoU...')">Unduh</button></td>
+              </tr>
+              <tr>
+                <td><strong>Surat_Perintah_Kerja_SPK_Termin1.pdf</strong></td>
+                <td>SPK Operasional</td>
+                <td>20 Jan 2026</td>
+                <td><span class="badge badge-green">Terverifikasi</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh dokumen SPK...')">Unduh</button></td>
+              </tr>
+              <tr>
+                <td><strong>Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf</strong></td>
+                <td>KAK Lapangan</td>
+                <td>10 Jan 2026</td>
+                <td><span class="badge badge-sand">Disetujui</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh dokumen KAK...')">Unduh</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: JADWAL PERTEMUAN (PBI-13) -->
+      <div class="ws-tab-content" id="ws-jadwal">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Jadwal Rapat Koordinasi Kolaborasi</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Modal buat jadwal meeting baru dibuka!')">
+              <i class="fa-solid fa-calendar-plus"></i> Buat Jadwal Pertemuan
+            </button>
+          </div>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Agenda Pertemuan</th>
+                <th>Waktu Pelaksanaan</th>
+                <th>Penyelenggara</th>
+                <th>Tautan Virtual</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
+                <td>18 Okt 2026, 14:00 WIB</td>
+                <td>Siti Rahmawati (Mitra)</td>
+                <td>meet.google.com/cocare-csr-demak</td>
+                <td><button class="btn btn-green btn-sm" onclick="showToast('Membuka video call...')">Gabung</button></td>
+              </tr>
+              <tr>
+                <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
+                <td>25 Okt 2026, 10:00 WIB</td>
+                <td>Bambang Sudiro (Perusahaan)</td>
+                <td>meet.google.com/cocare-csr-review</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Kirim pengingat email kalender')">Ingatkan</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: PESAN & LAMPIRAN (PBI-14) -->
+      <div class="ws-tab-content" id="ws-pesan">
+        <div class="chat-container">
+          <div class="chat-messages" id="wsChatMessages">
+            <!-- Rendered by app.js -->
+          </div>
+          <div class="chat-input-bar">
+            <button class="btn btn-icon" onclick="showToast('Simulasi lampiran file (PDF/Foto) siap dilampirkan.')" title="Lampirkan File">
+              <i class="fa-solid fa-paperclip"></i>
+            </button>
+            <input type="text" id="wsChatInput" class="form-input" placeholder="Tulis pesan atau koordinasi kolaborasi..." onkeydown="if(event.key === 'Enter') sendWorkspaceMessage()">
+            <button class="btn btn-primary" onclick="sendWorkspaceMessage()">
+              Kirim <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: MILESTONE & TUGAS (PBI-15) -->
+      <div class="ws-tab-content" id="ws-milestone">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Rencana Milestone Proyek</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Modal tambah milestone dibuka!')">
+              <i class="fa-solid fa-plus"></i> Tambah Milestone
+            </button>
+          </div>
+          <div class="flex flex-col gap-3">
+            <div style="background: var(--bg-surface); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-green);">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold text-sm">Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)</h4>
+                <span class="badge badge-green">100% Selesai</span>
+              </div>
+              <p class="text-xs text-muted mt-1">Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil diselesaikan.</p>
+            </div>
+            <div style="background: var(--bg-surface); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-green);">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold text-sm">Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)</h4>
+                <span class="badge badge-green">50% Sedang Berjalan</span>
+              </div>
+              <p class="text-xs text-muted mt-1">Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter kedua.</p>
+            </div>
+            <div style="background: var(--bg-surface); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--border-color);">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold text-sm">Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)</h4>
+                <span class="badge badge-sand">Belum Dimulai</span>
+              </div>
+              <p class="text-xs text-muted mt-1">Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak ESG.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: ANGGARAN (PBI-16) -->
+      <div class="ws-tab-content" id="ws-anggaran">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Rencana dan Realisasi Anggaran CSR</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Pos Alokasi Anggaran</th>
+                <th>Rencana Biaya</th>
+                <th>Realisasi Terpakai</th>
+                <th>Status Penyerapan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
+                <td>Rp 300.000.000</td>
+                <td class="font-bold text-green">Rp 300.000.000</td>
+                <td><span class="badge badge-green">100% Selesai</span></td>
+              </tr>
+              <tr>
+                <td>Pemecah Ombak Bambu & Logistik</td>
+                <td>Rp 200.000.000</td>
+                <td class="font-bold text-green">Rp 200.000.000</td>
+                <td><span class="badge badge-green">100% Selesai</span></td>
+              </tr>
+              <tr>
+                <td>Pelatihan Nelayan & Bibit Kepiting</td>
+                <td>Rp 150.000.000</td>
+                <td class="font-bold text-green">Rp 75.000.000</td>
+                <td><span class="badge badge-sand">50% Berjalan</span></td>
+              </tr>
+              <tr>
+                <td>Monitoring Ilmiah & Laporan ESG</td>
+                <td>Rp 100.000.000</td>
+                <td class="font-bold text-green">Rp 25.000.000</td>
+                <td><span class="badge badge-sand">25% Berjalan</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 8: TERMIN PENCAIRAN DANA (PBI-17) -->
+      <div class="ws-tab-content" id="ws-termin">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Termin Pencairan Dana Program</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Tahap Termin</th>
+                <th>Nominal Dana</th>
+                <th>Tanggal Cair</th>
+                <th>Status Termin</th>
+                <th>Bukti Transfer</th>
+              </tr>
+            </thead>
+            <tbody id="wsDisbursementList">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 9: BUKTI PENGGUNAAN DANA (PBI-18) -->
+      <div class="ws-tab-content" id="ws-bukti">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Bukti Pengeluaran & Nota Terverifikasi</h3>
+            <button class="btn btn-green btn-sm" onclick="showToast('Simulasi unggah kwitansi/invoice berhasil!')">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Unggah Bukti Baru
+            </button>
+          </div>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Keterangan Bukti Pengeluaran</th>
+                <th>Nominal Nota</th>
+                <th>Tanggal Transaksi</th>
+                <th>Nama File Dokumen</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Nota Pembelian Bibit Mangrove CV Tani Bahari</td>
+                <td class="font-bold">Rp 180.000.000</td>
+                <td>22 Jan 2026</td>
+                <td class="text-xs text-muted">Invoice_Bibit_1.pdf</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh nota invoice...')">Lihat Nota</button></td>
+              </tr>
+              <tr>
+                <td>Kwitansi Upah Padat Karya Tanam Nelayan Sayung</td>
+                <td class="font-bold">Rp 65.000.000</td>
+                <td>10 Feb 2026</td>
+                <td class="text-xs text-muted">Kwitansi_Padat_Karya.pdf</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh kwitansi...')">Lihat Nota</button></td>
+              </tr>
+              <tr>
+                <td>Nota Bambu Pemecah Ombak & Pasak Pantai</td>
+                <td class="font-bold">Rp 95.000.000</td>
+                <td>28 Feb 2026</td>
+                <td class="text-xs text-muted">Nota_Bambu_Pemecah.pdf</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh nota...')">Lihat Nota</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 10: LAPORAN PROGRES (PBI-19 & PBI-21) -->
+      <div class="ws-tab-content" id="ws-laporan">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base">Laporan Kemajuan Program CSR</h3>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Form serah terima laporan progres dibuka!')">
+              <i class="fa-solid fa-file-circle-check"></i> Unggah Laporan Progres
+            </button>
+          </div>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Judul Laporan</th>
+                <th>Tanggal Unggah</th>
+                <th>Status Review</th>
+                <th>Catatan Verifikator</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
+                <td>05 Apr 2026</td>
+                <td><span class="badge badge-green">Disetujui Perusahaan</span></td>
+                <td class="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh laporan...')">Unduh</button></td>
+              </tr>
+              <tr>
+                <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
+                <td>10 Jul 2026</td>
+                <td><span class="badge badge-green">Disetujui Perusahaan</span></td>
+                <td class="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh laporan...')">Unduh</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 11: INDIKATOR DAMPAK (PBI-20 & PBI-22) -->
+      <div class="ws-tab-content" id="ws-dampak">
+        <div class="dash-panel">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="font-bold text-base">Pengukuran Dampak Sosial & Lingkungan (ESG)</h3>
+              <p class="text-xs text-muted">Indikator terverifikasi berbasis sains dan metodologi lapangan</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Ringkasan dampak ESG berhasil diekspor!')">
+              <i class="fa-solid fa-file-pdf"></i> Ekspor Ringkasan Dampak
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem;">
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+              <span class="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
+              <p class="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
+              <span class="badge badge-green text-xs mt-2">66.7% Tercapai (Survival Rate 89%)</span>
+            </div>
+
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+              <span class="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
+              <p class="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
+              <span class="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
+            </div>
+
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+              <span class="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
+              <p class="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
+              <span class="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
+            </div>
+
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+              <span class="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
+              <p class="text-2xl font-bold text-primary mt-1">400 Meter</p>
+              <span class="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW H: DASHBOARD ADMINISTRATOR            -->
+  <!-- PBI-21 s/d PBI-28                          -->
+  <!-- ========================================== -->
+  <main class="view-section" id="view-dash-admin">
+    <div class="container-editorial">
+      
+      <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+        <div>
+          <span class="badge badge-sand mb-2"><i class="fa-solid fa-user-shield"></i> Portal Administrasi & Tata Kelola</span>
+          <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em;">Platform Super Admin</h1>
+          <p class="text-muted text-sm mt-1">Verifikasi legalitas, kepatuhan PDP, penanganan moderasi, dan audit trail.</p>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="exportAdminBackupJSON()">
+          <i class="fa-solid fa-database"></i> Backup Data Co-Care (PBI-28)
+        </button>
+      </div>
+
+      <!-- Admin Stat Summary -->
+      <div class="dash-metrics-grid mb-6">
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Akun Perusahaan</span>
+          <div class="dash-stat-value">48</div>
+          <span class="text-xs text-muted">Aktif & terverifikasi</span>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Mitra Terdaftar</span>
+          <div class="dash-stat-value">124</div>
+          <span class="text-xs text-muted">Yayasan & NGO aktif</span>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Permohonan Verifikasi</span>
+          <div class="dash-stat-value text-green">2</div>
+          <span class="text-xs text-muted">Menunggu review dokumen</span>
+        </div>
+        <div class="dash-stat-card">
+          <span class="dash-stat-title">Laporan Pengaduan</span>
+          <div class="dash-stat-value text-red">1</div>
+          <span class="text-xs text-muted">Perlu tindakan moderasi</span>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs-nav">
+        <button class="admin-tab-btn active" data-tab="adm-verifikasi" onclick="switchAdminTab('adm-verifikasi')">
+          Verifikasi Organisasi (PBI-26 & PBI-02)
+        </button>
+        <button class="admin-tab-btn" data-tab="adm-akun" onclick="switchAdminTab('adm-akun')">
+          Akun & Status Pengguna (PBI-25)
+        </button>
+        <button class="admin-tab-btn" data-tab="adm-review" onclick="switchAdminTab('adm-review')">
+          Review Laporan Program (PBI-21)
+        </button>
+        <button class="admin-tab-btn" data-tab="adm-moderasi" onclick="switchAdminTab('adm-moderasi')">
+          Moderasi & Pelaporan (PBI-23 & 24)
+        </button>
+        <button class="admin-tab-btn" data-tab="adm-audit" onclick="switchAdminTab('adm-audit')">
+          Audit Trail Aktivitas (PBI-27)
+        </button>
+        <button class="admin-tab-btn" data-tab="adm-config" onclick="switchAdminTab('adm-config')">
+          Konfigurasi Operasional (PBI-28)
+        </button>
+      </div>
+
+      <!-- TAB 1: VERIFIKASI ORGANISASI (PBI-26 & PBI-02) -->
+      <div class="admin-tab-content active" id="adm-verifikasi">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Daftar Pengajuan Verifikasi Legalitas Organisasi</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Nama Organisasi</th>
+                <th>Tipe Entitas</th>
+                <th>Tanggal Pengajuan</th>
+                <th>Dokumen Dilampirkan</th>
+                <th>Status</th>
+                <th>Tindakan Verifikator</th>
+              </tr>
+            </thead>
+            <tbody id="adminVerificationTableBody">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: AKUN PENGGUNA (PBI-25) -->
+      <div class="admin-tab-content" id="adm-akun">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Manajemen Akun dan Hak Akses</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Email Pengguna</th>
+                <th>Role</th>
+                <th>Organisasi</th>
+                <th>Status Akun</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>bambang@pertiwi.co.id</strong></td>
+                <td>Perusahaan CSR</td>
+                <td>PT Pertiwi Nusantara</td>
+                <td><span class="badge badge-green">Aktif</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Status akun diperbarui.')">Kelola</button></td>
+              </tr>
+              <tr>
+                <td><strong>siti@hutanlestari.org</strong></td>
+                <td>Mitra Pelaksana</td>
+                <td>Yayasan Hutan Lestari</td>
+                <td><span class="badge badge-green">Aktif</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Status akun diperbarui.')">Kelola</button></td>
+              </tr>
+              <tr>
+                <td><strong>pending@mitra.org</strong></td>
+                <td>Mitra Pelaksana</td>
+                <td>Yayasan Samudera Biru</td>
+                <td><span class="badge badge-sand">Menunggu Review</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Verifikasi akun disetujui.')">Aktivasi</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: REVIEW LAPORAN PROGRAM (PBI-21) -->
+      <div class="admin-tab-content" id="adm-review">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Audit & Review Laporan Pertanggungjawaban</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Program Kolaborasi</th>
+                <th>Pelapor</th>
+                <th>Periode Laporan</th>
+                <th>Status Validasi</th>
+                <th>Aksi Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Restorasi Mangrove Demak</td>
+                <td>Yayasan Hutan Lestari</td>
+                <td>Triwulan II 2026</td>
+                <td><span class="badge badge-green">Lolos Audit</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Buka rincian audit...')">Tinjau</button></td>
+              </tr>
+              <tr>
+                <td>Akses Air Bersih Gunungkidul</td>
+                <td>Yayasan Tirta Mandiri</td>
+                <td>Triwulan I 2026</td>
+                <td><span class="badge badge-green">Lolos Audit</span></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Buka rincian audit...')">Tinjau</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: MODERASI & PELAPORAN (PBI-23 & 24) -->
+      <div class="admin-tab-content" id="adm-moderasi">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Laporan Penyalahgunaan & Moderasi Platform</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Pihak / Konten Terlapor</th>
+                <th>Pelapor</th>
+                <th>Alasan Laporan</th>
+                <th>Waktu Kejadian</th>
+                <th>Status Kasus</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="adminAbuseTableBody">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: AUDIT TRAIL (PBI-27) -->
+      <div class="admin-tab-content" id="adm-audit">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Penelusuran Audit Log Aktivitas Platform</h3>
+          <table class="editorial-table">
+            <thead>
+              <tr>
+                <th>Waktu Log</th>
+                <th>User / Akun</th>
+                <th>Deskripsi Aktivitas</th>
+                <th>Alamat IP</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuditLogsBody">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 6: KONFIGURASI OPERASIONAL & BACKUP (PBI-28) -->
+      <div class="admin-tab-content" id="adm-config">
+        <div class="dash-panel">
+          <h3 class="font-bold text-base mb-4">Pengaturan Operasional Sistem</h3>
+          <div class="flex flex-col gap-4 max-w-md">
+            <div>
+              <label class="form-label">Batas Maksimal Ukuran Lampiran (MB)</label>
+              <input type="number" class="form-input" value="25">
+            </div>
+            <div>
+              <label class="form-label">Threshold Kecocokan AI Matching Engine (%)</label>
+              <input type="number" class="form-input" value="85">
+            </div>
+            <div>
+              <label class="form-label">Jadwal Auto-Backup Cadangan Data</label>
+              <input type="text" class="form-input" value="Setiap Hari, 04:00 WIB" readonly>
+            </div>
+            <div class="pt-2">
+              <button class="btn btn-primary" onclick="showToast('Konfigurasi operasional berhasil disimpan!')">
+                Simpan Perubahan Konfigurasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ========================================== -->
+  <!-- MODALS & STRUCTURED INTERACTIVE DIALOGS    -->
+  <!-- ========================================== -->
+
+  <!-- Modal Detail Program dengan Sub-Tabs Terstruktur (PBI-05, PBI-06, PBI-20) -->
+  <div class="modal-backdrop" id="programDetailModal">
+    <div class="modal-dialog">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-sand mb-1"><span class="badge-pbi">PBI-05</span> Rincian Program CSR</span>
+          <h3 class="modal-title" id="modalProgramHeaderTitle">Detail Program CSR</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeProgramDetailModal()">&times;</button>
+      </div>
+
+      <!-- Structured Modal Sub-Tabs (UX Enhancement) -->
+      <div class="modal-tabs-header">
+        <button class="modal-tab-pill active" data-target="modalTabOverview" onclick="switchModalInnerTab('modalTabOverview')">
+          <i class="fa-solid fa-circle-info"></i> Ikhtisar & Masalah
+        </button>
+        <button class="modal-tab-pill" data-target="modalTabBeneficiaries" onclick="switchModalInnerTab('modalTabBeneficiaries')">
+          <i class="fa-solid fa-users"></i> Penerima Manfaat & KPI (PBI-06 & 20)
+        </button>
+        <button class="modal-tab-pill" data-target="modalTabBudget" onclick="switchModalInnerTab('modalTabBudget')">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Anggaran & Proposal
+        </button>
+      </div>
+
+      <!-- Modal Body (Dynamic Tab Panes) -->
+      <div class="modal-body">
+        <div class="modal-subtab-pane active" id="modalTabOverview"></div>
+        <div class="modal-subtab-pane" id="modalTabBeneficiaries"></div>
+        <div class="modal-subtab-pane" id="modalTabBudget"></div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" id="modalDetailSaveBtn" onclick="toggleModalProgramSave()">
+          <i class="fa-regular fa-bookmark"></i> Simpan ke Shortlist
+        </button>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary" onclick="closeProgramDetailModal()">Tutup</button>
+          <button class="btn btn-green" onclick="triggerInterestSubmission()">
+            <i class="fa-solid fa-paper-plane"></i> Ajukan Ketertarikan (PBI-09)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ajukan Ketertarikan (PBI-09) -->
+  <div class="modal-backdrop" id="interestModal">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Ajukan Ketertarikan</h3>
+        <button class="modal-close-btn" onclick="closeInterestModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm text-muted mb-4">
+          Anda akan mengirimkan sinyal ketertarikan resmi kepada mitra pelaksana program <strong id="interestProgramTitle">Program CSR</strong>.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Entitas Perusahaan Anda</label>
+          <input type="text" class="form-input" value="PT Pertiwi Nusantara Tbk" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pesan / Minat Pendanaan</label>
+          <textarea class="form-textarea" id="interestNote" placeholder="Tuliskan rencana kolaborasi atau alokasi anggaran yang ingin didiskusikan..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeInterestModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitInterestForm()">Kirim Ketertarikan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Buat Program CSR Baru (PBI-05 & PBI-06) -->
+  <div class="modal-backdrop" id="createProgramModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Terbitkan Program CSR Baru</h3>
+        <button class="modal-close-btn" onclick="closeCreateProgramModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Judul Program CSR</label>
+          <input type="text" id="newProgTitle" class="form-input" placeholder="Contoh: Pengadaan Instalasi Air Bersih Pedalaman">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori Program</label>
+          <select id="newProgCategory" class="form-select">
+            <option value="Lingkungan">Lingkungan</option>
+            <option value="Air Bersih">Air Bersih</option>
+            <option value="Pendidikan">Pendidikan</option>
+            <option value="Pemberdayaan UMKM">Pemberdayaan UMKM</option>
+            <option value="Energi Terbarukan">Energi Terbarukan</option>
+            <option value="Kesehatan">Kesehatan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lokasi Pelaksanaan</label>
+          <input type="text" id="newProgLocation" class="form-input" placeholder="Contoh: Gunungkidul, DI Yogyakarta">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Anggaran (Rupiah)</label>
+          <input type="number" id="newProgBudget" class="form-input" placeholder="Contoh: 500000000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Penerima Manfaat (PBI-06)</label>
+          <input type="text" id="newProgBeneficiaries" class="form-input" placeholder="Contoh: 850 KK Warga Desa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi Singkat Program</label>
+          <textarea id="newProgDesc" class="form-textarea" placeholder="Jelaskan garis besar inisiatif dan tujuan yang ingin dicapai..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCreateProgramModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitNewProgramForm()">Terbitkan Program</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Profil Mitra (PBI-01, PBI-02, PBI-04) -->
+  <div class="modal-backdrop" id="partnerDetailModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span class="badge badge-green"><span class="badge-pbi">PBI-04</span> Profil Mitra Terverifikasi</span>
+        <button class="modal-close-btn" onclick="closePartnerDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="partnerDetailModalBody">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePartnerDetailModal()">Tutup</button>
+        <button class="btn btn-primary" onclick="closePartnerDetailModal(); switchView('explore');">
+          Lihat Program yang Dijalankan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Role Switcher -->
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Ganti Perspektif Pengguna (Demo)</h3>
+        <button class="modal-close-btn" onclick="toggleRoleModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm text-muted mb-4">Pilih role untuk menguji seluruh alur kerja sistem kolaborasi CSR:</p>
+        <div class="flex flex-col gap-3">
+
+          <div class="role-option-card" id="roleCard-Pengunjung" onclick="selectRole('Pengunjung')">
+            <div class="role-active-check" id="roleCheck-Pengunjung">
+              <svg class="line-icon"><use href="#icon-check"></use></svg>
+            </div>
+            <div class="flex items-center gap-3">
+              <svg class="line-icon text-green"><use href="#icon-user"></use></svg>
+              <div>
+                <h4 class="font-bold text-sm">Pengunjung</h4>
+                <p class="text-xs text-muted">Jelajahi program dan mitra secara publik</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role: Perusahaan -->
+          <div class="role-option-card" id="roleCard-Perusahaan" onclick="selectRole('Perusahaan')">
+            <div class="role-active-check" id="roleCheck-Perusahaan">
+              <svg class="line-icon"><use href="#icon-check"></use></svg>
+            </div>
+            <div class="flex items-center gap-3">
+              <svg class="line-icon text-green"><use href="#icon-user"></use></svg>
+              <div>
+                <h4 class="font-bold text-sm">Perusahaan / Sponsor CSR</h4>
+                <p class="text-xs text-muted">PT Pertiwi Nusantara Tbk (Penyedia Anggaran)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role: Mitra -->
+          <div class="role-option-card" id="roleCard-Mitra" onclick="selectRole('Mitra')">
+            <div class="role-active-check" id="roleCheck-Mitra">
+              <svg class="line-icon"><use href="#icon-check"></use></svg>
+            </div>
+            <div class="flex items-center gap-3">
+              <svg class="line-icon text-green"><use href="#icon-heart"></use></svg>
+              <div>
+                <h4 class="font-bold text-sm">Organisasi / Mitra Pelaksana</h4>
+                <p class="text-xs text-muted">Yayasan Hutan Lestari Indonesia (Pengusul &amp; Pelaksana)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role: Super Admin (special active state) -->
+          <div class="role-option-card" id="roleCard-Admin" onclick="selectRole('Admin')">
+            <div class="role-active-check admin-check" id="roleCheck-Admin">
+              <svg class="line-icon"><use href="#icon-check"></use></svg>
+            </div>
+            <div class="flex items-center gap-3">
+              <svg class="line-icon text-red"><use href="#icon-shield"></use></svg>
+              <div>
+                <h4 class="font-bold text-sm">Administrator Platform <span style="font-size:0.7rem; color:#DC2626; font-weight:700; margin-left:4px;">SUPER ADMIN</span></h4>
+                <p class="text-xs text-muted">Verifikasi Dokumen, Moderasi &amp; Audit Trail</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ========================================== -->
+  <!-- CATEGORIZED PBI DRAWER (Structured UX)     -->
+  <!-- ========================================== -->
+  <div class="pbi-floating-badge" onclick="togglePbiDrawer()" title="Buka Daftar 28 PBI">
+    <i class="fa-solid fa-list-check"></i>
+    <span>Panduan 28 PBI</span>
+  </div>
+
+  <div class="pbi-drawer" id="pbiDrawer">
+    <div class="pbi-drawer-header">
+      <div>
+        <h3 class="font-bold text-base">Cakupan 28 PBI Co-Care</h3>
+        <p class="text-xs text-muted">Struktur implementasi seluruh Product Backlog Items</p>
+      </div>
+      <button class="modal-close-btn" onclick="togglePbiDrawer()">&times;</button>
+    </div>
+
+    <!-- Search in PBI Drawer -->
+    <div class="pbi-drawer-search">
+      <input type="text" id="pbiDrawerSearchInput" class="form-input text-xs" placeholder="Cari PBI (misal: MoU, Anggaran, Mitra)..." oninput="filterPbiDrawerList()">
+    </div>
+
+    <div class="pbi-drawer-list">
+      
+      <!-- Group 1: Profil & Organisasi -->
+      <div class="pbi-category-section">
+        <div class="pbi-category-title"><i class="fa-solid fa-building"></i> 1. Profil & Organisasi</div>
+        <div class="pbi-row-item" onclick="navigateToPbi('mitra')">
+          <span><strong>PBI-01:</strong> CRUD Profil Organisasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('mitra')">
+          <span><strong>PBI-02:</strong> CRUD Dokumen Legalitas Organisasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-company')">
+          <span><strong>PBI-03:</strong> CRUD Profil & Prioritas CSR Perusahaan</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('mitra')">
+          <span><strong>PBI-04:</strong> CRUD Profil Mitra Pelaksana Program</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+      </div>
+
+      <!-- Group 2: Program & Matching -->
+      <div class="pbi-category-section">
+        <div class="pbi-category-title"><i class="fa-solid fa-magnifying-glass"></i> 2. Program, Matching & Shortlist</div>
+        <div class="pbi-row-item" onclick="navigateToPbi('explore')">
+          <span><strong>PBI-05:</strong> CRUD Program CSR & Proposal</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('explore')">
+          <span><strong>PBI-06:</strong> CRUD Target Penerima Manfaat</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('explore')">
+          <span><strong>PBI-07:</strong> Matching, Pencarian & Filter</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('saved')">
+          <span><strong>PBI-08:</strong> Shortlist & Rekomendasi Mitra</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('saved')">
+          <span><strong>PBI-09:</strong> Ketertarikan & Mutual Match</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+      </div>
+
+      <!-- Group 3: Kolaborasi & Manajemen Proyek -->
+      <div class="pbi-category-section">
+        <div class="pbi-category-title"><i class="fa-solid fa-handshake"></i> 3. Kolaborasi & Manajemen Proyek</div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-ringkasan')">
+          <span><strong>PBI-10:</strong> Ruang Proyek Kolaborasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-anggota')">
+          <span><strong>PBI-11:</strong> Anggota dan Peran Proyek</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-dokumen')">
+          <span><strong>PBI-12:</strong> Dokumen Kerja Sama & MoU</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-jadwal')">
+          <span><strong>PBI-13:</strong> Jadwal Pertemuan Kolaborasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-pesan')">
+          <span><strong>PBI-14:</strong> Pesan & Lampiran Kolaborasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-milestone')">
+          <span><strong>PBI-15:</strong> Milestone & Tugas Proyek</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+      </div>
+
+      <!-- Group 4: Anggaran & Dampak ESG -->
+      <div class="pbi-category-section">
+        <div class="pbi-category-title"><i class="fa-solid fa-coins"></i> 4. Anggaran, Bukti & Dampak ESG</div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-anggaran')">
+          <span><strong>PBI-16:</strong> Rencana & Realisasi Anggaran</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-termin')">
+          <span><strong>PBI-17:</strong> Termin Pencairan Dana</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-bukti')">
+          <span><strong>PBI-18:</strong> Bukti Penggunaan Dana</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-laporan')">
+          <span><strong>PBI-19:</strong> Laporan Progres Program</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('workspace', 'ws-dampak')">
+          <span><strong>PBI-20:</strong> Indikator Dampak Program</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin', null)">
+          <span><strong>PBI-21:</strong> Review Laporan Program</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-company', null)">
+          <span><strong>PBI-22:</strong> Pelaporan Ringkasan CSR/ESG</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+      </div>
+
+      <!-- Group 5: Administrasi, Moderasi & Audit -->
+      <div class="pbi-category-section">
+        <div class="pbi-category-title"><i class="fa-solid fa-user-shield"></i> 5. Administrasi, Moderasi & Audit</div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-23:</strong> Laporan Penyalahgunaan</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-24:</strong> Tindak Lanjut Moderasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-25:</strong> Akun & Status Pengguna</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-26:</strong> Verifikasi Organisasi</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-27:</strong> Audit Trail Aktivitas</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+        <div class="pbi-row-item" onclick="navigateToPbi('dash-admin')">
+          <span><strong>PBI-28:</strong> Konfigurasi & Backup Data</span>
+          <span class="badge badge-green text-xs">Uji Fitur</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Core JavaScript -->
+  <script src="/app.js"></script>
+</body>
+</html>
