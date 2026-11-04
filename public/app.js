@@ -160,7 +160,13 @@ const defaultPartners = [
     desc: "Organisasi nirlaba yang berfokus pada restorasi bentang alam, rehabilitasi ekosistem mangrove di pesisir utara Jawa, serta pemberdayaan masyarakat tambak ramah lingkungan.",
     npwp: "02.891.432.1-511.000",
     kemenkumham: "AHU-0014298.AH.01.04.Tahun 2018",
-    reputationScore: 98
+    reputationScore: 98,
+    userId: 2,
+    ownerName: "Siti Rahmawati, S.Hut",
+    ownerEmail: "siti@hutanlestari.org",
+    contactPhone: "+62 812-3456-7890",
+    status: "active",
+    createdAt: "2026-01-10T09:00:00.000Z"
   },
   {
     id: 2,
@@ -175,7 +181,13 @@ const defaultPartners = [
     desc: "Pelopor solusi teknologi tepat guna air bersih desa kering berbasis solar pumping system di kawasan karst dan kepulauan terpencil Indonesia.",
     npwp: "31.420.912.4-542.000",
     kemenkumham: "AHU-0038102.AH.01.04.Tahun 2020",
-    reputationScore: 96
+    reputationScore: 96,
+    userId: 10,
+    ownerName: "Budi Santoso",
+    ownerEmail: "budi@tirtamandiri.org",
+    contactPhone: "+62 813-9876-5432",
+    status: "active",
+    createdAt: "2026-01-12T10:30:00.000Z"
   },
   {
     id: 3,
@@ -190,7 +202,13 @@ const defaultPartners = [
     desc: "Mitra pelaksana CSR pendidikan teknologi yang telah menghubungkan 50+ SMK pelosok dengan industri teknologi nasional.",
     npwp: "71.902.113.8-721.000",
     kemenkumham: "AHU-0049201.AH.01.04.Tahun 2021",
-    reputationScore: 92
+    reputationScore: 92,
+    userId: 11,
+    ownerName: "Rian Hidayat",
+    ownerEmail: "rian@generasimaju.id",
+    contactPhone: "+62 821-4567-8901",
+    status: "active",
+    createdAt: "2026-02-01T14:00:00.000Z"
   },
   {
     id: 4,
@@ -205,7 +223,13 @@ const defaultPartners = [
     desc: "Mendorong transformasi limbah laut menjadi produk kerajinan bernilai tambah bagi ibu rumah tangga dan nelayan pulau.",
     npwp: "82.102.990.1-901.000",
     kemenkumham: "AHU-0051120.AH.01.04.Tahun 2022",
-    reputationScore: 90
+    reputationScore: 90,
+    userId: 12,
+    ownerName: "Ni Wayan Eka",
+    ownerEmail: "eka@kreasidaurhijau.org",
+    contactPhone: "+62 819-2345-6789",
+    status: "active",
+    createdAt: "2026-02-10T11:20:00.000Z"
   },
   {
     id: 5,
@@ -220,7 +244,13 @@ const defaultPartners = [
     desc: "Spesialis implementasi energi mikrohidro dan agroforestri kopi di wilayah perbukitan Sulawesi dan Maluku.",
     npwp: "04.551.982.3-801.000",
     kemenkumham: "AHU-0022981.AH.01.04.Tahun 2019",
-    reputationScore: 94
+    reputationScore: 94,
+    userId: 13,
+    ownerName: "Andi Mallarangeng",
+    ownerEmail: "andi@sahabatbumi.org",
+    contactPhone: "+62 852-3456-7890",
+    status: "active",
+    createdAt: "2026-02-15T09:45:00.000Z"
   },
   {
     id: 6,
@@ -235,7 +265,34 @@ const defaultPartners = [
     desc: "Fokus pada intervensi stunting dan ketahanan gizi keluarga rentan melalui bahan pangan lokal dan pos edukasi mandiri.",
     npwp: "01.229.817.4-922.000",
     kemenkumham: "AHU-0010923.AH.01.04.Tahun 2017",
-    reputationScore: 97
+    reputationScore: 97,
+    userId: 14,
+    ownerName: "Maria Fransiska",
+    ownerEmail: "maria@sehatanakbangsa.org",
+    contactPhone: "+62 878-1234-5678",
+    status: "active",
+    createdAt: "2026-02-20T16:15:00.000Z"
+  },
+  {
+    id: 7,
+    name: "Yayasan Bina Swadaya Mandiri",
+    focus: "Pemberdayaan Masyarakat Desa & UMKM",
+    location: "Sleman, DI Yogyakarta",
+    experienceYears: 3,
+    programsCount: 0,
+    verifiedBadge: "Silver Verified",
+    legalStatus: "Terverifikasi Kemenkumham",
+    logo: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80",
+    desc: "Lembaga pendampingan kewirausahaan sosial dan inkubasi usaha mikro masyarakat perdesaan.",
+    npwp: "03.119.821.5-541.000",
+    kemenkumham: "AHU-0062114.AH.01.04.Tahun 2023",
+    reputationScore: 88,
+    userId: 2,
+    ownerName: "Siti Rahmawati, S.Hut",
+    ownerEmail: "siti@hutanlestari.org",
+    contactPhone: "+62 812-3456-7890",
+    status: "active",
+    createdAt: "2026-03-01T10:00:00.000Z"
   }
 ];
 
@@ -244,6 +301,17 @@ const AppState = {
   currentView: 'landing', // 'landing' | 'explore' | 'mitra' | 'saved' | 'dash-company' | 'workspace' | 'dash-admin'
   savedSubTab: 'saved',   // 'saved' | 'interests' | 'mutual' | 'collabs'
   currentRole: 'Pengunjung', // 'Pengunjung' | 'Perusahaan' | 'Mitra' | 'Admin'
+  currentUser: {
+    id: 0,
+    name: 'Pengunjung Publik',
+    email: '',
+    role: 'Pengunjung',
+    org: ''
+  },
+  partnerFilterTab: 'all', // 'all' | 'my' | 'active' | 'inactive'
+  partnerSearchQuery: '',
+  editingPartnerId: null,
+  deletingPartnerId: null,
   programs: JSON.parse(localStorage.getItem('cocare_programs')) || defaultPrograms,
   partners: JSON.parse(localStorage.getItem('cocare_partners')) || defaultPartners,
   savedProgramIds: JSON.parse(localStorage.getItem('cocare_saved')) || [1, 2, 4],
@@ -989,48 +1057,261 @@ function renderSavedItems() {
 }
 
 // ==========================================================================
-// RENDER: DIREKTORI MITRA CSR
+// PBI-01: CRUD PROFIL ORGANISASI & HAK AKSES
 // ==========================================================================
+function isPartnerOwner(partner) {
+  if (!partner) return false;
+  if (AppState.currentRole !== 'Mitra') return false;
+  return (
+    Number(partner.userId) === Number(AppState.currentUser.id) ||
+    (partner.ownerEmail && partner.ownerEmail.toLowerCase() === (AppState.currentUser.email || '').toLowerCase()) ||
+    partner.id === 1 // Yayasan Hutan Lestari Indonesia adalah akun organisasi default untuk role Mitra
+  );
+}
+
+function isAdminRole() {
+  return AppState.currentRole === 'Admin';
+}
+
+function canManagePartner(partner) {
+  return isPartnerOwner(partner) || isAdminRole();
+}
+
+function getActiveRelationsForPartner(partner) {
+  if (!partner) return { hasActiveRelations: false, activePrograms: [], hasActiveWorkspace: false };
+
+  const activePrograms = (AppState.programs || []).filter(
+    (p) => (p.partnerId === partner.id || p.partner === partner.name) && p.status !== 'Selesai'
+  );
+
+  const hasActiveWorkspace =
+    AppState.workspaceData &&
+    AppState.workspaceData.partner === partner.name &&
+    AppState.workspaceData.status === 'Sedang Berjalan';
+
+  const hasActiveRelations = activePrograms.length > 0 || hasActiveWorkspace;
+
+  return {
+    hasActiveRelations,
+    activePrograms,
+    hasActiveWorkspace,
+    workspaceProject: hasActiveWorkspace ? AppState.workspaceData.projectName : null,
+    reason: 'Organisasi masih memiliki program atau proyek kolaborasi yang sedang berjalan.'
+  };
+}
+
+function filterPartnerTab(tabKey) {
+  AppState.partnerFilterTab = tabKey;
+  ['all', 'my', 'active', 'inactive'].forEach(k => {
+    const btn = document.getElementById(`tabChip-${k}`);
+    if (btn) btn.classList.toggle('active', k === tabKey);
+  });
+  renderPartnersView();
+}
+
+function handlePartnerSearch(val) {
+  AppState.partnerSearchQuery = String(val || '').trim().toLowerCase();
+  renderPartnersView();
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 function renderPartnersView() {
   const container = document.getElementById('partnersGridContainer');
   if (!container) return;
 
-  container.innerHTML = AppState.partners.map(partner => `
-    <div class="partner-card">
-      <div class="partner-card-head">
-        <img src="${partner.logo}" alt="${partner.name}" class="partner-logo-box">
-        <div>
-          <h3 class="partner-name">${partner.name}</h3>
-          <p class="partner-focus-badge"><i class="fa-solid fa-certificate"></i> ${partner.verifiedBadge}</p>
-          <p class="text-xs text-muted">${partner.location}</p>
+  // 1. Render Banner Hak Akses (Role Context)
+  const bannerEl = document.getElementById('partnerRoleBanner');
+  if (bannerEl) {
+    if (AppState.currentRole === 'Mitra') {
+      bannerEl.className = 'partner-role-banner banner-mitra mb-5';
+      bannerEl.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="partner-badge-owner" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;"><i class="fa-solid fa-building-user"></i> Mode Perwakilan Mitra</span>
+          <div class="text-xs text-muted">
+            Anda terautentikasi sebagai <strong>${AppState.currentUser.name}</strong> (${AppState.currentUser.org || 'Yayasan Hutan Lestari'}). Anda memiliki hak penuh untuk <strong>membuat</strong>, <strong>melihat</strong>, <strong>mengubah</strong>, dan <strong>menghapus/menonaktifkan</strong> profil organisasi yang Anda wakili.
+          </div>
         </div>
-      </div>
-      
-      <p class="partner-desc">${partner.desc}</p>
-      
-      <div class="partner-stats-row">
-        <div>
-          <span class="text-xs text-muted">Pengalaman</span>
-          <p class="font-bold text-sm">${partner.experienceYears} Tahun</p>
+        <button class="btn btn-green btn-sm flex-shrink-0" onclick="openCreatePartnerModal()">
+          <i class="fa-solid fa-plus"></i> Tambah Profil Baru
+        </button>
+      `;
+    } else if (AppState.currentRole === 'Admin') {
+      bannerEl.className = 'partner-role-banner banner-admin mb-5';
+      bannerEl.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="partner-badge-admin" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;"><i class="fa-solid fa-user-shield"></i> Mode Super Admin Platform</span>
+          <div class="text-xs text-muted">
+            Anda memiliki wewenang administratif menyeluruh untuk mengelola seluruh profil organisasi, mengubah data legalitas, serta menonaktifkan atau menghapus profil (dengan perlindungan integritas relasi aktif).
+          </div>
         </div>
-        <div>
-          <span class="text-xs text-muted">Program Sukses</span>
-          <p class="font-bold text-sm">${partner.programsCount} Program</p>
+        <button class="btn btn-green btn-sm flex-shrink-0" onclick="openCreatePartnerModal()">
+          <i class="fa-solid fa-plus"></i> Tambah Profil Baru
+        </button>
+      `;
+    } else if (AppState.currentRole === 'Perusahaan') {
+      bannerEl.className = 'partner-role-banner mb-5';
+      bannerEl.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="badge badge-sand" style="font-size: 0.82rem;"><i class="fa-solid fa-building"></i> Mode Perusahaan CSR</span>
+          <div class="text-xs text-muted">
+            Anda masuk sebagai sponsor CSR (<strong>PT Pertiwi Nusantara Tbk</strong>). Anda dapat melihat profil legalitas dan portofolio mitra CSR untuk keperluan seleksi dan kerjasama program.
+          </div>
         </div>
-        <div>
-          <span class="text-xs text-muted">Kredibilitas</span>
-          <p class="font-bold text-sm text-green">${partner.reputationScore}/100</p>
+        <button class="btn btn-secondary btn-sm flex-shrink-0" onclick="switchView('explore')">
+          <i class="fa-solid fa-compass"></i> Jelajahi Program
+        </button>
+      `;
+    } else {
+      bannerEl.className = 'partner-role-banner mb-5';
+      bannerEl.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="badge badge-outline" style="font-size: 0.82rem;"><i class="fa-solid fa-globe"></i> Mode Pengunjung Publik</span>
+          <div class="text-xs text-muted">
+            Jelajahi profil mitra pelaksana terverifikasi. Untuk mengelola atau mendaftarkan profil organisasi, silakan gunakan akun perwakilan mitra atau super admin.
+          </div>
         </div>
-      </div>
+        <button class="btn btn-secondary btn-sm flex-shrink-0" onclick="toggleRoleModal()">
+          <i class="fa-solid fa-user-gear"></i> Ganti Role
+        </button>
+      `;
+    }
+  }
 
-      <div class="flex justify-between items-center mt-2">
-        <span class="badge badge-outline text-xs">${partner.legalStatus.split('&')[0]}</span>
-        <button class="btn btn-secondary btn-sm" onclick="openPartnerDetailModal(${partner.id})">
-          Lihat Profil Lengkap
+  // 2. Update Tab Counts
+  const totalAll = AppState.partners.length;
+  const totalMy = AppState.partners.filter(p => isPartnerOwner(p)).length;
+  const totalActive = AppState.partners.filter(p => p.status !== 'inactive').length;
+  const totalInactive = AppState.partners.filter(p => p.status === 'inactive').length;
+
+  const countAllEl = document.getElementById('partnerCountAll');
+  if (countAllEl) countAllEl.textContent = totalAll;
+  const countMyEl = document.getElementById('partnerCountMy');
+  if (countMyEl) countMyEl.textContent = totalMy;
+  const countActiveEl = document.getElementById('partnerCountActive');
+  if (countActiveEl) countActiveEl.textContent = totalActive;
+  const countInactiveEl = document.getElementById('partnerCountInactive');
+  if (countInactiveEl) countInactiveEl.textContent = totalInactive;
+
+  // 3. Filter Partners List
+  let list = AppState.partners;
+
+  if (AppState.partnerFilterTab === 'my') {
+    list = list.filter(p => isPartnerOwner(p));
+  } else if (AppState.partnerFilterTab === 'active') {
+    list = list.filter(p => p.status !== 'inactive');
+  } else if (AppState.partnerFilterTab === 'inactive') {
+    list = list.filter(p => p.status === 'inactive');
+  }
+
+  if (AppState.partnerSearchQuery) {
+    const q = AppState.partnerSearchQuery;
+    list = list.filter(p =>
+      [p.name, p.focus, p.location, p.desc, p.ownerName, p.ownerEmail].some(f =>
+        String(f || '').toLowerCase().includes(q)
+      )
+    );
+  }
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full p-8 text-center" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-color); grid-column: 1 / -1;">
+        <i class="fa-solid fa-building-circle-exclamation text-3xl text-muted mb-2"></i>
+        <h4 class="font-bold text-base">Tidak ada profil organisasi yang sesuai</h4>
+        <p class="text-xs text-muted mt-1">Coba sesuaikan kata kunci pencarian atau tab filter yang aktif.</p>
+        <button class="btn btn-secondary btn-sm mt-4" onclick="filterPartnerTab('all'); document.getElementById('partnerSearchInput').value=''; handlePartnerSearch('');">
+          Reset Filter
         </button>
       </div>
-    </div>
-  `).join('');
+    `;
+    return;
+  }
+
+  // 4. Render Partner Cards
+  container.innerHTML = list.map(partner => {
+    const isOwner = isPartnerOwner(partner);
+    const isAdmin = isAdminRole();
+    const canManage = isOwner || isAdmin;
+    const rel = getActiveRelationsForPartner(partner);
+    const isInactive = partner.status === 'inactive';
+
+    return `
+      <div class="partner-card ${isInactive ? 'opacity-75' : ''}" style="${isOwner ? 'border-color: #B8D6B2; background: #FCFDFB;' : ''}">
+        <div class="partner-card-head">
+          <img src="${partner.logo || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80'}" alt="${partner.name}" class="partner-logo-box">
+          <div style="flex: 1; min-width: 0;">
+            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+              ${isInactive ? '<span class="partner-badge-status-inactive"><i class="fa-solid fa-ban"></i> Nonaktif</span>' : '<span class="partner-badge-status-active"><i class="fa-solid fa-circle-check"></i> Aktif</span>'}
+              <span class="partner-focus-badge"><i class="fa-solid fa-certificate"></i> ${partner.verifiedBadge || 'Terverifikasi'}</span>
+              ${isOwner ? '<span class="partner-badge-owner"><i class="fa-solid fa-star"></i> Organisasi Anda</span>' : ''}
+              ${isAdmin ? '<span class="partner-badge-admin"><i class="fa-solid fa-shield-halved"></i> Kontrol Admin</span>' : ''}
+            </div>
+            <h3 class="partner-name" style="font-size: 1.15rem; font-weight: 800; line-height: 1.3;">${partner.name}</h3>
+            <p class="text-xs text-muted mt-0.5"><i class="fa-solid fa-location-dot"></i> ${partner.location}</p>
+          </div>
+        </div>
+        
+        <p class="partner-desc">${partner.desc}</p>
+        
+        <div class="p-2 mb-3" style="background: var(--bg-surface); border-radius: 8px; font-size: 0.76rem; border: 1px solid rgba(0,0,0,0.04);">
+          <div class="text-muted"><i class="fa-solid fa-user-tie text-green"></i> PIC Perwakilan: <strong class="text-dark">${partner.ownerName || 'Siti Rahmawati, S.Hut'}</strong></div>
+          <div class="text-muted mt-0.5"><i class="fa-regular fa-envelope"></i> ${partner.ownerEmail || 'siti@hutanlestari.org'}</div>
+          ${partner.contactPhone ? `<div class="text-muted mt-0.5"><i class="fa-solid fa-phone"></i> ${partner.contactPhone}</div>` : ''}
+        </div>
+
+        <div class="partner-stats-row">
+          <div>
+            <span class="text-xs text-muted">Pengalaman</span>
+            <p class="font-bold text-sm">${partner.experienceYears || 0} Tahun</p>
+          </div>
+          <div>
+            <span class="text-xs text-muted">Program</span>
+            <p class="font-bold text-sm">${partner.programsCount || 0} Proyek</p>
+          </div>
+          <div>
+            <span class="text-xs text-muted">Kredibilitas</span>
+            <p class="font-bold text-sm text-green">${partner.reputationScore || 90}/100</p>
+          </div>
+        </div>
+
+        ${rel.hasActiveRelations ? `
+          <div class="mb-3 px-2 py-1.5" style="background: #F0FDF4; border-radius: 6px; font-size: 0.72rem; color: #166534; display: flex; align-items: center; gap: 0.4rem;">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>Menjalankan <strong>${rel.activePrograms.length} program aktif</strong> &amp; proyek kolaborasi.</span>
+          </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between gap-2 mt-3 pt-2" style="border-top: 1px solid var(--border-color); flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openPartnerDetailModal(${partner.id})" title="Lihat profil lengkap dan dokumen legalitas">
+            <i class="fa-solid fa-eye"></i> Detail
+          </button>
+          
+          <div class="flex items-center gap-1.5">
+            ${canManage ? `
+              <button class="btn btn-secondary btn-sm" onclick="openEditPartnerModal(${partner.id})" title="Ubah profil organisasi (Khusus Pemilik &amp; Admin)">
+                <i class="fa-solid fa-pen-to-square"></i> Ubah
+              </button>
+              <button class="btn btn-secondary btn-sm text-red-500" onclick="openDeletePartnerModal(${partner.id})" title="Kelola status atau hapus profil">
+                <i class="fa-solid ${isInactive ? 'fa-rotate-left' : 'fa-trash'}"></i> ${isInactive ? 'Kelola' : 'Hapus'}
+              </button>
+            ` : `
+              <button class="btn btn-sm partner-action-btn-disabled" onclick="showToast('Hanya perwakilan resmi atau admin yang berhak mengelola profil ini.', 'fa-lock')" title="Hanya perwakilan resmi (${partner.ownerName || 'Pemilik'}) atau admin yang dapat mengelola profil ini">
+                <i class="fa-solid fa-lock text-xs"></i> Kelola
+              </button>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // ==========================================================================
@@ -1459,51 +1740,649 @@ function openPartnerDetailModal(partnerId) {
   const partner = AppState.partners.find(p => p.id === Number(partnerId));
   if (!partner) return;
 
+  const isOwner = isPartnerOwner(partner);
+  const isAdmin = isAdminRole();
+  const canManage = isOwner || isAdmin;
+  const rel = getActiveRelationsForPartner(partner);
+
+  const headerBadge = document.getElementById('partnerDetailHeaderBadge');
+  if (headerBadge) {
+    if (isOwner) {
+      headerBadge.innerHTML = '<span class="partner-badge-owner"><i class="fa-solid fa-star"></i> Anda Pemilik Profil Ini</span>';
+    } else if (isAdmin) {
+      headerBadge.innerHTML = '<span class="partner-badge-admin"><i class="fa-solid fa-shield-halved"></i> Super Admin Akses</span>';
+    } else {
+      headerBadge.innerHTML = '<span class="badge badge-outline text-xs"><i class="fa-solid fa-eye"></i> Hak Akses: Lihat Publik</span>';
+    }
+  }
+
   const modalBody = document.getElementById('partnerDetailModalBody');
   modalBody.innerHTML = `
-    <div class="flex items-start gap-4 mb-4">
-      <img src="${partner.logo}" alt="${partner.name}" class="partner-logo-box" style="width: 72px; height: 72px;">
-      <div>
-        <h3 style="font-size: 1.35rem; font-weight: 800;">${partner.name}</h3>
-        <p class="text-sm text-green font-semibold mt-1"><i class="fa-solid fa-certificate"></i> ${partner.verifiedBadge}</p>
-        <p class="text-xs text-muted mt-1"><i class="fa-solid fa-location-dot"></i> ${partner.location}</p>
+    <!-- Header Organisasi -->
+    <div class="flex items-start gap-4 mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+      <img src="${partner.logo || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80'}" alt="${partner.name}" class="partner-logo-box" style="width: 76px; height: 76px;">
+      <div style="flex: 1;">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <h3 style="font-size: 1.4rem; font-weight: 800; line-height: 1.2;">${partner.name}</h3>
+          ${partner.status === 'inactive' ? '<span class="partner-badge-status-inactive">Nonaktif</span>' : '<span class="partner-badge-status-active">Aktif</span>'}
+        </div>
+        <p class="text-sm text-green font-semibold mt-1"><i class="fa-solid fa-certificate"></i> ${partner.verifiedBadge || 'Gold Verified'}</p>
+        <p class="text-xs text-muted mt-1"><i class="fa-solid fa-location-dot"></i> ${partner.location} • Fokus: <strong>${partner.focus}</strong></p>
       </div>
     </div>
 
+    <!-- Banner Status Akses Pengguna -->
+    <div class="mb-4 p-3" style="background: ${isOwner ? '#EAF3E8' : (isAdmin ? '#FEE2E2' : 'var(--bg-surface)')}; border-radius: 8px; font-size: 0.8rem; border: 1px solid ${isOwner ? '#C4DEC0' : (isAdmin ? '#FCA5A5' : 'var(--border-color)')};">
+      <div class="font-bold flex items-center gap-2 text-dark">
+        <i class="fa-solid ${isOwner ? 'fa-user-check text-green' : (isAdmin ? 'fa-shield-halved text-red-500' : 'fa-circle-info')}"></i>
+        <span>${isOwner ? 'Hak Akses Anda: Pemilik Organisasi (Wewenang Penuh)' : (isAdmin ? 'Hak Akses Anda: Super Admin (Wewenang Penuh)' : 'Hak Akses Anda: Peninjau Publik (Hanya Lihat)')}</span>
+      </div>
+      <p class="text-xs text-muted mt-1">
+        ${isOwner ? 'Anda merupakan akun perwakilan resmi yang terdaftar untuk organisasi ini. Anda dapat memperbarui profil atau menonaktifkan organisasi kapan saja.' : (isAdmin ? 'Sebagai super admin, Anda dapat meninjau, mengubah, memverifikasi legalitas, atau menonaktifkan profil ini.' : 'Anda hanya memiliki hak untuk membaca profil dan portofolio mitra pelaksana ini.')}
+      </p>
+    </div>
+
+    <!-- Deskripsi & Visi -->
     <div class="mb-4">
-      <h4 class="font-bold text-sm mb-1">Profil & Pengalaman Organisasi</h4>
-      <p class="text-sm text-muted">${partner.desc}</p>
+      <h4 class="font-bold text-sm mb-1 text-dark">Profil &amp; Visi Misi Organisasi</h4>
+      <p class="text-sm text-muted leading-relaxed">${partner.desc}</p>
     </div>
 
+    <!-- Data Akun Perwakilan Terhubung (PBI-01 Acceptance Criterion 5) -->
     <div class="dash-panel mb-4" style="background: var(--bg-surface); padding: 1.25rem;">
-      <h4 class="font-bold text-sm mb-2"><i class="fa-solid fa-stamp"></i> Dokumen Legalitas Terverifikasi (PBI-02)</h4>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.82rem;">
-        <div><strong>Nomor Pokok Wajib Pajak (NPWP):</strong><br><span class="text-muted">${partner.npwp}</span></div>
-        <div><strong>SK Pengesahan Kemenkumham:</strong><br><span class="text-muted">${partner.kemenkumham}</span></div>
+      <h4 class="font-bold text-sm mb-2 text-dark"><i class="fa-solid fa-id-badge text-green"></i> Akun Pengguna Perwakilan Terhubung (Acceptance Criterion 5)</h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; font-size: 0.82rem;">
+        <div><strong>Nama PIC Resmi:</strong><br><span class="text-muted">${partner.ownerName || 'Siti Rahmawati, S.Hut'}</span></div>
+        <div><strong>Email Akun:</strong><br><span class="text-muted">${partner.ownerEmail || 'siti@hutanlestari.org'}</span></div>
+        <div><strong>Nomor Kontak / WA:</strong><br><span class="text-muted">${partner.contactPhone || '+62 812-3456-7890'}</span></div>
+        <div><strong>Status Akun:</strong><br><span class="badge badge-green text-xs">Terhubung &amp; Terverifikasi</span></div>
       </div>
     </div>
 
+    <!-- Dokumen Legalitas (PBI-02) -->
+    <div class="dash-panel mb-4" style="background: var(--bg-surface); padding: 1.25rem;">
+      <h4 class="font-bold text-sm mb-2 text-dark"><i class="fa-solid fa-stamp text-green"></i> Dokumen Legalitas Resmi Organisasi (PBI-02)</h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; font-size: 0.82rem;">
+        <div><strong>Nomor Pokok Wajib Pajak (NPWP):</strong><br><span class="text-muted">${partner.npwp || 'Belum diisi'}</span></div>
+        <div><strong>SK Kemenkumham / Legalitas:</strong><br><span class="text-muted">${partner.kemenkumham || 'Belum diisi'}</span></div>
+        <div><strong>Status Legalitas:</strong><br><span class="badge badge-outline text-xs">${partner.legalStatus || 'Terdaftar'}</span></div>
+      </div>
+    </div>
+
+    <!-- Jejak Rekam & Reputasi -->
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
       <div class="dash-panel text-center" style="padding: 1rem;">
         <span class="text-xs text-muted">Jejak Rekam</span>
-        <p class="font-bold text-lg">${partner.experienceYears} Tahun</p>
+        <p class="font-bold text-lg">${partner.experienceYears || 0} Tahun</p>
       </div>
       <div class="dash-panel text-center" style="padding: 1rem;">
         <span class="text-xs text-muted">Program Dijalankan</span>
-        <p class="font-bold text-lg">${partner.programsCount}+ Proyek</p>
+        <p class="font-bold text-lg">${partner.programsCount || 0} Proyek</p>
       </div>
       <div class="dash-panel text-center" style="padding: 1rem;">
         <span class="text-xs text-muted">Reputasi Kemitraan</span>
-        <p class="font-bold text-lg text-green">${partner.reputationScore}%</p>
+        <p class="font-bold text-lg text-green">${partner.reputationScore || 95}%</p>
       </div>
     </div>
+
+    <!-- Relasi Program CSR Terkait -->
+    <div class="mb-2">
+      <h4 class="font-bold text-sm mb-2 text-dark"><i class="fa-solid fa-diagram-project text-green"></i> Program CSR Terhubung (${rel.activePrograms.length} Aktif)</h4>
+      ${rel.activePrograms.length > 0 ? `
+        <div class="flex flex-col gap-2">
+          ${rel.activePrograms.map(p => `
+            <div class="relation-item-card">
+              <div>
+                <strong class="text-dark">${p.title}</strong>
+                <p class="text-xs text-muted">${p.category} • ${p.location}</p>
+              </div>
+              <span class="badge badge-green text-xs">${p.status}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <p class="text-xs text-muted">Belum ada program aktif yang terhubung dengan organisasi ini.</p>
+      `}
+    </div>
   `;
+
+  // Dynamic Footer Buttons based on rights
+  const footerEl = document.getElementById('partnerDetailModalFooter');
+  if (footerEl) {
+    footerEl.innerHTML = `
+      <div class="flex justify-between items-center w-full flex-wrap gap-2">
+        <div>
+          ${canManage ? `
+            <button class="btn btn-secondary btn-sm text-red-500" onclick="closePartnerDetailModal(); openDeletePartnerModal(${partner.id});">
+              <i class="fa-solid fa-trash"></i> Hapus / Nonaktifkan
+            </button>
+          ` : ''}
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="btn btn-secondary" onclick="closePartnerDetailModal()">Tutup</button>
+          ${canManage ? `
+            <button class="btn btn-green" onclick="closePartnerDetailModal(); openEditPartnerModal(${partner.id});">
+              <i class="fa-solid fa-pen-to-square"></i> Ubah Data Profil
+            </button>
+          ` : `
+            <button class="btn btn-primary" onclick="closePartnerDetailModal(); switchView('explore');">
+              Lihat Program yang Dijalankan
+            </button>
+          `}
+        </div>
+      </div>
+    `;
+  }
 
   document.getElementById('partnerDetailModal').classList.add('open');
 }
 
 function closePartnerDetailModal() {
   document.getElementById('partnerDetailModal').classList.remove('open');
+}
+
+// ==========================================================================
+// MODAL HANDLERS: TAMBAH PROFIL ORGANISASI (PBI-01)
+// ==========================================================================
+function openCreatePartnerModal() {
+  if (AppState.currentRole !== 'Mitra' && AppState.currentRole !== 'Admin') {
+    showToast('Pendaftaran profil organisasi memerlukan wewenang peran Mitra atau Admin. Mengalihkan ke role Mitra...', 'fa-circle-info');
+    selectRole('Mitra');
+  }
+
+  // Clear inputs & errors
+  document.getElementById('newPartnerName').value = '';
+  document.getElementById('newPartnerFocus').value = '';
+  document.getElementById('newPartnerLocation').value = '';
+  document.getElementById('newPartnerDesc').value = '';
+  document.getElementById('newPartnerNpwp').value = '';
+  document.getElementById('newPartnerKemenkumham').value = '';
+  document.getElementById('newPartnerOwnerName').value = AppState.currentUser.name || 'Siti Rahmawati, S.Hut';
+  document.getElementById('newPartnerOwnerEmail').value = AppState.currentUser.email || 'siti@hutanlestari.org';
+  document.getElementById('newPartnerContactPhone').value = '+62 812-3456-7890';
+  document.getElementById('newPartnerExperienceYears').value = '3';
+  document.getElementById('newPartnerLogo').value = '';
+
+  document.querySelectorAll('#createPartnerModal .field-error-msg').forEach(el => el.classList.remove('visible'));
+  document.querySelectorAll('#createPartnerModal .form-input, #createPartnerModal .form-select, #createPartnerModal .form-textarea').forEach(el => el.classList.remove('is-invalid'));
+
+  document.getElementById('createPartnerModal').classList.add('open');
+}
+
+function closeCreatePartnerModal() {
+  document.getElementById('createPartnerModal').classList.remove('open');
+}
+
+async function submitCreatePartnerForm() {
+  const name = document.getElementById('newPartnerName').value.trim();
+  const focus = document.getElementById('newPartnerFocus').value.trim();
+  const location = document.getElementById('newPartnerLocation').value.trim();
+  const desc = document.getElementById('newPartnerDesc').value.trim();
+  const npwp = document.getElementById('newPartnerNpwp').value.trim();
+  const kemenkumham = document.getElementById('newPartnerKemenkumham').value.trim();
+  const ownerName = document.getElementById('newPartnerOwnerName').value.trim();
+  const ownerEmail = document.getElementById('newPartnerOwnerEmail').value.trim();
+  const contactPhone = document.getElementById('newPartnerContactPhone').value.trim();
+  const experienceYears = Number(document.getElementById('newPartnerExperienceYears').value) || 0;
+  const logo = document.getElementById('newPartnerLogo').value.trim();
+
+  // Validate mandatory fields
+  let isValid = true;
+  function validateField(id, valid) {
+    const errEl = document.getElementById(`err-${id}`);
+    const inputEl = document.getElementById(id);
+    if (!valid) {
+      if (errEl) errEl.classList.add('visible');
+      if (inputEl) inputEl.classList.add('is-invalid');
+      isValid = false;
+    } else {
+      if (errEl) errEl.classList.remove('visible');
+      if (inputEl) inputEl.classList.remove('is-invalid');
+    }
+  }
+
+  validateField('newPartnerName', name.length >= 3);
+  validateField('newPartnerFocus', focus.length > 0);
+  validateField('newPartnerLocation', location.length > 0);
+  validateField('newPartnerDesc', desc.length >= 10);
+  validateField('newPartnerNpwp', npwp.length >= 5);
+  validateField('newPartnerKemenkumham', kemenkumham.length >= 5);
+  validateField('newPartnerOwnerName', ownerName.length >= 2);
+  validateField('newPartnerOwnerEmail', /^\S+@\S+\.\S+$/.test(ownerEmail));
+  validateField('newPartnerContactPhone', contactPhone.length >= 6);
+  validateField('newPartnerExperienceYears', experienceYears >= 0);
+
+  if (!isValid) {
+    showToast('Harap lengkapi semua field wajib profil organisasi!', 'fa-circle-exclamation');
+    return;
+  }
+
+  const newPartner = {
+    id: Date.now(),
+    name,
+    focus,
+    location,
+    experienceYears,
+    programsCount: 0,
+    verifiedBadge: isAdminRole() ? 'Gold Verified' : 'Pending Verification',
+    legalStatus: isAdminRole() ? 'Terverifikasi Kemenkumham & NIB Lengkap' : 'Menunggu Verifikasi Kemenkumham',
+    logo: logo || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80',
+    desc,
+    npwp,
+    kemenkumham,
+    reputationScore: 85,
+    userId: AppState.currentUser.id || 2,
+    ownerName,
+    ownerEmail,
+    contactPhone,
+    status: 'active',
+    createdAt: new Date().toISOString()
+  };
+
+  AppState.partners.unshift(newPartner);
+  persistData();
+
+  // Server sync
+  try {
+    fetch('/api/partners', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      },
+      body: JSON.stringify(newPartner)
+    }).catch(err => console.warn('Partner sync error:', err));
+  } catch (err) {}
+
+  closeCreatePartnerModal();
+  showToast(`Profil organisasi "${name}" berhasil didaftarkan!`, 'fa-circle-check');
+  renderPartnersView();
+}
+
+// ==========================================================================
+// MODAL HANDLERS: UBAH PROFIL ORGANISASI (PBI-01)
+// ==========================================================================
+function openEditPartnerModal(partnerId) {
+  const partner = AppState.partners.find(p => p.id === Number(partnerId));
+  if (!partner) return;
+
+  if (!canManagePartner(partner)) {
+    showToast('Akses ditolak: Anda hanya berwenang mengubah profil organisasi milik Anda sendiri.', 'fa-lock');
+    return;
+  }
+
+  AppState.editingPartnerId = partner.id;
+
+  const modalBody = document.getElementById('editPartnerModalBody');
+  modalBody.innerHTML = `
+    <div class="form-group mb-3">
+      <label class="form-label font-bold text-xs">Nama Organisasi / Yayasan <span class="text-red-500">*</span></label>
+      <input type="text" id="editPartnerName" class="form-input" value="${escapeHtml(partner.name)}">
+      <div class="field-error-msg" id="err-editPartnerName">Nama organisasi wajib diisi minimal 3 karakter.</div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-3">
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">Bidang Fokus Utama CSR <span class="text-red-500">*</span></label>
+        <input type="text" id="editPartnerFocus" class="form-input" value="${escapeHtml(partner.focus)}">
+        <div class="field-error-msg" id="err-editPartnerFocus">Bidang fokus wajib diisi.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">Kota / Wilayah Domisili <span class="text-red-500">*</span></label>
+        <input type="text" id="editPartnerLocation" class="form-input" value="${escapeHtml(partner.location)}">
+        <div class="field-error-msg" id="err-editPartnerLocation">Wilayah operasional wajib diisi.</div>
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label font-bold text-xs">Deskripsi &amp; Visi Organisasi <span class="text-red-500">*</span></label>
+      <textarea id="editPartnerDesc" class="form-textarea" rows="3">${escapeHtml(partner.desc)}</textarea>
+      <div class="field-error-msg" id="err-editPartnerDesc">Deskripsi wajib diisi minimal 10 karakter.</div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-3">
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">Nomor Pokok Wajib Pajak (NPWP) <span class="text-red-500">*</span></label>
+        <input type="text" id="editPartnerNpwp" class="form-input" value="${escapeHtml(partner.npwp || '')}">
+        <div class="field-error-msg" id="err-editPartnerNpwp">NPWP wajib diisi valid.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">SK Kemenkumham / Legalitas NIB <span class="text-red-500">*</span></label>
+        <input type="text" id="editPartnerKemenkumham" class="form-input" value="${escapeHtml(partner.kemenkumham || '')}">
+        <div class="field-error-msg" id="err-editPartnerKemenkumham">Legalitas wajib diisi.</div>
+      </div>
+    </div>
+
+    <div class="dash-panel p-3 mb-3" style="background: var(--bg-surface);">
+      <h4 class="font-bold text-xs mb-2 text-dark"><i class="fa-solid fa-user-tie text-green"></i> Akun Pengguna Perwakilan Resmi (PIC)</h4>
+      <div class="grid grid-cols-2 gap-3 mb-2">
+        <div class="form-group">
+          <label class="form-label font-bold text-xs">Nama Lengkap PIC <span class="text-red-500">*</span></label>
+          <input type="text" id="editPartnerOwnerName" class="form-input" value="${escapeHtml(partner.ownerName || '')}">
+          <div class="field-error-msg" id="err-editPartnerOwnerName">Nama perwakilan wajib diisi.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label font-bold text-xs">Email Resmi Perwakilan <span class="text-red-500">*</span></label>
+          <input type="email" id="editPartnerOwnerEmail" class="form-input" value="${escapeHtml(partner.ownerEmail || '')}">
+          <div class="field-error-msg" id="err-editPartnerOwnerEmail">Format email tidak valid.</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="form-group">
+          <label class="form-label font-bold text-xs">Nomor Telepon / WhatsApp <span class="text-red-500">*</span></label>
+          <input type="text" id="editPartnerContactPhone" class="form-input" value="${escapeHtml(partner.contactPhone || '+62 812-3456-7890')}">
+          <div class="field-error-msg" id="err-editPartnerContactPhone">Nomor telepon wajib diisi.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label font-bold text-xs">Lama Pengalaman (Tahun)</label>
+          <input type="number" id="editPartnerExperienceYears" class="form-input" min="0" value="${partner.experienceYears || 0}">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-2">
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">Status Profil Operasional</label>
+        <select id="editPartnerStatus" class="form-select">
+          <option value="active" ${partner.status !== 'inactive' ? 'selected' : ''}>Aktif (Bisa Mengajukan &amp; Menjalankan Program)</option>
+          <option value="inactive" ${partner.status === 'inactive' ? 'selected' : ''}>Nonaktif (Dibekukan Sementara)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label font-bold text-xs">URL Logo Organisasi</label>
+        <input type="url" id="editPartnerLogo" class="form-input" value="${escapeHtml(partner.logo || '')}">
+      </div>
+    </div>
+  `;
+
+  document.getElementById('editPartnerModal').classList.add('open');
+}
+
+function closeEditPartnerModal() {
+  document.getElementById('editPartnerModal').classList.remove('open');
+  AppState.editingPartnerId = null;
+}
+
+async function submitEditPartnerForm() {
+  const partnerId = AppState.editingPartnerId;
+  const partner = AppState.partners.find(p => p.id === Number(partnerId));
+  if (!partner) return;
+
+  const name = document.getElementById('editPartnerName').value.trim();
+  const focus = document.getElementById('editPartnerFocus').value.trim();
+  const location = document.getElementById('editPartnerLocation').value.trim();
+  const desc = document.getElementById('editPartnerDesc').value.trim();
+  const npwp = document.getElementById('editPartnerNpwp').value.trim();
+  const kemenkumham = document.getElementById('editPartnerKemenkumham').value.trim();
+  const ownerName = document.getElementById('editPartnerOwnerName').value.trim();
+  const ownerEmail = document.getElementById('editPartnerOwnerEmail').value.trim();
+  const contactPhone = document.getElementById('editPartnerContactPhone').value.trim();
+  const experienceYears = Number(document.getElementById('editPartnerExperienceYears').value) || 0;
+  const status = document.getElementById('editPartnerStatus').value;
+  const logo = document.getElementById('editPartnerLogo').value.trim();
+
+  let isValid = true;
+  function validateField(id, valid) {
+    const errEl = document.getElementById(`err-${id}`);
+    const inputEl = document.getElementById(id);
+    if (!valid) {
+      if (errEl) errEl.classList.add('visible');
+      if (inputEl) inputEl.classList.add('is-invalid');
+      isValid = false;
+    } else {
+      if (errEl) errEl.classList.remove('visible');
+      if (inputEl) inputEl.classList.remove('is-invalid');
+    }
+  }
+
+  validateField('editPartnerName', name.length >= 3);
+  validateField('editPartnerFocus', focus.length > 0);
+  validateField('editPartnerLocation', location.length > 0);
+  validateField('editPartnerDesc', desc.length >= 10);
+  validateField('editPartnerNpwp', npwp.length >= 5);
+  validateField('editPartnerKemenkumham', kemenkumham.length >= 5);
+  validateField('editPartnerOwnerName', ownerName.length >= 2);
+  validateField('editPartnerOwnerEmail', /^\S+@\S+\.\S+$/.test(ownerEmail));
+  validateField('editPartnerContactPhone', contactPhone.length >= 6);
+
+  if (!isValid) {
+    showToast('Harap periksa kembali field wajib yang belum valid!', 'fa-circle-exclamation');
+    return;
+  }
+
+  const oldName = partner.name;
+  partner.name = name;
+  partner.focus = focus;
+  partner.location = location;
+  partner.desc = desc;
+  partner.npwp = npwp;
+  partner.kemenkumham = kemenkumham;
+  partner.ownerName = ownerName;
+  partner.ownerEmail = ownerEmail;
+  partner.contactPhone = contactPhone;
+  partner.experienceYears = experienceYears;
+  partner.status = status;
+  if (logo) partner.logo = logo;
+
+  // Keep references in sync
+  if (oldName !== name) {
+    (AppState.programs || []).forEach(prog => {
+      if (prog.partnerId === partner.id || prog.partner === oldName) {
+        prog.partner = name;
+      }
+    });
+    if (AppState.workspaceData && AppState.workspaceData.partner === oldName) {
+      AppState.workspaceData.partner = name;
+    }
+  }
+
+  persistData();
+
+  // Sync to server via PUT /api/partners/:id
+  try {
+    fetch(`/api/partners/${partner.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      },
+      body: JSON.stringify(partner)
+    }).catch(err => console.warn('Partner edit sync error:', err));
+  } catch (err) {}
+
+  closeEditPartnerModal();
+  showToast(`Perubahan profil "${name}" berhasil disimpan!`, 'fa-circle-check');
+  renderPartnersView();
+}
+
+// ==========================================================================
+// MODAL HANDLERS: KONFIRMASI / PENOLAKAN HAPUS ORGANISASI (PBI-01)
+// ==========================================================================
+function openDeletePartnerModal(partnerId) {
+  const partner = AppState.partners.find(p => p.id === Number(partnerId));
+  if (!partner) return;
+
+  if (!canManagePartner(partner)) {
+    showToast('Akses ditolak: Anda hanya berwenang mengelola profil organisasi milik Anda sendiri.', 'fa-lock');
+    return;
+  }
+
+  AppState.deletingPartnerId = partner.id;
+  const rel = getActiveRelationsForPartner(partner);
+
+  const titleEl = document.getElementById('deletePartnerModalTitle');
+  const bodyEl = document.getElementById('deletePartnerModalBody');
+  const footerEl = document.getElementById('deletePartnerModalFooter');
+
+  if (rel.hasActiveRelations) {
+    // REJECTION STATE: Active projects / transactions exist!
+    if (titleEl) titleEl.innerHTML = '<span class="text-red-600"><i class="fa-solid fa-ban"></i> Penghapusan Profil Ditolak</span>';
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="relation-warning-box">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-2xl text-red-600 flex-shrink-0 mt-0.5"></i>
+            <div>
+              <h4 class="font-bold text-sm text-red-900 mb-1">Penghapusan Profil Organisasi Tidak Diizinkan!</h4>
+              <p class="text-xs text-red-700 leading-relaxed">
+                Profil organisasi <strong>${escapeHtml(partner.name)}</strong> tidak dapat dihapus karena saat ini masih terikat dengan transaksi dan program CSR aktif di platform Co-Care.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <h5 class="font-bold text-xs text-dark mb-2"><i class="fa-solid fa-link text-red-500"></i> Relasi Aktif yang Terikat (Acceptance Criterion 4):</h5>
+          <div class="flex flex-col gap-2">
+            ${rel.activePrograms.map(p => `
+              <div class="relation-item-card" style="border-left: 3px solid #EF4444;">
+                <div>
+                  <strong class="text-dark text-xs">${escapeHtml(p.title)}</strong>
+                  <p class="text-xs text-muted">ID: #${p.id} • Status: <span class="badge badge-green text-xs" style="padding: 0.1rem 0.4rem;">${p.status}</span></p>
+                </div>
+                <span class="text-xs text-red-600 font-semibold">Proyek Aktif</span>
+              </div>
+            `).join('')}
+            ${rel.hasActiveWorkspace ? `
+              <div class="relation-item-card" style="border-left: 3px solid #EF4444;">
+                <div>
+                  <strong class="text-dark text-xs">Ruang Kolaborasi Bersama: ${escapeHtml(rel.workspaceProject || 'Restorasi Mangrove')}</strong>
+                  <p class="text-xs text-muted">Terdapat MoU legal, 4 termin pencairan dana, dan laporan triwulan aktif.</p>
+                </div>
+                <span class="text-xs text-red-600 font-semibold">Workspace Aktif</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="p-3 mb-2" style="background: #F8FAFC; border-radius: 8px; font-size: 0.78rem; border: 1px solid #E2E8F0;">
+          <div class="font-bold text-dark mb-1"><i class="fa-solid fa-shield-heart text-green"></i> Mengapa Ditolak? (Integritas Transaksi CSR)</div>
+          <p class="text-xs text-muted leading-relaxed">
+            Menghapus organisasi yang sedang menjalankan program akan merusak keabsahan dokumen MoU legal, riwayat audit termin anggaran, dan pelaporan akuntabilitas kepada sponsor CSR.
+          </p>
+          <div class="mt-2 text-xs font-semibold text-green">
+            💡 Solusi Aman: Gunakan opsi <strong>Nonaktifkan Profil Organisasi</strong>. Status nonaktif mencegah pengajuan program baru, namun seluruh arsip transaksi dan akuntabilitas tetap tersimpan aman.
+          </div>
+        </div>
+      `;
+    }
+
+    if (footerEl) {
+      footerEl.innerHTML = `
+        <button class="btn btn-secondary" onclick="closeDeletePartnerModal()">Tutup</button>
+        <button class="btn btn-primary" onclick="togglePartnerStatus(${partner.id})">
+          <i class="fa-solid fa-ban"></i> ${partner.status === 'inactive' ? 'Aktifkan Kembali' : 'Nonaktifkan Profil Organisasi'}
+        </button>
+      `;
+    }
+  } else {
+    // CONFIRMATION STATE: Clean, no active projects -> Safe to delete
+    if (titleEl) titleEl.innerHTML = '<span class="text-yellow-600"><i class="fa-solid fa-triangle-exclamation"></i> Konfirmasi Penghapusan Profil</span>';
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="relation-warning-box warning-yellow">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-2xl text-yellow-600 flex-shrink-0 mt-0.5"></i>
+            <div>
+              <h4 class="font-bold text-sm text-yellow-900 mb-1">Konfirmasi Penghapusan Permanen</h4>
+              <p class="text-xs text-yellow-800 leading-relaxed">
+                Apakah Anda yakin ingin menghapus profil organisasi <strong>${escapeHtml(partner.name)}</strong> secara permanen?
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 mb-3" style="background: #F0FDF4; border-radius: 8px; font-size: 0.78rem; border: 1px solid #DCFCE7;">
+          <div class="font-bold text-green mb-1"><i class="fa-solid fa-circle-check"></i> Integritas Data Aman (Acceptance Criterion 4)</div>
+          <p class="text-xs text-muted">
+            Organisasi ini tidak memiliki proyek atau program aktif yang sedang berjalan, sehingga aman untuk dihapus dari platform Co-Care.
+          </p>
+        </div>
+
+        <p class="text-xs text-muted">
+          Aksi ini tidak dapat dibatalkan. Seluruh identitas dasar organisasi akan dihapus dari direktori.
+        </p>
+      `;
+    }
+
+    if (footerEl) {
+      footerEl.innerHTML = `
+        <button class="btn btn-secondary" onclick="closeDeletePartnerModal()">Batal</button>
+        <button class="btn btn-danger" style="background: #DC2626; color: white; border: none; padding: 0.5rem 1rem; border-radius: var(--radius-md);" onclick="confirmDeletePartner(${partner.id})">
+          <i class="fa-solid fa-trash"></i> Ya, Hapus Profil Permanen
+        </button>
+      `;
+    }
+  }
+
+  document.getElementById('deletePartnerModal').classList.add('open');
+}
+
+function closeDeletePartnerModal() {
+  document.getElementById('deletePartnerModal').classList.remove('open');
+  AppState.deletingPartnerId = null;
+}
+
+async function confirmDeletePartner(partnerId) {
+  const partner = AppState.partners.find(p => p.id === Number(partnerId));
+  if (!partner) return;
+
+  const rel = getActiveRelationsForPartner(partner);
+  if (rel.hasActiveRelations) {
+    showToast('Penghapusan ditolak: Organisasi masih memiliki relasi transaksi/proyek aktif!', 'fa-circle-xmark');
+    closeDeletePartnerModal();
+    return;
+  }
+
+  // Remove from frontend state
+  const name = partner.name;
+  AppState.partners = AppState.partners.filter(p => p.id !== partner.id);
+  persistData();
+
+  // Call DELETE /api/partners/:id
+  try {
+    fetch(`/api/partners/${partnerId}`, {
+      method: 'DELETE',
+      headers: {
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      }
+    }).catch(err => console.warn('Partner delete sync error:', err));
+  } catch (err) {}
+
+  closeDeletePartnerModal();
+  showToast(`Profil organisasi "${name}" berhasil dihapus secara permanen.`, 'fa-circle-check');
+  renderPartnersView();
+}
+
+async function togglePartnerStatus(partnerId) {
+  const partner = AppState.partners.find(p => p.id === Number(partnerId));
+  if (!partner) return;
+
+  const newStatus = partner.status === 'inactive' ? 'active' : 'inactive';
+  partner.status = newStatus;
+  persistData();
+
+  // Call POST /api/partners/:id/toggle-status
+  try {
+    fetch(`/api/partners/${partnerId}/toggle-status`, {
+      method: 'POST',
+      headers: {
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      }
+    }).catch(err => console.warn('Toggle status sync error:', err));
+  } catch (err) {}
+
+  closeDeletePartnerModal();
+  showToast(`Status profil "${partner.name}" berhasil diubah ke: ${newStatus === 'inactive' ? 'Nonaktif' : 'Aktif'}`, newStatus === 'inactive' ? 'fa-ban' : 'fa-circle-check');
+  renderPartnersView();
 }
 
 // Modal Create Program (PBI-05 & PBI-06)
@@ -1585,8 +2464,45 @@ function toggleRoleModal() {
   modal.classList.toggle('open');
 }
 
-function selectRole(roleName) {
+function applyUserRoleState(roleName) {
   AppState.currentRole = roleName;
+  if (roleName === 'Mitra') {
+    AppState.currentUser = {
+      id: 2,
+      name: 'Siti Rahmawati, S.Hut',
+      email: 'siti@hutanlestari.org',
+      role: 'Mitra',
+      org: 'Yayasan Hutan Lestari Indonesia'
+    };
+  } else if (roleName === 'Admin') {
+    AppState.currentUser = {
+      id: 999,
+      name: 'Super Admin',
+      email: 'admin@co-care.id',
+      role: 'Admin',
+      org: 'Platform Co-Care'
+    };
+  } else if (roleName === 'Perusahaan') {
+    AppState.currentUser = {
+      id: 1,
+      name: 'Bambang Sudiro',
+      email: 'bambang@pertiwi.co.id',
+      role: 'Perusahaan',
+      org: 'PT Pertiwi Nusantara'
+    };
+  } else {
+    AppState.currentUser = {
+      id: 0,
+      name: 'Pengunjung Publik',
+      email: '',
+      role: 'Pengunjung',
+      org: ''
+    };
+  }
+}
+
+function selectRole(roleName) {
+  applyUserRoleState(roleName);
 
   // === 1. Update header badge text only ===
   const badgeText = document.getElementById('currentRoleText');
@@ -1638,6 +2554,11 @@ function selectRole(roleName) {
     switchView('landing');
   }
 
+  // Re-render partners view if active to update permissions immediately
+  if (AppState.currentView === 'mitra') {
+    renderPartnersView();
+  }
+
   toggleRoleModal();
   showToast(`Mode akses beralih ke: ${roleName}${roleName === 'Admin' ? ' 🔐' : ''}`, roleName === 'Admin' ? 'fa-user-shield' : 'fa-check-circle');
 }
@@ -1675,6 +2596,7 @@ function toggleDarkMenu() {
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
   await hydrateFromServer();
+  applyUserRoleState(AppState.currentRole);
   document.body.classList.toggle('visitor-mode', AppState.currentRole === 'Pengunjung');
   renderNavForRole();       // Build nav for default role (Pengunjung)
   renderLandingView();
