@@ -19,6 +19,7 @@ export default function Breadcrumb() {
       case 'dash-admin': return 'Portal Tata Kelola & Admin';
       case 'login': return 'Masuk Akun Pengguna';
       case 'login-admin': return 'Portal Super Admin';
+      case 'register': return 'Daftar Akun Baru';
       default: return 'Beranda';
     }
   };

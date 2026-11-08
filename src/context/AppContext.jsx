@@ -15,6 +15,7 @@ export const VIEW_TO_PATH = {
   'dash-admin': '/admin',
   login: '/login',
   'login-admin': '/admin/login',
+  register: '/register',
 };
 
 export const PATH_TO_VIEW = {
@@ -27,6 +28,7 @@ export const PATH_TO_VIEW = {
   '/admin': 'dash-admin',
   '/login': 'login',
   '/admin/login': 'login-admin',
+  '/register': 'register',
 };
 
 // Aturan keamanan akses halaman berdasarkan Role akun yang sedang login
@@ -36,6 +38,7 @@ export const VIEW_ACCESS_RULES = {
   mitra: null, // publik
   login: null, // publik
   'login-admin': null, // publik
+  register: null, // publik
   saved: ['Perusahaan'], // khusus Perusahaan yang sudah login
   'dash-company': ['Perusahaan'], // khusus Perusahaan yang sudah login
   workspace: ['Perusahaan', 'Mitra'], // khusus Perusahaan & Mitra yang sudah login
@@ -666,6 +669,53 @@ export function AppProvider({ children }) {
     [closeModal, router, showToast]
   );
 
+  // Register System
+  const registerUser = useCallback(
+    async ({ name, email, password, role, org, phone }) => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role, org, phone }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Pendaftaran gagal.');
+        }
+
+        // Auto-login registered user
+        setCurrentUser(data.user);
+        setCurrentRole(data.user.role);
+        setUsers((prev) => [...prev, data.user]);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('cocare_user', JSON.stringify(data.user));
+          localStorage.setItem('cocare_token', data.token);
+        }
+
+        closeModal();
+        showToast(data.message || `Akun berhasil didaftarkan! Selamat datang, ${data.user.name}.`);
+
+        // Smart redirect to workspace/dashboard
+        if (data.user.role === 'Perusahaan') {
+          setCurrentView('dash-company');
+          router.push('/dashboard');
+        } else if (data.user.role === 'Mitra') {
+          setCurrentView('workspace');
+          router.push('/workspace');
+        } else {
+          setCurrentView('landing');
+          router.push('/');
+        }
+
+        return { success: true, user: data.user };
+      } catch (err) {
+        showToast(err.message, 'fa-circle-exclamation');
+        return { success: false, error: err.message };
+      }
+    },
+    [closeModal, router, showToast]
+  );
+
   // Logout System
   const logoutUser = useCallback(async (customRedirectView = null) => {
     try {
@@ -823,6 +873,7 @@ export function AppProvider({ children }) {
     isAuthChecked,
     checkViewPermission,
     loginUser,
+    registerUser,
     logoutUser,
     isPbiDrawerOpen,
     togglePbiDrawer,
