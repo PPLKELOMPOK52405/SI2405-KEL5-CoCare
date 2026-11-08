@@ -239,11 +239,36 @@ const defaultPartners = [
   }
 ];
 
+// Utility: Escape HTML to prevent XSS
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+const defaultUsers = [
+  { id: 1, name: "Bambang Sudiro", email: "bambang@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 2, name: "Siti Rahmawati, S.Hut", email: "siti@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 3, name: "Arif Wicaksono", email: "arif.mne@gmail.com", role: "Mitra", org: "Independen Konsultan", status: "Aktif" },
+  { id: 4, name: "Dewi Lestari", email: "dewi.fin@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 5, name: "Rian Pratama", email: "pertiwi@csr.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 6, name: "Budi Santoso", email: "hutanlestari@org.id", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 7, name: "Dr. Tirta Wijaya", email: "tirta@mandiri.org", role: "Mitra", org: "Yayasan Tirta Mandiri Nusantara", status: "Aktif" },
+  { id: 8, name: "Nadia Eka Putri, S.T.", email: "nadia.esg@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 9, name: "Ahmad Fauzi, S.Si", email: "ahmad.fauzi@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" }
+];
+
 // App State Store with LocalStorage fallback
 const AppState = {
   currentView: 'landing', // 'landing' | 'explore' | 'mitra' | 'saved' | 'dash-company' | 'workspace' | 'dash-admin'
   savedSubTab: 'saved',   // 'saved' | 'interests' | 'mutual' | 'collabs'
   currentRole: 'Pengunjung', // 'Pengunjung' | 'Perusahaan' | 'Mitra' | 'Admin'
+  users: JSON.parse(localStorage.getItem('cocare_users')) || defaultUsers,
   programs: JSON.parse(localStorage.getItem('cocare_programs')) || defaultPrograms,
   partners: JSON.parse(localStorage.getItem('cocare_partners')) || defaultPartners,
   savedProgramIds: JSON.parse(localStorage.getItem('cocare_saved')) || [1, 2, 4],
@@ -342,12 +367,13 @@ function persistData() {
   localStorage.setItem('cocare_interests', JSON.stringify(AppState.interests));
   localStorage.setItem('cocare_workspace', JSON.stringify(AppState.workspaceData));
   localStorage.setItem('cocare_admin', JSON.stringify(AppState.adminData));
+  localStorage.setItem('cocare_users', JSON.stringify(AppState.users));
   scheduleServerSync();
 }
 
 // --- Backend Sync (Express API, same origin) ---
 const API_BASE = '/api';
-const SYNCED_KEYS = ['programs', 'partners', 'savedProgramIds', 'interests', 'workspaceData', 'adminData'];
+const SYNCED_KEYS = ['programs', 'partners', 'savedProgramIds', 'interests', 'workspaceData', 'adminData', 'users'];
 let serverSyncTimer = null;
 
 // Batches rapid edits (e.g. ticking several tasks) into one PUT.
@@ -1064,9 +1090,53 @@ function switchWorkspaceTab(tabId) {
 }
 
 function renderWorkspace() {
+  renderWorkspaceMembers();
   renderWorkspaceTasks();
   renderWorkspaceDisbursements();
   renderWorkspaceMessages();
+}
+
+function renderWorkspaceMembers() {
+  const container = document.getElementById('wsMembersList');
+  if (!container) return;
+
+  const members = AppState.workspaceData.members || [];
+  if (members.length === 0) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center text-muted" style="padding: 2.5rem 1rem;">
+          <i class="fa-solid fa-users text-muted mb-2" style="font-size: 1.5rem; display: block;"></i>
+          Belum ada anggota tim terdaftar dalam workspace proyek ini.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  container.innerHTML = members.map(m => {
+    let badgeClass = 'badge-sand';
+    if (m.role === 'Project Sponsor' || m.role === 'Field Project Lead') {
+      badgeClass = 'badge-green';
+    } else if (m.role === 'CSR Finance PIC') {
+      badgeClass = 'badge-sand';
+    } else if (m.role === 'ESG Reporting Specialist') {
+      badgeClass = 'badge-green';
+    }
+
+    return `
+      <tr>
+        <td><strong>${escapeHtml(m.name)}</strong></td>
+        <td><span class="badge ${badgeClass}">${escapeHtml(m.role)}</span></td>
+        <td>${escapeHtml(m.org || '-')}</td>
+        <td>${escapeHtml(m.email)}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Detail peran: ${escapeHtml(m.role)} (${escapeHtml(m.name)})')">
+            Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function renderWorkspaceTasks() {
@@ -1504,6 +1574,187 @@ function openPartnerDetailModal(partnerId) {
 
 function closePartnerDetailModal() {
   document.getElementById('partnerDetailModal').classList.remove('open');
+}
+
+// ==========================================================================
+// MODAL: TAMBAH ANGGOTA PROYEK (PBI-11)
+// ==========================================================================
+function openAddMemberModal() {
+  if (AppState.currentRole === 'Pengunjung') {
+    showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
+    return;
+  }
+
+  const selectEl = document.getElementById('newMemberUserSelect');
+  if (selectEl) {
+    const existingEmails = new Set((AppState.workspaceData.members || []).map(m => (m.email || '').toLowerCase()));
+    const registeredUsers = AppState.users || defaultUsers;
+
+    selectEl.innerHTML = `
+      <option value="">-- Pilih dari akun pengguna terdaftar --</option>
+      ${registeredUsers.map(u => {
+        const isMember = existingEmails.has(u.email.toLowerCase());
+        const isInactive = u.status !== 'Aktif';
+        let badgeInfo = '';
+        if (isMember) badgeInfo = ' (Sudah Anggota)';
+        else if (isInactive) badgeInfo = ` (${u.status})`;
+
+        return `<option value="${escapeHtml(u.email)}" ${isMember ? 'disabled' : ''}>
+          ${escapeHtml(u.name)} &lt;${escapeHtml(u.email)}&gt; — ${escapeHtml(u.org)}${badgeInfo}
+        </option>`;
+      }).join('')}
+    `;
+  }
+
+  const emailInput = document.getElementById('newMemberEmail');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  const roleSelect = document.getElementById('newMemberRole');
+  const hintEl = document.getElementById('newMemberEmailHint');
+
+  if (emailInput) emailInput.value = '';
+  if (nameInput) nameInput.value = '';
+  if (orgInput) orgInput.value = '';
+  if (roleSelect) roleSelect.value = '';
+  if (hintEl) {
+    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
+    hintEl.style.color = 'var(--text-secondary)';
+  }
+
+  document.getElementById('addMemberModal')?.classList.add('open');
+}
+
+function closeAddMemberModal() {
+  document.getElementById('addMemberModal')?.classList.remove('open');
+}
+
+function handleSelectRegisteredUser(email) {
+  if (!email) return;
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!user) return;
+
+  const emailInput = document.getElementById('newMemberEmail');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  const hintEl = document.getElementById('newMemberEmailHint');
+
+  if (emailInput) emailInput.value = user.email;
+  if (nameInput) nameInput.value = user.name;
+  if (orgInput) orgInput.value = user.org;
+
+  if (hintEl) {
+    if (user.status === 'Aktif') {
+      hintEl.textContent = `✓ Akun terverifikasi (${user.role} • ${user.status})`;
+      hintEl.style.color = 'var(--color-primary-green)';
+    } else {
+      hintEl.textContent = `⚠ Status akun: ${user.status}. Tidak dapat ditambahkan sampai status aktif.`;
+      hintEl.style.color = 'var(--accent-red)';
+    }
+  }
+}
+
+function handleMemberEmailInput(email) {
+  const query = (email || '').trim().toLowerCase();
+  const hintEl = document.getElementById('newMemberEmailHint');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  if (!hintEl) return;
+
+  if (!query) {
+    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
+    hintEl.style.color = 'var(--text-secondary)';
+    return;
+  }
+
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === query);
+  const isAlreadyMember = (AppState.workspaceData.members || []).some(m => (m.email || '').toLowerCase() === query);
+
+  if (isAlreadyMember) {
+    hintEl.textContent = '⚠ Pengguna ini sudah menjadi anggota dalam proyek ini.';
+    hintEl.style.color = 'var(--accent-amber)';
+  } else if (user) {
+    if (user.status === 'Aktif') {
+      hintEl.textContent = `✓ Akun terdaftar: ${user.name} (${user.org})`;
+      hintEl.style.color = 'var(--color-primary-green)';
+      if (nameInput && !nameInput.value) nameInput.value = user.name;
+      if (orgInput && !orgInput.value) orgInput.value = user.org;
+    } else {
+      hintEl.textContent = `⚠ Akun ditemukan tapi status: ${user.status}.`;
+      hintEl.style.color = 'var(--accent-red)';
+    }
+  } else {
+    hintEl.textContent = 'ℹ Email belum cocok dengan akun terdaftar di sistem.';
+    hintEl.style.color = 'var(--text-secondary)';
+  }
+}
+
+async function submitAddMember() {
+  if (AppState.currentRole === 'Pengunjung') {
+    showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
+    return;
+  }
+
+  const email = (document.getElementById('newMemberEmail')?.value || '').trim();
+  const name = (document.getElementById('newMemberName')?.value || '').trim();
+  const org = (document.getElementById('newMemberOrg')?.value || '').trim();
+  const role = (document.getElementById('newMemberRole')?.value || '').trim();
+
+  if (!email || !role) {
+    showToast("Harap lengkapi email pengguna dan peran proyek!", "fa-circle-exclamation");
+    return;
+  }
+
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!user) {
+    showToast(`Pengguna dengan email "${email}" tidak terdaftar di sistem Co-Care!`, "fa-circle-exclamation");
+    return;
+  }
+
+  if (user.status !== 'Aktif') {
+    showToast(`Akun pengguna ${user.name} belum aktif (status: ${user.status})!`, "fa-circle-exclamation");
+    return;
+  }
+
+  const isDuplicate = (AppState.workspaceData.members || []).some(
+    m => (m.email || '').toLowerCase() === email.toLowerCase()
+  );
+  if (isDuplicate) {
+    showToast(`Pengguna "${user.name}" sudah menjadi anggota dalam workspace proyek ini!`, "fa-circle-exclamation");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/workspace/members`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole
+      },
+      body: JSON.stringify({
+        email: user.email,
+        name: name || user.name,
+        org: org || user.org,
+        role: role,
+        requesterRole: AppState.currentRole
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal menambahkan anggota.');
+    }
+
+    if (!AppState.workspaceData.members.some(m => m.id === data.id)) {
+      AppState.workspaceData.members.push(data);
+    }
+
+    persistData();
+    renderWorkspaceMembers();
+    closeAddMemberModal();
+    showToast(`Anggota "${data.name}" (${data.role}) berhasil ditambahkan ke tim proyek!`);
+  } catch (err) {
+    showToast(err.message, "fa-circle-exclamation");
+  }
 }
 
 // Modal Create Program (PBI-05 & PBI-06)

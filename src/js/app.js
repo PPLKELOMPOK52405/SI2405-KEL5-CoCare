@@ -239,11 +239,36 @@ const defaultPartners = [
   }
 ];
 
+// Utility: Escape HTML to prevent XSS
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+const defaultUsers = [
+  { id: 1, name: "Bambang Sudiro", email: "bambang@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 2, name: "Siti Rahmawati, S.Hut", email: "siti@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 3, name: "Arif Wicaksono", email: "arif.mne@gmail.com", role: "Mitra", org: "Independen Konsultan", status: "Aktif" },
+  { id: 4, name: "Dewi Lestari", email: "dewi.fin@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 5, name: "Rian Pratama", email: "pertiwi@csr.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 6, name: "Budi Santoso", email: "hutanlestari@org.id", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 7, name: "Dr. Tirta Wijaya", email: "tirta@mandiri.org", role: "Mitra", org: "Yayasan Tirta Mandiri Nusantara", status: "Aktif" },
+  { id: 8, name: "Nadia Eka Putri, S.T.", email: "nadia.esg@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
+  { id: 9, name: "Ahmad Fauzi, S.Si", email: "ahmad.fauzi@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
+  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" }
+];
+
 // App State Store with LocalStorage fallback
 const AppState = {
   currentView: 'landing', // 'landing' | 'explore' | 'mitra' | 'saved' | 'dash-company' | 'workspace' | 'dash-admin'
   savedSubTab: 'saved',   // 'saved' | 'interests' | 'mutual' | 'collabs'
-  currentRole: 'Perusahaan', // 'Perusahaan' | 'Mitra' | 'Admin'
+  currentRole: 'Pengunjung', // 'Pengunjung' | 'Perusahaan' | 'Mitra' | 'Admin'
+  users: JSON.parse(localStorage.getItem('cocare_users')) || defaultUsers,
   programs: JSON.parse(localStorage.getItem('cocare_programs')) || defaultPrograms,
   partners: JSON.parse(localStorage.getItem('cocare_partners')) || defaultPartners,
   savedProgramIds: JSON.parse(localStorage.getItem('cocare_saved')) || [1, 2, 4],
@@ -342,10 +367,52 @@ function persistData() {
   localStorage.setItem('cocare_interests', JSON.stringify(AppState.interests));
   localStorage.setItem('cocare_workspace', JSON.stringify(AppState.workspaceData));
   localStorage.setItem('cocare_admin', JSON.stringify(AppState.adminData));
+  localStorage.setItem('cocare_users', JSON.stringify(AppState.users));
+  scheduleServerSync();
+}
+
+// --- Backend Sync (Express API, same origin) ---
+const API_BASE = '/api';
+const SYNCED_KEYS = ['programs', 'partners', 'savedProgramIds', 'interests', 'workspaceData', 'adminData', 'users'];
+let serverSyncTimer = null;
+
+// Batches rapid edits (e.g. ticking several tasks) into one PUT.
+function scheduleServerSync() {
+  clearTimeout(serverSyncTimer);
+  serverSyncTimer = setTimeout(async () => {
+    const payload = Object.fromEntries(SYNCED_KEYS.map(k => [k, AppState[k]]));
+    try {
+      const res = await fetch(`${API_BASE}/state`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.warn('[Co-Care] Gagal sinkron ke server, data tetap tersimpan lokal.', err);
+    }
+  }, 400);
+}
+
+async function hydrateFromServer() {
+  try {
+    const res = await fetch(`${API_BASE}/state`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    SYNCED_KEYS.forEach(k => { if (data[k] !== undefined) AppState[k] = data[k]; });
+    // Workspace tab is UI-only; keep the default if the server copy lacks it.
+    if (!AppState.workspaceData.currentTab) AppState.workspaceData.currentTab = 'ws-ringkasan';
+  } catch (err) {
+    console.warn('[Co-Care] Server tidak tersedia, memakai data lokal.', err);
+  }
 }
 
 // --- Navigation & Context Breadcrumb Switching ---
 function switchView(viewName) {
+  if (AppState.currentRole === 'Pengunjung' && viewName === 'saved') {
+    viewName = 'landing';
+  }
+
   AppState.currentView = viewName;
   
   // Hide all views
@@ -384,6 +451,11 @@ function switchView(viewName) {
 }
 
 function updateBreadcrumb(viewName) {
+  const bar = document.querySelector('.context-breadcrumb-bar');
+  if (bar) {
+    bar.style.display = (viewName === 'landing') ? 'none' : 'block';
+  }
+
   const trail = document.getElementById('breadcrumbTrail');
   if (!trail) return;
 
@@ -423,6 +495,7 @@ function renderNavForRole() {
            class="nav-link ${currentView === l.view ? 'active' : ''}"
            data-view="${l.view}"
            onclick="switchView('${l.view}')">
+          ${l.symbol ? `<svg class="line-icon" aria-hidden="true"><use href="#icon-${l.symbol}"></use></svg>` : ''}
           ${l.icon ? `<i class="${l.icon}"></i>` : ''}
           ${l.label}
           ${l.badge ? `<span class="badge-counter" id="savedNavBadge">${AppState.savedProgramIds.length}</span>` : ''}
@@ -431,8 +504,15 @@ function renderNavForRole() {
     </div>
   `;
 
+  if (role === 'Pengunjung') {
+    nav.innerHTML = cluster([
+      { view: 'landing', label: 'Beranda' },
+      { view: 'explore', label: 'Jelajahi program' },
+      { view: 'mitra', label: 'Mitra pelaksana' }
+    ]);
+
   // ── PERUSAHAAN ─────────────────────────────────────────────────────────
-  if (role === 'Perusahaan') {
+  } else if (role === 'Perusahaan') {
     nav.innerHTML =
       cluster([
         { view: 'landing',  label: 'Beranda' },
@@ -529,7 +609,26 @@ function updateSavedBadgeCount() {
 // ==========================================================================
 function renderLandingView() {
   renderLandingPopularCarousel();
+  renderLandingMetrics();
   updateSavedBadgeCount();
+}
+
+function renderLandingMetrics() {
+  const beneficiaries = AppState.programs.reduce(
+    (total, program) => total + (Number(program.beneficiariesCount) || 0),
+    0
+  );
+  const metrics = {
+    landingMetricPrograms: `${AppState.programs.length}`,
+    landingMetricCategories: `${new Set(AppState.programs.map(program => program.category)).size}`,
+    landingMetricPartners: `${AppState.partners.length}`,
+    landingMetricBeneficiaries: new Intl.NumberFormat('id-ID').format(beneficiaries)
+  };
+
+  Object.entries(metrics).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  });
 }
 
 function renderLandingPopularCarousel() {
@@ -542,14 +641,25 @@ function renderLandingPopularCarousel() {
       <div class="popular-item-card" onclick="openProgramDetailModal(${prog.id})">
         <div class="popular-card-media">
           <img src="${prog.img}" alt="${prog.title}" loading="lazy">
-          <button class="popular-bookmark-btn ${isSaved ? 'saved' : ''}" onclick="toggleBookmark(${prog.id}, event)" title="Simpan Program">
-            <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i>
+          <button class="popular-bookmark-btn ${isSaved ? 'saved' : ''}" onclick="toggleBookmark(${prog.id}, event)" title="Simpan Program" aria-label="${isSaved ? 'Hapus dari' : 'Simpan ke'} shortlist">
+            <svg class="line-icon"><use href="#icon-bookmark"></use></svg>
           </button>
         </div>
         <div class="popular-card-meta">
+          <span class="popular-card-category">${prog.category}</span>
           <h4 class="popular-card-title">${prog.title}</h4>
-          <p class="popular-card-sub">${prog.partner} • ${prog.location}</p>
-          <p class="popular-card-budget">${prog.budgetFormatted}</p>
+          <p class="popular-card-sub">
+            <span class="partner-name">${prog.partner}</span>
+            <span class="meta-dot">•</span>
+            <span class="location-name">${prog.location}</span>
+          </p>
+          <div class="popular-card-footer">
+            <div class="budget-col">
+              <span class="budget-label">Kebutuhan Anggaran</span>
+              <span class="budget-val">${prog.budgetFormatted}</span>
+            </div>
+            <span class="match-score-badge">${prog.matchScore}% Match</span>
+          </div>
         </div>
       </div>
     `;
@@ -980,9 +1090,53 @@ function switchWorkspaceTab(tabId) {
 }
 
 function renderWorkspace() {
+  renderWorkspaceMembers();
   renderWorkspaceTasks();
   renderWorkspaceDisbursements();
   renderWorkspaceMessages();
+}
+
+function renderWorkspaceMembers() {
+  const container = document.getElementById('wsMembersList');
+  if (!container) return;
+
+  const members = AppState.workspaceData.members || [];
+  if (members.length === 0) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center text-muted" style="padding: 2.5rem 1rem;">
+          <i class="fa-solid fa-users text-muted mb-2" style="font-size: 1.5rem; display: block;"></i>
+          Belum ada anggota tim terdaftar dalam workspace proyek ini.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  container.innerHTML = members.map(m => {
+    let badgeClass = 'badge-sand';
+    if (m.role === 'Project Sponsor' || m.role === 'Field Project Lead') {
+      badgeClass = 'badge-green';
+    } else if (m.role === 'CSR Finance PIC') {
+      badgeClass = 'badge-sand';
+    } else if (m.role === 'ESG Reporting Specialist') {
+      badgeClass = 'badge-green';
+    }
+
+    return `
+      <tr>
+        <td><strong>${escapeHtml(m.name)}</strong></td>
+        <td><span class="badge ${badgeClass}">${escapeHtml(m.role)}</span></td>
+        <td>${escapeHtml(m.org || '-')}</td>
+        <td>${escapeHtml(m.email)}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Detail peran: ${escapeHtml(m.role)} (${escapeHtml(m.name)})')">
+            Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function renderWorkspaceTasks() {
@@ -1422,6 +1576,187 @@ function closePartnerDetailModal() {
   document.getElementById('partnerDetailModal').classList.remove('open');
 }
 
+// ==========================================================================
+// MODAL: TAMBAH ANGGOTA PROYEK (PBI-11)
+// ==========================================================================
+function openAddMemberModal() {
+  if (AppState.currentRole === 'Pengunjung') {
+    showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
+    return;
+  }
+
+  const selectEl = document.getElementById('newMemberUserSelect');
+  if (selectEl) {
+    const existingEmails = new Set((AppState.workspaceData.members || []).map(m => (m.email || '').toLowerCase()));
+    const registeredUsers = AppState.users || defaultUsers;
+
+    selectEl.innerHTML = `
+      <option value="">-- Pilih dari akun pengguna terdaftar --</option>
+      ${registeredUsers.map(u => {
+        const isMember = existingEmails.has(u.email.toLowerCase());
+        const isInactive = u.status !== 'Aktif';
+        let badgeInfo = '';
+        if (isMember) badgeInfo = ' (Sudah Anggota)';
+        else if (isInactive) badgeInfo = ` (${u.status})`;
+
+        return `<option value="${escapeHtml(u.email)}" ${isMember ? 'disabled' : ''}>
+          ${escapeHtml(u.name)} &lt;${escapeHtml(u.email)}&gt; — ${escapeHtml(u.org)}${badgeInfo}
+        </option>`;
+      }).join('')}
+    `;
+  }
+
+  const emailInput = document.getElementById('newMemberEmail');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  const roleSelect = document.getElementById('newMemberRole');
+  const hintEl = document.getElementById('newMemberEmailHint');
+
+  if (emailInput) emailInput.value = '';
+  if (nameInput) nameInput.value = '';
+  if (orgInput) orgInput.value = '';
+  if (roleSelect) roleSelect.value = '';
+  if (hintEl) {
+    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
+    hintEl.style.color = 'var(--text-secondary)';
+  }
+
+  document.getElementById('addMemberModal')?.classList.add('open');
+}
+
+function closeAddMemberModal() {
+  document.getElementById('addMemberModal')?.classList.remove('open');
+}
+
+function handleSelectRegisteredUser(email) {
+  if (!email) return;
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!user) return;
+
+  const emailInput = document.getElementById('newMemberEmail');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  const hintEl = document.getElementById('newMemberEmailHint');
+
+  if (emailInput) emailInput.value = user.email;
+  if (nameInput) nameInput.value = user.name;
+  if (orgInput) orgInput.value = user.org;
+
+  if (hintEl) {
+    if (user.status === 'Aktif') {
+      hintEl.textContent = `✓ Akun terverifikasi (${user.role} • ${user.status})`;
+      hintEl.style.color = 'var(--color-primary-green)';
+    } else {
+      hintEl.textContent = `⚠ Status akun: ${user.status}. Tidak dapat ditambahkan sampai status aktif.`;
+      hintEl.style.color = 'var(--accent-red)';
+    }
+  }
+}
+
+function handleMemberEmailInput(email) {
+  const query = (email || '').trim().toLowerCase();
+  const hintEl = document.getElementById('newMemberEmailHint');
+  const nameInput = document.getElementById('newMemberName');
+  const orgInput = document.getElementById('newMemberOrg');
+  if (!hintEl) return;
+
+  if (!query) {
+    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
+    hintEl.style.color = 'var(--text-secondary)';
+    return;
+  }
+
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === query);
+  const isAlreadyMember = (AppState.workspaceData.members || []).some(m => (m.email || '').toLowerCase() === query);
+
+  if (isAlreadyMember) {
+    hintEl.textContent = '⚠ Pengguna ini sudah menjadi anggota dalam proyek ini.';
+    hintEl.style.color = 'var(--accent-amber)';
+  } else if (user) {
+    if (user.status === 'Aktif') {
+      hintEl.textContent = `✓ Akun terdaftar: ${user.name} (${user.org})`;
+      hintEl.style.color = 'var(--color-primary-green)';
+      if (nameInput && !nameInput.value) nameInput.value = user.name;
+      if (orgInput && !orgInput.value) orgInput.value = user.org;
+    } else {
+      hintEl.textContent = `⚠ Akun ditemukan tapi status: ${user.status}.`;
+      hintEl.style.color = 'var(--accent-red)';
+    }
+  } else {
+    hintEl.textContent = 'ℹ Email belum cocok dengan akun terdaftar di sistem.';
+    hintEl.style.color = 'var(--text-secondary)';
+  }
+}
+
+async function submitAddMember() {
+  if (AppState.currentRole === 'Pengunjung') {
+    showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
+    return;
+  }
+
+  const email = (document.getElementById('newMemberEmail')?.value || '').trim();
+  const name = (document.getElementById('newMemberName')?.value || '').trim();
+  const org = (document.getElementById('newMemberOrg')?.value || '').trim();
+  const role = (document.getElementById('newMemberRole')?.value || '').trim();
+
+  if (!email || !role) {
+    showToast("Harap lengkapi email pengguna dan peran proyek!", "fa-circle-exclamation");
+    return;
+  }
+
+  const user = (AppState.users || defaultUsers).find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!user) {
+    showToast(`Pengguna dengan email "${email}" tidak terdaftar di sistem Co-Care!`, "fa-circle-exclamation");
+    return;
+  }
+
+  if (user.status !== 'Aktif') {
+    showToast(`Akun pengguna ${user.name} belum aktif (status: ${user.status})!`, "fa-circle-exclamation");
+    return;
+  }
+
+  const isDuplicate = (AppState.workspaceData.members || []).some(
+    m => (m.email || '').toLowerCase() === email.toLowerCase()
+  );
+  if (isDuplicate) {
+    showToast(`Pengguna "${user.name}" sudah menjadi anggota dalam workspace proyek ini!`, "fa-circle-exclamation");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/workspace/members`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole
+      },
+      body: JSON.stringify({
+        email: user.email,
+        name: name || user.name,
+        org: org || user.org,
+        role: role,
+        requesterRole: AppState.currentRole
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal menambahkan anggota.');
+    }
+
+    if (!AppState.workspaceData.members.some(m => m.id === data.id)) {
+      AppState.workspaceData.members.push(data);
+    }
+
+    persistData();
+    renderWorkspaceMembers();
+    closeAddMemberModal();
+    showToast(`Anggota "${data.name}" (${data.role}) berhasil ditambahkan ke tim proyek!`);
+  } catch (err) {
+    showToast(err.message, "fa-circle-exclamation");
+  }
+}
+
 // Modal Create Program (PBI-05 & PBI-06)
 function openCreateProgramModal() {
   document.getElementById('createProgramModal').classList.add('open');
@@ -1487,7 +1822,7 @@ function toggleRoleModal() {
 
   if (isOpening) {
     // Sync card highlights to current role BEFORE opening modal
-    const roles = ['Perusahaan', 'Mitra', 'Admin'];
+    const roles = ['Pengunjung', 'Perusahaan', 'Mitra', 'Admin'];
     roles.forEach(r => {
       const card = document.getElementById(`roleCard-${r}`);
       if (!card) return;
@@ -1507,29 +1842,30 @@ function selectRole(roleName) {
   // === 1. Update header badge text only ===
   const badgeText = document.getElementById('currentRoleText');
   const badge = document.querySelector('.role-badge-selector');
-  const badgeIcon = badge ? badge.querySelector('i.fa-solid:first-child') : null;
+  const badgeIcon = document.getElementById('currentRoleIcon');
 
   if (badgeText) {
-    if (roleName === 'Perusahaan') badgeText.textContent = 'Perusahaan (PT Pertiwi)';
+    if (roleName === 'Pengunjung') badgeText.textContent = 'Pengunjung';
+    else if (roleName === 'Perusahaan') badgeText.textContent = 'Perusahaan (PT Pertiwi)';
     else if (roleName === 'Mitra')     badgeText.textContent = 'Mitra (Yayasan Hutan Lestari)';
     else if (roleName === 'Admin')     badgeText.textContent = 'Super Admin Platform';
   }
+
+  document.body.classList.toggle('visitor-mode', roleName === 'Pengunjung');
 
   // === 2. Toggle Super Admin active style ONLY on the role badge (not the whole nav) ===
   if (badge) {
     if (roleName === 'Admin') {
       badge.classList.add('role-admin-active');
-      // swap icon to shield
-      if (badgeIcon) { badgeIcon.className = 'fa-solid fa-user-shield'; badgeIcon.style.color = '#FCA5A5'; }
+      if (badgeIcon) badgeIcon.innerHTML = '<use href="#icon-shield"></use>';
     } else {
       badge.classList.remove('role-admin-active');
-      // restore original icon
-      if (badgeIcon) { badgeIcon.className = 'fa-solid fa-building-user text-green'; badgeIcon.style.color = ''; }
+      if (badgeIcon) badgeIcon.innerHTML = '<use href="#icon-user"></use>';
     }
   }
 
   // === 3. Sync role card highlight + checkmark in the modal ===
-  const roles = ['Perusahaan', 'Mitra', 'Admin'];
+  const roles = ['Pengunjung', 'Perusahaan', 'Mitra', 'Admin'];
   roles.forEach(r => {
     const card  = document.getElementById(`roleCard-${r}`);
     const check = document.getElementById(`roleCheck-${r}`);
@@ -1549,6 +1885,9 @@ function selectRole(roleName) {
 
   // === 4. Rebuild nav for the new role ===
   renderNavForRole();
+  if (roleName === 'Pengunjung' && AppState.currentView === 'saved') {
+    switchView('landing');
+  }
 
   toggleRoleModal();
   showToast(`Mode akses beralih ke: ${roleName}${roleName === 'Admin' ? ' 🔐' : ''}`, roleName === 'Admin' ? 'fa-user-shield' : 'fa-check-circle');
@@ -1585,8 +1924,10 @@ function toggleDarkMenu() {
 }
 
 // --- Initialization ---
-document.addEventListener('DOMContentLoaded', () => {
-  renderNavForRole();       // Build nav for default role (Perusahaan)
+document.addEventListener('DOMContentLoaded', async () => {
+  await hydrateFromServer();
+  document.body.classList.toggle('visitor-mode', AppState.currentRole === 'Pengunjung');
+  renderNavForRole();       // Build nav for default role (Pengunjung)
   renderLandingView();
   updateSavedBadgeCount();
   updateBreadcrumb('landing');

@@ -586,5 +586,87 @@
       "autoMatchingThreshold": 85,
       "backupLastRun": "11 Okt 2026, 04:00 WIB"
     }
-  }
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "Bambang Sudiro",
+      "email": "bambang@pertiwi.co.id",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 2,
+      "name": "Siti Rahmawati, S.Hut",
+      "email": "siti@hutanlestari.org",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 3,
+      "name": "Arif Wicaksono",
+      "email": "arif.mne@gmail.com",
+      "role": "Mitra",
+      "org": "Independen Konsultan",
+      "status": "Aktif"
+    },
+    {
+      "id": 4,
+      "name": "Dewi Lestari",
+      "email": "dewi.fin@pertiwi.co.id",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 5,
+      "name": "Rian Pratama",
+      "email": "pertiwi@csr.co.id",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 6,
+      "name": "Budi Santoso",
+      "email": "hutanlestari@org.id",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 7,
+      "name": "Dr. Tirta Wijaya",
+      "email": "tirta@mandiri.org",
+      "role": "Mitra",
+      "org": "Yayasan Tirta Mandiri Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 8,
+      "name": "Nadia Eka Putri, S.T.",
+      "email": "nadia.esg@pertiwi.co.id",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 9,
+      "name": "Ahmad Fauzi, S.Si",
+      "email": "ahmad.fauzi@hutanlestari.org",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 10,
+      "name": "Hendra Wijaya",
+      "email": "pending@mitra.org",
+      "role": "Mitra",
+      "org": "Yayasan Samudera Biru",
+      "status": "Menunggu Review"
+    }
+  ]
 }
