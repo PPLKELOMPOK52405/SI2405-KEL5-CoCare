@@ -4,3 +4,6 @@ out
 npm-debug.log*
 .DS_Store
 /data
+.env
+.env*.local
+

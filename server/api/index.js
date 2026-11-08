@@ -1,6 +1,7 @@
 import express, { Router } from 'express';
 import { db, STATE_KEYS } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
+import pool from '../lib/mysql.js';
 
 const WORKSPACE_COLLECTIONS = [
   'members', // PBI-11
@@ -49,8 +50,21 @@ export function createApiRouter() {
   const api = Router();
   api.use(express.json({ limit: '5mb' }));
 
-  api.get('/health', (req, res) => {
-    res.json({ status: 'ok', uptime: process.uptime() });
+  api.get('/health', async (req, res) => {
+    let dbStatus = 'disconnected';
+    try {
+      const conn = await pool.getConnection();
+      conn.release();
+      dbStatus = 'connected';
+    } catch (err) {
+      dbStatus = `error: ${err.message}`;
+    }
+
+    res.json({
+      status: 'ok',
+      uptime: process.uptime(),
+      mysql: dbStatus,
+    });
   });
 
   // --- Full state snapshot: the static UI hydrates from here and syncs back ---

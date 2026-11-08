@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
+import { testConnection } from './server/lib/mysql.js';
 
 const prod = process.argv.includes('--prod') || process.env.NODE_ENV === 'production';
 process.env.NODE_ENV = prod ? 'production' : 'development';
@@ -21,7 +23,8 @@ server.use('/api', createApiRouter());
 // Everything that isn't /api goes to Next.js (pages, /_next assets, /public files).
 server.all('/{*splat}', (req, res) => handle(req, res));
 
-server.listen(port, () => {
+server.listen(port, async () => {
   console.log(`> Co-Care berjalan di http://localhost:${port} (${process.env.NODE_ENV})`);
   console.log(`> API tersedia di http://localhost:${port}/api`);
+  await testConnection();
 });
