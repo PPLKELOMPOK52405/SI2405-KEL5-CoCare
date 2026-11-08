@@ -1,8 +1,97 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 
 const API_BASE = '/api';
+
+export const VIEW_TO_PATH = {
+  landing: '/',
+  explore: '/explore',
+  mitra: '/mitra',
+  saved: '/saved',
+  'dash-company': '/dashboard',
+  workspace: '/workspace',
+  'dash-admin': '/admin',
+  login: '/login',
+  'login-admin': '/admin/login',
+};
+
+export const PATH_TO_VIEW = {
+  '/': 'landing',
+  '/explore': 'explore',
+  '/mitra': 'mitra',
+  '/saved': 'saved',
+  '/dashboard': 'dash-company',
+  '/workspace': 'workspace',
+  '/admin': 'dash-admin',
+  '/login': 'login',
+  '/admin/login': 'login-admin',
+};
+
+// Aturan keamanan akses halaman berdasarkan Role akun yang sedang login
+export const VIEW_ACCESS_RULES = {
+  landing: null, // publik
+  explore: null, // publik
+  mitra: null, // publik
+  login: null, // publik
+  'login-admin': null, // publik
+  saved: ['Perusahaan'], // khusus Perusahaan yang sudah login
+  'dash-company': ['Perusahaan'], // khusus Perusahaan yang sudah login
+  workspace: ['Perusahaan', 'Mitra'], // khusus Perusahaan & Mitra yang sudah login
+  'dash-admin': ['Admin'], // khusus Super Admin yang sudah login
+};
+
+export function checkViewPermission(viewName, user) {
+  const allowedRoles = VIEW_ACCESS_RULES[viewName];
+  if (!allowedRoles) {
+    return { allowed: true };
+  }
+
+  // Belum login sama sekali (atau sudah logout)
+  if (!user || !user.role || user.role === 'Pengunjung') {
+    if (viewName === 'dash-admin') {
+      return {
+        allowed: false,
+        redirectView: 'login-admin',
+        redirectPath: '/admin/login',
+        message: 'Akses ditolak: Silakan login sebagai Super Admin terlebih dahulu.',
+      };
+    }
+    return {
+      allowed: false,
+      redirectView: 'login',
+      redirectPath: '/login',
+      message: 'Akses terkunci: Silakan login terlebih dahulu untuk membuka halaman ini.',
+    };
+  }
+
+  // Sudah login, tapi role tidak sesuai dengan otorisasi halaman
+  if (!allowedRoles.includes(user.role)) {
+    const roleLabel = allowedRoles.join(' / ');
+    let fallbackView = 'landing';
+    let fallbackPath = '/';
+    if (user.role === 'Admin') {
+      fallbackView = 'dash-admin';
+      fallbackPath = '/admin';
+    } else if (user.role === 'Perusahaan') {
+      fallbackView = 'dash-company';
+      fallbackPath = '/dashboard';
+    } else if (user.role === 'Mitra') {
+      fallbackView = 'workspace';
+      fallbackPath = '/workspace';
+    }
+
+    return {
+      allowed: false,
+      redirectView: fallbackView,
+      redirectPath: fallbackPath,
+      message: `Akses ditolak: Halaman ini khusus untuk role ${roleLabel} (Sesi Anda saat ini: ${user.role}).`,
+    };
+  }
+
+  return { allowed: true };
+}
 
 const defaultPrograms = [
   {
@@ -337,12 +426,45 @@ const defaultAdminData = {
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [currentView, setCurrentView] = useState('landing');
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const [currentView, setCurrentView] = useState(() => PATH_TO_VIEW[pathname] || 'landing');
   const [currentRole, setCurrentRole] = useState('Pengunjung');
   const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [savedSubTab, setSavedSubTab] = useState('saved');
   const [workspaceTab, setWorkspaceTab] = useState('ws-ringkasan');
   const [adminTab, setAdminTab] = useState('adm-verifikasi');
+  const [isPbiDrawerOpen, setIsPbiDrawerOpen] = useState(false);
+  const lastGuardToastRef = useRef({ path: '', time: 0 });
+
+  // Restore authentication session immediately on mount before route check
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedUserStr = localStorage.getItem('cocare_user');
+      if (savedUserStr) {
+        try {
+          const savedUser = JSON.parse(savedUserStr);
+          if (savedUser && savedUser.role && savedUser.role !== 'Pengunjung') {
+            setCurrentUser(savedUser);
+            setCurrentRole(savedUser.role);
+          } else {
+            localStorage.removeItem('cocare_user');
+            localStorage.removeItem('cocare_token');
+          }
+        } catch (e) {
+          localStorage.removeItem('cocare_user');
+          localStorage.removeItem('cocare_token');
+        }
+      }
+      setIsAuthChecked(true);
+    }
+  }, []);
+
+  const togglePbiDrawer = useCallback(() => {
+    setIsPbiDrawerOpen((prev) => !prev);
+  }, []);
 
   const [programs, setPrograms] = useState(defaultPrograms);
   const [partners, setPartners] = useState(defaultPartners);
@@ -380,20 +502,6 @@ export function AppProvider({ children }) {
       } catch (err) {
         console.warn('[Co-Care] Hydration fallback ke local state:', err);
       }
-
-      // Check saved authentication session
-      if (typeof window !== 'undefined') {
-        const savedUserStr = localStorage.getItem('cocare_user');
-        if (savedUserStr) {
-          try {
-            const savedUser = JSON.parse(savedUserStr);
-            if (savedUser && savedUser.role) {
-              setCurrentUser(savedUser);
-              setCurrentRole(savedUser.role);
-            }
-          } catch (e) {}
-        }
-      }
     }
     hydrate();
   }, []);
@@ -424,25 +532,77 @@ export function AppProvider({ children }) {
     }, 3500);
   }, []);
 
-  // View Switcher
+  // Route & Role Security Guard: blocks unauthorized URL access & back-button navigation after logout
+  useEffect(() => {
+    if (!isAuthChecked) return;
+    const mappedView = PATH_TO_VIEW[pathname] || 'landing';
+    const permission = checkViewPermission(mappedView, currentUser);
+
+    if (!permission.allowed) {
+      const now = Date.now();
+      if (
+        lastGuardToastRef.current.path !== pathname ||
+        now - lastGuardToastRef.current.time > 1500
+      ) {
+        lastGuardToastRef.current = { path: pathname, time: now };
+        showToast(permission.message, 'fa-lock');
+      }
+      setCurrentView(permission.redirectView);
+      router.replace(permission.redirectPath);
+    } else {
+      setCurrentView(mappedView);
+    }
+  }, [pathname, currentUser, isAuthChecked, router, showToast]);
+
+  // View Switcher (syncs with Next.js App Router URL & enforces security guard)
   const switchView = useCallback((viewName) => {
-    if (currentRole === 'Pengunjung' && viewName === 'saved') {
-      showToast("Fitur Shortlist khusus akun Perusahaan. Silakan ganti role ke 'Perusahaan'!", "fa-circle-exclamation");
+    const permission = checkViewPermission(viewName, currentUser);
+    if (!permission.allowed) {
+      showToast(permission.message, 'fa-lock');
+      setCurrentView(permission.redirectView);
+      if (pathname !== permission.redirectPath) {
+        router.replace(permission.redirectPath);
+      }
       return;
     }
-    setCurrentView(viewName);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentRole, showToast]);
 
-  // Role Switcher
-  const selectRole = useCallback((roleName) => {
-    setCurrentRole(roleName);
-    if (roleName === 'Pengunjung' && (currentView === 'saved' || currentView === 'workspace' || currentView === 'dash-company' || currentView === 'dash-admin')) {
-      setCurrentView('landing');
+    setCurrentView(viewName);
+    const targetPath = VIEW_TO_PATH[viewName] || '/';
+    if (pathname !== targetPath) {
+      router.push(targetPath);
     }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [currentUser, pathname, router, showToast]);
+
+  // Role Switcher (Requires re-authentication if switching to another role)
+  const selectRole = useCallback((roleName) => {
     setActiveModal(null);
-    showToast(`Mode akses beralih ke: ${roleName}`, roleName === 'Admin' ? 'fa-user-shield' : 'fa-check-circle');
-  }, [currentView, showToast]);
+    document.body.classList.remove('modal-open');
+
+    if (currentUser && currentUser.role === roleName) {
+      return;
+    }
+
+    // Exiting current role account locks old pages and directs to the target role's login page
+    setCurrentUser(null);
+    setCurrentRole('Pengunjung');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cocare_user');
+      localStorage.removeItem('cocare_token');
+    }
+
+    if (roleName === 'Admin') {
+      setCurrentView('login-admin');
+      router.replace('/admin/login');
+      showToast('Silakan login sebagai Super Admin untuk mengakses Portal Admin.', 'fa-user-shield');
+    } else {
+      setCurrentView('login');
+      router.replace('/login');
+      showToast(`Silakan login menggunakan akun ${roleName} untuk melanjutkan.`, 'fa-lock');
+    }
+  }, [currentUser, router, showToast]);
 
   // Modal Controls with Body Scroll Locking
   const openModal = useCallback((modalName, payload = null) => {
@@ -482,15 +642,19 @@ export function AppProvider({ children }) {
         closeModal();
         showToast(data.message || `Selamat datang kembali, ${data.user.name}!`);
 
-        // Smart navigation based on logged in role
+        // Smart navigation based on logged in role with dedicated URL
         if (data.user.role === 'Perusahaan') {
           setCurrentView('dash-company');
+          router.push('/dashboard');
         } else if (data.user.role === 'Mitra') {
           setCurrentView('workspace');
+          router.push('/workspace');
         } else if (data.user.role === 'Admin') {
           setCurrentView('dash-admin');
+          router.push('/admin');
         } else {
           setCurrentView('landing');
+          router.push('/');
         }
 
         return { success: true, user: data.user };
@@ -499,24 +663,32 @@ export function AppProvider({ children }) {
         return { success: false, error: err.message };
       }
     },
-    [closeModal, showToast]
+    [closeModal, router, showToast]
   );
 
   // Logout System
-  const logoutUser = useCallback(async () => {
+  const logoutUser = useCallback(async (customRedirectView = null) => {
     try {
       await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
     } catch (e) {}
 
     setCurrentUser(null);
     setCurrentRole('Pengunjung');
-    setCurrentView('landing');
     if (typeof window !== 'undefined') {
       localStorage.removeItem('cocare_user');
       localStorage.removeItem('cocare_token');
     }
-    showToast('Anda telah berhasil keluar dari akun (Logout).');
-  }, [showToast]);
+
+    const targetView =
+      typeof customRedirectView === 'string' && VIEW_TO_PATH[customRedirectView]
+        ? customRedirectView
+        : 'landing';
+    const targetPath = VIEW_TO_PATH[targetView] || '/';
+
+    setCurrentView(targetView);
+    router.replace(targetPath);
+    showToast('Anda telah keluar dari akun. Akses ke halaman role telah dikunci kembali.', 'fa-lock');
+  }, [router, showToast]);
 
   // Bookmark / Shortlist Program Toggle
   const toggleBookmark = useCallback((programId) => {
@@ -536,8 +708,9 @@ export function AppProvider({ children }) {
   // Workspace Operations (PBI-11: Add Member)
   const addWorkspaceMember = useCallback(async ({ email, name, org, role }) => {
     if (currentRole === 'Pengunjung') {
-      showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
-      return false;
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
     }
 
     try {
@@ -564,10 +737,10 @@ export function AppProvider({ children }) {
 
       closeModal();
       showToast(`Anggota "${data.name}" (${data.role}) berhasil ditambahkan ke tim proyek!`);
-      return true;
+      return { success: true, member: data };
     } catch (err) {
       showToast(err.message, "fa-circle-exclamation");
-      return false;
+      return { success: false, error: err.message };
     }
   }, [currentRole, showToast, closeModal, syncToServer]);
 
@@ -645,9 +818,14 @@ export function AppProvider({ children }) {
     switchView,
     currentRole,
     selectRole,
+    switchRole: selectRole,
     currentUser,
+    isAuthChecked,
+    checkViewPermission,
     loginUser,
     logoutUser,
+    isPbiDrawerOpen,
+    togglePbiDrawer,
     savedSubTab,
     setSavedSubTab,
     workspaceTab,
