@@ -350,7 +350,7 @@ export default function Header() {
                       type="button"
                       onClick={() => {
                         setIsDropdownOpen(false);
-                        openModal('login');
+                        switchView('login');
                       }}
                       style={{
                         width: '100%',
@@ -416,7 +416,7 @@ export default function Header() {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => openModal('login')}
+              onClick={() => switchView('login')}
               style={{
                 fontSize: '0.82rem',
                 padding: '0.45rem 0.9rem',

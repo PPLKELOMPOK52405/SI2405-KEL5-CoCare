@@ -16,6 +16,8 @@ export default function Breadcrumb() {
       case 'dash-company': return 'Dashboard Perusahaan';
       case 'workspace': return 'Ruang Kolaborasi Proyek';
       case 'dash-admin': return 'Portal Tata Kelola & Admin';
+      case 'login': return 'Masuk Akun Pengguna';
+      case 'login-admin': return 'Portal Super Admin';
       default: return 'Beranda';
     }
   };

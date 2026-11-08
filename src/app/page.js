@@ -16,6 +16,8 @@ import SavedView from '../components/views/SavedView';
 import CompanyDashboardView from '../components/views/CompanyDashboardView';
 import WorkspaceView from '../components/views/WorkspaceView';
 import AdminView from '../components/views/AdminView';
+import LoginView from '../components/views/LoginView';
+import AdminLoginView from '../components/views/AdminLoginView';
 
 // Modals
 import AddMemberModal from '../components/modals/AddMemberModal';
@@ -24,7 +26,6 @@ import ProgramDetailModal from '../components/modals/ProgramDetailModal';
 import CreateProgramModal from '../components/modals/CreateProgramModal';
 import PartnerDetailModal from '../components/modals/PartnerDetailModal';
 import InterestModal from '../components/modals/InterestModal';
-import LoginModal from '../components/modals/LoginModal';
 
 function MainContent() {
   const { currentView } = useApp();
@@ -42,6 +43,8 @@ function MainContent() {
       {currentView === 'dash-company' && <CompanyDashboardView />}
       {currentView === 'workspace' && <WorkspaceView />}
       {currentView === 'dash-admin' && <AdminView />}
+      {currentView === 'login' && <LoginView />}
+      {currentView === 'login-admin' && <AdminLoginView />}
 
       {/* Modals & Overlays */}
       <AddMemberModal />
@@ -50,7 +53,6 @@ function MainContent() {
       <CreateProgramModal />
       <PartnerDetailModal />
       <InterestModal />
-      <LoginModal />
 
       {/* PBI Floating Guide Drawer & Toasts */}
       <PbiDrawer />
