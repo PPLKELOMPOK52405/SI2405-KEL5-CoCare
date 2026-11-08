@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
 
 export default function Breadcrumb() {
@@ -26,7 +27,7 @@ export default function Breadcrumb() {
     <div className="context-breadcrumb-bar">
       <div className="context-breadcrumb-inner">
         <div className="breadcrumb-trail" id="breadcrumbTrail">
-          <a href="javascript:void(0)" onClick={() => switchView('landing')}>Co-Care</a>
+          <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Co-Care</Link>
           <i className="fa-solid fa-chevron-right text-xs text-muted" style={{ fontSize: '0.65rem' }}></i>
           <span className="font-semibold text-primary">{getViewTitle()}</span>
         </div>

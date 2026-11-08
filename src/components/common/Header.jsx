@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
 
 export default function Header() {
@@ -51,7 +52,7 @@ export default function Header() {
     <header className="site-header" id="siteHeader">
       <div className="header-inner">
         {/* Brand Logo */}
-        <a href="javascript:void(0)" className="brand-area" onClick={() => switchView('landing')}>
+        <Link href="/" className="brand-area" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>
           <div className="brand-logo-icon">
             <svg className="line-icon">
               <use href="#icon-leaf"></use>
@@ -61,88 +62,88 @@ export default function Header() {
             Co-<strong>Care</strong>
             <span>CSR Collaboration Platform</span>
           </div>
-        </a>
+        </Link>
 
         {/* Structured Navigation Hub */}
         <nav className="main-nav-hub" id="mainNavHub">
           {!currentUser && (
             <div className="nav-cluster">
-              <a
-                href="javascript:void(0)"
+              <Link
+                href="/"
                 className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                onClick={() => switchView('landing')}
+                onClick={(e) => { e.preventDefault(); switchView('landing'); }}
               >
                 Beranda
-              </a>
-              <a
-                href="javascript:void(0)"
+              </Link>
+              <Link
+                href="/explore"
                 className={`nav-link ${currentView === 'explore' ? 'active' : ''}`}
-                onClick={() => switchView('explore')}
+                onClick={(e) => { e.preventDefault(); switchView('explore'); }}
               >
                 Jelajahi program
-              </a>
-              <a
-                href="javascript:void(0)"
+              </Link>
+              <Link
+                href="/mitra"
                 className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                onClick={() => switchView('mitra')}
+                onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
               >
                 Mitra pelaksana
-              </a>
+              </Link>
             </div>
           )}
 
           {currentUser?.role === 'Perusahaan' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/explore"
                   className={`nav-link ${currentView === 'explore' ? 'active' : ''}`}
-                  onClick={() => switchView('explore')}
+                  onClick={(e) => { e.preventDefault(); switchView('explore'); }}
                 >
                   Jelajahi Program
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/mitra"
                   className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                  onClick={() => switchView('mitra')}
+                  onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
                 >
                   Mitra CSR
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/saved"
                   className={`nav-link ${currentView === 'saved' ? 'active' : ''}`}
-                  onClick={() => switchView('saved')}
+                  onClick={(e) => { e.preventDefault(); switchView('saved'); }}
                 >
                   Shortlist
                   <span className="badge-counter" id="savedNavBadge">
                     {savedProgramIds.length}
                   </span>
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/workspace"
                   className={`nav-link ${currentView === 'workspace' ? 'active' : ''}`}
-                  onClick={() => switchView('workspace')}
+                  onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/dashboard"
                   className={`nav-link ${currentView === 'dash-company' ? 'active' : ''}`}
-                  onClick={() => switchView('dash-company')}
+                  onClick={(e) => { e.preventDefault(); switchView('dash-company'); }}
                 >
                   <i className="fa-solid fa-chart-pie"></i> Dashboard Saya
-                </a>
+                </Link>
               </div>
             </>
           )}
@@ -150,29 +151,29 @@ export default function Header() {
           {currentUser?.role === 'Mitra' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/mitra"
                   className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                  onClick={() => switchView('mitra')}
+                  onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
                 >
                   <i className="fa-solid fa-id-card"></i> Profil & Direktori
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/workspace"
                   className={`nav-link ${currentView === 'workspace' ? 'active' : ''}`}
-                  onClick={() => switchView('workspace')}
+                  onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
-                </a>
+                </Link>
               </div>
             </>
           )}
@@ -180,22 +181,22 @@ export default function Header() {
           {currentUser?.role === 'Admin' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/admin"
                   className={`nav-link ${currentView === 'dash-admin' ? 'active' : ''}`}
-                  onClick={() => switchView('dash-admin')}
+                  onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}
                 >
                   <i className="fa-solid fa-user-shield"></i> Portal Admin
-                </a>
+                </Link>
               </div>
             </>
           )}
