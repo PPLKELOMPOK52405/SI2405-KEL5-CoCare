@@ -24,6 +24,7 @@ import ProgramDetailModal from '../components/modals/ProgramDetailModal';
 import CreateProgramModal from '../components/modals/CreateProgramModal';
 import PartnerDetailModal from '../components/modals/PartnerDetailModal';
 import InterestModal from '../components/modals/InterestModal';
+import LoginModal from '../components/modals/LoginModal';
 
 function MainContent() {
   const { currentView } = useApp();
@@ -49,6 +50,7 @@ function MainContent() {
       <CreateProgramModal />
       <PartnerDetailModal />
       <InterestModal />
+      <LoginModal />
 
       {/* PBI Floating Guide Drawer & Toasts */}
       <PbiDrawer />
