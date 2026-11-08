@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
+
+const AVAILABLE_ROLES = [
+  'Project Sponsor',
+  'Field Project Lead',
+  'CSR Finance PIC',
+  'M&E Specialist',
+  'Project Coordinator',
+  'Field Officer',
+  'ESG Reporting Specialist',
+];
 
 export default function AddMemberModal() {
   const {
@@ -13,70 +23,109 @@ export default function AddMemberModal() {
     showToast,
   } = useApp();
 
-  const [selectedUserEmail, setSelectedUserEmail] = useState('');
-  const [email, setEmail] = useState('');
+  const [emailInput, setEmailInput] = useState('');
   const [name, setName] = useState('');
-  const [role, setRole] = useState('');
+  const [roleInput, setRoleInput] = useState('');
   const [org, setOrg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Autocomplete state
+  const [showUserSuggestions, setShowUserSuggestions] = useState(false);
+  const [showRoleSuggestions, setShowRoleSuggestions] = useState(false);
+
+  const userDropdownRef = useRef(null);
+  const roleDropdownRef = useRef(null);
+
   useEffect(() => {
     if (activeModal?.type === 'addMember') {
-      setSelectedUserEmail('');
-      setEmail('');
+      setEmailInput('');
       setName('');
-      setRole('');
+      setRoleInput('');
       setOrg('');
       setIsSubmitting(false);
+      setShowUserSuggestions(false);
+      setShowRoleSuggestions(false);
     }
   }, [activeModal]);
 
+  // Click outside listener to close dropdown suggestions
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (userDropdownRef.current && !userDropdownRef.current.contains(event.target)) {
+        setShowUserSuggestions(false);
+      }
+      if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target)) {
+        setShowRoleSuggestions(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   if (activeModal?.type !== 'addMember') return null;
+
+  // Filtered users for suggestions based on typed input
+  const trimmedEmail = emailInput.trim().toLowerCase();
+  const filteredUsers = users.filter((u) => {
+    if (!trimmedEmail) return true;
+    return (
+      u.name.toLowerCase().includes(trimmedEmail) ||
+      u.email.toLowerCase().includes(trimmedEmail) ||
+      (u.org && u.org.toLowerCase().includes(trimmedEmail))
+    );
+  });
+
+  // Filtered roles for suggestions
+  const trimmedRole = roleInput.trim().toLowerCase();
+  const filteredRoles = AVAILABLE_ROLES.filter((r) => {
+    if (!trimmedRole) return true;
+    return r.toLowerCase().includes(trimmedRole);
+  });
 
   // Registered user verification status
   const matchedUser = users.find(
-    (u) => u.email.toLowerCase().trim() === email.toLowerCase().trim()
+    (u) => u.email.toLowerCase().trim() === emailInput.toLowerCase().trim()
   );
   const isDuplicate = (workspaceData.members || []).some(
-    (m) => m.email.toLowerCase().trim() === email.toLowerCase().trim()
+    (m) => m.email.toLowerCase().trim() === emailInput.toLowerCase().trim()
   );
 
-  const handleSelectUser = (userEmail) => {
-    setSelectedUserEmail(userEmail);
-    if (!userEmail) {
-      setEmail('');
-      setName('');
-      setOrg('');
-      return;
+  const handleSelectUser = (user) => {
+    setEmailInput(user.email);
+    setName(user.name);
+    setOrg(user.org || '');
+    if (!roleInput) {
+      if (user.role === 'perusahaan') {
+        setRoleInput('CSR Finance PIC');
+      } else if (user.role === 'mitra') {
+        setRoleInput('Field Project Lead');
+      }
     }
-    const found = users.find((u) => u.email === userEmail);
+    setShowUserSuggestions(false);
+  };
+
+  const handleEmailChange = (val) => {
+    setEmailInput(val);
+    setShowUserSuggestions(true);
+    const found = users.find((u) => u.email.toLowerCase().trim() === val.toLowerCase().trim());
     if (found) {
-      setEmail(found.email);
-      setName(found.name);
-      setOrg(found.org);
-      if (found.role === 'perusahaan') {
-        setRole('CSR Finance PIC');
-      } else if (found.role === 'mitra') {
-        setRole('Field Project Lead');
+      if (!name) setName(found.name);
+      if (!org) setOrg(found.org);
+      if (!roleInput) {
+        if (found.role === 'perusahaan') setRoleInput('CSR Finance PIC');
+        else if (found.role === 'mitra') setRoleInput('Field Project Lead');
       }
     }
   };
 
-  const handleEmailChange = (val) => {
-    setEmail(val);
-    const found = users.find((u) => u.email.toLowerCase().trim() === val.toLowerCase().trim());
-    if (found) {
-      setSelectedUserEmail(found.email);
-      if (!name) setName(found.name);
-      if (!org) setOrg(found.org);
-    } else {
-      setSelectedUserEmail('');
-    }
+  const handleSelectRole = (roleName) => {
+    setRoleInput(roleName);
+    setShowRoleSuggestions(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !role.trim() || !name.trim()) {
+    if (!emailInput.trim() || !roleInput.trim() || !name.trim()) {
       showToast('Harap lengkapi semua data wajib (*)!');
       return;
     }
@@ -93,9 +142,9 @@ export default function AddMemberModal() {
 
     setIsSubmitting(true);
     const result = await addWorkspaceMember({
-      email: email.trim(),
+      email: emailInput.trim(),
       name: name.trim(),
-      role: role.trim(),
+      role: roleInput.trim(),
       org: org.trim() || matchedUser.org,
     });
     setIsSubmitting(false);
@@ -107,7 +156,7 @@ export default function AddMemberModal() {
 
   let hintClass = 'member-verify-hint-bar';
   let hintIcon = 'fa-solid fa-circle-info';
-  let hintText = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
+  let hintText = 'Ketik email atau nama pengguna, lalu pilih dari daftar yang disarankan.';
 
   if (isDuplicate) {
     hintClass = 'member-verify-hint-bar warning';
@@ -117,7 +166,7 @@ export default function AddMemberModal() {
     hintClass = 'member-verify-hint-bar verified';
     hintIcon = 'fa-solid fa-circle-check';
     hintText = `Akun terverifikasi aktif: ${matchedUser.name} (${matchedUser.org || 'Pengguna Terdaftar'})`;
-  } else if (email.trim().length > 0) {
+  } else if (emailInput.trim().length > 0) {
     hintClass = 'member-verify-hint-bar warning';
     hintIcon = 'fa-solid fa-triangle-exclamation';
     hintText = 'Email belum terdaftar sebagai pengguna resmi Co-Care.';
@@ -138,7 +187,7 @@ export default function AddMemberModal() {
           maxWidth: '540px',
           width: 'min(540px, 94vw)',
           borderRadius: 'var(--radius-xl)',
-          overflow: 'hidden',
+          overflow: 'visible',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
         }}
       >
@@ -174,83 +223,199 @@ export default function AddMemberModal() {
             className="modal-body modal-body-compact"
             style={{
               padding: '1.15rem 1.4rem',
-              overflow: 'hidden',
+              overflow: 'visible',
             }}
           >
             <p className="text-xs text-muted mb-3" style={{ lineHeight: 1.4 }}>
-              Tambahkan akun pengguna terdaftar ke dalam workspace kerja sama proyek untuk mendistribusikan peran dan tanggung jawab.
+              Ketikkan email atau nama akun terdaftar. Sistem akan memberikan saran dan mengisi data profil secara otomatis.
             </p>
 
-            {/* Dropdown Akun Pengguna Terdaftar */}
-            <div className="form-group mb-2">
-              <label className="form-label" htmlFor="newMemberUserSelect" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                Pilih dari Akun Terdaftar <span className="text-xs text-muted font-normal">(Direktori Pengguna)</span>
-              </label>
-              <select
-                id="newMemberUserSelect"
-                className="form-select form-select-sm"
-                value={selectedUserEmail}
-                onChange={(e) => handleSelectUser(e.target.value)}
-              >
-                <option value="">-- Pilih akun pengguna terdaftar --</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.email}>
-                    {u.name} — {u.email} ({u.org || u.role})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Grid 2 Kolom: Email & Peran */}
+            {/* Grid 2 Kolom: Email & Peran (Keduanya dilengkapi Autocomplete & Autofill) */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }} className="mb-2">
-              <div className="form-group mb-0">
+              
+              {/* Kolom 1: Email Pengguna dengan Autocomplete & Autofill */}
+              <div className="form-group mb-0" ref={userDropdownRef} style={{ position: 'relative' }}>
                 <label className="form-label" htmlFor="newMemberEmail" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                   Email Pengguna <span className="text-red">*</span>
                 </label>
-                <input
-                  type="email"
-                  id="newMemberEmail"
-                  className="form-input form-input-sm"
-                  placeholder="user@pertiwi.co.id"
-                  value={email}
-                  onChange={(e) => handleEmailChange(e.target.value)}
-                  required
-                />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="email"
+                    id="newMemberEmail"
+                    className="form-input form-input-sm"
+                    placeholder="Ketik email / nama..."
+                    value={emailInput}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    onFocus={() => setShowUserSuggestions(true)}
+                    autoComplete="off"
+                    required
+                  />
+                  {matchedUser && (
+                    <i
+                      className="fa-solid fa-circle-check text-green"
+                      style={{
+                        position: 'absolute',
+                        right: '10px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        fontSize: '0.85rem',
+                        pointerEvents: 'none',
+                      }}
+                      title="Akun terverifikasi"
+                    ></i>
+                  )}
+                </div>
+
+                {/* Dropdown Saran Pengguna */}
+                {showUserSuggestions && filteredUsers.length > 0 && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 4px)',
+                      left: 0,
+                      right: 0,
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.15)',
+                      maxHeight: '180px',
+                      overflowY: 'auto',
+                      zIndex: 150,
+                    }}
+                  >
+                    {filteredUsers.slice(0, 5).map((u) => {
+                      const isAlreadyMember = (workspaceData.members || []).some(
+                        (m) => m.email.toLowerCase() === u.email.toLowerCase()
+                      );
+                      return (
+                        <div
+                          key={u.id}
+                          onClick={() => handleSelectUser(u)}
+                          style={{
+                            padding: '0.5rem 0.75rem',
+                            cursor: 'pointer',
+                            borderBottom: '1px solid var(--border-subtle)',
+                            background: 'transparent',
+                            transition: 'var(--transition)',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'var(--bg-surface)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent';
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                              {u.name}
+                            </span>
+                            {isAlreadyMember && (
+                              <span style={{ fontSize: '0.65rem', color: '#B45309', fontWeight: 600 }}>
+                                (Sudah Ada)
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                            {u.email}
+                          </div>
+                          <div style={{ fontSize: '0.68rem', color: 'var(--color-deep-green)', marginTop: '2px' }}>
+                            {u.org || u.role}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-              <div className="form-group mb-0">
+
+              {/* Kolom 2: Peran dalam Proyek dengan Autocomplete */}
+              <div className="form-group mb-0" ref={roleDropdownRef} style={{ position: 'relative' }}>
                 <label className="form-label" htmlFor="newMemberRole" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                  Peran dalam Proyek <span className="text-red">*</span>
+                  Peran Proyek <span className="text-red">*</span>
                 </label>
-                <select
-                  id="newMemberRole"
-                  className="form-select form-select-sm"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  required
-                >
-                  <option value="">-- Pilih Peran Proyek --</option>
-                  <option value="Project Sponsor">Project Sponsor</option>
-                  <option value="Field Project Lead">Field Project Lead</option>
-                  <option value="CSR Finance PIC">CSR Finance PIC</option>
-                  <option value="M&E Specialist">M&E Specialist</option>
-                  <option value="Project Coordinator">Project Coordinator</option>
-                  <option value="Field Officer">Field Officer</option>
-                  <option value="ESG Reporting Specialist">ESG Reporting Specialist</option>
-                </select>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    id="newMemberRole"
+                    className="form-input form-input-sm"
+                    placeholder="Pilih / ketik peran..."
+                    value={roleInput}
+                    onChange={(e) => {
+                      setRoleInput(e.target.value);
+                      setShowRoleSuggestions(true);
+                    }}
+                    onFocus={() => setShowRoleSuggestions(true)}
+                    autoComplete="off"
+                    required
+                  />
+                  <i
+                    className="fa-solid fa-chevron-down text-xs text-muted"
+                    style={{
+                      position: 'absolute',
+                      right: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      fontSize: '0.7rem',
+                      pointerEvents: 'none',
+                    }}
+                  ></i>
+                </div>
+
+                {/* Dropdown Saran Peran Proyek */}
+                {showRoleSuggestions && filteredRoles.length > 0 && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 4px)',
+                      left: 0,
+                      right: 0,
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.15)',
+                      maxHeight: '160px',
+                      overflowY: 'auto',
+                      zIndex: 150,
+                    }}
+                  >
+                    {filteredRoles.map((r) => (
+                      <div
+                        key={r}
+                        onClick={() => handleSelectRole(r)}
+                        style={{
+                          padding: '0.45rem 0.75rem',
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                          color: 'var(--color-charcoal)',
+                          borderBottom: '1px solid var(--border-subtle)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-surface)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                        }}
+                      >
+                        <i className="fa-solid fa-user-tag text-xs text-muted mr-1"></i> {r}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+
             </div>
 
-            {/* Grid 2 Kolom: Nama Lengkap & Organisasi */}
+            {/* Grid 2 Kolom: Nama Lengkap & Organisasi (Otomatis Terisi / Autofill) */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }} className="mb-2">
               <div className="form-group mb-0">
                 <label className="form-label" htmlFor="newMemberName" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                  Nama Lengkap <span className="text-red">*</span>
+                  Nama Lengkap <span className="text-red">*</span> <span className="text-xs text-muted font-normal">(Autofill)</span>
                 </label>
                 <input
                   type="text"
                   id="newMemberName"
                   className="form-input form-input-sm"
-                  placeholder="Nama lengkap anggota"
+                  placeholder="Nama terisi otomatis..."
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -258,13 +423,13 @@ export default function AddMemberModal() {
               </div>
               <div className="form-group mb-0">
                 <label className="form-label" htmlFor="newMemberOrg" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                  Organisasi / Entitas <span className="text-red">*</span>
+                  Organisasi / Entitas <span className="text-red">*</span> <span className="text-xs text-muted font-normal">(Autofill)</span>
                 </label>
                 <input
                   type="text"
                   id="newMemberOrg"
                   className="form-input form-input-sm"
-                  placeholder="PT Pertiwi Nusantara"
+                  placeholder="Instansi terisi otomatis..."
                   value={org}
                   onChange={(e) => setOrg(e.target.value)}
                   required
@@ -311,4 +476,3 @@ export default function AddMemberModal() {
     </div>
   );
 }
-
