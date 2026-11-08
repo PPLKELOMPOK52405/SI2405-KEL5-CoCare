@@ -532,11 +532,41 @@ export function AppProvider({ children }) {
     });
   }, [currentRole, showToast, syncToServer]);
 
-  // Workspace Operations (PBI-11: Add Member)
+  // Workspace Operations (PBI-11: Members & Roles)
+  const [isMembersLoading, setIsMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState(null);
+
+  const fetchWorkspaceMembers = useCallback(async () => {
+    setIsMembersLoading(true);
+    setMembersError(null);
+    try {
+      const res = await fetch(`${API_BASE}/workspace/members`, {
+        headers: {
+          'x-user-role': currentRole,
+        },
+        cache: 'no-store'
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat daftar anggota.');
+
+      setWorkspaceData((prev) => ({
+        ...prev,
+        members: data
+      }));
+      return data;
+    } catch (err) {
+      setMembersError(err.message);
+      return null;
+    } finally {
+      setIsMembersLoading(false);
+    }
+  }, [currentRole]);
+
   const addWorkspaceMember = useCallback(async ({ email, name, org, role }) => {
     if (currentRole === 'Pengunjung') {
-      showToast("Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.", "fa-circle-exclamation");
-      return false;
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
     }
 
     try {
@@ -563,10 +593,10 @@ export function AppProvider({ children }) {
 
       closeModal();
       showToast(`Anggota "${data.name}" (${data.role}) berhasil ditambahkan ke tim proyek!`);
-      return true;
+      return { success: true, member: data };
     } catch (err) {
       showToast(err.message, "fa-circle-exclamation");
-      return false;
+      return { success: false, error: err.message };
     }
   }, [currentRole, showToast, closeModal, syncToServer]);
 
@@ -672,6 +702,9 @@ export function AppProvider({ children }) {
     searchKeyword,
     setSearchKeyword,
     toggleBookmark,
+    isMembersLoading,
+    membersError,
+    fetchWorkspaceMembers,
     addWorkspaceMember,
     toggleTaskStatus,
     sendWorkspaceMessage,

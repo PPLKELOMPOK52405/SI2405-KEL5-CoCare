@@ -192,11 +192,27 @@ function createAuthRouter() {
 function createWorkspaceMembersRouter() {
   const router = Router();
 
+  // GET /api/workspace/members (PBI-11: Read project members with role-based access control)
   router.get('/', (req, res) => {
-    res.json(db.data.workspaceData?.members || []);
+    const requesterRole = req.headers['x-user-role'] || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya anggota proyek (Perusahaan/Mitra) atau Admin yang dapat melihat data anggota workspace.');
+    }
+
+    const members = db.data.workspaceData?.members || [];
+    res.json(members);
   });
 
   router.get('/:id', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya anggota proyek (Perusahaan/Mitra) atau Admin yang dapat melihat data anggota workspace.');
+    }
+
     const list = db.data.workspaceData?.members || [];
     const item = list.find((m) => String(m.id) === String(req.params.id));
     if (!item) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);

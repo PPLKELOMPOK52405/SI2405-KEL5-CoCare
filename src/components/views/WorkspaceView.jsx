@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function WorkspaceView() {
   const {
     workspaceData,
+    currentRole,
+    isMembersLoading,
+    membersError,
+    fetchWorkspaceMembers,
     toggleTaskStatus,
     sendWorkspaceMessage,
     openModal,
@@ -14,6 +18,13 @@ export default function WorkspaceView() {
 
   const [activeTab, setActiveTab] = useState(workspaceData.currentTab || 'ws-ringkasan');
   const [chatInput, setChatInput] = useState('');
+
+  // Fetch / refresh project members when entering ws-anggota tab
+  useEffect(() => {
+    if (activeTab === 'ws-anggota' && fetchWorkspaceMembers) {
+      fetchWorkspaceMembers();
+    }
+  }, [activeTab, fetchWorkspaceMembers]);
 
   const handleSendMessage = () => {
     if (!chatInput.trim()) return;
@@ -477,70 +488,189 @@ export default function WorkspaceView() {
           </div>
         )}
 
-        {/* TAB 2: ANGGOTA & PERAN (PBI-11 - Hapus Kolom Aksi Sesuai Permintaan) */}
+        {/* TAB 2: ANGGOTA & PERAN (PBI-11 - Read & Display Project Members) */}
         {activeTab === 'ws-anggota' && (
           <div className="ws-tab-content active" id="ws-anggota">
             <div className="dash-panel">
               <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div>
-                  <h3 className="font-bold text-base">Anggota Tim Kolaborasi & Hak Akses</h3>
+                  <div className="flex items-center gap-2">
+                    <span className="badge-pbi">PBI-11</span>
+                    <h3 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
+                      Anggota Tim Kolaborasi & Hak Akses
+                    </h3>
+                  </div>
                   <p className="text-xs text-muted mt-1">
-                    Kelola anggota tim kerja sama, peran tanggung jawab, dan izin akses dalam workspace.
+                    Daftar anggota tim proyek {workspaceData.projectName || 'kolaborasi'}, peran tanggung jawab, dan status keanggotaan aktif.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  id="btnOpenAddMember"
-                  onClick={() => openModal('addMember')}
-                >
-                  <i className="fa-solid fa-user-plus"></i> Tambah Anggota
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => fetchWorkspaceMembers && fetchWorkspaceMembers()}
+                    title="Segarkan data anggota"
+                    disabled={isMembersLoading}
+                  >
+                    <i className={`fa-solid fa-arrows-rotate ${isMembersLoading ? 'fa-spin' : ''}`}></i>{' '}
+                    <span>Segarkan</span>
+                  </button>
+                  {currentRole !== 'Pengunjung' && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      id="btnOpenAddMember"
+                      onClick={() => openModal('addMember')}
+                    >
+                      <i className="fa-solid fa-user-plus"></i> Tambah Anggota
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Nama Anggota</th>
-                    <th>Peran dalam Proyek</th>
-                    <th>Organisasi Asal</th>
-                    <th>Email Kontak</th>
-                  </tr>
-                </thead>
-                <tbody id="wsMembersList">
-                  {members.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
-                        <i
-                          className="fa-solid fa-users text-muted mb-2"
-                          style={{ fontSize: '1.5rem', display: 'block' }}
-                        ></i>
-                        Belum ada anggota tim terdaftar dalam workspace proyek ini.
-                      </td>
-                    </tr>
-                  ) : (
-                    members.map((m, idx) => {
-                      let badgeClass = 'badge-sand';
-                      if (m.role === 'Project Sponsor' || m.role === 'Field Project Lead') {
-                        badgeClass = 'badge-green';
-                      } else if (m.role === 'CSR Finance PIC') {
-                        badgeClass = 'badge-sand';
-                      } else if (m.role === 'ESG Reporting Specialist') {
-                        badgeClass = 'badge-green';
-                      }
+              {/* Error State */}
+              {membersError && (
+                <div
+                  style={{
+                    padding: '1rem',
+                    marginBottom: '1rem',
+                    borderRadius: 'var(--radius-md)',
+                    background: '#FEF2F2',
+                    border: '1px solid #FECACA',
+                    color: '#DC2626',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '0.82rem',
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <i className="fa-solid fa-circle-exclamation"></i>
+                    <span>{membersError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => fetchWorkspaceMembers && fetchWorkspaceMembers()}
+                    style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              )}
 
-                      return (
-                        <tr key={idx}>
-                          <td><strong>{m.name}</strong></td>
-                          <td><span className={`badge ${badgeClass}`}>{m.role}</span></td>
-                          <td>{m.org || '-'}</td>
-                          <td>{m.email}</td>
+              {/* Loading State */}
+              {isMembersLoading ? (
+                <div style={{ padding: '3rem 1rem', textAlign: 'center' }}>
+                  <i
+                    className="fa-solid fa-spinner fa-spin text-green"
+                    style={{ fontSize: '1.8rem', marginBottom: '0.75rem' }}
+                  ></i>
+                  <p className="text-sm text-muted font-medium">Memuat daftar anggota proyek...</p>
+                </div>
+              ) : (
+                /* Responsive Table Container */
+                <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <table className="editorial-table">
+                    <thead>
+                      <tr>
+                        <th>Nama Anggota</th>
+                        <th>Peran dalam Proyek</th>
+                        <th>Organisasi Asal</th>
+                        <th>Email Akun</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="wsMembersList">
+                      {members.length === 0 ? (
+                        /* Empty State */
+                        <tr>
+                          <td colSpan={5} className="text-center text-muted" style={{ padding: '3rem 1rem' }}>
+                            <div
+                              style={{
+                                width: '48px',
+                                height: '48px',
+                                borderRadius: '50%',
+                                background: 'var(--bg-surface)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginBottom: '0.75rem',
+                              }}
+                            >
+                              <i className="fa-solid fa-users text-muted" style={{ fontSize: '1.4rem' }}></i>
+                            </div>
+                            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                              Belum ada anggota tim terdaftar
+                            </h4>
+                            <p className="text-xs text-muted mt-1" style={{ maxWidth: '360px', margin: '0.25rem auto 1rem auto' }}>
+                              Workspace proyek ini belum memiliki anggota tambahan selain inisiator.
+                            </p>
+                            {currentRole !== 'Pengunjung' && (
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => openModal('addMember')}
+                              >
+                                <i className="fa-solid fa-user-plus"></i> Tambah Anggota Pertama
+                              </button>
+                            )}
+                          </td>
                         </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                      ) : (
+                        members.map((m, idx) => {
+                          let badgeClass = 'badge-sand';
+                          if (m.role === 'Project Sponsor' || m.role === 'Field Project Lead') {
+                            badgeClass = 'badge-green';
+                          } else if (m.role === 'CSR Finance PIC') {
+                            badgeClass = 'badge-sand';
+                          } else if (m.role === 'ESG Reporting Specialist') {
+                            badgeClass = 'badge-green';
+                          }
+
+                          return (
+                            <tr key={m.id || idx}>
+                              <td>
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    style={{
+                                      width: '28px',
+                                      height: '28px',
+                                      borderRadius: '50%',
+                                      background: 'var(--color-pale-green)',
+                                      color: 'var(--color-deep-green)',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontSize: '0.72rem',
+                                      fontWeight: 800,
+                                    }}
+                                  >
+                                    {(m.name || 'U').slice(0, 1).toUpperCase()}
+                                  </div>
+                                  <strong>{m.name}</strong>
+                                </div>
+                              </td>
+                              <td>
+                                <span className={`badge ${badgeClass}`}>{m.role}</span>
+                              </td>
+                              <td>{m.org || '-'}</td>
+                              <td>
+                                <span style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>{m.email}</span>
+                              </td>
+                              <td>
+                                <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
+                                  <i className="fa-solid fa-circle-check" style={{ fontSize: '0.65rem' }}></i> Aktif
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}
