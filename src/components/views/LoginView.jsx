@@ -435,29 +435,6 @@ export default function LoginView() {
                   Daftar Akun Baru di sini →
                 </Link>
               </div>
-
-              {/* Separate Super Admin Link */}
-              <div
-                className="mt-2 text-center"
-                style={{ fontSize: '0.78rem' }}
-              >
-                <span className="text-muted">Akses tata kelola platform? </span>
-                <button
-                  type="button"
-                  onClick={() => switchView('login-admin')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--color-primary-green)',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    textDecoration: 'underline',
-                    padding: 0,
-                  }}
-                >
-                  <i className="fa-solid fa-user-shield"></i> Masuk sebagai Super Admin →
-                </button>
-              </div>
           </div>
         </div>
       </div>
