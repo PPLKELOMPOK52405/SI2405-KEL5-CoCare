@@ -847,7 +847,6 @@
                 <th>Peran dalam Proyek</th>
                 <th>Organisasi Asal</th>
                 <th>Email Kontak</th>
-                <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="wsMembersList">
@@ -1475,75 +1474,78 @@
 
   <!-- Modal Tambah Anggota Proyek (PBI-11) -->
   <div class="modal-backdrop" id="addMemberModal">
-    <div class="modal-dialog" style="max-width: 520px;">
-      <div class="modal-header">
-        <div>
-          <span class="badge-pbi" style="display: inline-block; margin-bottom: 0.35rem;">PBI-11</span>
-          <h3 class="modal-title">Tambah Anggota Proyek</h3>
+    <div class="modal-dialog modal-dialog-compact">
+      <div class="modal-header modal-header-compact">
+        <div class="flex items-center gap-2">
+          <span class="badge-pbi">PBI-11</span>
+          <h3 class="modal-title" style="font-size: 1.12rem;">Tambah Anggota Proyek</h3>
         </div>
         <button class="modal-close-btn" onclick="closeAddMemberModal()">&times;</button>
       </div>
-      <div class="modal-body">
-        <p class="text-sm text-muted mb-4">
-          Tambahkan akun pengguna terdaftar ke dalam workspace kerja sama proyek untuk mendistribusikan peran dan tanggung jawab.
+      <div class="modal-body modal-body-compact">
+        <p class="text-xs text-muted mb-3">
+          Pilih akun pengguna dari direktori atau masukkan email untuk mengaitkan peran dan hak akses dalam proyek.
         </p>
 
-        <div class="form-group mb-3">
-          <label class="form-label" for="newMemberUserSelect">
-            Pilih Pengguna Terdaftar <span class="text-xs text-muted font-normal">(Direktori Akun)</span>
-          </label>
-          <select id="newMemberUserSelect" class="form-select" onchange="handleSelectRegisteredUser(this.value)">
-            <option value="">-- Pilih dari akun pengguna terdaftar --</option>
-          </select>
-        </div>
-
-        <div class="flex items-center gap-2 my-3">
-          <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
-          <span class="text-xs text-muted">atau masukkan email akun</span>
-          <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
-        </div>
-
-        <div class="form-group mb-3">
-          <label class="form-label" for="newMemberEmail">
-            Email Pengguna Terdaftar <span class="text-red">*</span>
-          </label>
-          <input type="email" id="newMemberEmail" class="form-input" placeholder="contoh: user@pertiwi.co.id" oninput="handleMemberEmailInput(this.value)">
-          <span class="text-xs text-muted" id="newMemberEmailHint" style="display: block; margin-top: 0.25rem;">Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.</span>
-        </div>
-
-        <div class="form-group mb-3">
-          <label class="form-label" for="newMemberName">
-            Nama Lengkap Anggota <span class="text-red">*</span>
-          </label>
-          <input type="text" id="newMemberName" class="form-input" placeholder="Nama lengkap anggota">
-        </div>
-
-        <div class="form-group mb-3">
-          <label class="form-label" for="newMemberOrg">
-            Organisasi / Entitas <span class="text-red">*</span>
-          </label>
-          <input type="text" id="newMemberOrg" class="form-input" placeholder="Contoh: PT Pertiwi Nusantara / Yayasan Hutan Lestari">
-        </div>
-
+        <!-- Dropdown Akun Pengguna Terdaftar -->
         <div class="form-group mb-2">
-          <label class="form-label" for="newMemberRole">
-            Peran dalam Proyek <span class="text-red">*</span>
+          <label class="form-label" for="newMemberUserSelect">
+            Pilih dari Akun Terdaftar <span class="text-xs text-muted font-normal">(Direktori Pengguna)</span>
           </label>
-          <select id="newMemberRole" class="form-select">
-            <option value="">-- Pilih Peran dalam Proyek --</option>
-            <option value="Project Sponsor">Project Sponsor (Direksi / Manajemen CSR)</option>
-            <option value="Field Project Lead">Field Project Lead (Koordinator Lapangan)</option>
-            <option value="CSR Finance PIC">CSR Finance PIC (Keuangan & Anggaran)</option>
-            <option value="M&E Specialist">M&E Specialist (Monitoring & Evaluasi)</option>
-            <option value="Project Coordinator">Project Coordinator (Koordinator Pelaksana)</option>
-            <option value="Field Officer">Field Officer (Staf Teknis Lapangan)</option>
-            <option value="ESG Reporting Specialist">ESG Reporting Specialist (Pelaporan Dampak ESG)</option>
+          <select id="newMemberUserSelect" class="form-select form-select-sm" onchange="handleSelectRegisteredUser(this.value)">
+            <option value="">-- Pilih akun pengguna terdaftar --</option>
           </select>
+        </div>
+
+        <!-- Grid 2 Kolom: Email & Peran -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" class="mb-2">
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberEmail">
+              Email Akun Pengguna <span class="text-red">*</span>
+            </label>
+            <input type="email" id="newMemberEmail" class="form-input form-input-sm" placeholder="user@pertiwi.co.id" oninput="handleMemberEmailInput(this.value)">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberRole">
+              Peran dalam Proyek <span class="text-red">*</span>
+            </label>
+            <select id="newMemberRole" class="form-select form-select-sm">
+              <option value="">-- Pilih Peran Proyek --</option>
+              <option value="Project Sponsor">Project Sponsor</option>
+              <option value="Field Project Lead">Field Project Lead</option>
+              <option value="CSR Finance PIC">CSR Finance PIC</option>
+              <option value="M&E Specialist">M&E Specialist</option>
+              <option value="Project Coordinator">Project Coordinator</option>
+              <option value="Field Officer">Field Officer</option>
+              <option value="ESG Reporting Specialist">ESG Reporting Specialist</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Grid 2 Kolom: Nama Lengkap & Organisasi -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" class="mb-2">
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberName">
+              Nama Lengkap <span class="text-red">*</span>
+            </label>
+            <input type="text" id="newMemberName" class="form-input form-input-sm" placeholder="Nama lengkap anggota">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberOrg">
+              Organisasi / Entitas <span class="text-red">*</span>
+            </label>
+            <input type="text" id="newMemberOrg" class="form-input form-input-sm" placeholder="PT Pertiwi Nusantara">
+          </div>
+        </div>
+
+        <!-- Live Status Hint Bar -->
+        <div class="member-verify-hint-bar" id="newMemberEmailHint">
+          <i class="fa-solid fa-circle-info text-xs"></i> <span>Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.</span>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeAddMemberModal()">Batal</button>
-        <button type="button" class="btn btn-primary" id="btnSubmitAddMember" onclick="submitAddMember()">
+      <div class="modal-footer modal-footer-compact">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeAddMemberModal()">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSubmitAddMember" onclick="submitAddMember()">
           <i class="fa-solid fa-user-plus"></i> Tambah ke Proyek
         </button>
       </div>

@@ -1104,7 +1104,7 @@ function renderWorkspaceMembers() {
   if (members.length === 0) {
     container.innerHTML = `
       <tr>
-        <td colspan="5" class="text-center text-muted" style="padding: 2.5rem 1rem;">
+        <td colspan="4" class="text-center text-muted" style="padding: 2.5rem 1rem;">
           <i class="fa-solid fa-users text-muted mb-2" style="font-size: 1.5rem; display: block;"></i>
           Belum ada anggota tim terdaftar dalam workspace proyek ini.
         </td>
@@ -1129,11 +1129,6 @@ function renderWorkspaceMembers() {
         <td><span class="badge ${badgeClass}">${escapeHtml(m.role)}</span></td>
         <td>${escapeHtml(m.org || '-')}</td>
         <td>${escapeHtml(m.email)}</td>
-        <td>
-          <button class="btn btn-secondary btn-sm" onclick="showToast('Detail peran: ${escapeHtml(m.role)} (${escapeHtml(m.name)})')">
-            Detail
-          </button>
-        </td>
       </tr>
     `;
   }).join('');
@@ -1617,14 +1612,16 @@ function openAddMemberModal() {
   if (orgInput) orgInput.value = '';
   if (roleSelect) roleSelect.value = '';
   if (hintEl) {
-    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
-    hintEl.style.color = 'var(--text-secondary)';
+    hintEl.className = 'member-verify-hint-bar';
+    hintEl.innerHTML = '<i class="fa-solid fa-circle-info text-xs"></i> <span>Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.</span>';
   }
 
+  document.body.classList.add('modal-open');
   document.getElementById('addMemberModal')?.classList.add('open');
 }
 
 function closeAddMemberModal() {
+  document.body.classList.remove('modal-open');
   document.getElementById('addMemberModal')?.classList.remove('open');
 }
 
@@ -1644,11 +1641,11 @@ function handleSelectRegisteredUser(email) {
 
   if (hintEl) {
     if (user.status === 'Aktif') {
-      hintEl.textContent = `✓ Akun terverifikasi (${user.role} • ${user.status})`;
-      hintEl.style.color = 'var(--color-primary-green)';
+      hintEl.className = 'member-verify-hint-bar verified';
+      hintEl.innerHTML = `<i class="fa-solid fa-circle-check text-xs"></i> <span>Akun terverifikasi (${escapeHtml(user.role)} • ${escapeHtml(user.status)})</span>`;
     } else {
-      hintEl.textContent = `⚠ Status akun: ${user.status}. Tidak dapat ditambahkan sampai status aktif.`;
-      hintEl.style.color = 'var(--accent-red)';
+      hintEl.className = 'member-verify-hint-bar error';
+      hintEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-xs"></i> <span>Status akun: ${escapeHtml(user.status)}. Tidak dapat ditambahkan sampai status aktif.</span>`;
     }
   }
 }
@@ -1661,8 +1658,8 @@ function handleMemberEmailInput(email) {
   if (!hintEl) return;
 
   if (!query) {
-    hintEl.textContent = 'Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.';
-    hintEl.style.color = 'var(--text-secondary)';
+    hintEl.className = 'member-verify-hint-bar';
+    hintEl.innerHTML = '<i class="fa-solid fa-circle-info text-xs"></i> <span>Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.</span>';
     return;
   }
 
@@ -1670,21 +1667,21 @@ function handleMemberEmailInput(email) {
   const isAlreadyMember = (AppState.workspaceData.members || []).some(m => (m.email || '').toLowerCase() === query);
 
   if (isAlreadyMember) {
-    hintEl.textContent = '⚠ Pengguna ini sudah menjadi anggota dalam proyek ini.';
-    hintEl.style.color = 'var(--accent-amber)';
+    hintEl.className = 'member-verify-hint-bar warning';
+    hintEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-xs"></i> <span>Pengguna ini sudah menjadi anggota dalam proyek ini.</span>';
   } else if (user) {
     if (user.status === 'Aktif') {
-      hintEl.textContent = `✓ Akun terdaftar: ${user.name} (${user.org})`;
-      hintEl.style.color = 'var(--color-primary-green)';
+      hintEl.className = 'member-verify-hint-bar verified';
+      hintEl.innerHTML = `<i class="fa-solid fa-circle-check text-xs"></i> <span>Akun terdaftar: ${escapeHtml(user.name)} (${escapeHtml(user.org)})</span>`;
       if (nameInput && !nameInput.value) nameInput.value = user.name;
       if (orgInput && !orgInput.value) orgInput.value = user.org;
     } else {
-      hintEl.textContent = `⚠ Akun ditemukan tapi status: ${user.status}.`;
-      hintEl.style.color = 'var(--accent-red)';
+      hintEl.className = 'member-verify-hint-bar error';
+      hintEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-xs"></i> <span>Akun ditemukan tapi status: ${escapeHtml(user.status)}.</span>`;
     }
   } else {
-    hintEl.textContent = 'ℹ Email belum cocok dengan akun terdaftar di sistem.';
-    hintEl.style.color = 'var(--text-secondary)';
+    hintEl.className = 'member-verify-hint-bar';
+    hintEl.innerHTML = '<i class="fa-solid fa-circle-info text-xs"></i> <span>Email belum cocok dengan akun terdaftar di sistem.</span>';
   }
 }
 

@@ -2455,6 +2455,73 @@ img {
   margin-bottom: 1.25rem;
 }
 
+/* Modal Scroll Lock & Compact Layout */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+.modal-dialog-compact {
+  max-width: 540px !important;
+  width: min(540px, 94vw) !important;
+  max-height: calc(100vh - 2rem) !important;
+  overflow: hidden !important;
+}
+
+.modal-header-compact {
+  padding: 0.95rem 1.4rem !important;
+}
+
+.modal-body-compact {
+  padding: 1.15rem 1.4rem !important;
+  overflow: visible !important;
+}
+
+.modal-footer-compact {
+  padding: 0.85rem 1.4rem !important;
+}
+
+.form-input-sm, .form-select-sm {
+  padding: 0.48rem 0.8rem !important;
+  font-size: 0.835rem !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.member-verify-hint-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-top: 0.5rem;
+  transition: var(--transition);
+}
+
+.member-verify-hint-bar.verified {
+  background: var(--color-pale-green);
+  border-color: var(--color-soft-green);
+  color: var(--color-deep-green);
+  font-weight: 600;
+}
+
+.member-verify-hint-bar.warning {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #B45309;
+  font-weight: 600;
+}
+
+.member-verify-hint-bar.error {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #DC2626;
+  font-weight: 600;
+}
+
 .form-label {
   display: block;
   font-size: 0.8rem;
