@@ -339,6 +339,7 @@ const AppContext = createContext(null);
 export function AppProvider({ children }) {
   const [currentView, setCurrentView] = useState('landing');
   const [currentRole, setCurrentRole] = useState('Pengunjung');
+  const [currentUser, setCurrentUser] = useState(null);
   const [savedSubTab, setSavedSubTab] = useState('saved');
   const [workspaceTab, setWorkspaceTab] = useState('ws-ringkasan');
   const [adminTab, setAdminTab] = useState('adm-verifikasi');
@@ -378,6 +379,20 @@ export function AppProvider({ children }) {
         if (data.users) setUsers(data.users);
       } catch (err) {
         console.warn('[Co-Care] Hydration fallback ke local state:', err);
+      }
+
+      // Check saved authentication session
+      if (typeof window !== 'undefined') {
+        const savedUserStr = localStorage.getItem('cocare_user');
+        if (savedUserStr) {
+          try {
+            const savedUser = JSON.parse(savedUserStr);
+            if (savedUser && savedUser.role) {
+              setCurrentUser(savedUser);
+              setCurrentRole(savedUser.role);
+            }
+          } catch (e) {}
+        }
       }
     }
     hydrate();
@@ -433,7 +448,8 @@ export function AppProvider({ children }) {
   const openModal = useCallback((modalName, payload = null) => {
     if (payload?.programId) setSelectedProgramId(payload.programId);
     if (payload?.partnerId) setSelectedPartnerId(payload.partnerId);
-    setActiveModal(modalName);
+    const modalObj = typeof modalName === 'string' ? { type: modalName, payload } : modalName;
+    setActiveModal(modalObj);
     document.body.classList.add('modal-open');
   }, []);
 
@@ -441,6 +457,66 @@ export function AppProvider({ children }) {
     setActiveModal(null);
     document.body.classList.remove('modal-open');
   }, []);
+
+  // Login System
+  const loginUser = useCallback(
+    async ({ email, password, role }) => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, role }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Login gagal.');
+        }
+
+        setCurrentUser(data.user);
+        setCurrentRole(data.user.role);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('cocare_user', JSON.stringify(data.user));
+          localStorage.setItem('cocare_token', data.token);
+        }
+
+        closeModal();
+        showToast(data.message || `Selamat datang kembali, ${data.user.name}!`);
+
+        // Smart navigation based on logged in role
+        if (data.user.role === 'Perusahaan') {
+          setCurrentView('dash-company');
+        } else if (data.user.role === 'Mitra') {
+          setCurrentView('workspace');
+        } else if (data.user.role === 'Admin') {
+          setCurrentView('dash-admin');
+        } else {
+          setCurrentView('landing');
+        }
+
+        return { success: true, user: data.user };
+      } catch (err) {
+        showToast(err.message, 'fa-circle-exclamation');
+        return { success: false, error: err.message };
+      }
+    },
+    [closeModal, showToast]
+  );
+
+  // Logout System
+  const logoutUser = useCallback(async () => {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
+    } catch (e) {}
+
+    setCurrentUser(null);
+    setCurrentRole('Pengunjung');
+    setCurrentView('landing');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cocare_user');
+      localStorage.removeItem('cocare_token');
+    }
+    showToast('Anda telah berhasil keluar dari akun (Logout).');
+  }, [showToast]);
 
   // Bookmark / Shortlist Program Toggle
   const toggleBookmark = useCallback((programId) => {
@@ -569,6 +645,9 @@ export function AppProvider({ children }) {
     switchView,
     currentRole,
     selectRole,
+    currentUser,
+    loginUser,
+    logoutUser,
     savedSubTab,
     setSavedSubTab,
     workspaceTab,

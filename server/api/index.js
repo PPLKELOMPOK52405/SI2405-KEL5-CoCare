@@ -44,6 +44,151 @@ function filterPrograms(list, { q, category, location, status, sort }) {
   return out;
 }
 
+function createAuthRouter() {
+  const router = Router();
+
+  const DEMO_ACCOUNTS = [
+    {
+      role: 'Perusahaan',
+      name: 'Bambang Sudiro',
+      email: 'bambang@pertiwi.co.id',
+      org: 'PT Pertiwi Nusantara Tbk',
+      password: 'password123',
+      description: 'Sponsor CSR, Kelola Anggaran & Pantau Kolaborasi',
+      badgeClass: 'badge-green',
+      icon: 'fa-building',
+    },
+    {
+      role: 'Mitra',
+      name: 'Siti Rahmawati, S.Hut',
+      email: 'siti@hutanlestari.org',
+      org: 'Yayasan Hutan Lestari',
+      password: 'password123',
+      description: 'Mitra Pelaksana, Unggah Laporan Progres & Kelola Tim',
+      badgeClass: 'badge-green',
+      icon: 'fa-handshake',
+    },
+    {
+      role: 'Admin',
+      name: 'Super Admin Co-Care',
+      email: 'admin@cocare.id',
+      org: 'Co-Care Platform Governance',
+      password: 'password123',
+      description: 'Verifikasi Dokumen Legal, Moderasi & Audit Trail',
+      badgeClass: 'badge-sand',
+      icon: 'fa-shield-halved',
+    },
+    {
+      role: 'Pengunjung',
+      name: 'Rizky Ramadhan (Publik)',
+      email: 'pengunjung@demo.id',
+      org: 'Masyarakat Umum',
+      password: 'password123',
+      description: 'Akses Publik, Jelajahi Katalog Program & Mitra',
+      badgeClass: 'badge-sand',
+      icon: 'fa-user',
+    },
+  ];
+
+  router.get('/demo-accounts', (req, res) => {
+    res.json(DEMO_ACCOUNTS);
+  });
+
+  router.post('/login', (req, res) => {
+    const { email, password, role } = req.body ?? {};
+
+    if (!email || !String(email).trim()) {
+      throw new HttpError(400, 'Email wajib diisi.');
+    }
+    if (!password || !String(password).trim()) {
+      throw new HttpError(400, 'Password wajib diisi.');
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const users = db.data.users || [];
+    const user = users.find((u) => u.email.toLowerCase() === cleanEmail);
+
+    if (!user) {
+      throw new HttpError(401, 'Email tidak terdaftar dalam direktori akun Co-Care.');
+    }
+
+    if (user.status !== 'Aktif') {
+      throw new HttpError(
+        403,
+        `Akun Anda saat ini berstatus '${user.status}'. Hanya akun aktif yang dapat masuk ke platform.`
+      );
+    }
+
+    if (role && role !== 'Semua' && user.role.toLowerCase() !== role.toLowerCase()) {
+      throw new HttpError(
+        400,
+        `Akun '${user.name}' terdaftar sebagai role '${user.role}', tidak sesuai dengan role yang dipilih '${role}'.`
+      );
+    }
+
+    const expectedPassword = user.password || 'password123';
+    if (String(password).trim() !== expectedPassword) {
+      throw new HttpError(401, 'Password yang Anda masukkan salah.');
+    }
+
+    const token = `cocare_token_${user.id}_${Date.now()}`;
+    res.json({
+      success: true,
+      message: `Login berhasil. Selamat datang, ${user.name}!`,
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        org: user.org,
+        status: user.status,
+      },
+    });
+  });
+
+  router.get('/me', (req, res) => {
+    const authHeader = req.headers.authorization;
+    const emailHeader = req.headers['x-user-email'];
+
+    if (!authHeader && !emailHeader) {
+      return res.status(401).json({ error: 'Sesi belum terautentikasi' });
+    }
+
+    const users = db.data.users || [];
+    let user = null;
+
+    if (emailHeader) {
+      user = users.find((u) => u.email.toLowerCase() === emailHeader.toLowerCase());
+    } else if (authHeader && authHeader.startsWith('Bearer cocare_token_')) {
+      const parts = authHeader.replace('Bearer ', '').split('_');
+      const userId = parts[2];
+      user = users.find((u) => String(u.id) === String(userId));
+    }
+
+    if (!user) {
+      return res.status(401).json({ error: 'Sesi tidak valid atau telah berakhir.' });
+    }
+
+    res.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        org: user.org,
+        status: user.status,
+      },
+    });
+  });
+
+  router.post('/logout', (req, res) => {
+    res.json({ success: true, message: 'Logout berhasil. Sesi telah diakhiri.' });
+  });
+
+  return router;
+}
+
 function createWorkspaceMembersRouter() {
   const router = Router();
 
@@ -231,6 +376,9 @@ export function createApiRouter() {
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
   }
+
+  // --- Authentication System ---
+  api.use('/auth', createAuthRouter());
 
   // --- Registered Users Collection ---
   api.use('/users', collectionRouter((d) => d.users));
