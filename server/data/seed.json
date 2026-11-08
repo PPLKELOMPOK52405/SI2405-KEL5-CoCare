@@ -695,6 +695,39 @@
       "role": "Pengunjung",
       "org": "Masyarakat Umum",
       "status": "Aktif"
+    },
+    {
+      "id": 13,
+      "name": "PT Sejahtera Pending",
+      "email": "pending@perusahaan.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Sejahtera Nusantara",
+      "status": "Menunggu Review"
+    }
+  ],
+  "matchingCriteria": [
+    {
+      "id": 1,
+      "companyName": "PT Pertiwi Nusantara",
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "title": "Prioritas CSR Lingkungan & Air Bersih 2026",
+      "sdgs": [
+        "SDG 13 - Iklim",
+        "SDG 6 - Air Bersih & Sanitasi"
+      ],
+      "locations": [
+        "Jawa Tengah",
+        "DI Yogyakarta"
+      ],
+      "location": "Jawa Tengah & DI Yogyakarta",
+      "budgetMin": 200000000,
+      "budgetMax": 800000000,
+      "budgetFormatted": "Rp 200.000.000 - Rp 800.000.000",
+      "category": "Lingkungan",
+      "notes": "Fokus pada mitigasi abrasi pantai dan penyediaan air bersih desa karst.",
+      "createdAt": "2026-01-15T08:00:00.000Z"
     }
   ]
 }

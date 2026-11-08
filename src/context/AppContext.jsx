@@ -337,7 +337,33 @@ const defaultUsers = [
   { id: 7, name: "Dr. Tirta Wijaya", email: "tirta@mandiri.org", role: "Mitra", org: "Yayasan Tirta Mandiri Nusantara", status: "Aktif" },
   { id: 8, name: "Nadia Eka Putri, S.T.", email: "nadia.esg@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
   { id: 9, name: "Ahmad Fauzi, S.Si", email: "ahmad.fauzi@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
-  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" }
+  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" },
+  { id: 13, name: "PT Sejahtera Pending", email: "pending@perusahaan.co.id", role: "Perusahaan", org: "PT Sejahtera Nusantara", status: "Menunggu Review" }
+];
+
+const defaultMatchingCriteria = [
+  {
+    id: 1,
+    companyName: "PT Pertiwi Nusantara",
+    userId: 1,
+    userEmail: "bambang@pertiwi.co.id",
+    title: "Prioritas CSR Lingkungan & Air Bersih 2026",
+    sdgs: [
+      "SDG 13 - Iklim",
+      "SDG 6 - Air Bersih & Sanitasi"
+    ],
+    locations: [
+      "Jawa Tengah",
+      "DI Yogyakarta"
+    ],
+    location: "Jawa Tengah & DI Yogyakarta",
+    budgetMin: 200000000,
+    budgetMax: 800000000,
+    budgetFormatted: "Rp 200.000.000 - Rp 800.000.000",
+    category: "Lingkungan",
+    notes: "Fokus pada mitigasi abrasi pantai dan penyediaan air bersih desa karst.",
+    createdAt: "2026-01-15T08:00:00.000Z"
+  }
 ];
 
 const defaultWorkspaceData = {
@@ -476,6 +502,7 @@ export function AppProvider({ children }) {
   const [workspaceData, setWorkspaceData] = useState(defaultWorkspaceData);
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
+  const [matchingCriteria, setMatchingCriteria] = useState(defaultMatchingCriteria);
 
   // Modals & UI States
   const [activeModal, setActiveModal] = useState(null); // 'role' | 'addMember' | 'programDetail' | 'createProgram' | 'partnerDetail' | 'interest' | 'pbiDrawer'
@@ -499,6 +526,7 @@ export function AppProvider({ children }) {
         if (data.workspaceData) setWorkspaceData(data.workspaceData);
         if (data.adminData) setAdminData(data.adminData);
         if (data.users) setUsers(data.users);
+        if (data.matchingCriteria) setMatchingCriteria(data.matchingCriteria);
       } catch (err) {
         console.warn('[Co-Care] Hydration fallback ke local state:', err);
       }
@@ -813,6 +841,59 @@ export function AppProvider({ children }) {
     showToast("Sinyal ketertarikan resmi berhasil diajukan ke mitra pelaksana!");
   }, [selectedProgramId, closeModal, showToast, syncToServer]);
 
+  // PBI-07: Save Matching Criteria
+  const saveMatchingCriteria = useCallback(async ({ title, sdgs, locations, budgetMin, budgetMax, category, notes }) => {
+    if (currentRole !== 'Perusahaan' && currentRole !== 'Admin') {
+      const msg = "Akses ditolak: Hanya pengguna dengan peran Perusahaan yang berwenang menetapkan kriteria matching.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    if (currentUser?.status && currentUser.status !== 'Aktif') {
+      const msg = `Akses ditolak: Akun Anda saat ini berstatus '${currentUser.status}'. Hanya akun aktif yang dapat menyimpan kriteria matching.`;
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('cocare_token') : null;
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-user-role': currentRole,
+      };
+      if (currentUser?.email) headers['x-user-email'] = currentUser.email;
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`${API_BASE}/matching-criteria`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          title,
+          sdgs,
+          locations,
+          budgetMin,
+          budgetMax,
+          category,
+          notes,
+          userId: currentUser?.id,
+          userEmail: currentUser?.email,
+          companyName: currentUser?.org,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan kriteria matching.');
+
+      setMatchingCriteria((prev) => [data, ...prev]);
+      closeModal();
+      showToast(`Kriteria matching CSR "${data.title || 'Baru'}" berhasil disimpan!`);
+      return { success: true, criteria: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, currentUser, closeModal, showToast]);
+
   const value = {
     currentView,
     switchView,
@@ -839,6 +920,9 @@ export function AppProvider({ children }) {
     workspaceData,
     adminData,
     users,
+    matchingCriteria,
+    setMatchingCriteria,
+    saveMatchingCriteria,
     activeModal,
     openModal,
     closeModal,

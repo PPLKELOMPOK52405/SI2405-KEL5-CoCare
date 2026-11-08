@@ -289,6 +289,177 @@ function createWorkspaceMembersRouter() {
   return router;
 }
 
+function createMatchingCriteriaRouter() {
+  const router = Router();
+
+  function resolveAuthUser(req) {
+    const authHeader = req.headers.authorization;
+    const emailHeader = req.headers['x-user-email'] || req.body?.userEmail || req.query?.userEmail;
+    const roleHeader = req.headers['x-user-role'] || req.body?.userRole || req.query?.userRole;
+
+    const users = db.data.users || [];
+    let user = null;
+
+    if (authHeader && authHeader.startsWith('Bearer cocare_token_')) {
+      const parts = authHeader.replace('Bearer ', '').split('_');
+      const userId = parts[2];
+      user = users.find((u) => String(u.id) === String(userId));
+    } else if (emailHeader) {
+      user = users.find((u) => u.email?.toLowerCase() === String(emailHeader).trim().toLowerCase());
+    }
+
+    return { user, role: user?.role || roleHeader, email: user?.email || emailHeader };
+  }
+
+  router.get('/', (req, res) => {
+    let list = db.data.matchingCriteria || [];
+    const { userId, userEmail } = req.query ?? {};
+    if (userId) {
+      list = list.filter((item) => String(item.userId) === String(userId));
+    }
+    if (userEmail) {
+      const email = String(userEmail).toLowerCase();
+      list = list.filter((item) => item.userEmail?.toLowerCase() === email);
+    }
+    res.json(list);
+  });
+
+  router.get('/:id', (req, res) => {
+    const list = db.data.matchingCriteria || [];
+    const item = list.find((m) => String(m.id) === String(req.params.id));
+    if (!item) throw new HttpError(404, `Kriteria matching dengan id ${req.params.id} tidak ditemukan`);
+    res.json(item);
+  });
+
+  // POST /api/matching-criteria (PBI-07: Save matching criteria)
+  router.post('/', (req, res) => {
+    const { user, role } = resolveAuthUser(req);
+
+    // 1. Auth check
+    if (!role && !user) {
+      throw new HttpError(401, 'Autentikasi diperlukan: Silakan masuk sebagai akun Perusahaan.');
+    }
+
+    // 2. Role authorization (Only Perusahaan or Admin)
+    const allowedRoles = ['Perusahaan', 'Admin'];
+    if (!allowedRoles.includes(role)) {
+      throw new HttpError(
+        403,
+        `Akses ditolak: Hanya pengguna dengan peran Perusahaan yang berwenang menetapkan dan menyimpan kriteria matching (Peran Anda: ${role || 'Pengunjung'}).`
+      );
+    }
+
+    // 3. Status check if user account is found
+    if (user && user.status !== 'Aktif') {
+      throw new HttpError(
+        403,
+        `Akses ditolak: Akun perusahaan Anda berstatus '${user.status}'. Hanya akun yang berstatus Aktif yang dapat menyimpan kriteria matching.`
+      );
+    }
+
+    // 4. Validate input fields
+    const {
+      title,
+      sdgs,
+      locations,
+      location,
+      budgetMin,
+      budgetMax,
+      category,
+      notes,
+    } = req.body ?? {};
+
+    // Validate SDGs
+    let parsedSdgs = [];
+    if (Array.isArray(sdgs)) {
+      parsedSdgs = sdgs.filter((s) => Boolean(s && String(s).trim()));
+    } else if (typeof sdgs === 'string' && sdgs.trim()) {
+      parsedSdgs = [sdgs.trim()];
+    }
+
+    if (parsedSdgs.length === 0) {
+      throw new HttpError(400, 'Pilihan SDGs wajib dipilih minimal 1.');
+    }
+
+    // Validate Location
+    let parsedLocations = [];
+    if (Array.isArray(locations)) {
+      parsedLocations = locations.filter((l) => Boolean(l && String(l).trim()));
+    } else if (typeof locations === 'string' && locations.trim()) {
+      parsedLocations = locations.split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (typeof location === 'string' && location.trim()) {
+      parsedLocations = location.split(',').map((s) => s.trim()).filter(Boolean);
+    }
+
+    if (parsedLocations.length === 0) {
+      throw new HttpError(400, 'Lokasi target kolaborasi wajib diisi.');
+    }
+
+    const locationStr = (location && String(location).trim()) || parsedLocations.join(', ');
+
+    // Validate Budget
+    const numBudgetMin = Number(budgetMin);
+    const numBudgetMax = Number(budgetMax);
+
+    if (isNaN(numBudgetMin) || numBudgetMin < 0) {
+      throw new HttpError(400, 'Anggaran minimum harus berupa angka positif atau 0.');
+    }
+
+    if (isNaN(numBudgetMax) || numBudgetMax <= 0) {
+      throw new HttpError(400, 'Anggaran maksimum harus berupa angka yang lebih besar dari 0.');
+    }
+
+    if (numBudgetMin > numBudgetMax) {
+      throw new HttpError(400, 'Rentang anggaran tidak valid: Anggaran minimum tidak boleh melebihi anggaran maksimum.');
+    }
+
+    // Format budget
+    const budgetFormatted = `Rp ${numBudgetMin.toLocaleString('id-ID')} - Rp ${numBudgetMax.toLocaleString('id-ID')}`;
+
+    // Resolve company and user details
+    const resolvedUser = user || (db.data.users || []).find((u) => u.role === 'Perusahaan' && u.status === 'Aktif');
+    const companyName = resolvedUser?.org || req.body?.companyName || 'PT Pertiwi Nusantara';
+    const userId = resolvedUser?.id || req.body?.userId || 1;
+    const userEmail = resolvedUser?.email || req.body?.userEmail || 'bambang@pertiwi.co.id';
+
+    const newCriteria = db.update((d) => {
+      d.matchingCriteria = d.matchingCriteria || [];
+      const item = {
+        id: nextId(d.matchingCriteria),
+        companyName,
+        userId,
+        userEmail,
+        title: (title && String(title).trim()) || `Kriteria Matching ${parsedSdgs[0] || 'CSR'}`,
+        sdgs: parsedSdgs,
+        locations: parsedLocations,
+        location: locationStr,
+        budgetMin: numBudgetMin,
+        budgetMax: numBudgetMax,
+        budgetFormatted,
+        category: (category && String(category).trim()) || parsedSdgs[0]?.split('-')?.[1]?.trim() || 'Umum',
+        notes: (notes && String(notes).trim()) || '',
+        createdAt: new Date().toISOString(),
+      };
+      d.matchingCriteria.unshift(item);
+      return item;
+    });
+
+    res.status(201).json(newCriteria);
+  });
+
+  router.delete('/:id', (req, res) => {
+    db.update((d) => {
+      const list = d.matchingCriteria || [];
+      const idx = list.findIndex((m) => String(m.id) === String(req.params.id));
+      if (idx === -1) throw new HttpError(404, `Kriteria matching dengan id ${req.params.id} tidak ditemukan`);
+      list.splice(idx, 1);
+    });
+    res.status(204).end();
+  });
+
+  return router;
+}
+
 export function createApiRouter() {
   const api = Router();
   api.use(express.json({ limit: '5mb' }));
@@ -376,6 +547,9 @@ export function createApiRouter() {
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
   }
+
+  // --- PBI-07: Matching Criteria ---
+  api.use('/matching-criteria', createMatchingCriteriaRouter());
 
   // --- Authentication System ---
   api.use('/auth', createAuthRouter());

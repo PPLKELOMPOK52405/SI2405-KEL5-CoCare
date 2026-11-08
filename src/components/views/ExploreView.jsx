@@ -13,6 +13,8 @@ export default function ExploreView() {
     setCategoryFilter,
     searchKeyword,
     setSearchKeyword,
+    currentRole,
+    matchingCriteria,
   } = useApp();
 
   const [locationFilter, setLocationFilter] = useState('all');
@@ -185,17 +187,84 @@ export default function ExploreView() {
               </select>
             </div>
 
-            <div className="filter-group flex items-end">
+            <div className="filter-group flex items-end gap-2">
               <button
-                className="btn btn-green w-full"
+                type="button"
+                className="btn btn-green"
                 onClick={() => openModal('createProgram')}
                 title="Tambah Program CSR Baru (PBI-05 & PBI-06)"
               >
-                <i className="fa-solid fa-plus"></i> Usulkan Program
+                <i className="fa-solid fa-plus"></i> Usulkan
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => openModal('createMatchingCriteria')}
+                title="Tetapkan Kriteria Matching & Filter CSR (PBI-07)"
+              >
+                <i className="fa-solid fa-sliders"></i> Kriteria Matching
               </button>
             </div>
           </div>
         </div>
+
+        {/* Active Matching Criteria Banner (PBI-07) */}
+        {matchingCriteria && matchingCriteria.length > 0 && currentRole === 'Perusahaan' && (
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%)',
+              border: '1px solid #A7F3D0',
+              borderRadius: 'var(--radius-lg)',
+              padding: '0.85rem 1.25rem',
+              marginBottom: '1.5rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  background: 'var(--color-pale-green)',
+                  color: 'var(--color-deep-green)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                }}
+              >
+                <i className="fa-solid fa-sliders"></i>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <strong style={{ fontSize: '0.88rem', color: 'var(--color-deep-green)' }}>
+                    {matchingCriteria[0].title || 'Kriteria Matching Aktif'}
+                  </strong>
+                  <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
+                    Tersimpan
+                  </span>
+                </div>
+                <div className="text-xs text-muted mt-0.5">
+                  SDGs: <strong>{matchingCriteria[0].sdgs?.join(', ') || '-'}</strong> • Lokasi:{' '}
+                  <strong>{matchingCriteria[0].location || matchingCriteria[0].locations?.join(', ') || '-'}</strong> •
+                  Budget: <strong>{matchingCriteria[0].budgetFormatted || `Rp ${matchingCriteria[0].budgetMin?.toLocaleString('id-ID')} - Rp ${matchingCriteria[0].budgetMax?.toLocaleString('id-ID')}`}</strong>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => openModal('createMatchingCriteria')}
+            >
+              <i className="fa-solid fa-pen-to-square"></i> Perbarui Kriteria
+            </button>
+          </div>
+        )}
 
         {/* Results Count & Program Grid */}
         <div className="flex justify-between items-center mb-4">

@@ -4,10 +4,11 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function CompanyDashboardView() {
-  const { programs, switchView, openModal, showToast } = useApp();
+  const { programs, switchView, openModal, showToast, matchingCriteria } = useApp();
 
   const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
   const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
+  const activeCriteria = matchingCriteria?.[0];
 
   return (
     <main className="view-section active" id="view-dash-company">
@@ -22,7 +23,13 @@ export default function CompanyDashboardView() {
               PT Pertiwi Nusantara Tbk
             </h1>
             <p className="text-muted text-sm mt-1">
-              Prioritas CSR: <strong>SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih</strong> • Periode 2026
+              Prioritas CSR:{' '}
+              <strong>
+                {activeCriteria
+                  ? `${activeCriteria.sdgs?.join(' & ')} • ${activeCriteria.location || activeCriteria.locations?.join(', ')}`
+                  : 'SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih'}
+              </strong>{' '}
+              • Periode 2026
             </p>
           </div>
           <div className="flex gap-2">
@@ -36,9 +43,17 @@ export default function CompanyDashboardView() {
             <button
               type="button"
               className="btn btn-primary btn-sm"
+              onClick={() => openModal('createMatchingCriteria')}
+              title="Atur Kriteria Matching CSR (PBI-07)"
+            >
+              <i className="fa-solid fa-sliders"></i> Atur Kriteria
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={() => switchView('explore')}
             >
-              <i className="fa-solid fa-plus"></i> Cari Program Baru
+              <i className="fa-solid fa-magnifying-glass"></i> Cari Program
             </button>
           </div>
         </div>

@@ -15,6 +15,7 @@ export const STATE_KEYS = [
   'workspaceData',
   'adminData',
   'users',
+  'matchingCriteria',
 ];
 
 let cache = null;
@@ -30,8 +31,16 @@ function load() {
     save();
   } else {
     cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    let needSave = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];
+      needSave = true;
+    }
+    if (!cache.matchingCriteria) {
+      cache.matchingCriteria = readSeed().matchingCriteria || [];
+      needSave = true;
+    }
+    if (needSave) {
       save();
     }
   }
@@ -41,9 +50,16 @@ function load() {
 // Write to a temp file then rename, so a crash mid-write never leaves a half-written db.json.
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.tmp`;
+  const tmp = `${dbFile}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
-  fs.renameSync(tmp, dbFile);
+  try {
+    fs.renameSync(tmp, dbFile);
+  } catch (err) {
+    fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
+    try {
+      fs.unlinkSync(tmp);
+    } catch { }
+  }
 }
 
 export const db = {
