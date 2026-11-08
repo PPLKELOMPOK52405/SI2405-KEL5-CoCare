@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
 
 export default function LandingView() {
@@ -303,11 +304,11 @@ export default function LandingView() {
             </div>
           </div>
           <div className="footer-links">
-            <a href="javascript:void(0)" onClick={() => switchView('landing')}>Beranda</a>
-            <a href="javascript:void(0)" onClick={() => switchView('explore')}>Jelajahi Program</a>
-            <a href="javascript:void(0)" onClick={() => switchView('mitra')}>Mitra CSR</a>
-            <a href="javascript:void(0)" onClick={() => switchView('workspace')}>Ruang Kolaborasi</a>
-            <a href="javascript:void(0)" onClick={() => switchView('dash-admin')}>Tata Kelola &amp; Audit</a>
+            <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Beranda</Link>
+            <Link href="/explore" onClick={(e) => { e.preventDefault(); switchView('explore'); }}>Jelajahi Program</Link>
+            <Link href="/mitra" onClick={(e) => { e.preventDefault(); switchView('mitra'); }}>Mitra CSR</Link>
+            <Link href="/workspace" onClick={(e) => { e.preventDefault(); switchView('workspace'); }}>Ruang Kolaborasi</Link>
+            <Link href="/admin" onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}>Tata Kelola &amp; Audit</Link>
           </div>
         </div>
       </footer>

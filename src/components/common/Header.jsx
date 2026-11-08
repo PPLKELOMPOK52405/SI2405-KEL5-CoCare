@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
 
 export default function Header() {
@@ -51,7 +52,7 @@ export default function Header() {
     <header className="site-header" id="siteHeader">
       <div className="header-inner">
         {/* Brand Logo */}
-        <a href="javascript:void(0)" className="brand-area" onClick={() => switchView('landing')}>
+        <Link href="/" className="brand-area" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>
           <div className="brand-logo-icon">
             <svg className="line-icon">
               <use href="#icon-leaf"></use>
@@ -61,141 +62,141 @@ export default function Header() {
             Co-<strong>Care</strong>
             <span>CSR Collaboration Platform</span>
           </div>
-        </a>
+        </Link>
 
         {/* Structured Navigation Hub */}
         <nav className="main-nav-hub" id="mainNavHub">
-          {currentRole === 'Pengunjung' && (
+          {!currentUser && (
             <div className="nav-cluster">
-              <a
-                href="javascript:void(0)"
+              <Link
+                href="/"
                 className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                onClick={() => switchView('landing')}
+                onClick={(e) => { e.preventDefault(); switchView('landing'); }}
               >
                 Beranda
-              </a>
-              <a
-                href="javascript:void(0)"
+              </Link>
+              <Link
+                href="/explore"
                 className={`nav-link ${currentView === 'explore' ? 'active' : ''}`}
-                onClick={() => switchView('explore')}
+                onClick={(e) => { e.preventDefault(); switchView('explore'); }}
               >
                 Jelajahi program
-              </a>
-              <a
-                href="javascript:void(0)"
+              </Link>
+              <Link
+                href="/mitra"
                 className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                onClick={() => switchView('mitra')}
+                onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
               >
                 Mitra pelaksana
-              </a>
+              </Link>
             </div>
           )}
 
-          {currentRole === 'Perusahaan' && (
+          {currentUser?.role === 'Perusahaan' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/explore"
                   className={`nav-link ${currentView === 'explore' ? 'active' : ''}`}
-                  onClick={() => switchView('explore')}
+                  onClick={(e) => { e.preventDefault(); switchView('explore'); }}
                 >
                   Jelajahi Program
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/mitra"
                   className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                  onClick={() => switchView('mitra')}
+                  onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
                 >
                   Mitra CSR
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/saved"
                   className={`nav-link ${currentView === 'saved' ? 'active' : ''}`}
-                  onClick={() => switchView('saved')}
+                  onClick={(e) => { e.preventDefault(); switchView('saved'); }}
                 >
                   Shortlist
                   <span className="badge-counter" id="savedNavBadge">
                     {savedProgramIds.length}
                   </span>
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/workspace"
                   className={`nav-link ${currentView === 'workspace' ? 'active' : ''}`}
-                  onClick={() => switchView('workspace')}
+                  onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/dashboard"
                   className={`nav-link ${currentView === 'dash-company' ? 'active' : ''}`}
-                  onClick={() => switchView('dash-company')}
+                  onClick={(e) => { e.preventDefault(); switchView('dash-company'); }}
                 >
                   <i className="fa-solid fa-chart-pie"></i> Dashboard Saya
-                </a>
+                </Link>
               </div>
             </>
           )}
 
-          {currentRole === 'Mitra' && (
+          {currentUser?.role === 'Mitra' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
-                <a
-                  href="javascript:void(0)"
+                </Link>
+                <Link
+                  href="/mitra"
                   className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
-                  onClick={() => switchView('mitra')}
+                  onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
                 >
                   <i className="fa-solid fa-id-card"></i> Profil & Direktori
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/workspace"
                   className={`nav-link ${currentView === 'workspace' ? 'active' : ''}`}
-                  onClick={() => switchView('workspace')}
+                  onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
-                </a>
+                </Link>
               </div>
             </>
           )}
 
-          {currentRole === 'Admin' && (
+          {currentUser?.role === 'Admin' && (
             <>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/"
                   className={`nav-link ${currentView === 'landing' ? 'active' : ''}`}
-                  onClick={() => switchView('landing')}
+                  onClick={(e) => { e.preventDefault(); switchView('landing'); }}
                 >
                   Beranda
-                </a>
+                </Link>
               </div>
               <div className="nav-cluster">
-                <a
-                  href="javascript:void(0)"
+                <Link
+                  href="/admin"
                   className={`nav-link ${currentView === 'dash-admin' ? 'active' : ''}`}
-                  onClick={() => switchView('dash-admin')}
+                  onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}
                 >
                   <i className="fa-solid fa-user-shield"></i> Portal Admin
-                </a>
+                </Link>
               </div>
             </>
           )}
@@ -203,220 +204,228 @@ export default function Header() {
 
         {/* Navigation Actions */}
         <div className="nav-actions flex items-center gap-2">
-          {/* Role Switcher Pill */}
-          <div
-            className={`role-badge-selector ${currentRole === 'Admin' ? 'role-admin-active' : ''}`}
-            onClick={() => openModal('role')}
-            title="Ganti Perspektif Pengguna (Demo)"
-          >
-            <svg className="line-icon" id="currentRoleIcon">
-              <use href="#icon-user"></use>
-            </svg>
-            <span id="currentRoleText">{getRoleLabel()}</span>
-            <svg className="line-icon chevron-icon">
-              <use href="#icon-chevron"></use>
-            </svg>
-          </div>
-
           {/* User Account / Login Button */}
           {currentUser ? (
-            <div className="relative" ref={dropdownRef} style={{ position: 'relative' }}>
-              <div
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.35rem 0.65rem',
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '9999px',
-                  cursor: 'pointer',
-                  transition: 'var(--transition)',
-                }}
-                title="Akun Saya"
-                role="button"
-                tabIndex={0}
-              >
+            <div className="flex items-center gap-2">
+              <div className="relative" ref={dropdownRef} style={{ position: 'relative' }}>
                 <div
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '50%',
-                    background:
-                      currentUser.role === 'Admin'
-                        ? '#FEE2E2'
-                        : currentUser.role === 'Perusahaan'
-                        ? 'var(--color-pale-green)'
-                        : '#FEF3C7',
-                    color:
-                      currentUser.role === 'Admin'
-                        ? '#DC2626'
-                        : currentUser.role === 'Perusahaan'
-                        ? 'var(--color-deep-green)'
-                        : '#B45309',
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {getInitials(currentUser.name)}
-                </div>
-                <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
-                  <span
-                    style={{
-                      display: 'block',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      color: 'var(--color-charcoal)',
-                      maxWidth: '110px',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {currentUser.name}
-                  </span>
-                  <span
-                    style={{
-                      display: 'block',
-                      fontSize: '0.65rem',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    {currentUser.role}
-                  </span>
-                </div>
-                <i
-                  className="fa-solid fa-chevron-down text-xs text-muted"
-                  style={{ fontSize: '0.65rem', marginLeft: '2px' }}
-                ></i>
-              </div>
-
-              {/* Profile Dropdown Menu */}
-              {isDropdownOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    right: 0,
-                    top: 'calc(100% + 8px)',
-                    width: '240px',
+                    gap: '0.5rem',
+                    padding: '0.35rem 0.7rem',
                     background: 'var(--bg-card)',
                     border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                    zIndex: 100,
-                    overflow: 'hidden',
+                    borderRadius: '9999px',
+                    cursor: 'pointer',
+                    transition: 'var(--transition)',
                   }}
+                  title="Akun Saya"
+                  role="button"
+                  tabIndex={0}
                 >
                   <div
                     style={{
-                      padding: '0.85rem 1rem',
-                      borderBottom: '1px solid var(--border-subtle)',
-                      background: 'var(--bg-surface)',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      background:
+                        currentUser.role === 'Admin'
+                          ? '#FEE2E2'
+                          : currentUser.role === 'Perusahaan'
+                          ? 'var(--color-pale-green)'
+                          : '#FEF3C7',
+                      color:
+                        currentUser.role === 'Admin'
+                          ? '#DC2626'
+                          : currentUser.role === 'Perusahaan'
+                          ? 'var(--color-deep-green)'
+                          : '#B45309',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <p
+                    {getInitials(currentUser.name)}
+                  </div>
+                  <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
+                    <span
                       style={{
-                        margin: 0,
-                        fontWeight: 800,
-                        fontSize: '0.85rem',
+                        display: 'block',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
                         color: 'var(--color-charcoal)',
+                        maxWidth: '120px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                       }}
                     >
                       {currentUser.name}
-                    </p>
-                    <p style={{ margin: '2px 0 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                      {currentUser.email}
-                    </p>
-                    <div style={{ marginTop: '0.35rem' }}>
-                      <span
-                        className={`badge ${
-                          currentUser.role === 'Admin'
-                            ? 'badge-sand'
-                            : 'badge-green'
-                        }`}
-                        style={{ fontSize: '0.65rem', padding: '0.1rem 0.45rem' }}
+                    </span>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: '0.65rem',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {getRoleLabel()}
+                    </span>
+                  </div>
+                  <i
+                    className="fa-solid fa-chevron-down text-xs text-muted"
+                    style={{ fontSize: '0.65rem', marginLeft: '2px' }}
+                  ></i>
+                </div>
+
+                {/* Profile Dropdown Menu */}
+                {isDropdownOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: 'calc(100% + 8px)',
+                      width: '240px',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
+                      zIndex: 100,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '0.85rem 1rem',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-surface)',
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          fontWeight: 800,
+                          fontSize: '0.85rem',
+                          color: 'var(--color-charcoal)',
+                        }}
                       >
-                        {currentUser.role} — {currentUser.org || 'Pengguna'}
-                      </span>
+                        {currentUser.name}
+                      </p>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                        {currentUser.email}
+                      </p>
+                      <div style={{ marginTop: '0.35rem' }}>
+                        <span
+                          className={`badge ${
+                            currentUser.role === 'Admin'
+                              ? 'badge-sand'
+                              : 'badge-green'
+                          }`}
+                          style={{ fontSize: '0.65rem', padding: '0.1rem 0.45rem' }}
+                        >
+                          {currentUser.role} — {currentUser.org || 'Pengguna'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ padding: '0.4rem 0' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          logoutUser('login');
+                        }}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '0.55rem 1rem',
+                          background: 'none',
+                          border: 'none',
+                          fontSize: '0.8rem',
+                          color: 'var(--text-primary)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          cursor: 'pointer',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-surface)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'none';
+                        }}
+                      >
+                        <i className="fa-solid fa-users-gear text-muted" style={{ width: '16px' }}></i>
+                        <span>Keluar & Ganti Role Akun</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          logoutUser('landing');
+                        }}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '0.55rem 1rem',
+                          background: 'none',
+                          border: 'none',
+                          fontSize: '0.8rem',
+                          color: '#DC2626',
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          cursor: 'pointer',
+                          borderTop: '1px solid var(--border-subtle)',
+                          marginTop: '0.2rem',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#FEF2F2';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'none';
+                        }}
+                      >
+                        <i className="fa-solid fa-arrow-right-from-bracket" style={{ width: '16px' }}></i>
+                        <span>Keluar (Logout)</span>
+                      </button>
                     </div>
                   </div>
+                )}
+              </div>
 
-                  <div style={{ padding: '0.4rem 0' }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsDropdownOpen(false);
-                        openModal('login');
-                      }}
-                      style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '0.55rem 1rem',
-                        background: 'none',
-                        border: 'none',
-                        fontSize: '0.8rem',
-                        color: 'var(--text-primary)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'var(--bg-surface)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'none';
-                      }}
-                    >
-                      <i className="fa-solid fa-users-gear text-muted" style={{ width: '16px' }}></i>
-                      <span>Ganti Akun / Role</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsDropdownOpen(false);
-                        logoutUser();
-                      }}
-                      style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '0.55rem 1rem',
-                        background: 'none',
-                        border: 'none',
-                        fontSize: '0.8rem',
-                        color: '#DC2626',
-                        fontWeight: 600,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        cursor: 'pointer',
-                        borderTop: '1px solid var(--border-subtle)',
-                        marginTop: '0.2rem',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = '#FEF2F2';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'none';
-                      }}
-                    >
-                      <i className="fa-solid fa-arrow-right-from-bracket" style={{ width: '16px' }}></i>
-                      <span>Keluar (Logout)</span>
-                    </button>
-                  </div>
-                </div>
-              )}
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => logoutUser('landing')}
+                title="Keluar dari akun role saat ini"
+                style={{
+                  fontSize: '0.78rem',
+                  padding: '0.4rem 0.75rem',
+                  color: '#DC2626',
+                  borderColor: '#FECACA',
+                  background: '#FEF2F2',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontWeight: 700,
+                }}
+              >
+                <i className="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                <span>Keluar</span>
+              </button>
             </div>
           ) : (
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => openModal('login')}
+              onClick={() => switchView('login')}
               style={{
                 fontSize: '0.82rem',
                 padding: '0.45rem 0.9rem',

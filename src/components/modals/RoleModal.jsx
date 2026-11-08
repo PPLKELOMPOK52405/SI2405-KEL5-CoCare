@@ -10,13 +10,6 @@ export default function RoleModal() {
 
   const roles = [
     {
-      id: 'Pengunjung',
-      title: 'Pengunjung',
-      desc: 'Jelajahi program dan mitra secara publik',
-      icon: '#icon-user',
-      color: 'text-green',
-    },
-    {
       id: 'Perusahaan',
       title: 'Perusahaan / Sponsor CSR',
       desc: 'PT Pertiwi Nusantara Tbk (Penyedia Anggaran)',
