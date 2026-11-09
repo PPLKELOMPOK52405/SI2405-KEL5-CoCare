@@ -91,6 +91,21 @@ npm run dev        # development (auto-restart saat file server/ berubah)
 ```
 Buka `http://localhost:3000`. API ada di `http://localhost:3000/api`.
 
+---
+
+## 🔐 Portal Akses & Autentikasi Pengguna
+
+Sistem Co-Care memisahkan antarmuka login publik dan portal tata kelola keamanan untuk menjaga integritas akses:
+
+| Akses Pengguna | URL Halaman | Keterangan & Akun Uji Coba |
+|---|---|---|
+| **Beranda Publik** | `http://localhost:3000/` | Akses katalog program CSR & direktori mitra pelaksana |
+| **Login Pengguna** | `http://localhost:3000/login` | Khusus role **Perusahaan CSR** (`bambang@pertiwi.co.id`) & **Mitra Pelaksana** (`siti@hutanlestari.org`) |
+| **Daftar Akun Baru** | `http://localhost:3000/register` | Pendaftaran mandiri entitas baru (Perusahaan / Mitra Pelaksana) |
+| **Portal Super Admin** | **`http://localhost:3000/admin/login`** | **Portal Khusus Tata Kelola & Audit Keamanan Platform**<br>• Akun Admin: `admin@cocare.id`<br>• Password default: `password123`<br>• Dipisahkan dari login publik demi privasi dan keamanan sistem |
+
+---
+
 | Perintah | Fungsi |
 |---|---|
 | `npm run dev` | Server development (Next HMR + restart otomatis backend) |

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useApp } from '../../context/AppContext';
 
 export default function LoginView() {
@@ -413,28 +414,27 @@ export default function LoginView() {
               </button>
             </form>
 
-            {/* Separate Super Admin Link */}
-            <div
-              className="mt-4 pt-3 text-center"
-              style={{ borderTop: '1px solid var(--border-subtle)', fontSize: '0.78rem' }}
-            >
-              <span className="text-muted">Akses tata kelola platform? </span>
-              <button
-                type="button"
-                onClick={() => switchView('login-admin')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--color-primary-green)',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                  padding: 0,
-                }}
+              {/* Link Daftar Akun Baru */}
+              <div
+                className="mt-3 pt-3 text-center"
+                style={{ borderTop: '1px solid var(--border-subtle)', fontSize: '0.82rem' }}
               >
-                <i className="fa-solid fa-user-shield"></i> Masuk sebagai Super Admin →
-              </button>
-            </div>
+                <span className="text-muted">Belum memiliki akun Co-Care? </span>
+                <Link
+                  href="/register"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    switchView('register');
+                  }}
+                  style={{
+                    color: 'var(--color-primary-green)',
+                    fontWeight: 700,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Daftar Akun Baru di sini →
+                </Link>
+              </div>
           </div>
         </div>
       </div>

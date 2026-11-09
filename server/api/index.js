@@ -147,6 +147,71 @@ function createAuthRouter() {
     });
   });
 
+  router.post('/register', (req, res) => {
+    const { name, email, password, role, org, phone } = req.body ?? {};
+
+    if (!name || !String(name).trim()) {
+      throw new HttpError(400, 'Nama lengkap penanggung jawab wajib diisi.');
+    }
+    if (!email || !String(email).trim()) {
+      throw new HttpError(400, 'Email resmi wajib diisi.');
+    }
+    if (!password || String(password).trim().length < 6) {
+      throw new HttpError(400, 'Password wajib diisi minimal 6 karakter.');
+    }
+    const cleanRole = String(role || 'Perusahaan').trim();
+    if (!['Perusahaan', 'Mitra'].includes(cleanRole)) {
+      throw new HttpError(400, 'Role registrasi hanya diperbolehkan untuk Perusahaan atau Mitra.');
+    }
+    if (!org || !String(org).trim()) {
+      throw new HttpError(400, 'Nama perusahaan atau organisasi pelaksana wajib diisi.');
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      throw new HttpError(400, 'Format email tidak valid.');
+    }
+
+    const users = db.data.users || [];
+    const existing = users.find((u) => u.email && u.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      throw new HttpError(409, `Email '${cleanEmail}' sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.`);
+    }
+
+    const newUser = db.update((d) => {
+      const list = d.users;
+      const created = {
+        id: nextId(list),
+        name: String(name).trim(),
+        email: cleanEmail,
+        password: String(password).trim(),
+        role: cleanRole,
+        org: String(org).trim(),
+        phone: phone ? String(phone).trim() : '',
+        status: 'Aktif',
+        createdAt: new Date().toISOString(),
+      };
+      list.push(created);
+      return created;
+    });
+
+    const token = `cocare_token_${newUser.id}_${Date.now()}`;
+    res.status(201).json({
+      success: true,
+      message: `Pendaftaran berhasil! Selamat datang di platform Co-Care, ${newUser.name}.`,
+      token,
+      user: {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        org: newUser.org,
+        status: newUser.status,
+      },
+    });
+  });
+
   router.get('/me', (req, res) => {
     const authHeader = req.headers.authorization;
     const emailHeader = req.headers['x-user-email'];
