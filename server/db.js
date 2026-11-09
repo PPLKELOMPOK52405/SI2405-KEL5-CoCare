@@ -14,6 +14,7 @@ export const STATE_KEYS = [
   'interests',
   'workspaceData',
   'adminData',
+  'users',
 ];
 
 let cache = null;
@@ -29,6 +30,10 @@ function load() {
     save();
   } else {
     cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    if (!cache.users) {
+      cache.users = readSeed().users || [];
+      save();
+    }
   }
   return cache;
 }

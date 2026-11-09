@@ -864,8 +864,11 @@
       <div class="ws-tab-content" id="ws-anggota">
         <div class="dash-panel">
           <div class="flex justify-between items-center mb-4">
-            <h3 class="font-bold text-base">Anggota Tim Kolaborasi & Hak Akses</h3>
-            <button class="btn btn-primary btn-sm" onclick="showToast('Form undang anggota baru dibuka!')">
+            <div>
+              <h3 class="font-bold text-base">Anggota Tim Kolaborasi & Hak Akses</h3>
+              <p class="text-xs text-muted mt-1">Kelola anggota tim kerja sama, peran tanggung jawab, dan izin akses dalam workspace.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnOpenAddMember" onclick="openAddMemberModal()">
               <i class="fa-solid fa-user-plus"></i> Tambah Anggota
             </button>
           </div>
@@ -876,38 +879,10 @@
                 <th>Peran dalam Proyek</th>
                 <th>Organisasi Asal</th>
                 <th>Email Kontak</th>
-                <th>Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Bambang Sudiro</strong></td>
-                <td><span class="badge badge-green">Project Sponsor</span></td>
-                <td>PT Pertiwi Nusantara</td>
-                <td>bambang@pertiwi.co.id</td>
-                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
-              </tr>
-              <tr>
-                <td><strong>Siti Rahmawati, S.Hut</strong></td>
-                <td><span class="badge badge-sand">Field Project Lead</span></td>
-                <td>Yayasan Hutan Lestari</td>
-                <td>siti@hutanlestari.org</td>
-                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
-              </tr>
-              <tr>
-                <td><strong>Arif Wicaksono</strong></td>
-                <td><span class="badge badge-sand">M&E Specialist</span></td>
-                <td>Konsultan Independen</td>
-                <td>arif.mne@gmail.com</td>
-                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
-              </tr>
-              <tr>
-                <td><strong>Dewi Lestari</strong></td>
-                <td><span class="badge badge-sand">CSR Finance PIC</span></td>
-                <td>PT Pertiwi Nusantara</td>
-                <td>dewi.fin@pertiwi.co.id</td>
-                <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit peran anggota')">Edit</button></td>
-              </tr>
+            <tbody id="wsMembersList">
+              <!-- Rendered dynamically by renderWorkspaceMembers() in app.js -->
             </tbody>
           </table>
         </div>
@@ -1525,6 +1500,86 @@
             <i class="fa-solid fa-paper-plane"></i> Ajukan Ketertarikan (PBI-09)
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Anggota Proyek (PBI-11) -->
+  <div class="modal-backdrop" id="addMemberModal">
+    <div class="modal-dialog modal-dialog-compact">
+      <div class="modal-header modal-header-compact">
+        <div class="flex items-center gap-2">
+          <span class="badge-pbi">PBI-11</span>
+          <h3 class="modal-title" style="font-size: 1.12rem;">Tambah Anggota Proyek</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeAddMemberModal()">&times;</button>
+      </div>
+      <div class="modal-body modal-body-compact">
+        <p class="text-xs text-muted mb-3">
+          Pilih akun pengguna dari direktori atau masukkan email untuk mengaitkan peran dan hak akses dalam proyek.
+        </p>
+
+        <!-- Dropdown Akun Pengguna Terdaftar -->
+        <div class="form-group mb-2">
+          <label class="form-label" for="newMemberUserSelect">
+            Pilih dari Akun Terdaftar <span class="text-xs text-muted font-normal">(Direktori Pengguna)</span>
+          </label>
+          <select id="newMemberUserSelect" class="form-select form-select-sm" onchange="handleSelectRegisteredUser(this.value)">
+            <option value="">-- Pilih akun pengguna terdaftar --</option>
+          </select>
+        </div>
+
+        <!-- Grid 2 Kolom: Email & Peran -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" class="mb-2">
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberEmail">
+              Email Akun Pengguna <span class="text-red">*</span>
+            </label>
+            <input type="email" id="newMemberEmail" class="form-input form-input-sm" placeholder="user@pertiwi.co.id" oninput="handleMemberEmailInput(this.value)">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberRole">
+              Peran dalam Proyek <span class="text-red">*</span>
+            </label>
+            <select id="newMemberRole" class="form-select form-select-sm">
+              <option value="">-- Pilih Peran Proyek --</option>
+              <option value="Project Sponsor">Project Sponsor</option>
+              <option value="Field Project Lead">Field Project Lead</option>
+              <option value="CSR Finance PIC">CSR Finance PIC</option>
+              <option value="M&E Specialist">M&E Specialist</option>
+              <option value="Project Coordinator">Project Coordinator</option>
+              <option value="Field Officer">Field Officer</option>
+              <option value="ESG Reporting Specialist">ESG Reporting Specialist</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Grid 2 Kolom: Nama Lengkap & Organisasi -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" class="mb-2">
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberName">
+              Nama Lengkap <span class="text-red">*</span>
+            </label>
+            <input type="text" id="newMemberName" class="form-input form-input-sm" placeholder="Nama lengkap anggota">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="newMemberOrg">
+              Organisasi / Entitas <span class="text-red">*</span>
+            </label>
+            <input type="text" id="newMemberOrg" class="form-input form-input-sm" placeholder="PT Pertiwi Nusantara">
+          </div>
+        </div>
+
+        <!-- Live Status Hint Bar -->
+        <div class="member-verify-hint-bar" id="newMemberEmailHint">
+          <i class="fa-solid fa-circle-info text-xs"></i> <span>Hanya akun terdaftar dan berstatus aktif yang dapat ditambahkan.</span>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-compact">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeAddMemberModal()">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSubmitAddMember" onclick="submitAddMember()">
+          <i class="fa-solid fa-user-plus"></i> Tambah ke Proyek
+        </button>
       </div>
     </div>
   </div>

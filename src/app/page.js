@@ -1,11 +1,8 @@
-export default function Home() {
-  return (
-    <main className="co-care-page">
-      <iframe
-        title="Co-Care CSR Collaboration Platform"
-        src="/co-care-static.html"
-        className="co-care-frame"
-      />
-    </main>
-  );
+'use client';
+
+import React from 'react';
+import LandingView from '../components/views/LandingView';
+
+export default function HomePage() {
+  return <LandingView />;
 }

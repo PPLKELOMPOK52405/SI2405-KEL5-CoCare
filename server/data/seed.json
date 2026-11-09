@@ -643,5 +643,115 @@
       "autoMatchingThreshold": 85,
       "backupLastRun": "11 Okt 2026, 04:00 WIB"
     }
-  }
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "Bambang Sudiro",
+      "email": "bambang@pertiwi.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 2,
+      "name": "Siti Rahmawati, S.Hut",
+      "email": "siti@hutanlestari.org",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 3,
+      "name": "Arif Wicaksono",
+      "email": "arif.mne@gmail.com",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Independen Konsultan",
+      "status": "Aktif"
+    },
+    {
+      "id": 4,
+      "name": "Dewi Lestari",
+      "email": "dewi.fin@pertiwi.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 5,
+      "name": "Rian Pratama",
+      "email": "pertiwi@csr.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 6,
+      "name": "Budi Santoso",
+      "email": "hutanlestari@org.id",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 7,
+      "name": "Dr. Tirta Wijaya",
+      "email": "tirta@mandiri.org",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Yayasan Tirta Mandiri Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 8,
+      "name": "Nadia Eka Putri, S.T.",
+      "email": "nadia.esg@pertiwi.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Pertiwi Nusantara",
+      "status": "Aktif"
+    },
+    {
+      "id": 9,
+      "name": "Ahmad Fauzi, S.Si",
+      "email": "ahmad.fauzi@hutanlestari.org",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Yayasan Hutan Lestari",
+      "status": "Aktif"
+    },
+    {
+      "id": 10,
+      "name": "Hendra Wijaya",
+      "email": "pending@mitra.org",
+      "password": "password123",
+      "role": "Mitra",
+      "org": "Yayasan Samudera Biru",
+      "status": "Menunggu Review"
+    },
+    {
+      "id": 11,
+      "name": "Super Admin Co-Care",
+      "email": "admin@cocare.id",
+      "password": "password123",
+      "role": "Admin",
+      "org": "Co-Care Platform Governance",
+      "status": "Aktif"
+    },
+    {
+      "id": 12,
+      "name": "Rizky Ramadhan (Publik)",
+      "email": "pengunjung@demo.id",
+      "password": "password123",
+      "role": "Pengunjung",
+      "org": "Masyarakat Umum",
+      "status": "Aktif"
+    }
+  ]
 }
