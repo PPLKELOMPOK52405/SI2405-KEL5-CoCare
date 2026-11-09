@@ -57,9 +57,15 @@ export default function PartnerDetailModal() {
             className="dash-panel mb-4"
             style={{ background: 'var(--bg-surface)', padding: '1.25rem' }}
           >
-            <h4 className="font-bold text-sm mb-2">
-              <i className="fa-solid fa-stamp"></i> Dokumen Legalitas Terverifikasi (PBI-02)
-            </h4>
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <h4 className="font-bold text-sm">
+                <i className="fa-solid fa-stamp text-green"></i> Dokumen Legalitas Organisasi (PBI-02)
+              </h4>
+              <span className="badge badge-green text-xs">
+                {(partner.legalDocuments || []).length} Berkas Terdaftar
+              </span>
+            </div>
+
             <div
               style={{
                 display: 'grid',
@@ -71,16 +77,39 @@ export default function PartnerDetailModal() {
               <div>
                 <strong>Nomor Pokok Wajib Pajak (NPWP):</strong>
                 <br />
-                <span className="text-muted">{partner.npwp || '01.234.567.8-012.000'}</span>
+                <span className="text-muted font-mono">{partner.npwp || '01.234.567.8-012.000'}</span>
               </div>
               <div>
                 <strong>SK Pengesahan Kemenkumham:</strong>
                 <br />
-                <span className="text-muted">
+                <span className="text-muted font-mono">
                   {partner.kemenkumham || 'AHU-0012345.AH.01.04.Tahun 2018'}
                 </span>
               </div>
             </div>
+
+            {(partner.legalDocuments && partner.legalDocuments.length > 0) && (
+              <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <p className="text-xs text-muted mb-2 font-bold">Daftar Dokumen Pendukung:</p>
+                <div className="flex flex-col gap-1.5">
+                  {partner.legalDocuments.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between text-xs p-2 bg-white rounded border"
+                      style={{ borderColor: 'var(--border-color)' }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <i className={`fa-solid ${doc.fileName?.endsWith('.pdf') ? 'fa-file-pdf text-red-600' : 'fa-file-image text-blue-600'}`}></i>
+                        <span><strong>{doc.title || doc.typeName}</strong> (v{doc.version || 1})</span>
+                      </div>
+                      <span className={`badge ${doc.status === 'verified' ? 'badge-green' : 'badge-sand'}`}>
+                        {doc.status === 'verified' ? 'Terverifikasi' : 'Menunggu Review'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div

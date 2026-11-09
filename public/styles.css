@@ -3007,3 +3007,181 @@ body.modal-open {
   color: #8E8880 !important;
   border-color: #DDD6CE !important;
 }
+
+
+/* ==========================================================================
+   PBI-02: CRUD DOKUMEN LEGALITAS ORGANISASI & VERIFIKASI (PBI-26 FOUNDATION)
+   ========================================================================== */
+.legaldoc-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.legaldoc-card:hover {
+  border-color: #B8AFA6;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+}
+
+.legaldoc-card.is-mandatory {
+  border-left: 4px solid var(--accent-green);
+}
+
+.legaldoc-card.is-missing {
+  border-left: 4px solid #EAB308;
+  background: #FFFDF7;
+}
+
+.legaldoc-card.is-rejected {
+  border-left: 4px solid #EF4444;
+  background: #FFF5F5;
+}
+
+.legaldoc-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: #F4EFEB;
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.legaldoc-card.is-rejected .legaldoc-icon-box {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.legaldoc-badge-verified {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #A5D6A7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legaldoc-badge-review {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legaldoc-badge-rejected {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legaldoc-badge-missing {
+  background: #F3F4F6;
+  color: #4B5563;
+  border: 1px dashed #9CA3AF;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+}
+
+.legaldoc-badge-version {
+  background: #EFF6FF;
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+}
+
+.legaldoc-history-timeline {
+  background: #F9F7F5;
+  border: 1px dashed #D8CFC4;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+}
+
+.legaldoc-history-item {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #EBE5DF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legaldoc-history-item:last-child {
+  border-bottom: none;
+}
+
+.legaldoc-compliance-banner {
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.legaldoc-compliance-banner.ready {
+  background: #EAF3E8;
+  border: 1px solid #A5D6A7;
+  color: #1B5E20;
+}
+
+.legaldoc-compliance-banner.incomplete {
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #92400E;
+}
+
+.legaldoc-compliance-banner.pending-review {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E40AF;
+}
+
+.legaldoc-upload-dropzone {
+  border: 2px dashed #C8BFB5;
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1rem;
+  text-align: center;
+  background: #FAF7F4;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.legaldoc-upload-dropzone:hover, .legaldoc-upload-dropzone.dragover {
+  border-color: var(--accent-green);
+  background: #F2F8F0;
+}

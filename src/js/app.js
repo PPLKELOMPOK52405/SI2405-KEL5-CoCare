@@ -1938,6 +1938,670 @@ function closePartnerDetailModal() {
 }
 
 // ==========================================================================
+// ==========================================================================
+// PBI-02: LOGIKA & MODAL DOKUMEN LEGALITAS ORGANISASI (CRUD)
+// ==========================================================================
+
+const MANDATORY_DOC_TYPES = ['akta', 'kemenkumham', 'npwp', 'nib'];
+const DOC_TYPE_LABELS = {
+  akta: 'Akta Pendirian Organisasi / Yayasan',
+  kemenkumham: 'SK Pengesahan Kemenkumham',
+  npwp: 'Nomor Pokok Wajib Pajak (NPWP)',
+  nib: 'Nomor Induk Berusaha (NIB)',
+  domisili: 'Surat Keterangan Domisili Organisasi',
+  rekening: 'Buku Rekening Bank Resmi Lembaga',
+  laporan_keuangan: 'Laporan Keuangan Audit Terakhir',
+  lainnya: 'Dokumen Legalitas Pendukung Lainnya'
+};
+
+let activeLegalDocPartnerId = null;
+let pendingReplaceDoc = null;
+let pendingDeleteDoc = null;
+
+function renderLegalVerificationSummaryBadge(partner) {
+  const docs = partner.legalDocuments || [];
+  const uploadedTypes = new Set(docs.map(d => d.type));
+  const verifiedTypes = new Set(docs.filter(d => d.status === 'verified').map(d => d.type));
+
+  const missing = MANDATORY_DOC_TYPES.filter(t => !uploadedTypes.has(t));
+  const unverified = MANDATORY_DOC_TYPES.filter(t => !verifiedTypes.has(t));
+
+  if (missing.length === 0 && unverified.length === 0) {
+    return `
+      <div class="legaldoc-compliance-banner ready">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-lg"></i>
+          <div>
+            <strong class="text-sm">Dokumen Wajib Lengkap &amp; Terverifikasi</strong>
+            <p class="text-xs" style="margin: 0; opacity: 0.9;">Memenuhi ketentuan verifikasi PBI-26. Organisasi diakui sebagai Mitra Terpercaya (Gold Verified).</p>
+          </div>
+        </div>
+        <span class="badge badge-green text-xs font-bold">4/4 Wajib Sah</span>
+      </div>
+    `;
+  } else if (missing.length === 0) {
+    return `
+      <div class="legaldoc-compliance-banner pending-review">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+          <div>
+            <strong class="text-sm">Dokumen Wajib Lengkap (Menunggu Verifikasi Final Admin)</strong>
+            <p class="text-xs" style="margin: 0; opacity: 0.9;">Seluruh dokumen wajib telah diunggah. Menunggu peninjauan final dari Admin Verifikator.</p>
+          </div>
+        </div>
+        <span class="badge badge-sand text-xs font-bold">Sedang Ditinjau</span>
+      </div>
+    `;
+  } else {
+    return `
+      <div class="legaldoc-compliance-banner incomplete">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+          <div>
+            <strong class="text-sm">Dokumen Wajib Belum Lengkap (${4 - missing.length}/4 Terunggah)</strong>
+            <p class="text-xs" style="margin: 0; opacity: 0.9;">Kurang: <strong>${missing.map(m => DOC_TYPE_LABELS[m] || m).join(', ')}</strong>. Organisasi belum dapat dinyatakan Verified sampai semua dokumen wajib terpenuhi.</p>
+          </div>
+        </div>
+        <span class="badge badge-outline text-xs text-amber-700 font-bold">Belum Lengkap</span>
+      </div>
+    `;
+  }
+}
+
+// 1. OPEN LEGAL DOCS MODAL (READ / LIST)
+function openLegalDocsModal(partnerId) {
+  activeLegalDocPartnerId = Number(partnerId);
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+
+  const isOwner = isPartnerOwner(partner);
+  const isAdmin = isAdminRole();
+  const canManage = isOwner || isAdmin;
+
+  // Header badge
+  const headerBadge = document.getElementById('legalDocsModalHeaderBadge');
+  if (headerBadge) {
+    headerBadge.innerHTML = isOwner
+      ? '<span class="partner-badge-owner"><i class="fa-solid fa-user-shield"></i> Anda Pemilik</span>'
+      : (isAdmin ? '<span class="partner-badge-admin"><i class="fa-solid fa-shield-halved"></i> Super Admin Verifikator</span>' : '<span class="badge badge-outline text-xs">Akses Baca</span>');
+  }
+
+  renderLegalDocsModalContent(partner);
+  document.getElementById('legalDocsModal').classList.add('open');
+}
+
+function closeLegalDocsModal() {
+  document.getElementById('legalDocsModal').classList.remove('open');
+}
+
+function renderLegalDocsModalContent(partner) {
+  const modalBody = document.getElementById('legalDocsModalBody');
+  if (!modalBody) return;
+
+  const isOwner = isPartnerOwner(partner);
+  const isAdmin = isAdminRole();
+  const canManage = isOwner || isAdmin;
+  const docs = partner.legalDocuments || [];
+
+  const uploadedTypes = new Set(docs.map(d => d.type));
+  const missingMandatory = MANDATORY_DOC_TYPES.filter(t => !uploadedTypes.has(t));
+
+  modalBody.innerHTML = `
+    <!-- Info Header -->
+    <div class="flex items-center justify-between flex-wrap gap-2 mb-3 pb-3" style="border-bottom: 1px solid var(--border-color);">
+      <div>
+        <h3 class="font-bold text-base text-dark">${escapeHtml(partner.name)}</h3>
+        <p class="text-xs text-muted">Manajemen Berkas Legalitas Resmi Organisasi (PBI-02)</p>
+      </div>
+      ${canManage ? `
+        <button class="btn btn-green btn-sm" onclick="openUploadLegalDocModal()">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Unggah Dokumen Baru
+        </button>
+      ` : ''}
+    </div>
+
+    <!-- Banner Kelayakan Verifikasi (Acceptance Criterion 5: Dasar Penilaian PBI-26) -->
+    ${renderLegalVerificationSummaryBadge(partner)}
+
+    <!-- Daftar Dokumen Terunggah -->
+    <h4 class="font-bold text-sm text-dark mb-2 flex items-center justify-between">
+      <span>Daftar Berkas Dokumen Terdaftar (${docs.length})</span>
+      <span class="text-xs text-muted font-normal">Format: PDF, JPG, PNG &le; 5MB</span>
+    </h4>
+
+    ${docs.length === 0 ? `
+      <div class="text-center p-6" style="background: var(--bg-surface); border-radius: 8px;">
+        <i class="fa-solid fa-folder-open text-4xl text-muted mb-2"></i>
+        <p class="text-sm font-semibold text-dark">Belum ada dokumen legalitas yang diunggah.</p>
+        <p class="text-xs text-muted mb-3">Lengkapi Akta, Kemenkumham, NPWP, dan NIB agar profil organisasi Anda siap diverifikasi.</p>
+        ${canManage ? `
+          <button class="btn btn-green btn-sm" onclick="openUploadLegalDocModal()">
+            <i class="fa-solid fa-plus"></i> Unggah Dokumen Sekarang
+          </button>
+        ` : ''}
+      </div>
+    ` : `
+      <div class="flex flex-col gap-2 mb-4">
+        ${docs.map(doc => renderSingleLegalDocCard(doc, partner, canManage, isAdmin)).join('')}
+      </div>
+    `}
+
+    <!-- Dokumen Wajib yang Masih Belum Diunggah -->
+    ${missingMandatory.length > 0 ? `
+      <div class="p-3 mb-2" style="background: #FFFDF7; border: 1px dashed #EAB308; border-radius: 8px;">
+        <strong class="text-xs text-amber-800 flex items-center gap-1.5 mb-1.5">
+          <i class="fa-solid fa-circle-exclamation"></i> Dokumen Wajib yang Belum Diunggah (${missingMandatory.length}):
+        </strong>
+        <div class="flex flex-wrap gap-2">
+          ${missingMandatory.map(m => `
+            <span class="legaldoc-badge-missing">
+              ${DOC_TYPE_LABELS[m] || m}
+              ${canManage ? `<a href="javascript:void(0)" onclick="openUploadLegalDocModal('${m}')" style="margin-left: 4px; font-weight: 700; color: var(--accent-green); text-decoration: underline;">+ Unggah</a>` : ''}
+            </span>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderSingleLegalDocCard(doc, partner, canManage, isAdmin) {
+  const isVerified = doc.status === 'verified';
+  const isInReview = doc.status === 'in_review';
+  const isRejected = doc.status === 'rejected';
+
+  let statusBadge = '';
+  if (isVerified) {
+    statusBadge = '<span class="legaldoc-badge-verified"><i class="fa-solid fa-check"></i> Terverifikasi Final</span>';
+  } else if (isInReview) {
+    statusBadge = '<span class="legaldoc-badge-review"><i class="fa-solid fa-clock"></i> Menunggu Verifikasi</span>';
+  } else {
+    statusBadge = '<span class="legaldoc-badge-rejected"><i class="fa-solid fa-xmark"></i> Ditolak</span>';
+  }
+
+  const isMandatory = MANDATORY_DOC_TYPES.includes(doc.type);
+  const sizeKb = Math.round((doc.fileSize || 1024 * 1024) / 1024);
+  const sizeText = sizeKb > 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
+  const dateStr = doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Jan 2026';
+
+  return `
+    <div class="legaldoc-card ${isMandatory ? 'is-mandatory' : ''} ${isRejected ? 'is-rejected' : ''}">
+      <div class="flex items-start gap-3" style="flex: 1;">
+        <div class="legaldoc-icon-box">
+          <i class="fa-solid ${doc.fileName?.endsWith('.pdf') ? 'fa-file-pdf' : 'fa-file-image'}"></i>
+        </div>
+        <div style="flex: 1;">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <strong class="text-sm text-dark">${escapeHtml(doc.title || doc.typeName)}</strong>
+            <span class="legaldoc-badge-version">v${doc.version || 1}</span>
+            ${statusBadge}
+            ${isMandatory ? '<span class="badge badge-outline text-xs">Field Wajib</span>' : ''}
+          </div>
+
+          <p class="text-xs text-muted mb-1">
+            Jenis: <strong>${doc.typeName || doc.type}</strong>
+            ${doc.docNumber ? ` • No: <span class="font-mono">${escapeHtml(doc.docNumber)}</span>` : ''}
+            ${doc.expiryDate ? ` • Berlaku s.d: <strong>${escapeHtml(doc.expiryDate)}</strong>` : ''}
+          </p>
+
+          <p class="text-xs text-muted">
+            <i class="fa-solid fa-paperclip"></i> ${escapeHtml(doc.fileName)} (${sizeText}) • Diunggah: ${dateStr} oleh <strong>${escapeHtml(doc.uploadedBy || 'Perwakilan')}</strong>
+          </p>
+
+          ${doc.adminNotes ? `
+            <div class="mt-1 text-xs" style="color: ${isRejected ? '#B91C1C' : '#15803D'}; background: ${isRejected ? '#FEE2E2' : '#F0FDF4'}; padding: 4px 8px; border-radius: 4px; display: inline-block;">
+              <i class="fa-solid fa-message"></i> Catatan Admin: ${escapeHtml(doc.adminNotes)}
+            </div>
+          ` : ''}
+
+          <!-- Riwayat Pembaruan / Versi (Acceptance Criterion 3) -->
+          ${(doc.history && doc.history.length > 0) ? `
+            <div class="legaldoc-history-timeline">
+              <strong><i class="fa-solid fa-history"></i> Riwayat Versi &amp; Perubahan (${doc.history.length} revisi tercatat):</strong>
+              ${doc.history.map(h => `
+                <div class="legaldoc-history-item">
+                  <span>Versi ${h.version} (${escapeHtml(h.fileName)}) - <em>${escapeHtml(h.changeReason || 'Pembaruan berkas')}</em></span>
+                  <span class="text-muted">${h.archivedAt ? new Date(h.archivedAt).toLocaleDateString('id-ID') : ''}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+        <a href="${doc.fileUrl || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Lihat / Unduh Dokumen">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat / Unduh
+        </a>
+
+        ${canManage ? `
+          <button class="btn btn-secondary btn-sm" onclick="openReplaceLegalDocModal(${doc.id})" title="Ganti berkas atau perbarui versi dokumen legalitas">
+            <i class="fa-solid fa-arrows-rotate"></i> Ganti
+          </button>
+
+          <button class="btn btn-secondary btn-sm text-red-500" onclick="openDeleteLegalDocModal(${doc.id})" title="Hapus dokumen legalitas">
+            <i class="fa-solid fa-trash"></i> Hapus
+          </button>
+        ` : ''}
+
+        <!-- Admin Verifier Action Buttons (Acceptance Criterion 5: Dasar Penilaian PBI-26) -->
+        ${isAdmin ? `
+          <div class="flex items-center gap-1 mt-1">
+            ${!isVerified ? `
+              <button class="btn btn-green btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;" onclick="adminVerifyLegalDoc(${doc.id}, 'verified')" title="Setujui dokumen ini">
+                <i class="fa-solid fa-check"></i> Setujui
+              </button>
+            ` : ''}
+            ${!isRejected ? `
+              <button class="btn btn-danger btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;" onclick="adminVerifyLegalDoc(${doc.id}, 'rejected')" title="Tolak dokumen ini">
+                <i class="fa-solid fa-xmark"></i> Tolak
+              </button>
+            ` : ''}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// 2. MODAL UNGGAH DOKUMEN BARU (CREATE)
+function openUploadLegalDocModal(prefillType = null) {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+
+  const select = document.getElementById('newDocType');
+  if (select) {
+    select.value = prefillType || '';
+    if (prefillType && DOC_TYPE_LABELS[prefillType]) {
+      document.getElementById('newDocTitle').value = `${DOC_TYPE_LABELS[prefillType]} ${partner.name}`;
+    } else {
+      document.getElementById('newDocTitle').value = '';
+    }
+  }
+
+  document.getElementById('newDocNumber').value = '';
+  document.getElementById('newDocExpiryDate').value = '';
+  document.getElementById('newDocNotes').value = '';
+  document.getElementById('newDocFileInput').value = '';
+  document.getElementById('newDocFileInfo').textContent = 'Format yang didukung: PDF, JPG, PNG. Maksimal 5 MB per berkas.';
+
+  document.querySelectorAll('#uploadLegalDocModal .field-error-msg').forEach(el => el.classList.remove('visible'));
+  document.getElementById('uploadLegalDocModal').classList.add('open');
+}
+
+function closeUploadLegalDocModal() {
+  document.getElementById('uploadLegalDocModal').classList.remove('open');
+}
+
+function handleLegalFileSelected(inputEl, infoId) {
+  const file = inputEl.files?.[0];
+  const infoEl = document.getElementById(infoId);
+  if (!file || !infoEl) return;
+
+  const sizeKb = Math.round(file.size / 1024);
+  const sizeText = sizeKb > 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB';
+  const ext = file.name.split('.').pop().toLowerCase();
+  const isValid = ['pdf', 'jpg', 'jpeg', 'png'].includes(ext) && file.size <= 5 * 1024 * 1024;
+
+  if (isValid) {
+    infoEl.innerHTML = `<span style="color: #16A34A; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(file.name)} (${sizeText}) - Format &amp; Ukuran Valid</span>`;
+  } else {
+    infoEl.innerHTML = `<span style="color: #DC2626; font-weight: 600;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(file.name)} (${sizeText}) - Tidak memenuhi syarat (Maks 5MB, PDF/JPG/PNG)</span>`;
+  }
+}
+
+async function submitUploadLegalDoc() {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+
+  const type = document.getElementById('newDocType').value;
+  const title = document.getElementById('newDocTitle').value.trim();
+  const docNumber = document.getElementById('newDocNumber').value.trim();
+  const expiryDate = document.getElementById('newDocExpiryDate').value;
+  const notes = document.getElementById('newDocNotes').value.trim();
+  const fileInput = document.getElementById('newDocFileInput');
+  const file = fileInput.files?.[0];
+
+  let isValid = true;
+  function markError(id, show) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('visible', show);
+    if (show) isValid = false;
+  }
+
+  markError('err-newDocType', !type);
+  markError('err-newDocTitle', title.length < 3);
+
+  // File validation
+  let hasValidFile = false;
+  let fileName = '';
+  let fileSize = 1024 * 1024;
+  let fileType = 'application/pdf';
+
+  if (!file) {
+    // Demo fallback if no real local file chosen: create a virtual file based on type
+    fileName = `Dokumen_${type.toUpperCase()}_${partner.name.replace(/\s+/g, '_')}.pdf`;
+    hasValidFile = true;
+  } else {
+    const ext = file.name.split('.').pop().toLowerCase();
+    const isExtValid = ['pdf', 'jpg', 'jpeg', 'png'].includes(ext);
+    const isSizeValid = file.size <= 5 * 1024 * 1024;
+    hasValidFile = isExtValid && isSizeValid;
+    fileName = file.name;
+    fileSize = file.size;
+    fileType = file.type || 'application/pdf';
+  }
+
+  markError('err-newDocFile', !hasValidFile);
+  if (!isValid) return;
+
+  const payload = {
+    type,
+    title,
+    fileName,
+    fileSize,
+    fileType,
+    fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+    docNumber,
+    expiryDate,
+    notes
+  };
+
+  try {
+    const res = await fetch(`/api/partners/${partner.id}/documents`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal mengunggah dokumen legalitas.');
+    }
+
+    if (!Array.isArray(partner.legalDocuments)) partner.legalDocuments = [];
+    partner.legalDocuments.push(data);
+
+    persistData();
+    closeUploadLegalDocModal();
+    renderLegalDocsModalContent(partner);
+    renderPartnersView();
+    showToast(`Dokumen "${data.title}" berhasil diunggah dan siap ditinjau verifikator!`);
+  } catch (err) {
+    showToast(err.message, 'fa-circle-exclamation');
+  }
+}
+
+// 3. MODAL GANTI DOKUMEN (UPDATE / REPLACE - Criterion 3)
+function openReplaceLegalDocModal(docId) {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+  const doc = (partner.legalDocuments || []).find(d => d.id === Number(docId));
+  if (!doc) return;
+
+  pendingReplaceDoc = doc;
+  document.getElementById('replaceDocId').value = doc.id;
+  document.getElementById('replaceDocTitle').value = doc.title || '';
+  document.getElementById('replaceDocNumber').value = doc.docNumber || '';
+  document.getElementById('replaceDocExpiryDate').value = doc.expiryDate || '';
+  document.getElementById('replaceDocReason').value = '';
+  document.getElementById('replaceDocFileInput').value = '';
+  document.getElementById('replaceDocFileInfo').textContent = 'Biarkan kosong jika hanya memperbarui data teks/nomor.';
+
+  document.querySelectorAll('#replaceLegalDocModal .field-error-msg').forEach(el => el.classList.remove('visible'));
+  document.getElementById('replaceLegalDocModal').classList.add('open');
+}
+
+function closeReplaceLegalDocModal() {
+  document.getElementById('replaceLegalDocModal').classList.remove('open');
+}
+
+async function submitReplaceLegalDoc() {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner || !pendingReplaceDoc) return;
+
+  const docId = pendingReplaceDoc.id;
+  const title = document.getElementById('replaceDocTitle').value.trim();
+  const docNumber = document.getElementById('replaceDocNumber').value.trim();
+  const expiryDate = document.getElementById('replaceDocExpiryDate').value;
+  const reason = document.getElementById('replaceDocReason').value.trim();
+  const fileInput = document.getElementById('replaceDocFileInput');
+  const file = fileInput.files?.[0];
+
+  if (!reason || reason.length < 3) {
+    document.getElementById('err-replaceDocReason').classList.add('visible');
+    return;
+  } else {
+    document.getElementById('err-replaceDocReason').classList.remove('visible');
+  }
+
+  const payload = {
+    title: title || pendingReplaceDoc.title,
+    docNumber,
+    expiryDate,
+    changeReason: reason
+  };
+
+  if (file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext) || file.size > 5 * 1024 * 1024) {
+      document.getElementById('err-replaceDocFile').classList.add('visible');
+      return;
+    }
+    payload.fileName = file.name;
+    payload.fileSize = file.size;
+    payload.fileType = file.type;
+  }
+
+  try {
+    const res = await fetch(`/api/partners/${partner.id}/documents/${docId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal memperbarui dokumen.');
+    }
+
+    const idx = partner.legalDocuments.findIndex(d => d.id === docId);
+    if (idx !== -1) {
+      partner.legalDocuments[idx] = data;
+    }
+
+    persistData();
+    closeReplaceLegalDocModal();
+    renderLegalDocsModalContent(partner);
+    renderPartnersView();
+    showToast(`Dokumen "${data.title}" berhasil diperbarui ke Versi ${data.version}!`);
+  } catch (err) {
+    showToast(err.message, 'fa-circle-exclamation');
+  }
+}
+
+// 4. MODAL HAPUS DOKUMEN (DELETE - Criterion 4)
+function openDeleteLegalDocModal(docId) {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+  const doc = (partner.legalDocuments || []).find(d => d.id === Number(docId));
+  if (!doc) return;
+
+  pendingDeleteDoc = doc;
+  const isVerified = doc.status === 'verified';
+  const isInReview = doc.status === 'in_review';
+  const isAdmin = isAdminRole();
+
+  const modalBody = document.getElementById('deleteLegalDocModalBody');
+  const modalFooter = document.getElementById('deleteLegalDocModalFooter');
+
+  if (isVerified && !isAdmin) {
+    // Ditolak: Telah menjadi bukti verifikasi final
+    modalBody.innerHTML = `
+      <div class="relation-warning-box">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-triangle-exclamation text-2xl" style="color: #DC2626;"></i>
+          <div>
+            <h4 class="font-bold text-sm" style="color: #991B1B;">Penghapusan Ditolak: Dokumen Verifikasi Final</h4>
+            <p class="text-xs text-muted mt-1 leading-relaxed">
+              Dokumen <strong>"${escapeHtml(doc.title)}"</strong> telah berstatus <strong>Final Verified</strong> sebagai bukti kelayakan resmi organisasi (Acceptance Criterion 4 &amp; 5).
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="text-xs text-muted">
+        Dokumen final tidak dapat dihapus sembarangan untuk mencegah hilangnya jejak integritas legalitas. Jika dokumen sudah tidak berlaku, gunakan fitur <strong>Ganti Dokumen</strong> untuk memperbarui versinya atau hubungi Super Admin.
+      </p>
+    `;
+
+    modalFooter.innerHTML = `
+      <button class="btn btn-secondary" onclick="closeDeleteLegalDocModal()">Tutup</button>
+      <button class="btn btn-green" onclick="closeDeleteLegalDocModal(); openReplaceLegalDocModal(${doc.id});">
+        <i class="fa-solid fa-arrows-rotate"></i> Ganti Versi Dokumen
+      </button>
+    `;
+  } else if (isInReview) {
+    // Sedang ditinjau: Dibatasi & memerlukan konfirmasi eksplisit (Criterion 4)
+    modalBody.innerHTML = `
+      <div class="relation-warning-box warning-yellow">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-clock-rotate-left text-2xl text-amber-600"></i>
+          <div>
+            <h4 class="font-bold text-sm text-amber-800">Dokumen Sedang Dalam Proses Peninjauan</h4>
+            <p class="text-xs text-muted mt-1 leading-relaxed">
+              Dokumen <strong>"${escapeHtml(doc.title)}"</strong> saat ini berada di antrean verifikasi aktif Admin.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="text-xs text-muted mb-2">
+        Menghapus dokumen yang sedang ditinjau akan membatalkan proses verifikasi untuk dokumen ini. Apakah Anda yakin ingin menghapus berkas ini?
+      </p>
+    `;
+
+    modalFooter.innerHTML = `
+      <button class="btn btn-secondary" onclick="closeDeleteLegalDocModal()">Batal</button>
+      <button class="btn btn-danger" onclick="confirmDeleteLegalDoc(${doc.id}, true)">
+        <i class="fa-solid fa-trash"></i> Ya, Tetap Hapus Dokumen
+      </button>
+    `;
+  } else {
+    // Draft / Rejected / Normal delete
+    modalBody.innerHTML = `
+      <p class="text-sm text-dark mb-2">
+        Apakah Anda yakin ingin menghapus dokumen <strong>"${escapeHtml(doc.title)}"</strong>?
+      </p>
+      <p class="text-xs text-muted">
+        Berkas akan dihapus dari arsip legalitas organisasi. Aksi ini tidak dapat dibatalkan.
+      </p>
+    `;
+
+    modalFooter.innerHTML = `
+      <button class="btn btn-secondary" onclick="closeDeleteLegalDocModal()">Batal</button>
+      <button class="btn btn-danger" onclick="confirmDeleteLegalDoc(${doc.id}, false)">
+        <i class="fa-solid fa-trash"></i> Hapus Permanen
+      </button>
+    `;
+  }
+
+  document.getElementById('deleteLegalDocModal').classList.add('open');
+}
+
+function closeDeleteLegalDocModal() {
+  document.getElementById('deleteLegalDocModal').classList.remove('open');
+}
+
+async function confirmDeleteLegalDoc(docId, isConfirmed = false) {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+
+  try {
+    const url = `/api/partners/${partner.id}/documents/${docId}${isConfirmed ? '?confirmed=true' : ''}`;
+    const res = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 2),
+        'x-user-email': AppState.currentUser.email || ''
+      }
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Penghapusan dokumen ditolak.');
+    }
+
+    partner.legalDocuments = (partner.legalDocuments || []).filter(d => d.id !== docId);
+    persistData();
+    closeDeleteLegalDocModal();
+    renderLegalDocsModalContent(partner);
+    renderPartnersView();
+    showToast(data.message || 'Dokumen berhasil dihapus.');
+  } catch (err) {
+    showToast(err.message, 'fa-circle-exclamation');
+  }
+}
+
+// 5. ADMIN VERIFIKATOR ACTION (Criterion 5: PBI-26 Foundation)
+async function adminVerifyLegalDoc(docId, newStatus) {
+  const partner = AppState.partners.find(p => p.id === activeLegalDocPartnerId);
+  if (!partner) return;
+
+  const promptMsg = newStatus === 'rejected'
+    ? 'Masukkan alasan penolakan dokumen legalitas ini:'
+    : 'Catatan verifikasi resmi (opsional):';
+  const notes = prompt(promptMsg, newStatus === 'rejected' ? 'Nomor SK belum sesuai database resmi' : 'Dokumen absah dan terdaftar resmi.');
+
+  if (newStatus === 'rejected' && notes === null) return; // user cancelled prompt
+
+  try {
+    const res = await fetch(`/api/partners/${partner.id}/documents/${docId}/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': AppState.currentRole,
+        'x-user-id': String(AppState.currentUser.id || 999),
+        'x-user-email': AppState.currentUser.email || 'admin@co-care.id'
+      },
+      body: JSON.stringify({
+        status: newStatus,
+        notes: notes || ''
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gagal memverifikasi dokumen.');
+
+    const docIndex = partner.legalDocuments.findIndex(d => d.id === docId);
+    if (docIndex !== -1) {
+      partner.legalDocuments[docIndex] = data.doc;
+    }
+
+    if (data.partnerCompliance?.canBeVerified) {
+      partner.verifiedBadge = 'Gold Verified';
+      partner.legalStatus = 'Terverifikasi Kemenkumham & NIB Lengkap';
+    }
+
+    persistData();
+    renderLegalDocsModalContent(partner);
+    renderPartnersView();
+    showToast(`Dokumen berhasil ${newStatus === 'verified' ? 'Disetujui (Terverifikasi)' : 'Ditolak'}.`, newStatus === 'verified' ? 'fa-check-circle' : 'fa-ban');
+  } catch (err) {
+    showToast(err.message, 'fa-circle-exclamation');
+  }
+}
+
 // MODAL HANDLERS: TAMBAH PROFIL ORGANISASI (PBI-01)
 // ===================================================================
 function openCreatePartnerModal() {
