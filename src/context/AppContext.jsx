@@ -15,6 +15,7 @@ export const VIEW_TO_PATH = {
   'dash-admin': '/admin',
   login: '/login',
   'login-admin': '/admin/login',
+  'profile-csr': '/profile-csr', // PBI-03
 };
 
 export const PATH_TO_VIEW = {
@@ -27,6 +28,7 @@ export const PATH_TO_VIEW = {
   '/admin': 'dash-admin',
   '/login': 'login',
   '/admin/login': 'login-admin',
+  '/profile-csr': 'profile-csr', // PBI-03
 };
 
 // Aturan keamanan akses halaman berdasarkan Role akun yang sedang login
@@ -40,6 +42,7 @@ export const VIEW_ACCESS_RULES = {
   'dash-company': ['Perusahaan'], // khusus Perusahaan yang sudah login
   workspace: ['Perusahaan', 'Mitra'], // khusus Perusahaan & Mitra yang sudah login
   'dash-admin': ['Admin'], // khusus Super Admin yang sudah login
+  'profile-csr': ['Perusahaan'], // PBI-03: khusus Perusahaan yang sudah login
 };
 
 export function checkViewPermission(viewName, user) {

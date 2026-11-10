@@ -1,4 +1,5 @@
 import express from 'express';
+import csrProfileRouter from './server/api/csrProfile.js'; 
 
 const prod = process.argv.includes('--prod') || process.env.NODE_ENV === 'production';
 process.env.NODE_ENV = prod ? 'production' : 'development';
@@ -16,7 +17,12 @@ await app.prepare();
 const server = express();
 server.disable('x-powered-by');
 
+// Middleware untuk parsing JSON (Biar backend bisa baca req.body)
+server.use(express.json()); // 
+
+server.use('/api', csrProfileRouter);
 server.use('/api', createApiRouter());
+ 
 
 // Everything that isn't /api goes to Next.js (pages, /_next assets, /public files).
 server.all('/{*splat}', (req, res) => handle(req, res));
