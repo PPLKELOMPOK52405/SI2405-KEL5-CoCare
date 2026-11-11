@@ -22,6 +22,7 @@ import ProgramDetailModal from '../modals/ProgramDetailModal';
 import CreateProgramModal from '../modals/CreateProgramModal';
 import PartnerDetailModal from '../modals/PartnerDetailModal';
 import InterestModal from '../modals/InterestModal';
+import WorkspaceModal from '../modals/WorkspaceModal';
 
 function RouteSecurityGuard({ children }) {
   const pathname = usePathname();
@@ -182,6 +183,7 @@ export default function AppShell({ children }) {
       <CreateProgramModal />
       <PartnerDetailModal />
       <InterestModal />
+      <WorkspaceModal />
 
       {/* PBI Floating Guide Drawer & Toasts */}
       <PbiDrawer />

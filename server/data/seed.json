@@ -537,6 +537,24 @@
       }
     ]
   },
+  "workspaces": [
+    {
+      "id": 1,
+      "matchId": 101,
+      "companyId": 1,
+      "partnerId": 1,
+      "name": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+      "description": "Kolaborasi penanaman mangrove dan pemberdayaan silvofishery pesisir Demak.",
+      "status": "ACTIVE",
+      "startDate": "2026-01-15",
+      "endDate": "2026-12-31",
+      "hasDocuments": true,
+      "hasBudgets": true,
+      "hasReports": true,
+      "createdAt": "2026-01-15T08:00:00.000Z",
+      "updatedAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
   "adminData": {
     "verifications": [
       {

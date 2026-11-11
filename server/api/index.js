@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
+import { createWorkspaceRouter } from './workspaces.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -417,6 +418,9 @@ export function createApiRouter() {
 
   // --- PBI-09: interests & mutual match (custom router with duplicate validation) ---
   api.use('/interests', createInterestRouter());
+
+  // --- PBI: CRUD Ruang Proyek Kolaborasi (Workspaces) ---
+  api.use('/workspaces', createWorkspaceRouter());
 
   // --- PBI-10..20: collaboration workspace ---
   api.get('/workspace', (req, res) => res.json(db.data.workspaceData));

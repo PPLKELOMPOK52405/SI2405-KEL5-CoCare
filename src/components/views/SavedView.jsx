@@ -6,9 +6,14 @@ import { useApp } from '../../context/AppContext';
 export default function SavedView() {
   const {
     programs,
+    partners,
     savedProgramIds,
     toggleBookmark,
     interests,
+    workspaces,
+    fetchWorkspaces,
+    createWorkspace,
+    setSelectedWorkspaceId,
     workspaceData,
     switchView,
     openModal,
@@ -20,16 +25,54 @@ export default function SavedView() {
 
   const [subTab, setSubTab] = useState('saved');
   const [actionId, setActionId] = useState(null);
+  const [openingWorkspace, setOpeningWorkspace] = useState(false);
 
   const savedPrograms = programs.filter((p) => savedProgramIds.includes(p.id));
   const mutualMatches = interests.filter((i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match');
+  const activeWorkspaces = workspaces.filter(
+    (w) => w.status === 'ACTIVE' || !w.status || w.status === 'Sedang Berjalan'
+  );
 
-  // Fetch interests on mount if user is logged in
+  // Fetch interests & workspaces on mount
   useEffect(() => {
     if (currentUser?.id) {
       fetchInterests({ companyId: currentUser.id });
+    } else {
+      fetchInterests({});
     }
-  }, [currentUser?.id, fetchInterests]);
+    fetchWorkspaces();
+  }, [currentUser?.id, fetchInterests, fetchWorkspaces]);
+
+  // Handle entering workspace for a specific mutual match
+  const handleEnterWorkspace = async (m) => {
+    setOpeningWorkspace(true);
+    try {
+      let targetWs = workspaces.find((w) => String(w.matchId) === String(m.id));
+      if (!targetWs) {
+        const prog = programs.find((p) => p.id === m.programId);
+        const partner = partners.find((p) => String(p.id) === String(m.partnerId));
+        const payload = {
+          matchId: m.id,
+          companyId: m.companyId,
+          partnerId: m.partnerId,
+          name: prog?.title || 'Ruang Kolaborasi Proyek',
+          description:
+            m.note ||
+            m.reason ||
+            `Inisiatif kolaborasi terverifikasi antara ${m.companyName || 'Perusahaan'} dan ${partner?.name || 'Mitra'}.`,
+          startDate: new Date().toISOString().split('T')[0],
+          endDate: '2027-12-31',
+        };
+        targetWs = await createWorkspace(payload);
+      }
+      if (targetWs?.id) {
+        setSelectedWorkspaceId(targetWs.id);
+      }
+      switchView('workspace');
+    } finally {
+      setOpeningWorkspace(false);
+    }
+  };
 
   return (
     <main className="view-section active" id="view-saved">
@@ -112,7 +155,9 @@ export default function SavedView() {
             >
               <i className="fa-solid fa-spinner"></i>
               <span>Kolaborasi Aktif</span>
-              <span className="tab-counter">1</span>
+              <span className={`tab-counter ${activeWorkspaces.length > 0 ? 'highlight' : ''}`}>
+                {activeWorkspaces.length}
+              </span>
             </button>
           </div>
 
@@ -376,9 +421,11 @@ export default function SavedView() {
                                 <button
                                   type="button"
                                   className="btn btn-green btn-sm w-full"
-                                  onClick={() => switchView('workspace')}
+                                  disabled={openingWorkspace}
+                                  onClick={() => handleEnterWorkspace(item)}
                                 >
-                                  <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang Kolaborasi
+                                  <i className="fa-solid fa-arrow-right-to-bracket"></i>{' '}
+                                  {openingWorkspace ? 'Membuka...' : 'Masuk Ruang Kolaborasi'}
                                 </button>
                               )}
 
@@ -454,9 +501,11 @@ export default function SavedView() {
                               <button
                                 type="button"
                                 className="btn btn-green w-full"
-                                onClick={() => switchView('workspace')}
+                                disabled={openingWorkspace}
+                                onClick={() => handleEnterWorkspace(m)}
                               >
-                                <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang Kolaborasi
+                                <i className="fa-solid fa-arrow-right-to-bracket"></i>{' '}
+                                {openingWorkspace ? 'Membuka...' : 'Masuk Ruang Kolaborasi'}
                               </button>
                             </div>
                           </div>
@@ -468,32 +517,77 @@ export default function SavedView() {
               )}
 
               {subTab === 'collabs' && (
-                <div
-                  className="dash-panel"
-                  style={{
-                    background: 'var(--bg-dark-surface)',
-                    borderColor: 'var(--border-dark)',
-                  }}
-                >
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <h4 style={{ color: '#FFF' }}>{workspaceData.projectName}</h4>
-                      <p className="text-xs text-dark-secondary">
-                        Kemitraan: {workspaceData.company} & {workspaceData.partner}
-                      </p>
+                activeWorkspaces.length === 0 ? (
+                  <div className="empty-state-editorial">
+                    <div className="empty-state-icon">
+                      <i className="fa-solid fa-folder-open text-muted"></i>
                     </div>
-                    <span className="badge badge-green">
-                      Progress: {workspaceData.progressPercent}% Selesai
-                    </span>
+                    <h3 style={{ color: '#FFF' }}>Belum Ada Kolaborasi Aktif</h3>
+                    <p className="text-dark-secondary text-sm mt-1">
+                      Buka tab <strong>Mutual Match</strong> dan klik tombol &quot;Masuk Ruang Kolaborasi&quot; untuk mengaktifkan ruang proyek.
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-green btn-sm"
-                    onClick={() => switchView('workspace')}
-                  >
-                    <i className="fa-solid fa-arrow-right"></i> Buka Workspace Proyek
-                  </button>
-                </div>
+                ) : (
+                  <div className="saved-items-grid">
+                    {activeWorkspaces.map((ws) => {
+                      const match = interests.find((i) => String(i.id) === String(ws.matchId));
+                      const prog = programs.find((p) => p.id === match?.programId);
+                      const partner = partners.find(
+                        (p) => String(p.id) === String(ws.partnerId || match?.partnerId)
+                      );
+                      const sponsor = match?.companyName || currentUser?.org || 'PT Pertiwi Nusantara';
+
+                      return (
+                        <div
+                          key={ws.id}
+                          className="dash-panel"
+                          style={{
+                            background: 'var(--bg-dark-surface)',
+                            borderColor: 'var(--border-dark)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <div>
+                            <div className="flex justify-between items-start mb-3">
+                              <span className="badge badge-green">
+                                <i className="fa-solid fa-circle-check" style={{ marginRight: 4 }}></i>
+                                Proyek Aktif
+                              </span>
+                              <span className="text-xs text-muted">
+                                {ws.startDate || '2026'} &mdash; {ws.endDate || '2027'}
+                              </span>
+                            </div>
+                            <h4 style={{ color: '#FFF', fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.4rem' }}>
+                              {ws.name}
+                            </h4>
+                            <p className="text-xs text-dark-secondary mb-3">
+                              Kemitraan: <strong>{sponsor}</strong> &amp;{' '}
+                              <strong style={{ color: '#86EFAC' }}>{partner?.name || 'Yayasan Mitra'}</strong>
+                            </p>
+                            <p className="text-xs text-muted mb-4" style={{ lineHeight: 1.45 }}>
+                              {ws.description || prog?.desc || 'Ruang kerja proyek kolaborasi resmi.'}
+                            </p>
+                          </div>
+
+                          <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                            <button
+                              type="button"
+                              className="btn btn-green btn-sm w-full"
+                              onClick={() => {
+                                setSelectedWorkspaceId(ws.id);
+                                switchView('workspace');
+                              }}
+                            >
+                              <i className="fa-solid fa-arrow-right-to-bracket"></i> Buka Ruang Kerja
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
             </div>
           </div>

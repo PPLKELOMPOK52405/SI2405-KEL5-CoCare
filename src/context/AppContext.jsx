@@ -473,6 +473,8 @@ export function AppProvider({ children }) {
   const [partners, setPartners] = useState(defaultPartners);
   const [savedProgramIds, setSavedProgramIds] = useState([1, 2, 4]);
   const [interests, setInterests] = useState([]);
+  const [workspaces, setWorkspaces] = useState([]);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(1);
   const [workspaceData, setWorkspaceData] = useState(defaultWorkspaceData);
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
@@ -496,6 +498,7 @@ export function AppProvider({ children }) {
         if (data.partners) setPartners(data.partners);
         if (data.savedProgramIds) setSavedProgramIds(data.savedProgramIds);
         if (data.interests) setInterests(data.interests);
+        if (data.workspaces) setWorkspaces(data.workspaces);
         if (data.workspaceData) setWorkspaceData(data.workspaceData);
         if (data.adminData) setAdminData(data.adminData);
         if (data.users) setUsers(data.users);
@@ -964,6 +967,133 @@ export function AppProvider({ children }) {
     }
   }, [showToast]);
 
+  // ==================== PBI: WORKSPACE (RUANG PROYEK) CRUD ====================
+
+  /**
+   * Fetch workspaces from API with optional query filters.
+   * @param {object} query - e.g. { companyId: 1 } or { partnerId: 2 } or { status: 'ACTIVE' }
+   */
+  const fetchWorkspaces = useCallback(async (query = {}) => {
+    try {
+      const params = new URLSearchParams(
+        Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')
+      );
+      const qs = params.toString();
+      const res = await fetch(`${API_BASE}/workspaces${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setWorkspaces(data);
+      return data;
+    } catch (err) {
+      console.warn('[Co-Care] Gagal memuat workspaces:', err);
+      return [];
+    }
+  }, []);
+
+  /**
+   * Get a single workspace by ID.
+   */
+  const getWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Create a new workspace (only allowed from Mutual Match / ACCEPTED interests).
+   */
+  const createWorkspace = useCallback(async (payload) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat ruang proyek.');
+      setWorkspaces((prev) => [data, ...prev]);
+      closeModal();
+      showToast(`Ruang proyek "${data.name}" berhasil dibuat!`);
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [closeModal, showToast]);
+
+  /**
+   * Update workspace metadata.
+   */
+  const updateWorkspace = useCallback(async (id, payload) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui ruang proyek.');
+      setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      closeModal();
+      showToast('Informasi ruang proyek berhasil diperbarui.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [closeModal, showToast]);
+
+  /**
+   * Archive a workspace (change status to ARCHIVED).
+   */
+  const archiveWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'ARCHIVED' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengarsipkan ruang proyek.');
+      setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      showToast('Ruang proyek berhasil diarsipkan.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Hard-delete a workspace (protected if it has documents, budgets, or reports).
+   */
+  const deleteWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal menghapus ruang proyek.');
+      }
+      setWorkspaces((prev) => prev.filter((w) => String(w.id) !== String(id)));
+      showToast('Ruang proyek berhasil dihapus.');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return false;
+    }
+  }, [showToast]);
+
   // Legacy alias kept for backward compat (old submitInterest signature)
   const submitInterest = useCallback((noteOrProgramId, maybeNote) => {
     // Support both old call patterns:
@@ -1000,6 +1130,9 @@ export function AppProvider({ children }) {
     partners,
     savedProgramIds,
     interests,
+    workspaces,
+    selectedWorkspaceId,
+    setSelectedWorkspaceId,
     workspaceData,
     adminData,
     users,
@@ -1025,6 +1158,12 @@ export function AppProvider({ children }) {
     sendInterest,
     updateInterestStatus,
     deleteInterestData,
+    fetchWorkspaces,
+    getWorkspace,
+    createWorkspace,
+    updateWorkspace,
+    archiveWorkspace,
+    deleteWorkspace,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

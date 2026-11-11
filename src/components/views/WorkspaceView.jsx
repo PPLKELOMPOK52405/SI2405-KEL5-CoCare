@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function WorkspaceView() {
@@ -10,29 +10,192 @@ export default function WorkspaceView() {
     sendWorkspaceMessage,
     openModal,
     showToast,
+    workspaces,
+    selectedWorkspaceId,
+    setSelectedWorkspaceId,
+    fetchWorkspaces,
+    partners,
+    interests,
+    programs,
+    currentUser,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState(workspaceData.currentTab || 'ws-ringkasan');
   const [chatInput, setChatInput] = useState('');
 
-  const handleSendMessage = () => {
-    if (!chatInput.trim()) return;
-    sendWorkspaceMessage(chatInput.trim());
-    setChatInput('');
+  // Fetch workspaces on mount
+  useEffect(() => {
+    fetchWorkspaces();
+  }, [fetchWorkspaces]);
+
+  // Resolve current active workspace dynamically
+  const currentWorkspace =
+    workspaces.find((w) => String(w.id) === String(selectedWorkspaceId)) ||
+    workspaces[0];
+
+  const currentMatch = interests.find((i) => String(i.id) === String(currentWorkspace?.matchId));
+  const currentProgram = programs.find((p) => p.id === currentMatch?.programId);
+  const currentPartner = partners.find(
+    (p) => String(p.id) === String(currentWorkspace?.partnerId || currentMatch?.partnerId)
+  );
+
+  const projectName = currentWorkspace?.name || currentProgram?.title || workspaceData.projectName;
+  const partnerName = currentPartner?.name || currentProgram?.partner || workspaceData.partner;
+  const companyName = currentMatch?.companyName || (currentUser?.role === 'Perusahaan' ? currentUser?.org : workspaceData.company);
+
+  // Workspace baru (bukan project seed #1 Mangrove) harus mulai bersih dari 0
+  const isNewWorkspace = Boolean(currentWorkspace && currentWorkspace.id !== 1);
+
+  // State dinamis tugas & pesan untuk workspace baru
+  const [customTasks, setCustomTasks] = useState([]);
+  const [customMessages, setCustomMessages] = useState([]);
+  const [showAddTaskModal, setShowAddTaskModal] = useState(false);
+  const [newTaskText, setNewTaskText] = useState('');
+  const [newTaskMilestone, setNewTaskMilestone] = useState('Tahap 1 - Inisiasi Lapangan');
+
+  // Reset custom state saat berganti ruang proyek
+  useEffect(() => {
+    setCustomTasks([]);
+    setCustomMessages([]);
+    setShowAddTaskModal(false);
+  }, [selectedWorkspaceId]);
+
+  const tasks = isNewWorkspace ? customTasks : (workspaceData.tasks || []);
+  const completedTasks = tasks.filter((t) => t.completed).length;
+  const progressPercent = isNewWorkspace
+    ? (tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0)
+    : (currentWorkspace?.progressPercent ?? workspaceData.progressPercent ?? 0);
+
+  const realisasiDana = isNewWorkspace ? 'Rp 0' : 'Rp 600 Juta';
+  const targetDana = isNewWorkspace
+    ? (currentProgram?.budgetFormatted ? `/ ${currentProgram.budgetFormatted}` : '/ Rp 0')
+    : '/ 750 Jt';
+  const jadwalTerdekat = isNewWorkspace ? 'Belum Dijadwalkan' : '18 Okt 2026';
+  const capaianDampak = isNewWorkspace ? '0% (Inisiasi)' : '10.000 Pohon (67%)';
+
+  const members = isNewWorkspace
+    ? [
+        { id: 1, name: companyName, role: 'Project Sponsor', org: companyName, email: 'sponsor@pertiwi.co.id' },
+        { id: 2, name: partnerName, role: 'Field Project Lead', org: partnerName, email: 'lead@mitra.org' },
+      ]
+    : (workspaceData.members || []);
+
+  const disbursements = isNewWorkspace ? [] : (workspaceData.disbursements || []);
+  const meetings = isNewWorkspace ? [] : (workspaceData.meetings || []);
+  const documents = isNewWorkspace ? [] : (workspaceData.documents || []);
+
+  const messages = isNewWorkspace
+    ? [
+        {
+          id: 1,
+          senderName: 'Sistem Co-Care',
+          senderOrg: 'Platform Governance',
+          senderRole: 'system',
+          time: 'Hari ini',
+          text: `Ruang kolaborasi "${projectName}" telah resmi dibuka dari nol. Silakan mulai koordinasi rencana aksi bersama mitra pelaksana.`,
+        },
+        ...customMessages,
+      ]
+    : (workspaceData.messages || []);
+
+  const handleToggleTask = (taskId) => {
+    if (isNewWorkspace) {
+      setCustomTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t))
+      );
+      showToast('Status tugas diperbarui');
+    } else {
+      toggleTaskStatus(taskId);
+    }
   };
 
-  const members = workspaceData.members || [];
-  const tasks = workspaceData.tasks || [];
-  const disbursements = workspaceData.disbursements || [];
-  const messages = workspaceData.messages || [];
+  const handleAddTaskSubmit = (e) => {
+    e.preventDefault();
+    if (!newTaskText.trim()) return;
+    if (isNewWorkspace) {
+      setCustomTasks((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          text: newTaskText.trim(),
+          completed: false,
+          milestone: newTaskMilestone || 'Tahap 1 - Inisiasi Lapangan',
+        },
+      ]);
+    }
+    setNewTaskText('');
+    setShowAddTaskModal(false);
+    showToast(`Tugas "${newTaskText.trim()}" berhasil ditambahkan!`);
+  };
 
-  const completedTasks = tasks.filter((t) => t.completed).length;
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    if (isNewWorkspace) {
+      setCustomMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          senderName: currentUser?.name || 'Saya',
+          senderOrg: currentUser?.org || companyName,
+          senderRole: currentUser?.role === 'Perusahaan' ? 'perusahaan' : 'mitra',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          text: chatInput.trim(),
+        },
+      ]);
+      showToast('Pesan terkirim ke ruang kolaborasi!');
+    } else {
+      sendWorkspaceMessage(chatInput.trim());
+    }
+    setChatInput('');
+  };
 
   return (
     <main className="view-section active" id="view-workspace">
       <div className="container-editorial">
         {/* Project Workspace Header Card */}
         <div className="workspace-header-card">
+          {/* Workspace Selector when multiple active projects exist */}
+          {workspaces.length > 1 && (
+            <div
+              style={{
+                background: 'rgba(53, 75, 54, 0.05)',
+                border: '1px solid var(--color-soft-green)',
+                borderRadius: 'var(--radius-pill)',
+                padding: '0.4rem 1rem',
+                marginBottom: '1rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.65rem',
+              }}
+            >
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--color-deep-green)', letterSpacing: '0.04em' }}>
+                <i className="fa-solid fa-folder-tree" style={{ marginRight: 6, color: 'var(--color-primary-green)' }}></i>
+                PILIH RUANG PROYEK:
+              </span>
+              <select
+                className="select select-sm"
+                style={{
+                  background: '#fff',
+                  border: '1px solid var(--color-soft-green)',
+                  borderRadius: 'var(--radius-pill)',
+                  padding: '0.25rem 0.85rem',
+                  fontSize: '0.825rem',
+                  fontWeight: 700,
+                  color: 'var(--color-deep-green)',
+                  cursor: 'pointer',
+                }}
+                value={currentWorkspace?.id}
+                onChange={(e) => setSelectedWorkspaceId(Number(e.target.value))}
+              >
+                {workspaces.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name} ({w.status || 'ACTIVE'})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="workspace-title-row">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -51,16 +214,16 @@ export default function WorkspaceView() {
                   color: 'var(--color-charcoal)',
                 }}
               >
-                {workspaceData.projectName}
+                {projectName}
               </h1>
               <p className="text-muted text-sm mt-1">
                 Kemitraan antara:{' '}
                 <strong style={{ color: 'var(--color-deep-green)' }}>
-                  {workspaceData.company}
+                  {companyName}
                 </strong>{' '}
                 (Sponsor) &{' '}
                 <strong style={{ color: 'var(--color-deep-green)' }}>
-                  {workspaceData.partner}
+                  {partnerName}
                 </strong>{' '}
                 (Pelaksana)
               </p>
@@ -71,12 +234,16 @@ export default function WorkspaceView() {
                 id="wsProgressText"
                 style={{ fontSize: '0.85rem', padding: '0.35rem 0.85rem' }}
               >
-                {workspaceData.progressPercent}% Selesai
+                {progressPercent}% Selesai
               </span>
               <p className="text-xs text-muted mt-1 font-medium">
                 Status:{' '}
                 <strong style={{ color: 'var(--color-primary-green)' }}>
-                  Sedang Berjalan
+                  {currentWorkspace?.status === 'COMPLETED'
+                    ? 'Selesai'
+                    : currentWorkspace?.status === 'ARCHIVED'
+                    ? 'Diarsipkan'
+                    : 'Sedang Berjalan'}
                 </strong>
               </p>
             </div>
@@ -95,7 +262,7 @@ export default function WorkspaceView() {
               className="dash-stat-bar"
               id="wsProgressBar"
               style={{
-                width: `${workspaceData.progressPercent}%`,
+                width: `${progressPercent}%`,
                 background:
                   'linear-gradient(90deg, var(--color-primary-green), var(--color-deep-green))',
               }}
@@ -122,7 +289,7 @@ export default function WorkspaceView() {
               <div>
                 <div className="ws-stat-label">Realisasi Dana</div>
                 <div className="ws-stat-value" style={{ color: 'var(--color-deep-green)' }}>
-                  Rp 600 Juta{' '}
+                  {realisasiDana}{' '}
                   <span
                     style={{
                       fontSize: '0.72rem',
@@ -130,7 +297,7 @@ export default function WorkspaceView() {
                       color: 'var(--color-muted-gray)',
                     }}
                   >
-                    / 750 Jt
+                    {targetDana}
                   </span>
                 </div>
               </div>
@@ -141,7 +308,9 @@ export default function WorkspaceView() {
               </div>
               <div>
                 <div className="ws-stat-label">Jadwal Terdekat</div>
-                <div className="ws-stat-value">18 Okt 2026</div>
+                <div className="ws-stat-value" style={{ fontSize: isNewWorkspace ? '0.9rem' : undefined }}>
+                  {jadwalTerdekat}
+                </div>
               </div>
             </div>
             <div className="ws-stat-item">
@@ -150,20 +319,35 @@ export default function WorkspaceView() {
               </div>
               <div>
                 <div className="ws-stat-label">Capaian Dampak</div>
-                <div className="ws-stat-value" style={{ color: 'var(--color-primary-green)' }}>
-                  10.000 Pohon (67%)
+                <div className="ws-stat-value" style={{ color: 'var(--color-primary-green)', fontSize: isNewWorkspace ? '0.9rem' : undefined }}>
+                  {capaianDampak}
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Structured Module Navigation */}
+        {/* Structured Module Navigation — Enhanced */}
         <div className="ws-nav-container">
+          {/* Navigation Header */}
+          <div className="ws-nav-header">
+            <div className="ws-nav-header-title">
+              <i className="fa-solid fa-compass" style={{ fontSize: '1rem' }}></i>
+              Navigasi Modul Proyek
+            </div>
+            <span className="ws-nav-header-badge">
+              <i className="fa-solid fa-cubes" style={{ marginRight: 4, fontSize: '0.65rem' }}></i>
+              11 Modul Aktif
+            </span>
+          </div>
+
           {/* Module 1: Manajemen Proyek */}
           <div className="ws-group-row">
             <div className="ws-group-label">
-              <i className="fa-solid fa-diagram-project" style={{ color: 'var(--color-primary-green)' }}></i> 1. Manajemen
+              <span className="ws-group-label-icon mod-1">
+                <i className="fa-solid fa-diagram-project"></i>
+              </span>
+              1. Manajemen
             </div>
             <div className="ws-pills-row">
               <button
@@ -203,7 +387,10 @@ export default function WorkspaceView() {
           {/* Module 2: Komunikasi & Dokumen Legal */}
           <div className="ws-group-row">
             <div className="ws-group-label">
-              <i className="fa-solid fa-comments" style={{ color: 'var(--color-primary-green)' }}></i> 2. Komunikasi
+              <span className="ws-group-label-icon mod-2">
+                <i className="fa-solid fa-comments"></i>
+              </span>
+              2. Komunikasi
             </div>
             <div className="ws-pills-row">
               <button
@@ -236,7 +423,10 @@ export default function WorkspaceView() {
           {/* Module 3: Keuangan & Dampak ESG */}
           <div className="ws-group-row">
             <div className="ws-group-label">
-              <i className="fa-solid fa-coins" style={{ color: 'var(--color-primary-green)' }}></i> 3. Keuangan & ESG
+              <span className="ws-group-label-icon mod-3">
+                <i className="fa-solid fa-coins"></i>
+              </span>
+              3. Keuangan & ESG
             </div>
             <div className="ws-pills-row">
               <button
@@ -306,32 +496,56 @@ export default function WorkspaceView() {
                       {completedTasks} dari {tasks.length} Selesai
                     </span>
                   </div>
-                  {tasks.map((t) => (
+
+                  {tasks.length === 0 ? (
                     <div
-                      key={t.id}
-                      className={`task-item-row ${t.completed ? 'completed' : ''}`}
+                      style={{
+                        padding: '2rem 1rem',
+                        textAlign: 'center',
+                        background: 'rgba(53, 75, 54, 0.03)',
+                        border: '1px dashed var(--color-soft-green)',
+                        borderRadius: 'var(--radius-md)',
+                      }}
                     >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`custom-checkbox ${t.completed ? 'checked' : ''}`}
-                          onClick={() => toggleTaskStatus(t.id)}
-                          role="button"
-                          tabIndex={0}
-                        >
-                          {t.completed && <i className="fa-solid fa-check text-xs"></i>}
-                        </div>
-                        <div>
-                          <p className="task-text text-sm font-semibold">{t.text}</p>
-                          <span className="text-xs text-muted">{t.milestone}</span>
-                        </div>
-                      </div>
-                      <span
-                        className={`badge ${t.completed ? 'badge-green' : 'badge-sand'} text-xs`}
-                      >
-                        {t.completed ? 'Selesai' : 'Belum Selesai'}
-                      </span>
+                      <i
+                        className="fa-solid fa-list-check text-muted"
+                        style={{ fontSize: '2rem', marginBottom: 8, display: 'block', color: 'var(--color-primary-green)' }}
+                      ></i>
+                      <p className="font-semibold text-sm" style={{ color: 'var(--color-charcoal)' }}>
+                        Belum Ada Tugas Proyek
+                      </p>
+                      <p className="text-xs text-muted mt-1">
+                        Ruang proyek ini baru dibuat dari nol. Tambahkan tugas pertama untuk memulai perencanaan.
+                      </p>
                     </div>
-                  ))}
+                  ) : (
+                    tasks.map((t) => (
+                      <div
+                        key={t.id}
+                        className={`task-item-row ${t.completed ? 'completed' : ''}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`custom-checkbox ${t.completed ? 'checked' : ''}`}
+                            onClick={() => handleToggleTask(t.id)}
+                            role="button"
+                            tabIndex={0}
+                          >
+                            {t.completed && <i className="fa-solid fa-check text-xs"></i>}
+                          </div>
+                          <div>
+                            <p className="task-text text-sm font-semibold">{t.text}</p>
+                            <span className="text-xs text-muted">{t.milestone}</span>
+                          </div>
+                        </div>
+                        <span
+                          className={`badge ${t.completed ? 'badge-green' : 'badge-sand'} text-xs`}
+                        >
+                          {t.completed ? 'Selesai' : 'Belum Selesai'}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
 
                 <div
@@ -341,7 +555,7 @@ export default function WorkspaceView() {
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    onClick={() => showToast('Membuka modal tambah tugas baru...')}
+                    onClick={() => setShowAddTaskModal(true)}
                   >
                     <i className="fa-solid fa-plus"></i> Tambah Tugas Proyek
                   </button>
@@ -372,63 +586,71 @@ export default function WorkspaceView() {
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <div
-                      style={{
-                        background: 'var(--color-pale-green)',
-                        padding: '1rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--color-soft-green)',
-                        borderLeft: '4px solid var(--color-primary-green)',
-                      }}
-                    >
-                      <div className="flex justify-between items-start">
-                        <p
-                          className="font-bold text-sm"
-                          style={{ color: 'var(--color-charcoal)' }}
-                        >
-                          Kick-off Meeting Koordinasi Lapangan Tahap II
-                        </p>
-                        <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                          Wajib Hadir
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted mt-1">
+                    {meetings.length === 0 ? (
+                      <div
+                        style={{
+                          background: 'rgba(53, 75, 54, 0.03)',
+                          padding: '1.5rem 1rem',
+                          borderRadius: 'var(--radius-md)',
+                          border: '1px dashed var(--color-soft-green)',
+                          textAlign: 'center',
+                        }}
+                      >
                         <i
-                          className="fa-regular fa-clock"
-                          style={{ color: 'var(--color-primary-green)' }}
-                        ></i>{' '}
-                        18 Okt 2026, 14:00 WIB • Google Meet
-                      </p>
-                      <p className="text-xs text-muted">Host: Siti Rahmawati (Yayasan Hutan Lestari)</p>
-                      <div className="mt-3">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() =>
-                            showToast(
-                              'Membuka tautan Google Meet: meet.google.com/cocare-csr-demak'
-                            )
-                          }
-                        >
-                          <i className="fa-solid fa-video"></i> Gabung Pertemuan
-                        </button>
+                          className="fa-regular fa-calendar-xmark text-muted"
+                          style={{ fontSize: '1.8rem', marginBottom: 6, display: 'block' }}
+                        ></i>
+                        <p className="font-semibold text-xs text-muted">
+                          Belum ada agenda rapat koordinasi yang dijadwalkan.
+                        </p>
                       </div>
-                    </div>
-
-                    <div
-                      style={{
-                        background: 'var(--bg-surface)',
-                        padding: '1rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--border-color)',
-                      }}
-                    >
-                      <p className="font-bold text-sm">Review Progres Triwulan II & Audit Anggaran</p>
-                      <p className="text-xs text-muted mt-1">
-                        <i className="fa-regular fa-clock"></i> 25 Okt 2026, 10:00 WIB
-                      </p>
-                      <p className="text-xs text-muted">Host: Bambang Sudiro (PT Pertiwi Nusantara)</p>
-                    </div>
+                    ) : (
+                      meetings.map((m) => (
+                        <div
+                          key={m.id}
+                          style={{
+                            background: 'var(--color-pale-green)',
+                            padding: '1rem',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid var(--color-soft-green)',
+                            borderLeft: '4px solid var(--color-primary-green)',
+                          }}
+                        >
+                          <div className="flex justify-between items-start">
+                            <p
+                              className="font-bold text-sm"
+                              style={{ color: 'var(--color-charcoal)' }}
+                            >
+                              {m.title}
+                            </p>
+                            <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
+                              Wajib Hadir
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted mt-1">
+                            <i
+                              className="fa-regular fa-clock"
+                              style={{ color: 'var(--color-primary-green)' }}
+                            ></i>{' '}
+                            {m.date}
+                          </p>
+                          <p className="text-xs text-muted">Host: {m.host}</p>
+                          <div className="mt-3">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() =>
+                                showToast(
+                                  `Membuka tautan video call: ${m.link || 'meet.google.com/cocare'}`
+                                )
+                              }
+                            >
+                              <i className="fa-solid fa-video"></i> Gabung Pertemuan
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
 
@@ -443,16 +665,24 @@ export default function WorkspaceView() {
                     className="font-bold text-sm mb-2"
                     style={{ color: 'var(--color-deep-green)' }}
                   >
-                    <i className="fa-solid fa-file-contract"></i> Status Legalitas & Termin
+                    <i className="fa-solid fa-file-contract"></i> Status Legalitas &amp; Termin
                   </h4>
                   <p className="text-xs text-muted mb-3">
                     MoU Kerja Sama:{' '}
-                    <strong style={{ color: 'var(--color-deep-green)' }}>
-                      <i className="fa-solid fa-check text-green"></i> E-Signed Sah
+                    <strong style={{ color: isNewWorkspace ? 'var(--color-charcoal)' : 'var(--color-deep-green)' }}>
+                      {isNewWorkspace ? (
+                        <>
+                          <i className="fa-solid fa-clock text-amber-500"></i> Menunggu Pembuatan MoU
+                        </>
+                      ) : (
+                        <>
+                          <i className="fa-solid fa-check text-green"></i> E-Signed Sah
+                        </>
+                      )}
                     </strong>{' '}
                     • Termin Aktif:{' '}
-                    <strong style={{ color: 'var(--color-deep-green)' }}>
-                      Termin 2 (Sedang Berjalan)
+                    <strong style={{ color: isNewWorkspace ? 'var(--color-charcoal)' : 'var(--color-deep-green)' }}>
+                      {isNewWorkspace ? 'Inisiasi (Belum Ada Termin)' : 'Termin 2 (Sedang Berjalan)'}
                     </strong>
                   </p>
                   <div className="flex gap-2">
@@ -570,55 +800,67 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Perjanjian_Kerjasama_MoU_CoCare_2026.pdf</strong></td>
-                    <td>MoU Bersama</td>
-                    <td>15 Jan 2026</td>
-                    <td>
-                      <span className="badge badge-green">
-                        <i className="fa-solid fa-signature"></i> E-Signed Sah
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen MoU...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Surat_Perintah_Kerja_SPK_Termin1.pdf</strong></td>
-                    <td>SPK Operasional</td>
-                    <td>20 Jan 2026</td>
-                    <td><span className="badge badge-green">Terverifikasi</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen SPK...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf</strong></td>
-                    <td>KAK Lapangan</td>
-                    <td>10 Jan 2026</td>
-                    <td><span className="badge badge-sand">Disetujui</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen KAK...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
+                  {isNewWorkspace ? (
+                    <tr>
+                      <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-solid fa-file-contract text-muted mb-2" style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}></i>
+                        <strong>Belum Ada Dokumen Legal</strong>
+                        <p className="text-xs text-muted mt-1">Ruang kerja baru dibuat. Silakan unggah draf MoU atau Kerangka Acuan Kerja (KAK) pertama.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      <tr>
+                        <td><strong>Perjanjian_Kerjasama_MoU_CoCare_2026.pdf</strong></td>
+                        <td>MoU Bersama</td>
+                        <td>15 Jan 2026</td>
+                        <td>
+                          <span className="badge badge-green">
+                            <i className="fa-solid fa-signature"></i> E-Signed Sah
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh dokumen MoU...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><strong>Surat_Perintah_Kerja_SPK_Termin1.pdf</strong></td>
+                        <td>SPK Operasional</td>
+                        <td>20 Jan 2026</td>
+                        <td><span className="badge badge-green">Terverifikasi</span></td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh dokumen SPK...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><strong>Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf</strong></td>
+                        <td>KAK Lapangan</td>
+                        <td>10 Jan 2026</td>
+                        <td><span className="badge badge-sand">Disetujui</span></td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh dokumen KAK...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -650,36 +892,48 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
-                    <td>18 Okt 2026, 14:00 WIB</td>
-                    <td>Siti Rahmawati (Mitra)</td>
-                    <td>meet.google.com/cocare-csr-demak</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-green btn-sm"
-                        onClick={() => showToast('Membuka video call...')}
-                      >
-                        Gabung
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
-                    <td>25 Okt 2026, 10:00 WIB</td>
-                    <td>Bambang Sudiro (Perusahaan)</td>
-                    <td>meet.google.com/cocare-csr-review</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Kirim pengingat email kalender')}
-                      >
-                        Ingatkan
-                      </button>
-                    </td>
-                  </tr>
+                  {isNewWorkspace ? (
+                    <tr>
+                      <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-regular fa-calendar-xmark text-muted mb-2" style={{ fontSize: '2rem', display: 'block' }}></i>
+                        <strong>Belum Ada Jadwal Koordinasi</strong>
+                        <p className="text-xs text-muted mt-1">Belum ada agenda rapat koordinasi yang dijadwalkan untuk ruang proyek ini.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      <tr>
+                        <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
+                        <td>18 Okt 2026, 14:00 WIB</td>
+                        <td>Siti Rahmawati (Mitra)</td>
+                        <td>meet.google.com/cocare-csr-demak</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-green btn-sm"
+                            onClick={() => showToast('Membuka video call...')}
+                          >
+                            Gabung
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
+                        <td>25 Okt 2026, 10:00 WIB</td>
+                        <td>Bambang Sudiro (Perusahaan)</td>
+                        <td>meet.google.com/cocare-csr-review</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Kirim pengingat email kalender')}
+                          >
+                            Ingatkan
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -741,69 +995,92 @@ export default function WorkspaceView() {
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  onClick={() => showToast('Modal tambah milestone dibuka!')}
+                  onClick={() => setShowAddTaskModal(true)}
                 >
-                  <i className="fa-solid fa-plus"></i> Tambah Milestone
+                  <i className="fa-solid fa-plus"></i> Tambah Milestone / Tugas
                 </button>
               </div>
               <div className="flex flex-col gap-3">
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)
-                    </h4>
-                    <span className="badge badge-green">100% Selesai</span>
+                {isNewWorkspace ? (
+                  <div
+                    style={{
+                      background: 'rgba(53, 75, 54, 0.03)',
+                      padding: '2.5rem 1rem',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px dashed var(--color-soft-green)',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <i
+                      className="fa-solid fa-list-check text-muted mb-2"
+                      style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}
+                    ></i>
+                    <strong>Belum Ada Milestone Proyek</strong>
+                    <p className="text-xs text-muted mt-1">
+                      Ruang kerja ini baru dibuat dari nol. Klik tombol &quot;Tambah Milestone / Tugas&quot; di atas untuk menetapkan target awal.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted mt-1">
-                    Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil
-                    diselesaikan.
-                  </p>
-                </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)
-                    </h4>
-                    <span className="badge badge-green">50% Sedang Berjalan</span>
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter
-                    kedua.
-                  </p>
-                </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--border-color)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)
-                    </h4>
-                    <span className="badge badge-sand">Belum Dimulai</span>
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak
-                    ESG.
-                  </p>
-                </div>
+                ) : (
+                  <>
+                    <div
+                      style={{
+                        background: 'var(--bg-surface)',
+                        padding: '1.25rem',
+                        borderRadius: 'var(--radius-md)',
+                        borderLeft: '4px solid var(--accent-green)',
+                      }}
+                    >
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-sm">
+                          Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)
+                        </h4>
+                        <span className="badge badge-green">100% Selesai</span>
+                      </div>
+                      <p className="text-xs text-muted mt-1">
+                        Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil
+                        diselesaikan.
+                      </p>
+                    </div>
+                    <div
+                      style={{
+                        background: 'var(--bg-surface)',
+                        padding: '1.25rem',
+                        borderRadius: 'var(--radius-md)',
+                        borderLeft: '4px solid var(--accent-green)',
+                      }}
+                    >
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-sm">
+                          Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)
+                        </h4>
+                        <span className="badge badge-green">50% Sedang Berjalan</span>
+                      </div>
+                      <p className="text-xs text-muted mt-1">
+                        Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter
+                        kedua.
+                      </p>
+                    </div>
+                    <div
+                      style={{
+                        background: 'var(--bg-surface)',
+                        padding: '1.25rem',
+                        borderRadius: 'var(--radius-md)',
+                        borderLeft: '4px solid var(--border-color)',
+                      }}
+                    >
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-sm">
+                          Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)
+                        </h4>
+                        <span className="badge badge-sand">Belum Dimulai</span>
+                      </div>
+                      <p className="text-xs text-muted mt-1">
+                        Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak
+                        ESG.
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -824,30 +1101,42 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
-                    <td>Rp 300.000.000</td>
-                    <td className="font-bold text-green">Rp 300.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pemecah Ombak Bambu & Logistik</td>
-                    <td>Rp 200.000.000</td>
-                    <td className="font-bold text-green">Rp 200.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pelatihan Nelayan & Bibit Kepiting</td>
-                    <td>Rp 150.000.000</td>
-                    <td className="font-bold text-green">Rp 75.000.000</td>
-                    <td><span className="badge badge-sand">50% Berjalan</span></td>
-                  </tr>
-                  <tr>
-                    <td>Monitoring Ilmiah & Laporan ESG</td>
-                    <td>Rp 100.000.000</td>
-                    <td className="font-bold text-green">Rp 25.000.000</td>
-                    <td><span className="badge badge-sand">25% Berjalan</span></td>
-                  </tr>
+                  {isNewWorkspace ? (
+                    <tr>
+                      <td colSpan={4} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-solid fa-wallet text-muted mb-2" style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}></i>
+                        <strong>Belum Ada Alokasi Anggaran</strong>
+                        <p className="text-xs text-muted mt-1">Rencana Anggaran Biaya (RAB) belum dialokasikan untuk proyek ini (Realisasi Dana: Rp 0).</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      <tr>
+                        <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
+                        <td>Rp 300.000.000</td>
+                        <td className="font-bold text-green">Rp 300.000.000</td>
+                        <td><span className="badge badge-green">100% Selesai</span></td>
+                      </tr>
+                      <tr>
+                        <td>Pemecah Ombak Bambu & Logistik</td>
+                        <td>Rp 200.000.000</td>
+                        <td className="font-bold text-green">Rp 200.000.000</td>
+                        <td><span className="badge badge-green">100% Selesai</span></td>
+                      </tr>
+                      <tr>
+                        <td>Pelatihan Nelayan & Bibit Kepiting</td>
+                        <td>Rp 150.000.000</td>
+                        <td className="font-bold text-green">Rp 75.000.000</td>
+                        <td><span className="badge badge-sand">50% Berjalan</span></td>
+                      </tr>
+                      <tr>
+                        <td>Monitoring Ilmiah & Laporan ESG</td>
+                        <td>Rp 100.000.000</td>
+                        <td className="font-bold text-green">Rp 25.000.000</td>
+                        <td><span className="badge badge-sand">25% Berjalan</span></td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -870,29 +1159,39 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody id="wsDisbursementList">
-                  {disbursements.map((d) => (
-                    <tr key={d.id}>
-                      <td><strong>{d.termin}</strong></td>
-                      <td className="font-bold text-green">{d.amount}</td>
-                      <td>{d.date}</td>
-                      <td>
-                        <span
-                          className={`badge ${d.status === 'Dicairkan' ? 'badge-green' : 'badge-sand'}`}
-                        >
-                          {d.status}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
-                        >
-                          Lihat Bukti
-                        </button>
+                  {isNewWorkspace || disbursements.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-solid fa-money-bill-transfer text-muted mb-2" style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}></i>
+                        <strong>Belum Ada Termin Pencairan Dana</strong>
+                        <p className="text-xs text-muted mt-1">Termin pencairan dana akan dicatat setelah jadwal penyaluran disepakati.</p>
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    disbursements.map((d) => (
+                      <tr key={d.id}>
+                        <td><strong>{d.termin}</strong></td>
+                        <td className="font-bold text-green">{d.amount}</td>
+                        <td>{d.date}</td>
+                        <td>
+                          <span
+                            className={`badge ${d.status === 'Dicairkan' ? 'badge-green' : 'badge-sand'}`}
+                          >
+                            {d.status}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
+                          >
+                            Lihat Bukti
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -924,51 +1223,63 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>Nota Pembelian Bibit Mangrove CV Tani Bahari</td>
-                    <td className="font-bold">Rp 180.000.000</td>
-                    <td>22 Jan 2026</td>
-                    <td className="text-xs text-muted">Invoice_Bibit_1.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh nota invoice...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Kwitansi Upah Padat Karya Tanam Nelayan Sayung</td>
-                    <td className="font-bold">Rp 65.000.000</td>
-                    <td>10 Feb 2026</td>
-                    <td className="text-xs text-muted">Kwitansi_Padat_Karya.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh kwitansi...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Nota Bambu Pemecah Ombak & Pasak Pantai</td>
-                    <td className="font-bold">Rp 95.000.000</td>
-                    <td>28 Feb 2026</td>
-                    <td className="text-xs text-muted">Nota_Bambu_Pemecah.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh nota...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
+                  {isNewWorkspace ? (
+                    <tr>
+                      <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-solid fa-file-invoice-dollar text-muted mb-2" style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}></i>
+                        <strong>Belum Ada Bukti Pengeluaran</strong>
+                        <p className="text-xs text-muted mt-1">Kwitansi dan nota belanja operasional akan dicatat di sini setelah dana terealisasi.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      <tr>
+                        <td>Nota Pembelian Bibit Mangrove CV Tani Bahari</td>
+                        <td className="font-bold">Rp 180.000.000</td>
+                        <td>22 Jan 2026</td>
+                        <td className="text-xs text-muted">Invoice_Bibit_1.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh nota invoice...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Kwitansi Upah Padat Karya Tanam Nelayan Sayung</td>
+                        <td className="font-bold">Rp 65.000.000</td>
+                        <td>10 Feb 2026</td>
+                        <td className="text-xs text-muted">Kwitansi_Padat_Karya.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh kwitansi...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Nota Bambu Pemecah Ombak & Pasak Pantai</td>
+                        <td className="font-bold">Rp 95.000.000</td>
+                        <td>28 Feb 2026</td>
+                        <td className="text-xs text-muted">Nota_Bambu_Pemecah.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh nota...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1000,36 +1311,48 @@ export default function WorkspaceView() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
-                    <td>05 Apr 2026</td>
-                    <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                    <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh laporan...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
-                    <td>10 Jul 2026</td>
-                    <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                    <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh laporan...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
+                  {isNewWorkspace ? (
+                    <tr>
+                      <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                        <i className="fa-solid fa-file-lines text-muted mb-2" style={{ fontSize: '2rem', display: 'block', color: 'var(--color-primary-green)' }}></i>
+                        <strong>Belum Ada Laporan Progres</strong>
+                        <p className="text-xs text-muted mt-1">Laporan kemajuan program akan diunggah oleh mitra secara berkala.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      <tr>
+                        <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
+                        <td>05 Apr 2026</td>
+                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
+                        <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh laporan...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
+                        <td>10 Jul 2026</td>
+                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
+                        <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh laporan...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1056,65 +1379,190 @@ export default function WorkspaceView() {
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
-                  <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
-                  <span className="badge badge-green text-xs mt-2">
-                    66.7% Tercapai (Survival Rate 89%)
-                  </span>
-                </div>
+              {isNewWorkspace ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">TARGET CAPAIAN UTAMA</span>
+                    <p className="text-2xl font-bold text-green mt-1">0% (Inisiasi)</p>
+                    <span className="badge badge-sand text-xs mt-2">
+                      Menunggu Pelaksanaan Awal
+                    </span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
-                  <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
-                  <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
-                </div>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">PENYERAPAN / REDUKSI DAMPAK</span>
+                    <p className="text-2xl font-bold text-primary mt-1">0 Metrik Baseline</p>
+                    <span className="badge badge-sand text-xs mt-2">Metode Pengukuran Siap</span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
-                  <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
-                  <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
-                </div>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">PENERIMA MANFAAT LANGSUNG</span>
+                    <p className="text-2xl font-bold text-primary mt-1">0 Penerima</p>
+                    <span className="badge badge-sand text-xs mt-2">Pendaftaran Lapangan</span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
-                  <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
-                  <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">STATUS VERIFIKASI DAMPAK</span>
+                    <p className="text-2xl font-bold text-primary mt-1">Tahap Rencana</p>
+                    <span className="badge badge-sand text-xs mt-2">Audit Setelah Termin 1</span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
+                    <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
+                    <span className="badge badge-green text-xs mt-2">
+                      66.7% Tercapai (Survival Rate 89%)
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
+                    <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
+                    <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
+                  </div>
+
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
+                    <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
+                    <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
+                  </div>
+
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
+                    <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
+                    <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
       </div>
+
+      {/* Modal Tambah Tugas Proyek */}
+      {showAddTaskModal && (
+        <div
+          className="modal-backdrop open"
+          style={{ zIndex: 9999 }}
+          onClick={(e) => {
+            if (e.target.className?.includes('modal-backdrop')) setShowAddTaskModal(false);
+          }}
+        >
+          <div className="modal-dialog" style={{ maxWidth: '480px' }}>
+            <div className="modal-header">
+              <h3 className="modal-title">Tambah Tugas Proyek Baru</h3>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setShowAddTaskModal(false)}
+              >
+                &times;
+              </button>
+            </div>
+            <form onSubmit={handleAddTaskSubmit}>
+              <div className="modal-body">
+                <p className="text-xs text-muted mb-3">
+                  Tambahkan tugas operasional lapangan untuk proyek <strong>{projectName}</strong>:
+                </p>
+                <div className="form-group mb-3">
+                  <label className="form-label">Deskripsi Tugas</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Contoh: Pengadaan bahan filtrasi, Sosialisasi warga..."
+                    value={newTaskText}
+                    onChange={(e) => setNewTaskText(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+                <div className="form-group mb-0">
+                  <label className="form-label">Milestone / Tahapan</label>
+                  <select
+                    className="select select-sm w-full"
+                    value={newTaskMilestone}
+                    onChange={(e) => setNewTaskMilestone(e.target.value)}
+                  >
+                    <option value="Tahap 1 - Inisiasi Lapangan">Tahap 1 - Inisiasi Lapangan</option>
+                    <option value="Tahap 2 - Pelaksanaan Teknis">Tahap 2 - Pelaksanaan Teknis</option>
+                    <option value="Tahap 3 - Monitoring & Evaluasi">Tahap 3 - Monitoring &amp; Evaluasi</option>
+                  </select>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setShowAddTaskModal(false)}
+                >
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <i className="fa-solid fa-plus"></i> Simpan Tugas
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

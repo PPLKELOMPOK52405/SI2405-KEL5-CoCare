@@ -13,6 +13,7 @@ export const STATE_KEYS = [
   'savedProgramIds',
   'interests',
   'workspaceData',
+  'workspaces',
   'adminData',
   'users',
 ];
@@ -30,20 +31,36 @@ function load() {
     save();
   } else {
     cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    let needSave = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];
+      needSave = true;
+    }
+    if (!cache.workspaces || !cache.workspaces.length) {
+      cache.workspaces = readSeed().workspaces || [];
+      needSave = true;
+    }
+    if (needSave) {
       save();
     }
   }
   return cache;
 }
 
-// Write to a temp file then rename, so a crash mid-write never leaves a half-written db.json.
+// Write to a unique temp file then rename, so a crash mid-write never leaves a half-written db.json.
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.tmp`;
+  const tmp = `${dbFile}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
-  fs.renameSync(tmp, dbFile);
+  try {
+    fs.renameSync(tmp, dbFile);
+  } catch (err) {
+    // Windows file locking fallback during concurrent test operations
+    fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
+    try {
+      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    } catch (_) {}
+  }
 }
 
 export const db = {
