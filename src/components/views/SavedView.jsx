@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function SavedView() {
@@ -12,11 +12,24 @@ export default function SavedView() {
     workspaceData,
     switchView,
     openModal,
+    currentUser,
+    fetchInterests,
+    updateInterestStatus,
+    deleteInterestData,
   } = useApp();
 
   const [subTab, setSubTab] = useState('saved');
+  const [actionId, setActionId] = useState(null);
 
   const savedPrograms = programs.filter((p) => savedProgramIds.includes(p.id));
+  const mutualMatches = interests.filter((i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match');
+
+  // Fetch interests on mount if user is logged in
+  useEffect(() => {
+    if (currentUser?.id) {
+      fetchInterests({ companyId: currentUser.id });
+    }
+  }, [currentUser?.id, fetchInterests]);
 
   return (
     <main className="view-section active" id="view-saved">
@@ -90,7 +103,7 @@ export default function SavedView() {
             >
               <i className="fa-solid fa-handshake"></i>
               <span>Mutual Match</span>
-              <span className="tab-counter highlight">1</span>
+              <span className="tab-counter highlight">{mutualMatches.length}</span>
             </button>
             <button
               type="button"
@@ -182,90 +195,276 @@ export default function SavedView() {
               )}
 
               {subTab === 'interests' && (
-                <div
-                  className="dash-panel"
-                  style={{
-                    background: 'var(--bg-dark-surface)',
-                    borderColor: 'var(--border-dark)',
-                  }}
-                >
-                  <table className="editorial-table" style={{ color: '#FFF' }}>
-                    <thead>
-                      <tr style={{ borderColor: 'var(--border-dark)' }}>
-                        <th>Program CSR</th>
-                        <th>Tanggal Pengajuan</th>
-                        <th>Status Respon</th>
-                        <th>Catatan Proposal</th>
-                        <th>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {interests.map((item) => {
-                        const prog =
-                          programs.find((p) => p.id === item.programId) || programs[0];
-                        return (
-                          <tr key={item.id}>
-                            <td>
-                              <strong>{prog.title}</strong>
-                              <br />
-                              <span className="text-xs text-dark-secondary">{prog.partner}</span>
-                            </td>
-                            <td>{item.date}</td>
-                            <td>
-                              <span className="badge badge-green">{item.status}</span>
-                            </td>
-                            <td className="text-xs text-dark-secondary">{item.note}</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                onClick={() =>
-                                  openModal('programDetail', { programId: prog.id })
-                                }
+                interests.length === 0 ? (
+                  <div className="empty-state-editorial">
+                    <div className="empty-state-icon">
+                      <i className="fa-regular fa-paper-plane text-muted"></i>
+                    </div>
+                    <h3 style={{ color: '#FFF' }}>Belum Ada Ketertarikan yang Dikirim</h3>
+                    <p className="text-dark-secondary text-sm mt-1">
+                      Jelajahi program CSR dan kirim minat Anda untuk memulai inisiatif kolaborasi bersama mitra.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm mt-4"
+                      onClick={() => switchView('explore')}
+                    >
+                      Jelajahi Program Sekarang
+                    </button>
+                  </div>
+                ) : (
+                  <div className="saved-items-grid">
+                    {interests.map((item) => {
+                      const prog =
+                        programs.find((p) => p.id === item.programId) || programs[0];
+                      const status = item.status || 'PENDING';
+                      const isPending = status === 'PENDING' || status === 'Menunggu Respon Mitra';
+                      const isAccepted = status === 'ACCEPTED' || status === 'Mutual Match';
+                      const isRejected = status === 'REJECTED';
+                      const isCancelled = status === 'CANCELLED';
+
+                      return (
+                        <div
+                          key={item.id}
+                          className="dark-program-card"
+                          style={{
+                            borderColor: isAccepted
+                              ? 'var(--accent-green)'
+                              : isPending
+                              ? 'rgba(234, 179, 8, 0.4)'
+                              : 'var(--border-dark)',
+                          }}
+                        >
+                          <div className="dark-card-media">
+                            <img src={prog?.img} alt={prog?.title || 'Program CSR'} />
+                            {isAccepted && (
+                              <span className="badge badge-green card-badge-floating">
+                                <i className="fa-solid fa-handshake"></i> Mutual Match
+                              </span>
+                            )}
+                            {isPending && (
+                              <span
+                                className="badge card-badge-floating"
+                                style={{ background: '#FEF3C7', color: '#92400E', fontWeight: 700 }}
                               >
-                                Tinjau
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                                <i className="fa-solid fa-clock"></i> Menunggu Respon Mitra
+                              </span>
+                            )}
+                            {isRejected && (
+                              <span className="badge badge-danger card-badge-floating">
+                                <i className="fa-solid fa-circle-xmark"></i> Ditolak Mitra
+                              </span>
+                            )}
+                            {isCancelled && (
+                              <span
+                                className="badge card-badge-floating"
+                                style={{
+                                  background: 'rgba(15, 23, 42, 0.8)',
+                                  color: '#94A3B8',
+                                  border: '1px solid #475569',
+                                }}
+                              >
+                                <i className="fa-solid fa-ban"></i> Dibatalkan
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="dark-card-body">
+                            <h4 className="dark-card-title">{prog?.title || 'Program CSR'}</h4>
+                            <p className="dark-card-org">
+                              {prog?.partner || 'Mitra Pelaksana'} •{' '}
+                              <span style={{ color: '#94A3B8' }}>{item.date || 'Baru Saja'}</span>
+                            </p>
+
+                            {/* Note / Pesan Minat */}
+                            <div
+                              style={{
+                                background: 'rgba(255, 255, 255, 0.04)',
+                                border: '1px solid rgba(255, 255, 255, 0.08)',
+                                borderRadius: 'var(--radius-md)',
+                                padding: '0.65rem 0.85rem',
+                                marginBottom: '0.75rem',
+                              }}
+                            >
+                              <p
+                                className="text-xs"
+                                style={{ color: '#94A3B8', marginBottom: '0.25rem', fontWeight: 600 }}
+                              >
+                                <i className="fa-regular fa-comment-dots" style={{ marginRight: 5 }}></i>
+                                Catatan Pengajuan:
+                              </p>
+                              <p
+                                className="text-sm"
+                                style={{
+                                  color: '#E2E8F0',
+                                  lineHeight: 1.45,
+                                  fontStyle: item.note ? 'normal' : 'italic',
+                                }}
+                              >
+                                {item.note || 'Tidak ada catatan tambahan.'}
+                              </p>
+                            </div>
+
+                            {/* Respon / Alasan dari Mitra jika ada */}
+                            {item.reason && (
+                              <div
+                                style={{
+                                  background: isAccepted
+                                    ? 'rgba(74, 222, 128, 0.1)'
+                                    : 'rgba(239, 68, 68, 0.1)',
+                                  border: isAccepted
+                                    ? '1px solid rgba(74, 222, 128, 0.3)'
+                                    : '1px solid rgba(239, 68, 68, 0.3)',
+                                  borderRadius: 'var(--radius-md)',
+                                  padding: '0.65rem 0.85rem',
+                                  marginBottom: '0.75rem',
+                                }}
+                              >
+                                <p
+                                  className="text-xs"
+                                  style={{
+                                    color: isAccepted ? '#86EFAC' : '#FCA5A5',
+                                    marginBottom: '0.25rem',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  <i
+                                    className={`fa-solid ${isAccepted ? 'fa-circle-check' : 'fa-circle-exclamation'}`}
+                                    style={{ marginRight: 5 }}
+                                  ></i>
+                                  {isAccepted ? 'Catatan Mitra (Diterima):' : 'Alasan Penolakan:'}
+                                </p>
+                                <p
+                                  className="text-sm"
+                                  style={{ color: '#F8FAFC', lineHeight: 1.45 }}
+                                >
+                                  {item.reason}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Action Buttons */}
+                            <div className="dark-card-actions">
+                              {isPending && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-danger btn-sm"
+                                    disabled={actionId === item.id}
+                                    onClick={async () => {
+                                      setActionId(item.id);
+                                      await updateInterestStatus(item.id, 'CANCELLED');
+                                      setActionId(null);
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-ban text-xs"></i>{' '}
+                                    {actionId === item.id ? 'Membatalkan...' : 'Batalkan'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() =>
+                                      openModal('programDetail', { programId: prog.id })
+                                    }
+                                  >
+                                    Detail Program
+                                  </button>
+                                </>
+                              )}
+
+                              {isAccepted && (
+                                <button
+                                  type="button"
+                                  className="btn btn-green btn-sm w-full"
+                                  onClick={() => switchView('workspace')}
+                                >
+                                  <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang Kolaborasi
+                                </button>
+                              )}
+
+                              {(isRejected || isCancelled) && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    disabled={actionId === item.id}
+                                    onClick={async () => {
+                                      setActionId(item.id);
+                                      await deleteInterestData(item.id);
+                                      setActionId(null);
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-trash-can text-xs"></i>{' '}
+                                    {actionId === item.id ? 'Menghapus...' : 'Hapus Riwayat'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() =>
+                                      openModal('programDetail', { programId: prog.id })
+                                    }
+                                  >
+                                    Detail Program
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
 
               {subTab === 'mutual' && (
-                <div className="saved-items-grid">
-                  <div
-                    className="dark-program-card"
-                    style={{ borderColor: 'var(--accent-green)' }}
-                  >
-                    <div className="dark-card-media">
-                      <img src={programs[0]?.img} alt="Mutual Match" />
-                      <span className="badge badge-green card-badge-floating">
-                        <i className="fa-solid fa-handshake"></i> Mutual Match 98%
-                      </span>
+                mutualMatches.length === 0 ? (
+                  <div className="empty-state-editorial">
+                    <div className="empty-state-icon">
+                      <i className="fa-solid fa-handshake text-muted"></i>
                     </div>
-                    <div className="dark-card-body">
-                      <h4 className="dark-card-title">{programs[0]?.title}</h4>
-                      <p className="dark-card-org">{programs[0]?.partner}</p>
-                      <p className="text-sm text-dark-secondary mb-3">
-                        Kedua belah pihak telah menyetujui kriteria kolaborasi. Ruang kerja bersama
-                        siap digunakan.
-                      </p>
-                      <div className="dark-card-actions">
-                        <button
-                          type="button"
-                          className="btn btn-green w-full"
-                          onClick={() => switchView('workspace')}
-                        >
-                          <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang
-                          Kolaborasi
-                        </button>
-                      </div>
-                    </div>
+                    <h3 style={{ color: '#FFF' }}>Belum Ada Mutual Match</h3>
+                    <p className="text-dark-secondary text-sm mt-1">
+                      Mutual match akan terbentuk setelah mitra menyetujui (ACCEPT) pengajuan ketertarikan Anda.
+                    </p>
                   </div>
-                </div>
+                ) : (
+                  <div className="saved-items-grid">
+                    {mutualMatches.map((m) => {
+                      const prog = programs.find((p) => p.id === m.programId) || programs[0];
+                      return (
+                        <div
+                          key={m.id}
+                          className="dark-program-card"
+                          style={{ borderColor: 'var(--accent-green)' }}
+                        >
+                          <div className="dark-card-media">
+                            <img src={prog?.img} alt="Mutual Match" />
+                            <span className="badge badge-green card-badge-floating">
+                              <i className="fa-solid fa-handshake"></i> Mutual Match
+                            </span>
+                          </div>
+                          <div className="dark-card-body">
+                            <h4 className="dark-card-title">{prog?.title}</h4>
+                            <p className="dark-card-org">{prog?.partner}</p>
+                            <p className="text-sm text-dark-secondary mb-3">
+                              {m.reason || 'Kedua belah pihak telah menyetujui kriteria kolaborasi. Ruang kerja bersama siap digunakan.'}
+                            </p>
+                            <div className="dark-card-actions">
+                              <button
+                                type="button"
+                                className="btn btn-green w-full"
+                                onClick={() => switchView('workspace')}
+                              >
+                                <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang Kolaborasi
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
 
               {subTab === 'collabs' && (

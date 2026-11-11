@@ -472,10 +472,7 @@ export function AppProvider({ children }) {
   const [programs, setPrograms] = useState(defaultPrograms);
   const [partners, setPartners] = useState(defaultPartners);
   const [savedProgramIds, setSavedProgramIds] = useState([1, 2, 4]);
-  const [interests, setInterests] = useState([
-    { id: 101, programId: 1, companyName: "PT Pertiwi Nusantara", date: "10 Okt 2026", status: "Mutual Match", note: "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery." },
-    { id: 102, programId: 2, companyName: "PT Pertiwi Nusantara", date: "11 Okt 2026", status: "Menunggu Respon Mitra", note: "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun." }
-  ]);
+  const [interests, setInterests] = useState([]);
   const [workspaceData, setWorkspaceData] = useState(defaultWorkspaceData);
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
@@ -844,24 +841,140 @@ export function AppProvider({ children }) {
     showToast("Program CSR baru berhasil diterbitkan!");
   }, [closeModal, showToast, syncToServer]);
 
-  // Submit Interest
-  const submitInterest = useCallback((note) => {
-    const newInterest = {
-      id: Date.now(),
-      programId: selectedProgramId,
-      companyName: "PT Pertiwi Nusantara",
-      date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-      status: "Menunggu Respon Mitra",
-      note: note || "Berminat mendanai program ini."
-    };
-    setInterests((prev) => {
-      const updated = [newInterest, ...prev];
-      syncToServer({ interests: updated });
-      return updated;
-    });
-    closeModal();
-    showToast("Sinyal ketertarikan resmi berhasil diajukan ke mitra pelaksana!");
-  }, [selectedProgramId, closeModal, showToast, syncToServer]);
+  // ==================== PBI-09: INTEREST & MUTUAL MATCH CRUD ====================
+
+  /**
+   * Fetch interests from API with optional query filters.
+   * @param {object} query - e.g. { companyId: 1 } or { partnerId: 2 } or { status: 'PENDING' }
+   */
+  const fetchInterests = useCallback(async (query = {}) => {
+    try {
+      const params = new URLSearchParams(
+        Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+      );
+      const qs = params.toString();
+      const res = await fetch(`${API_BASE}/interests${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setInterests(data);
+      return data;
+    } catch (err) {
+      console.warn('[Co-Care] Gagal memuat interests:', err);
+      return [];
+    }
+  }, []);
+
+  /**
+   * Get a single interest by ID.
+   */
+  const getInterest = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${id}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Send a new interest (Create).
+   * Calls POST /api/interests with duplicate-active validation on the backend.
+   */
+  const sendInterest = useCallback(async ({ programId, partnerId, note }) => {
+    if (!currentUser || currentUser.role !== 'Perusahaan') {
+      showToast('Hanya akun Perusahaan yang dapat mengajukan ketertarikan.', 'fa-circle-exclamation');
+      return null;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/interests`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          companyId: currentUser.id,
+          companyName: currentUser.org || currentUser.name,
+          partnerId,
+          programId,
+          note: note || '',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengirim ketertarikan.');
+      setInterests((prev) => [data, ...prev]);
+      closeModal();
+      showToast('Sinyal ketertarikan resmi berhasil diajukan ke mitra pelaksana!');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [currentUser, closeModal, showToast]);
+
+  /**
+   * Update an interest's status and/or reason (PATCH).
+   * Used for: ACCEPT, REJECT, CANCEL actions.
+   */
+  const updateInterestStatus = useCallback(async (interestId, status, reason = '') => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${interestId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui status ketertarikan.');
+      setInterests((prev) => prev.map((item) => (String(item.id) === String(interestId) ? data : item)));
+
+      const labels = {
+        ACCEPTED: 'Ketertarikan berhasil diterima! Mutual match terbentuk.',
+        REJECTED: 'Ketertarikan telah ditolak.',
+        CANCELLED: 'Pengajuan ketertarikan berhasil dibatalkan.',
+      };
+      showToast(labels[status] || 'Status ketertarikan diperbarui.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Hard-delete an interest record (DELETE).
+   */
+  const deleteInterestData = useCallback(async (interestId) => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${interestId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal menghapus data ketertarikan.');
+      }
+      setInterests((prev) => prev.filter((item) => String(item.id) !== String(interestId)));
+      showToast('Riwayat ketertarikan berhasil dihapus.');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return false;
+    }
+  }, [showToast]);
+
+  // Legacy alias kept for backward compat (old submitInterest signature)
+  const submitInterest = useCallback((noteOrProgramId, maybeNote) => {
+    // Support both old call patterns:
+    //   submitInterest(note)                     → old context signature
+    //   submitInterest(programId, note)           → old InterestModal call
+    const programId = typeof maybeNote === 'string' ? noteOrProgramId : selectedProgramId;
+    const note = typeof maybeNote === 'string' ? maybeNote : noteOrProgramId;
+    const prog = programs.find((p) => p.id === programId) || programs[0];
+    if (!prog) return;
+    sendInterest({ programId: prog.id, partnerId: prog.partnerId, note });
+  }, [selectedProgramId, programs, sendInterest]);
 
   const value = {
     currentView,
@@ -907,6 +1020,11 @@ export function AppProvider({ children }) {
     sendWorkspaceMessage,
     createProgram,
     submitInterest,
+    fetchInterests,
+    getInterest,
+    sendInterest,
+    updateInterestStatus,
+    deleteInterestData,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
