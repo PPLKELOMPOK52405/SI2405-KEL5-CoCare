@@ -1,6 +1,7 @@
 import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
+import { createPartnersRouter } from './partners.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -387,7 +388,7 @@ export function createApiRouter() {
   api.use('/programs', collectionRouter((d) => d.programs, { filter: filterPrograms }));
 
   // --- PBI-01/02/04: partner organisations ---
-  api.use('/partners', collectionRouter((d) => d.partners));
+  api.use('/partners', createPartnersRouter());
 
   // --- PBI-08: shortlist ---
   api.get('/shortlist', (req, res) => {

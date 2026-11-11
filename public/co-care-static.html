@@ -374,22 +374,54 @@
 
 
   <!-- ========================================== -->
-  <!-- VIEW D: DIREKTORI MITRA CSR                -->
+  <!-- VIEW D: DIREKTORI MITRA CSR (PBI-01)        -->
   <!-- ========================================== -->
   <main class="view-section" id="view-mitra">
     <div class="container-editorial">
       
-      <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+      <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
         <div>
-          <span class="badge badge-green mb-2"><i class="fa-solid fa-users"></i> Direktori Mitra Pelaksana</span>
+          <span class="badge badge-green mb-2"><span class="badge-pbi">PBI-01</span> Direktori & Manajemen Profil Organisasi</span>
           <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em;">Organisasi & Mitra Terverifikasi</h1>
-          <p class="text-muted text-sm mt-1">Lembaga nirlaba, yayasan, dan pelaksana program sosial teruji di seluruh Indonesia.</p>
+          <p class="text-muted text-sm mt-1">Kelola identitas, legalitas resmi, dan relasi program CSR mitra pelaksana di seluruh Indonesia.</p>
         </div>
-        <button class="btn btn-primary" onclick="showToast('Form registrasi mitra baru dibuka!')">
-          <i class="fa-solid fa-plus"></i> Daftarkan Mitra Baru
-        </button>
+        <div class="flex items-center gap-2">
+          <button class="btn btn-primary" onclick="openCreatePartnerModal()" title="Tambah Profil Organisasi Baru (PBI-01)">
+            <i class="fa-solid fa-plus"></i> Daftarkan Profil Organisasi
+          </button>
+        </div>
       </div>
 
+      <!-- Banner Hak Akses & Akun Perwakilan Terhubung -->
+      <div id="partnerRoleBanner" class="partner-role-banner mb-5">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Filter Tabs & Search Bar -->
+      <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+        <div class="partner-tabs-bar mb-0" id="partnerTabsBar">
+          <button class="partner-tab-chip active" id="tabChip-all" onclick="filterPartnerTab('all')">
+            <i class="fa-solid fa-layer-group"></i> Semua Organisasi (<span id="partnerCountAll">0</span>)
+          </button>
+          <button class="partner-tab-chip" id="tabChip-my" onclick="filterPartnerTab('my')">
+            <i class="fa-solid fa-id-card-clip"></i> Organisasi Saya (<span id="partnerCountMy">0</span>)
+          </button>
+          <button class="partner-tab-chip" id="tabChip-active" onclick="filterPartnerTab('active')">
+            <i class="fa-solid fa-circle-check text-green"></i> Status Aktif (<span id="partnerCountActive">0</span>)
+          </button>
+          <button class="partner-tab-chip" id="tabChip-inactive" onclick="filterPartnerTab('inactive')">
+            <i class="fa-solid fa-ban text-red-500"></i> Nonaktif (<span id="partnerCountInactive">0</span>)
+          </button>
+        </div>
+        <div style="min-width: 280px; max-width: 360px; width: 100%;">
+          <div class="search-input-wrapper" style="position: relative;">
+            <input type="text" id="partnerSearchInput" class="form-input" style="padding-left: 2.25rem;" placeholder="Cari nama, fokus, atau lokasi..." oninput="handlePartnerSearch(this.value)">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Kartu Organisasi -->
       <div class="partners-grid" id="partnersGridContainer">
         <!-- Rendered by app.js -->
       </div>
@@ -1626,21 +1658,338 @@
     </div>
   </div>
 
-  <!-- Modal Detail Profil Mitra (PBI-01, PBI-02, PBI-04) -->
+  <!-- ======================================================== -->
+  <!-- MODAL: DETAIL PROFIL MITRA / ORGANISASI (PBI-01, PBI-02) -->
+  <!-- ======================================================== -->
   <div class="modal-backdrop" id="partnerDetailModal">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="max-width: 760px;">
       <div class="modal-header">
-        <span class="badge badge-green"><span class="badge-pbi">PBI-04</span> Profil Mitra Terverifikasi</span>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-green"><span class="badge-pbi">PBI-01</span> Profil Organisasi</span>
+          <span id="partnerDetailHeaderBadge"></span>
+        </div>
         <button class="modal-close-btn" onclick="closePartnerDetailModal()">&times;</button>
       </div>
       <div class="modal-body" id="partnerDetailModalBody">
-        <!-- Rendered dynamically -->
+        <!-- Rendered dynamically by app.js -->
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" id="partnerDetailModalFooter">
         <button class="btn btn-secondary" onclick="closePartnerDetailModal()">Tutup</button>
         <button class="btn btn-primary" onclick="closePartnerDetailModal(); switchView('explore');">
           Lihat Program yang Dijalankan
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: TAMBAH PROFIL ORGANISASI BARU (PBI-01)            -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="createPartnerModal">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-green mb-1"><span class="badge-pbi">PBI-01</span> Formulir Profil Organisasi</span>
+          <h3 class="modal-title">Daftarkan Profil Organisasi CSR Baru</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeCreatePartnerModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-xs text-muted mb-4">Lengkapi data identitas dan legalitas organisasi CSR Anda. Tanda bintang (<span class="text-red-500 font-bold">*</span>) wajib diisi valid.</p>
+        
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Nama Organisasi / Yayasan <span class="text-red-500">*</span></label>
+          <input type="text" id="newPartnerName" class="form-input" placeholder="Contoh: Yayasan Pelestari Bumi Nusantara">
+          <div class="field-error-msg" id="err-newPartnerName">Nama organisasi wajib diisi minimal 3 karakter.</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Bidang Fokus Utama CSR <span class="text-red-500">*</span></label>
+            <select id="newPartnerFocus" class="form-select">
+              <option value="">-- Pilih Bidang Fokus --</option>
+              <option value="Konservasi Hutan & Pesisir">Konservasi Hutan & Pesisir</option>
+              <option value="Air Bersih & Sanitasi">Air Bersih & Sanitasi</option>
+              <option value="Literasi Digital & Pendidikan Vokasi">Literasi Digital & Pendidikan Vokasi</option>
+              <option value="Pemberdayaan UMKM & Sirkular">Pemberdayaan UMKM & Sirkular</option>
+              <option value="Energi Terbarukan & Konservasi">Energi Terbarukan & Konservasi</option>
+              <option value="Kesehatan Ibu-Anak & Nutrisi">Kesehatan Ibu-Anak & Nutrisi</option>
+              <option value="Pemberdayaan Masyarakat Desa">Pemberdayaan Masyarakat Desa</option>
+            </select>
+            <div class="field-error-msg" id="err-newPartnerFocus">Bidang fokus wajib dipilih.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Kota / Wilayah Domisili <span class="text-red-500">*</span></label>
+            <input type="text" id="newPartnerLocation" class="form-input" placeholder="Contoh: Semarang, Jawa Tengah">
+            <div class="field-error-msg" id="err-newPartnerLocation">Lokasi operasional wajib diisi.</div>
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Deskripsi & Visi Organisasi <span class="text-red-500">*</span></label>
+          <textarea id="newPartnerDesc" class="form-textarea" rows="3" placeholder="Jelaskan visi, misi, dan latar belakang pengalaman organisasi Anda..."></textarea>
+          <div class="field-error-msg" id="err-newPartnerDesc">Deskripsi wajib diisi minimal 10 karakter.</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Nomor Pokok Wajib Pajak (NPWP) <span class="text-red-500">*</span></label>
+            <input type="text" id="newPartnerNpwp" class="form-input" placeholder="Contoh: 02.891.432.1-511.000">
+            <div class="field-error-msg" id="err-newPartnerNpwp">NPWP wajib diisi valid.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">SK Kemenkumham / Legalitas NIB <span class="text-red-500">*</span></label>
+            <input type="text" id="newPartnerKemenkumham" class="form-input" placeholder="Contoh: AHU-0014298.AH.01.04.Tahun 2020">
+            <div class="field-error-msg" id="err-newPartnerKemenkumham">Nomor SK Kemenkumham/NIB wajib diisi.</div>
+          </div>
+        </div>
+
+        <div class="dash-panel p-3 mb-3" style="background: var(--bg-surface);">
+          <h4 class="font-bold text-xs mb-2 text-dark"><i class="fa-solid fa-user-tie text-green"></i> Akun Pengguna Perwakilan Resmi (PIC)</h4>
+          <div class="grid grid-cols-2 gap-3 mb-2">
+            <div class="form-group">
+              <label class="form-label font-bold text-xs">Nama Lengkap PIC <span class="text-red-500">*</span></label>
+              <input type="text" id="newPartnerOwnerName" class="form-input" placeholder="Nama perwakilan">
+              <div class="field-error-msg" id="err-newPartnerOwnerName">Nama perwakilan wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label font-bold text-xs">Email Resmi Perwakilan <span class="text-red-500">*</span></label>
+              <input type="email" id="newPartnerOwnerEmail" class="form-input" placeholder="email@organisasi.org">
+              <div class="field-error-msg" id="err-newPartnerOwnerEmail">Format email tidak valid.</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label font-bold text-xs">Nomor Telepon / WhatsApp <span class="text-red-500">*</span></label>
+              <input type="text" id="newPartnerContactPhone" class="form-input" placeholder="+62 812-xxxx-xxxx">
+              <div class="field-error-msg" id="err-newPartnerContactPhone">Nomor kontak wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label font-bold text-xs">Lama Pengalaman (Tahun) <span class="text-red-500">*</span></label>
+              <input type="number" id="newPartnerExperienceYears" class="form-input" min="0" value="3">
+              <div class="field-error-msg" id="err-newPartnerExperienceYears">Tahun pengalaman wajib diisi.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label font-bold text-xs">URL Logo Organisasi (Opsional)</label>
+          <input type="url" id="newPartnerLogo" class="form-input" placeholder="https://... (opsional)">
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCreatePartnerModal()">Batal</button>
+        <button class="btn btn-green" id="btnSubmitNewPartner" onclick="submitCreatePartnerForm()">
+          <i class="fa-solid fa-check"></i> Simpan Profil Organisasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: UBAH PROFIL ORGANISASI (PBI-01)                   -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="editPartnerModal">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-green mb-1"><span class="badge-pbi">PBI-01</span> Perbarui Data Organisasi</span>
+          <h3 class="modal-title" id="editPartnerModalTitle">Ubah Data Profil Organisasi</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeEditPartnerModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="editPartnerModalBody">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeEditPartnerModal()">Batal</button>
+        <button class="btn btn-green" id="btnSubmitEditPartner" onclick="submitEditPartnerForm()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: KONFIRMASI / PENOLAKAN HAPUS ORGANISASI (PBI-01)   -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="deletePartnerModal">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-sand"><span class="badge-pbi">PBI-01</span> Kelola Integritas Organisasi</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeDeletePartnerModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="deletePartnerModalBody">
+        <!-- Rendered dynamically by app.js based on active relations check -->
+      </div>
+      <div class="modal-footer" id="deletePartnerModalFooter">
+        <!-- Action buttons rendered dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: KELOLA DOKUMEN LEGALITAS ORGANISASI (PBI-02)       -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="legalDocsModal">
+    <div class="modal-dialog" style="max-width: 820px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-green"><span class="badge-pbi">PBI-02</span> Dokumen Legalitas Organisasi</span>
+          <span id="legalDocsModalHeaderBadge"></span>
+        </div>
+        <button class="modal-close-btn" onclick="closeLegalDocsModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="legalDocsModalBody">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+      <div class="modal-footer" id="legalDocsModalFooter">
+        <button class="btn btn-secondary" onclick="closeLegalDocsModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: UNGGAH DOKUMEN LEGALITAS BARU (PBI-02)             -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="uploadLegalDocModal">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-green"><span class="badge-pbi">PBI-02</span> Unggah Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeUploadLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-xs text-muted mb-3">
+          Unggah berkas resmi legalitas organisasi (Akta, Kemenkumham, NPWP, NIB). Berkas akan ditinjau oleh Admin Verifikator sebagai dasar penilaian verifikasi organisasi (PBI-26).
+        </p>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Jenis Dokumen Legalitas <span class="text-red-500">*</span></label>
+          <select id="newDocType" class="form-select">
+            <option value="">-- Pilih Jenis Dokumen Resmi --</option>
+            <option value="akta">Akta Pendirian Organisasi / Yayasan (Wajib)</option>
+            <option value="kemenkumham">SK Pengesahan Kemenkumham (Wajib)</option>
+            <option value="npwp">Nomor Pokok Wajib Pajak / NPWP (Wajib)</option>
+            <option value="nib">Nomor Induk Berusaha / NIB (Wajib)</option>
+            <option value="domisili">Surat Keterangan Domisili Organisasi</option>
+            <option value="rekening">Buku Rekening Bank Resmi Lembaga</option>
+            <option value="laporan_keuangan">Laporan Keuangan Audit Terakhir</option>
+            <option value="lainnya">Dokumen Legalitas Pendukung Lainnya</option>
+          </select>
+          <div class="field-error-msg" id="err-newDocType">Jenis dokumen wajib dipilih.</div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Nama / Judul Dokumen <span class="text-red-500">*</span></label>
+          <input type="text" id="newDocTitle" class="form-input" placeholder="Contoh: Akta Pendirian Yayasan Hutan Lestari No. 12/2018">
+          <div class="field-error-msg" id="err-newDocTitle">Nama dokumen wajib diisi minimal 3 karakter.</div>
+        </div>
+
+        <div class="grid grid-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Nomor Surat / SK Resmi</label>
+            <input type="text" id="newDocNumber" class="form-input" placeholder="Contoh: AHU-0014298.AH.01.04">
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Masa Berlaku (Jika Ada)</label>
+            <input type="date" id="newDocExpiryDate" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Pilih Berkas Dokumen (PDF, JPG, PNG &le; 5MB) <span class="text-red-500">*</span></label>
+          <input type="file" id="newDocFileInput" class="form-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleLegalFileSelected(this, 'newDocFileInfo')">
+          <div class="text-xs text-muted mt-1" id="newDocFileInfo">Format yang didukung: PDF, JPG, PNG. Maksimal 5 MB per berkas.</div>
+          <div class="field-error-msg" id="err-newDocFile">Berkas dokumen wajib dipilih dengan format dan ukuran valid.</div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label font-bold text-xs">Catatan Tambahan untuk Verifikator</label>
+          <textarea id="newDocNotes" class="form-textarea" rows="2" placeholder="Catatan perihal dokumen ini..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeUploadLegalDocModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitUploadLegalDoc()"><i class="fa-solid fa-cloud-arrow-up"></i> Unggah Dokumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: GANTI / PERBARUI DOKUMEN LEGALITAS (PBI-02)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="replaceLegalDocModal">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-sand"><span class="badge-pbi">PBI-02</span> Perbarui Versi Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeReplaceLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3" style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: var(--radius-sm); font-size: 0.82rem;">
+          <strong class="text-dark"><i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Riwayat Versi &amp; Audit Trail</strong>
+          <p class="text-xs text-muted mt-1">Mengganti dokumen akan menaikkan nomor versi dokumen ini secara otomatis dan mencatat waktu pembaruan serta arsip versi sebelumnya.</p>
+        </div>
+
+        <input type="hidden" id="replaceDocId">
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Judul Dokumen</label>
+          <input type="text" id="replaceDocTitle" class="form-input">
+        </div>
+
+        <div class="grid grid-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Nomor Surat / SK</label>
+            <input type="text" id="replaceDocNumber" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Masa Berlaku Baru</label>
+            <input type="date" id="replaceDocExpiryDate" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Unggah Berkas Baru (PDF, JPG, PNG &le; 5MB)</label>
+          <input type="file" id="replaceDocFileInput" class="form-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleLegalFileSelected(this, 'replaceDocFileInfo')">
+          <div class="text-xs text-muted mt-1" id="replaceDocFileInfo">Biarkan kosong jika hanya ingin memperbarui nomor surat/catatan.</div>
+          <div class="field-error-msg" id="err-replaceDocFile">Format atau ukuran berkas baru tidak valid.</div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label font-bold text-xs">Alasan Pembaruan / Ganti Dokumen <span class="text-red-500">*</span></label>
+          <input type="text" id="replaceDocReason" class="form-input" placeholder="Contoh: Pembaharuan SK Kemenkumham tahun 2026 atau koreksi stempel">
+          <div class="field-error-msg" id="err-replaceDocReason">Alasan penggantian dokumen wajib dicatat untuk audit trail.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeReplaceLegalDocModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitReplaceLegalDoc()"><i class="fa-solid fa-arrows-rotate"></i> Simpan Versi Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: KONFIRMASI HAPUS DOKUMEN LEGALITAS (PBI-02)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="deleteLegalDocModal">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-sand"><span class="badge-pbi">PBI-02</span> Hapus Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeDeleteLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="deleteLegalDocModalBody">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+      <div class="modal-footer" id="deleteLegalDocModalFooter">
+        <!-- Action buttons rendered dynamically by app.js -->
       </div>
     </div>
   </div>
