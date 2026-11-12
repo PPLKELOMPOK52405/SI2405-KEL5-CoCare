@@ -27,26 +27,32 @@ export default function SavedView() {
 
   // Fallback enriched shortlist data
   const shortlistItems = useMemo(() => {
-    if (shortlists && shortlists.length > 0) {
-      return [...shortlists].sort(
-        (a, b) => (a.order || 0) - (b.order || 0) || new Date(a.createdAt) - new Date(b.createdAt)
-      );
-    }
-    return programs
-      .filter((p) => savedProgramIds.includes(p.id))
-      .map((p, idx) => ({
-        ...p,
-        shortlistId: p.id,
-        programId: p.id,
-        order: idx + 1,
-        notes: '',
-        matchScore: p.matchScore || 90,
-        matchReasons: [
-          'Mitra pengelola telah diverifikasi resmi oleh Governance Co-Care.',
-          `Fokus SDGs sejalan dengan target: ${(p.sdgs || []).join(', ')}.`,
-        ],
-        partnerVerified: Boolean(p.verified),
-      }));
+    const list =
+      Array.isArray(shortlists) && shortlists.length > 0
+        ? shortlists
+        : (programs || [])
+            .filter((p) => (savedProgramIds || []).includes(p.id))
+            .map((p, idx) => ({
+              ...p,
+              shortlistId: p.id,
+              programId: p.id,
+              order: idx + 1,
+              notes: '',
+              matchScore: p.matchScore || 90,
+              matchReasons: [
+                'Mitra pengelola telah diverifikasi resmi oleh Governance Co-Care.',
+                `Fokus SDGs sejalan dengan target: ${(p.sdgs || []).join(', ')}.`,
+              ],
+              partnerVerified: Boolean(p.verified),
+            }));
+
+    return [...list].sort((a, b) => {
+      const orderDiff = (a?.order || 0) - (b?.order || 0);
+      if (orderDiff !== 0) return orderDiff;
+      const timeA = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return timeA - timeB;
+    });
   }, [shortlists, programs, savedProgramIds]);
 
   // Candidates for comparison
@@ -56,9 +62,9 @@ export default function SavedView() {
         .map((id) => {
           const fromShortlist = shortlistItems.find((s) => s.id === id || s.programId === id);
           if (fromShortlist) return fromShortlist;
-          const fromRec = recommendations.find((r) => r.id === id);
+          const fromRec = (recommendations || []).find((r) => r.id === id);
           if (fromRec) return fromRec;
-          return programs.find((p) => p.id === id);
+          return (programs || []).find((p) => p.id === id);
         })
         .filter(Boolean);
     }
@@ -733,8 +739,8 @@ export default function SavedView() {
                           <tbody>
                             <tr>
                               <td><strong>Skor Kecocokan (Match Score)</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-score-${cand.programId || cand.id || cIdx}`}>
                                   <div className="flex items-center gap-2">
                                     <span className="badge badge-green font-bold text-sm">
                                       {cand.matchScore || 95}% Match
@@ -763,8 +769,8 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Alasan Rekomendasi Utama</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`}>
                                   <ul className="text-xs pl-3 space-y-1 text-dark-secondary" style={{ listStyleType: 'disc' }}>
                                     {(cand.matchReasons || [
                                       'Mitra terverifikasi resmi oleh Governance Co-Care.',
@@ -778,8 +784,8 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Fokus SDGs</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-sdgs-${cand.programId || cand.id || cIdx}`}>
                                   <div className="flex flex-wrap gap-1">
                                     {(cand.sdgs || []).map((s, i) => (
                                       <span key={i} className="badge badge-sand" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
@@ -792,8 +798,8 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Wilayah / Lokasi</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`}>
                                   <i className="fa-solid fa-location-dot text-green mr-1"></i>
                                   {cand.location}
                                 </td>
@@ -801,8 +807,8 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Kebutuhan Anggaran</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-budget-${cand.programId || cand.id || cIdx}`}>
                                   <span className="text-green font-semibold">
                                     {cand.budgetFormatted || `Rp ${Number(cand.budget || 0).toLocaleString('id-ID')}`}
                                   </span>
@@ -811,32 +817,32 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Target Penerima Manfaat</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id} className="text-xs text-dark-secondary">
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
                                   {cand.beneficiaries || `${cand.beneficiariesCount || 0} Penerima Manfaat`}
                                 </td>
                               ))}
                             </tr>
                             <tr>
                               <td><strong>Jadwal & Durasi Program</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id} className="text-xs text-dark-secondary">
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
                                   {cand.timeline || 'Januari 2026 - Desember 2026'}
                                 </td>
                               ))}
                             </tr>
                             <tr>
                               <td><strong>Target Indikator (KPI)</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id} className="text-xs text-dark-secondary">
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
                                   {cand.kpi || 'Peningkatan dampak keberlanjutan dan pemberdayaan komunitas target.'}
                                 </td>
                               ))}
                             </tr>
                             <tr>
                               <td><strong>Status Verifikasi Mitra</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-verified-${cand.programId || cand.id || cIdx}`}>
                                   <span className="badge badge-green text-xs">
                                     <i className="fa-solid fa-circle-check mr-1"></i> Terverifikasi
                                   </span>
@@ -845,16 +851,16 @@ export default function SavedView() {
                             </tr>
                             <tr>
                               <td><strong>Catatan Privat Perusahaan</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id} className="text-xs italic text-dark-secondary">
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} className="text-xs italic text-dark-secondary">
                                   {cand.notes || cand.shortlistNotes || 'Belum ada catatan internal.'}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ background: 'rgba(0,0,0,0.2)' }}>
                               <td><strong>Tindakan Lanjutan</strong></td>
-                              {comparisonCandidates.map((cand) => (
-                                <td key={cand.id}>
+                              {comparisonCandidates.map((cand, cIdx) => (
+                                <td key={`comp-action-${cand.programId || cand.id || cIdx}`}>
                                   <button
                                     type="button"
                                     className="btn btn-green btn-sm w-full mb-1"

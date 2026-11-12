@@ -319,3 +319,4 @@ test('PBI-08: DELETE /api/shortlist/:id berhasil menghapus kandidat dari shortli
   const list = await checkRes.json();
   assert.ok(!list.some((item) => item.programId === 3));
 });
+

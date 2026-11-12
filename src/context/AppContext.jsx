@@ -36,7 +36,7 @@ export const VIEW_ACCESS_RULES = {
   mitra: null, // publik
   login: null, // publik
   'login-admin': null, // publik
-  saved: ['Perusahaan'], // khusus Perusahaan yang sudah login
+  saved: ['Perusahaan', 'Admin'], // khusus Perusahaan dan Admin yang sudah login
   'dash-company': ['Perusahaan'], // khusus Perusahaan yang sudah login
   workspace: ['Perusahaan', 'Mitra'], // khusus Perusahaan & Mitra yang sudah login
   'dash-admin': ['Admin'], // khusus Super Admin yang sudah login
@@ -702,7 +702,7 @@ export function AppProvider({ children }) {
   const logoutUser = useCallback(async (customRedirectView = null) => {
     try {
       await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
-    } catch (e) {}
+    } catch (e) { }
 
     setCurrentUser(null);
     setCurrentRole('Pengunjung');
