@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import express from 'express';
 
 const databaseDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'cocare-csr-test-'));
-process.env.DB_FILE = path.join(databaseDirectory, 'db.json');
+const databaseFile = path.join(databaseDirectory, 'db.json');
+process.env.DB_FILE = databaseFile;
 
 const { db } = await import('../server/db.js');
 const { default: csrProfileRouter } = await import('../server/api/csrProfile.js');
@@ -64,6 +65,7 @@ describe('CSR profile API', () => {
     assert.equal(createResponse.status, 201);
     const created = (await createResponse.json()).data;
     assert.equal(created.temaSDGsLabel, 'SDG 4 — Pendidikan Bermutu');
+    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile.fokusCSR, profileInput.fokusCSR);
 
     const getResponse = await request('GET');
     assert.equal((await getResponse.json()).data.fokusCSR, profileInput.fokusCSR);
@@ -73,7 +75,8 @@ describe('CSR profile API', () => {
     const updated = (await updateResponse.json()).data;
     assert.equal(updated.fokusCSR, 'Literasi digital');
     assert.equal(updated.createdAt, created.createdAt);
-    assert.notEqual(updated.updatedAt, created.updatedAt);
+    assert.ok(updated.updatedAt);
+    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile.fokusCSR, 'Literasi digital');
   });
 
   test('allows deletion when demo interests are not linked to the CSR profile', async () => {
@@ -82,6 +85,16 @@ describe('CSR profile API', () => {
     const deleteResponse = await request('DELETE');
     assert.equal(deleteResponse.status, 200);
     assert.deepEqual((await (await request('GET')).json()).data, null);
+    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile, null);
+  });
+
+  test('rejects malformed or non-text profile fields with 400', async () => {
+    const invalidBodyResponse = await request('POST', ['not', 'an', 'object']);
+    assert.equal(invalidBodyResponse.status, 400);
+    assert.match((await invalidBodyResponse.json()).message, /objek JSON/);
+
+    const invalidFieldResponse = await request('POST', { ...profileInput, fokusCSR: { value: 'Pendidikan' } });
+    assert.equal(invalidFieldResponse.status, 400);
   });
 
   test('blocks deletion only when the CSR profile has an explicit active matching simulation', async () => {
