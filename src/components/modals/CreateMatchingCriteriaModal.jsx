@@ -220,16 +220,16 @@ export default function CreateMatchingCriteriaModal() {
     }
   }, [activeModal]);
 
-  if (activeModal?.type !== 'createMatchingCriteria') return null;
-
-  const isAuthorizedRole = currentRole === 'Perusahaan' || currentRole === 'Admin';
-  const isAccountActive = !currentUser?.status || currentUser.status === 'Aktif';
-
-  // Filter SDG cards based on Category tabs
+  // Filter SDG cards based on Category tabs (must be called before any early return)
   const filteredSdgs = useMemo(() => {
     if (sdgFilterCategory === 'Semua') return ALL_17_SDGS;
     return ALL_17_SDGS.filter((s) => s.category === sdgFilterCategory);
   }, [sdgFilterCategory]);
+
+  if (activeModal?.type !== 'createMatchingCriteria') return null;
+
+  const isAuthorizedRole = currentRole === 'Perusahaan' || currentRole === 'Admin';
+  const isAccountActive = !currentUser?.status || currentUser.status === 'Aktif';
 
   const toggleSdg = (sdgValue) => {
     setSelectedSdgs((prev) =>
