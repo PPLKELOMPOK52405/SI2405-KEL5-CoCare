@@ -503,6 +503,9 @@ export function AppProvider({ children }) {
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
   const [matchingCriteria, setMatchingCriteria] = useState(defaultMatchingCriteria);
+  const [shortlists, setShortlists] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
+  const [isShortlistLoading, setIsShortlistLoading] = useState(false);
 
   // Modals & UI States
   const [activeModal, setActiveModal] = useState(null); // 'role' | 'addMember' | 'programDetail' | 'createProgram' | 'partnerDetail' | 'interest' | 'pbiDrawer'
@@ -527,6 +530,7 @@ export function AppProvider({ children }) {
         if (data.adminData) setAdminData(data.adminData);
         if (data.users) setUsers(data.users);
         if (data.matchingCriteria) setMatchingCriteria(data.matchingCriteria);
+        if (data.shortlists) setShortlists(data.shortlists);
       } catch (err) {
         console.warn('[Co-Care] Hydration fallback ke local state:', err);
       }
@@ -718,20 +722,190 @@ export function AppProvider({ children }) {
     showToast('Anda telah keluar dari akun. Akses ke halaman role telah dikunci kembali.', 'fa-lock');
   }, [router, showToast]);
 
-  // Bookmark / Shortlist Program Toggle
-  const toggleBookmark = useCallback((programId) => {
-    if (currentRole === 'Pengunjung') {
+  // Auth headers generator helper
+  const getAuthHeaders = useCallback(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('cocare_token') : null;
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-user-role': currentRole,
+    };
+    if (currentUser?.email) headers['x-user-email'] = currentUser.email;
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
+  }, [currentRole, currentUser]);
+
+  // PBI-08: Shortlist & Partner Recommendation operations
+  const fetchShortlist = useCallback(async () => {
+    if (currentRole !== 'Perusahaan' && currentRole !== 'Admin') {
+      return [];
+    }
+    try {
+      setIsShortlistLoading(true);
+      const res = await fetch(`${API_BASE}/shortlist`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal memuat shortlist.');
+      }
+      const data = await res.json();
+      setShortlists(data);
+      const ids = data.map((item) => item.programId);
+      setSavedProgramIds(ids);
+      return data;
+    } catch (err) {
+      console.warn('[Shortlist] fetch error:', err.message);
+      return [];
+    } finally {
+      setIsShortlistLoading(false);
+    }
+  }, [currentRole, getAuthHeaders]);
+
+  const fetchRecommendations = useCallback(async () => {
+    if (currentRole !== 'Perusahaan' && currentRole !== 'Admin') {
+      return [];
+    }
+    try {
+      const res = await fetch(`${API_BASE}/shortlist/recommendations`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal memuat rekomendasi mitra.');
+      }
+      const data = await res.json();
+      setRecommendations(data);
+      return data;
+    } catch (err) {
+      console.warn('[Recommendations] fetch error:', err.message);
+      return [];
+    }
+  }, [currentRole, getAuthHeaders]);
+
+  const addToShortlist = useCallback(async ({ programId, notes, order }) => {
+    if (currentRole !== 'Perusahaan' && currentRole !== 'Admin') {
+      showToast("Akses ditolak: Hanya akun Perusahaan yang berwenang menambahkan kandidat ke Shortlist!", "fa-circle-exclamation");
+      return { success: false };
+    }
+    try {
+      const res = await fetch(`${API_BASE}/shortlist`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ programId, notes, order }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menambahkan program ke Shortlist.');
+
+      setShortlists((prev) => [...prev, data]);
+      setSavedProgramIds((prev) => (prev.includes(programId) ? prev : [...prev, programId]));
+      showToast(`Program "${data.title || 'Kandidat'}" berhasil ditambahkan ke Shortlist!`, 'fa-bookmark');
+      fetchRecommendations();
+      return { success: true, item: data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, getAuthHeaders, showToast, fetchRecommendations]);
+
+  const updateShortlist = useCallback(async (idOrProgramId, { notes, order }) => {
+    try {
+      const res = await fetch(`${API_BASE}/shortlist/${idOrProgramId}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ notes, order }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui catatan shortlist.');
+
+      setShortlists((prev) =>
+        prev.map((item) => (item.id === data.id || item.programId === data.programId ? { ...item, ...data } : item))
+      );
+      showToast('Catatan & prioritas kandidat berhasil diperbarui!', 'fa-check');
+      return { success: true, item: data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, showToast]);
+
+  const removeFromShortlist = useCallback(async (idOrProgramId) => {
+    try {
+      const res = await fetch(`${API_BASE}/shortlist/${idOrProgramId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus kandidat dari Shortlist.');
+
+      setShortlists((prev) => prev.filter((item) => item.id !== idOrProgramId && item.programId !== idOrProgramId));
+      setSavedProgramIds((prev) => prev.filter((id) => id !== data.programId && id !== idOrProgramId));
+      showToast('Kandidat berhasil dihapus dari Shortlist.', 'fa-trash-can');
+      fetchRecommendations();
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, showToast, fetchRecommendations]);
+
+  const reorderShortlist = useCallback(async (orderedIds) => {
+    try {
+      const res = await fetch(`${API_BASE}/shortlist/reorder`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ orderedIds }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui urutan shortlist.');
+      showToast('Urutan prioritas kandidat berhasil disimpan.', 'fa-arrow-down-short-wide');
+      fetchShortlist();
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, showToast, fetchShortlist]);
+
+  const compareCandidates = useCallback(async (ids) => {
+    if (!Array.isArray(ids) || ids.length < 2) {
+      showToast('Pilih minimal 2 kandidat program untuk dibandingkan.', 'fa-circle-exclamation');
+      return null;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/shortlist/compare?ids=${ids.join(',')}`, {
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat perbandingan kandidat.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [getAuthHeaders, showToast]);
+
+  // Bookmark / Shortlist Program Toggle (synced with PBI-08)
+  const toggleBookmark = useCallback((programId, e) => {
+    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (currentRole !== 'Perusahaan' && currentRole !== 'Admin') {
       showToast("Silakan ganti peran ke 'Perusahaan' untuk menyimpan program ke Shortlist!", "fa-circle-exclamation");
       return;
     }
-    setSavedProgramIds((prev) => {
-      const isSaved = prev.includes(programId);
-      const updated = isSaved ? prev.filter((id) => id !== programId) : [...prev, programId];
-      syncToServer({ savedProgramIds: updated });
-      showToast(isSaved ? "Program dihapus dari Shortlist" : "Program berhasil disimpan ke Shortlist!");
-      return updated;
-    });
-  }, [currentRole, showToast, syncToServer]);
+    const isSaved = savedProgramIds.includes(programId);
+    if (isSaved) {
+      removeFromShortlist(programId);
+    } else {
+      addToShortlist({ programId });
+    }
+  }, [currentRole, savedProgramIds, addToShortlist, removeFromShortlist, showToast]);
+
+  // Auto-fetch shortlist and recommendations when entering company/admin view
+  useEffect(() => {
+    if (currentRole === 'Perusahaan' || currentRole === 'Admin') {
+      fetchShortlist();
+      fetchRecommendations();
+    }
+  }, [currentRole, currentUser, fetchShortlist, fetchRecommendations]);
 
   // Workspace Operations (PBI-11: Add Member)
   const addWorkspaceMember = useCallback(async ({ email, name, org, role }) => {
@@ -923,6 +1097,18 @@ export function AppProvider({ children }) {
     matchingCriteria,
     setMatchingCriteria,
     saveMatchingCriteria,
+    shortlists,
+    setShortlists,
+    recommendations,
+    setRecommendations,
+    isShortlistLoading,
+    fetchShortlist,
+    fetchRecommendations,
+    addToShortlist,
+    updateShortlist,
+    removeFromShortlist,
+    reorderShortlist,
+    compareCandidates,
     activeModal,
     openModal,
     closeModal,

@@ -16,6 +16,7 @@ export const STATE_KEYS = [
   'adminData',
   'users',
   'matchingCriteria',
+  'shortlists',
 ];
 
 let cache = null;
@@ -38,6 +39,10 @@ function load() {
     }
     if (!cache.matchingCriteria) {
       cache.matchingCriteria = readSeed().matchingCriteria || [];
+      needSave = true;
+    }
+    if (!cache.shortlists) {
+      cache.shortlists = readSeed().shortlists || [];
       needSave = true;
     }
     if (needSave) {
