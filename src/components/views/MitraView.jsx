@@ -42,7 +42,7 @@ export default function MitraView() {
   // Tab: 'directory' (default mitra listing) or 'incoming' (incoming interest requests)
   const [activeTab, setActiveTab] = useState('directory');
   // Filter mitra organization in incoming tab: 'mine' | 'all' | string(partnerId)
-  const [partnerFilter, setPartnerFilter] = useState('mine');
+  const [partnerFilter, setPartnerFilter] = useState('all');
 
   const isMitraLoggedIn = currentUser?.role === 'Mitra';
 
@@ -230,7 +230,7 @@ export default function MitraView() {
                 <h3 className="font-bold text-base">
                   Permintaan Ketertarikan Masuk —{' '}
                   {partnerFilter === 'all'
-                    ? 'Semua Organisasi Mitra (Mode Demo)'
+                    ? 'Semua Permintaan Masuk'
                     : partnerFilter === 'mine'
                     ? (currentUser?.org || 'Organisasi Anda')
                     : (partners.find((p) => String(p.id) === String(partnerFilter))?.name || 'Organisasi Pilihan')}
@@ -260,9 +260,27 @@ export default function MitraView() {
               <div className="flex justify-between items-center flex-wrap gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-deep-green)' }}>
-                    <i className="fa-solid fa-building-ngo" style={{ marginRight: 6 }}></i>
-                    Filter Organisasi Mitra:
+                    <i className="fa-solid fa-filter" style={{ marginRight: 6 }}></i>
+                    Filter Permintaan:
                   </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${partnerFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
+                      style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.75rem', padding: '0.25rem 0.75rem' }}
+                      onClick={() => setPartnerFilter('all')}
+                    >
+                      🌐 Semua Permintaan ({interests.length})
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${partnerFilter === 'mine' ? 'btn-primary' : 'btn-outline'}`}
+                      style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.75rem', padding: '0.25rem 0.75rem' }}
+                      onClick={() => setPartnerFilter('mine')}
+                    >
+                      🏢 Organisasi Saya ({currentUser?.org || 'Mitra Login'})
+                    </button>
+                  </div>
                   <select
                     className="select select-sm"
                     style={{
@@ -278,22 +296,20 @@ export default function MitraView() {
                     value={partnerFilter}
                     onChange={(e) => setPartnerFilter(e.target.value)}
                   >
+                    <option value="all">
+                      🌐 Semua Permintaan Masuk ({interests.length} Program)
+                    </option>
                     <option value="mine">
                       🏢 Organisasi Saya ({currentUser?.org || 'Mitra Login'})
-                    </option>
-                    <option value="all">
-                      🌐 Tampilkan Semua Mitra (Mode Demo &amp; Pengujian)
                     </option>
                     <optgroup label="Pilih Berdasarkan Mitra:">
                       {partners.map((p) => {
                         const count = interests.filter(
-                          (i) =>
-                            String(i.partnerId) === String(p.id) &&
-                            (i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra')
+                          (i) => String(i.partnerId) === String(p.id)
                         ).length;
                         return (
                           <option key={p.id} value={p.id}>
-                            {p.name} {count > 0 ? `(${count} Permintaan Baru)` : ''}
+                            {p.name} {count > 0 ? `(${count} Permintaan)` : ''}
                           </option>
                         );
                       })}
