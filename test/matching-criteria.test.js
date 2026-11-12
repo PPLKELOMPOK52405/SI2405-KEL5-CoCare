@@ -269,3 +269,49 @@ test('PBI-07: POST /api/matching-criteria berhasil autentikasi menggunakan Beare
   assert.equal(data.userEmail, 'bambang@pertiwi.co.id');
 });
 
+test('PBI-07: POST /api/matching-criteria mendukung pemilihan seluruh 17 SDGs secara lengkap', async () => {
+  const all17Values = [
+    'SDG 1 - Tanpa Kemiskinan',
+    'SDG 2 - Tanpa Kelaparan',
+    'SDG 3 - Kehidupan Sehat',
+    'SDG 4 - Pendidikan Berkualitas',
+    'SDG 5 - Kesetaraan Gender',
+    'SDG 6 - Air Bersih & Sanitasi',
+    'SDG 7 - Energi Bersih',
+    'SDG 8 - Pekerjaan Layak',
+    'SDG 9 - Industri, Inovasi & Infrastruktur',
+    'SDG 10 - Berkurangnya Kesenjangan',
+    'SDG 11 - Kota & Komunitas Berkelanjutan',
+    'SDG 12 - Konsumsi Bertanggung Jawab',
+    'SDG 13 - Iklim',
+    'SDG 14 - Ekosistem Laut',
+    'SDG 15 - Ekosistem Daratan',
+    'SDG 16 - Perdamaian & Keadilan',
+    'SDG 17 - Kemitraan untuk Mencapai Tujuan',
+  ];
+
+  const res = await fetch(`${baseUrl}/matching-criteria`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-user-role': 'Perusahaan',
+      'x-user-email': 'bambang@pertiwi.co.id',
+    },
+    body: JSON.stringify({
+      title: 'Inisiatif Komprehensif 17 SDGs Co-Care',
+      sdgs: all17Values,
+      locations: ['DKI Jakarta', 'Jawa Barat', 'Papua'],
+      budgetMin: 500000000,
+      budgetMax: 2000000000,
+      notes: 'Mendukung pencapaian 17 SDGs secara menyeluruh di pelosok tanah air.',
+    }),
+  });
+
+  assert.equal(res.status, 201);
+  const data = await res.json();
+  assert.equal(data.sdgs.length, 17);
+  assert.ok(data.sdgs.includes('SDG 1 - Tanpa Kemiskinan'));
+  assert.ok(data.sdgs.includes('SDG 17 - Kemitraan untuk Mencapai Tujuan'));
+});
+
+
