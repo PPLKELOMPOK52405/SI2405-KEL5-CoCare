@@ -1,8 +1,0 @@
-node_modules
-.next
-out
-npm-debug.log*
-.DS_Store
-/data
-__pycache__/
-.pytest_cache/
