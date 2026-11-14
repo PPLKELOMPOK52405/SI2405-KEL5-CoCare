@@ -164,6 +164,13 @@ export default function Header() {
                 >
                   <i className="fa-solid fa-id-card"></i> Profil & Direktori
                 </a>
+                <a
+                  href="javascript:void(0)"
+                  className={`nav-link ${currentView === 'partner-profile' ? 'active' : ''}`}
+                  onClick={() => switchView('partner-profile')}
+                >
+                  <i className="fa-solid fa-building-user"></i> Profil Mitra
+                </a>
               </div>
               <div className="nav-cluster">
                 <a

@@ -29,6 +29,7 @@ function load() {
     cache = readSeed();
     // Pastikan field csrProfile ada sejak awal
     if (cache.csrProfile === undefined) cache.csrProfile = null;
+    if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
     save();
   } else {
     cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
@@ -40,6 +41,10 @@ function load() {
     // Migrasi: tambahkan field csrProfile jika belum ada di db yang sudah ada
     if (cache.csrProfile === undefined) {
       cache.csrProfile = null;
+      dirty = true;
+    }
+    if (!Array.isArray(cache.partnerProfiles)) {
+      cache.partnerProfiles = [];
       dirty = true;
     }
     if (dirty) save();
