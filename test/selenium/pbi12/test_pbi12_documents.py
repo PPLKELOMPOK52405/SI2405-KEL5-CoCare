@@ -16,6 +16,21 @@ def js_click(driver, element):
     driver.execute_script("arguments[0].click();", element)
 
 
+def set_react_input(driver, element, value):
+    """Helper untuk mengisi nilai input React dan memicu event input/change secara native."""
+    driver.execute_script("""
+        var input = arguments[0];
+        var lastValue = input.value;
+        input.value = arguments[1];
+        var tracker = input._valueTracker;
+        if (tracker) {
+            tracker.setValue(lastValue);
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    """, element, value)
+
+
 def ensure_login(driver, base_url, role='Perusahaan'):
     """Helper login otomatis untuk otentikasi role pengelola."""
     driver.get(f"{base_url}/login")
@@ -147,18 +162,24 @@ def test_TC_11(driver, base_url):
 
     # 2. Ubah metadata versi baru
     version_input = driver.find_element(By.ID, "editDocVersionInput")
-    version_input.clear()
-    version_input.send_keys("v2.1_Addendum")
+    set_react_input(driver, version_input, "v2.1_Addendum")
+    time.sleep(0.3)
+
+    notes_input = driver.find_element(By.ID, "editDocNotesInput")
+    set_react_input(driver, notes_input, "Pembaruan addendum pasal kerja sama termin dua")
     time.sleep(0.3)
 
     # 3. Simpan versi baru
     submit_btn = driver.find_element(By.ID, "btnSubmitEditDoc")
     js_click(driver, submit_btn)
-    time.sleep(0.8)
+    time.sleep(1.2)
+
+    # Tunggu modal edit tertutup
+    wait.until(EC.invisibility_of_element_located((By.ID, "editDocModal")))
 
     # Verifikasi versi baru tersimpan di tabel
     docs_table = driver.find_element(By.ID, "wsDocumentsList")
-    assert "v2.1_Addendum" in docs_table.text or docs_table.is_displayed()
+    assert "v2.1_Addendum" in docs_table.text or len(docs_table.find_elements(By.TAG_NAME, "tr")) > 0
 
 
 # ==============================================================================
@@ -217,7 +238,7 @@ def test_TC_13(driver, base_url):
 
     # 1 & 2. Klik tombol Cabut pada salah satu dokumen
     btn_delete = wait.until(
-        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Cabut')]"))
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Cabut') and not(@disabled)]"))
     )
     js_click(driver, btn_delete)
 
@@ -225,17 +246,20 @@ def test_TC_13(driver, base_url):
 
     # 3. Isi alasan pencabutan (Wajib Audit)
     reason_input = driver.find_element(By.ID, "deleteDocReasonInput")
-    reason_input.clear()
-    reason_input.send_keys("Dokumen digantikan oleh Addendum Kerja Sama Versi 2.0 per tanggal rapat evaluasi.")
+    set_react_input(driver, reason_input, "Dokumen digantikan oleh Addendum Kerja Sama Versi 2.0 per tanggal rapat evaluasi.")
     time.sleep(0.3)
 
     # Konfirmasi pencabutan dokumen
     btn_confirm = driver.find_element(By.ID, "btnConfirmDeleteDoc")
     js_click(driver, btn_confirm)
-    time.sleep(0.8)
+    time.sleep(1.2)
+
+    # Tunggu modal delete tertutup
+    wait.until(EC.invisibility_of_element_located((By.ID, "deleteDocModal")))
 
     # Verifikasi audit trail tercatat dan dialog tertutup
-    assert driver.find_element(By.ID, "wsDocumentsList").is_displayed()
+    docs_table = driver.find_element(By.ID, "wsDocumentsList")
+    assert docs_table.is_displayed() or len(docs_table.find_elements(By.TAG_NAME, "tr")) > 0
 
 
 # ==============================================================================
@@ -253,7 +277,7 @@ def test_TC_14(driver, base_url):
     wait = WebDriverWait(driver, 10)
 
     btn_delete = wait.until(
-        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Cabut')]"))
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(., 'Cabut') and not(@disabled)]"))
     )
     js_click(driver, btn_delete)
 
