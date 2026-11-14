@@ -7,12 +7,14 @@
     "dev": "node --watch-path=server --watch-path=server.js server.js",
     "build": "next build",
     "start": "node server.js --prod",
-    "test": "node --test test/workspace-members.test.js test/auth.test.js",
+    "test": "node --test test/workspace-members.test.js test/auth.test.js test/pbi05-06.test.js",
     "db:reset": "node -e \"import('./server/db.js').then(m => { m.db.reset(); console.log('db.json di-reset ke seed'); })\"",
     "lint": "next lint"
   },
   "dependencies": {
+    "dotenv": "^18.0.9",
     "express": "^5.3.0",
+    "mysql2": "^3.24.6",
     "next": "^16.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

@@ -38,12 +38,16 @@ function load() {
   return cache;
 }
 
-// Write to a temp file then rename, so a crash mid-write never leaves a half-written db.json.
+// Write safely; on Windows renameSync can hit EPERM if file handle is momentarily held
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
-  fs.renameSync(tmp, dbFile);
+  try {
+    const tmp = `${dbFile}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
+    fs.renameSync(tmp, dbFile);
+  } catch {
+    fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
+  }
 }
 
 export const db = {
