@@ -1738,7 +1738,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           <div className="ws-tab-content active" id="ws-dokumen">
             <div className="dash-panel">
               {/* Header Tab Dokumen */}
-              <div className="flex justify-between items-center mb-4 flex-wrap gap-3">
+              <div className="flex justify-between items-start mb-4 flex-wrap gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="badge-pbi">PBI-12</span>
@@ -1746,15 +1746,25 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       Dokumen Kerja Sama & Nota Kesepahaman (MoU)
                     </h3>
                   </div>
-                  <p className="text-xs text-muted mt-1">
+                  <p className="text-xs text-muted mt-1" style={{ maxWidth: '640px', lineHeight: 1.5 }}>
                     Repositori dokumen legal, MoU kemitraan, kerangka acuan kerja (KAK), SPK, dan penelusuran riwayat versi dokumen.
                   </p>
                 </div>
-                {currentRole !== 'Pengunjung' && (
+                {currentRole !== 'Pengunjung' ? (
                   <button
                     type="button"
                     className="btn btn-green btn-sm"
                     id="btnUploadDocModal"
+                    style={{
+                      padding: '0.5rem 1.15rem',
+                      borderRadius: '9999px',
+                      fontWeight: 700,
+                      fontSize: '0.82rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      boxShadow: '0 2px 8px rgba(45, 90, 39, 0.2)',
+                    }}
                     onClick={() => {
                       setDocNameInput('');
                       setDocNumberInput(`MOU/CSR-DEMAK/${new Date().getFullYear()}/${String(documents.length + 1).padStart(3, '0')}`);
@@ -1767,19 +1777,36 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   >
                     <i className="fa-solid fa-cloud-arrow-up"></i> Unggah Dokumen Baru
                   </button>
+                ) : (
+                  <div
+                    style={{
+                      padding: '0.4rem 0.85rem',
+                      borderRadius: '9999px',
+                      background: '#FEE2E2',
+                      border: '1px solid #FECACA',
+                      color: '#B91C1C',
+                      fontSize: '0.74rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                    title="Akses upload dibatasi untuk akun pengunjung"
+                  >
+                    <i className="fa-solid fa-lock"></i> Mode Baca Saja (Pengunjung)
+                  </div>
                 )}
               </div>
 
-              {/* Status Metrics Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.85rem', marginBottom: '1rem' }}>
-                {/* Metric 1: Total Dokumen */}
+              {/* Banner Penanganan Akses Negatif untuk Pengunjung (TC.PBI12.004) */}
+              {currentRole === 'Pengunjung' && (
                 <div
                   style={{
-                    background: '#FFFFFF',
+                    background: '#FEF2F2',
+                    border: '1px solid #FECACA',
                     borderRadius: '14px',
-                    border: '1px solid var(--border-color)',
-                    padding: '0.85rem 1.1rem',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+                    padding: '0.9rem 1.15rem',
+                    marginBottom: '1.15rem',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.85rem',
@@ -1787,15 +1814,72 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 >
                   <div
                     style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '10px',
+                      background: '#FEE2E2',
+                      color: '#DC2626',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.1rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="fa-solid fa-shield-halved"></i>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '0.84rem', color: '#991B1B' }}>
+                        Pembatasan Hak Akses Dokumen (Negative Authorization Guard)
+                      </strong>
+                      <span
+                        style={{
+                          fontSize: '0.66rem',
+                          fontWeight: 700,
+                          padding: '0.1rem 0.45rem',
+                          borderRadius: '9999px',
+                          background: '#FEE2E2',
+                          color: '#B91C1C',
+                          border: '1px solid #FECACA',
+                        }}
+                      >
+                        Akses Ditolak untuk Pengunjung
+                      </span>
+                    </div>
+                    <p style={{ margin: '3px 0 0', fontSize: '0.76rem', color: '#7F1D1D', lineHeight: 1.45 }}>
+                      Anda saat ini masuk sebagai <strong>Pengunjung (Visitor)</strong>. Sesuai kebijakan otorisasi <strong>PBI-12</strong>, akun tanpa peran pengelola proyek tidak memiliki izin untuk mengunggah berkas baru, merevisi versi, atau mencabut dokumen MoU.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Status Metrics Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+                {/* Metric 1: Total Dokumen */}
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid var(--border-color)',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '14px',
                       background: 'var(--color-pale-green)',
                       color: 'var(--color-primary-green)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.15rem',
+                      fontSize: '1.25rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1804,21 +1888,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.66rem',
+                        fontSize: '0.68rem',
                         fontWeight: 700,
-                        letterSpacing: '0.05em',
+                        letterSpacing: '0.06em',
                         textTransform: 'uppercase',
                         color: 'var(--color-muted-gray)',
-                        marginBottom: '3px',
+                        marginBottom: '4px',
                       }}
                     >
                       Total Dokumen Proyek
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
-                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--color-charcoal)', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-charcoal)', lineHeight: 1 }}>
                         {documents.length}
                       </span>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--color-muted-gray)' }}>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--color-muted-gray)' }}>
                         Berkas
                       </span>
                     </div>
@@ -1829,26 +1913,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <div
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '14px',
-                    border: '1px solid #D1FAE5',
-                    padding: '0.85rem 1.1rem',
-                    boxShadow: '0 1px 3px rgba(16, 185, 129, 0.05)',
+                    borderRadius: '16px',
+                    border: '1px solid #BBF7D0',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 6px rgba(16, 185, 129, 0.04)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.85rem',
+                    gap: '1rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '14px',
                       background: '#ECFDF5',
                       color: '#059669',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.15rem',
+                      fontSize: '1.25rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1857,21 +1941,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.66rem',
+                        fontSize: '0.68rem',
                         fontWeight: 700,
-                        letterSpacing: '0.05em',
+                        letterSpacing: '0.06em',
                         textTransform: 'uppercase',
                         color: '#047857',
-                        marginBottom: '3px',
+                        marginBottom: '4px',
                       }}
                     >
                       Dokumen Aktif (E-Signed)
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
-                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#065F46', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#065F46', lineHeight: 1 }}>
                         {documents.filter((d) => !d.status?.includes('Tidak Berlaku') && !d.status?.includes('Dicabut')).length}
                       </span>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#047857' }}>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 600, color: '#047857' }}>
                         Berkas
                       </span>
                     </div>
@@ -1882,26 +1966,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <div
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '14px',
-                    border: '1px solid #FFE4E6',
-                    padding: '0.85rem 1.1rem',
-                    boxShadow: '0 1px 3px rgba(225, 29, 72, 0.05)',
+                    borderRadius: '16px',
+                    border: '1px solid #FECACA',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 6px rgba(225, 29, 72, 0.04)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.85rem',
+                    gap: '1rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '14px',
                       background: '#FFF1F2',
                       color: '#E11D48',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.15rem',
+                      fontSize: '1.25rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1910,21 +1994,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.66rem',
+                        fontSize: '0.68rem',
                         fontWeight: 700,
-                        letterSpacing: '0.05em',
+                        letterSpacing: '0.06em',
                         textTransform: 'uppercase',
                         color: '#BE123C',
-                        marginBottom: '3px',
+                        marginBottom: '4px',
                       }}
                     >
                       Dokumen Dicabut (Audit)
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
-                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#9F1239', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#9F1239', lineHeight: 1 }}>
                         {documents.filter((d) => d.status?.includes('Tidak Berlaku') || d.status?.includes('Dicabut')).length}
                       </span>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#BE123C' }}>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 600, color: '#BE123C' }}>
                         Berkas
                       </span>
                     </div>
@@ -1936,29 +2020,29 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               <div
                 style={{
                   background: 'var(--bg-surface)',
-                  borderRadius: '12px',
+                  borderRadius: '14px',
                   border: '1px solid var(--border-color)',
-                  padding: '0.5rem 0.85rem',
-                  marginBottom: '0.75rem',
+                  padding: '0.65rem 1rem',
+                  marginBottom: '1rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: '0.75rem',
+                  gap: '0.85rem',
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flex: '1 1 320px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '1 1 340px', flexWrap: 'wrap' }}>
                   {/* Search Box */}
-                  <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '380px' }}>
+                  <div style={{ position: 'relative', flex: '1 1 250px', maxWidth: '400px' }}>
                     <i
                       className="fa-solid fa-magnifying-glass"
                       style={{
                         position: 'absolute',
-                        left: '12px',
+                        left: '14px',
                         top: '50%',
                         transform: 'translateY(-50%)',
                         color: 'var(--color-muted-gray)',
-                        fontSize: '0.8rem',
+                        fontSize: '0.82rem',
                         pointerEvents: 'none',
                       }}
                     ></i>
@@ -1966,10 +2050,10 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       type="text"
                       className="input-text form-input-sm w-full"
                       style={{
-                        paddingLeft: '2.2rem',
-                        paddingRight: docSearchQuery ? '2rem' : '0.85rem',
-                        fontSize: '0.8rem',
-                        height: '34px',
+                        paddingLeft: '2.4rem',
+                        paddingRight: docSearchQuery ? '2.2rem' : '1rem',
+                        fontSize: '0.82rem',
+                        height: '38px',
                         borderRadius: '9999px',
                         background: '#FFFFFF',
                         border: '1px solid var(--border-color)',
@@ -1984,15 +2068,15 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         onClick={() => setDocSearchQuery('')}
                         style={{
                           position: 'absolute',
-                          right: '8px',
+                          right: '10px',
                           top: '50%',
                           transform: 'translateY(-50%)',
                           background: 'none',
                           border: 'none',
                           color: 'var(--color-muted-gray)',
                           cursor: 'pointer',
-                          padding: '3px',
-                          fontSize: '0.72rem',
+                          padding: '4px',
+                          fontSize: '0.76rem',
                         }}
                         title="Hapus pencarian"
                       >
@@ -2005,11 +2089,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <select
                     className="input-select form-input-sm"
                     style={{
-                      fontSize: '0.8rem',
-                      height: '34px',
+                      fontSize: '0.82rem',
+                      height: '38px',
                       borderRadius: '9999px',
-                      paddingLeft: '0.85rem',
-                      paddingRight: '1.8rem',
+                      paddingLeft: '1rem',
+                      paddingRight: '2rem',
                       background: '#FFFFFF',
                       border: '1px solid var(--border-color)',
                       cursor: 'pointer',
@@ -2032,77 +2116,117 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <span
                     className="badge badge-sand"
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.74rem',
                       fontWeight: 600,
-                      padding: '0.28rem 0.65rem',
+                      padding: '0.32rem 0.75rem',
                       borderRadius: '9999px',
                     }}
                   >
-                    <i className="fa-regular fa-file-lines mr-1" style={{ color: 'var(--color-primary-green)' }}></i>
+                    <i className="fa-regular fa-file-lines mr-1.5" style={{ color: 'var(--color-primary-green)' }}></i>
                     Menampilkan {filteredDocuments.length} dari {documents.length} dokumen
                   </span>
                 </div>
               </div>
 
-              {/* Table Dokumen (Compact, 100% Fit, No Scrollbar) */}
+              {/* Table Dokumen (Spacious, Elegant, No Cramping) */}
               <div
                 style={{
                   border: '1px solid var(--border-color)',
-                  borderRadius: '14px',
+                  borderRadius: '16px',
                   background: '#FFFFFF',
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.02)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                   overflow: 'hidden',
                 }}
               >
                 <table className="editorial-table" style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', margin: 0 }}>
                   <thead>
                     <tr style={{ background: '#FAF7F2', borderBottom: '1px solid var(--border-color)' }}>
-                      <th style={{ width: '28%', padding: '0.75rem 0.85rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '31%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
                         Dokumen & Versi
                       </th>
-                      <th style={{ width: '15%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '14%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
                         Nomor Dokumen
                       </th>
-                      <th style={{ width: '12%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
                         Kategori
                       </th>
-                      <th style={{ width: '16%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '15%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
                         Pengunggah & Tanggal
                       </th>
-                      <th style={{ width: '11%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
                         Status
                       </th>
-                      <th style={{ width: '18%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)', textAlign: 'right' }}>
+                      <th style={{ width: '16%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)', textAlign: 'right' }}>
                         Aksi
                       </th>
                     </tr>
                   </thead>
                   <tbody id="wsDocumentsList">
                     {filteredDocuments.length === 0 ? (
+                      /* Tampilan Error Handling 404 / Dokumen Tidak Ditemukan */
                       <tr>
-                        <td colSpan={6} style={{ padding: '3rem 1.5rem', textAlign: 'center' }}>
-                          <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--color-pale-green)', color: 'var(--color-primary-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem', fontSize: '1.25rem' }}>
-                            <i className="fa-regular fa-folder-open"></i>
+                        <td colSpan={6} style={{ padding: '3.5rem 1.5rem', textAlign: 'center' }}>
+                          <div
+                            style={{
+                              width: '68px',
+                              height: '68px',
+                              borderRadius: '20px',
+                              background: '#FEF2F2',
+                              color: '#DC2626',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              margin: '0 auto 1.15rem',
+                              fontSize: '1.75rem',
+                              boxShadow: '0 8px 20px rgba(220, 38, 38, 0.1)',
+                            }}
+                          >
+                            <i className="fa-solid fa-file-circle-question"></i>
                           </div>
-                          <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-charcoal)', margin: '0 0 0.25rem' }}>
-                            Tidak Ada Dokumen yang Ditemukan
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              fontSize: '0.72rem',
+                              fontWeight: 800,
+                              letterSpacing: '0.08em',
+                              textTransform: 'uppercase',
+                              color: '#B91C1C',
+                              background: '#FEF2F2',
+                              border: '1px solid #FECACA',
+                              padding: '0.22rem 0.7rem',
+                              borderRadius: '9999px',
+                              marginBottom: '0.65rem',
+                            }}
+                          >
+                            Status 404 — Dokumen Tidak Ditemukan
+                          </span>
+                          <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--color-charcoal)', margin: '0 0 0.4rem' }}>
+                            Tidak Ada Berkas yang Cocok
                           </h4>
-                          <p className="text-xs text-muted" style={{ margin: '0 0 0.75rem', maxWidth: '360px', marginInline: 'auto' }}>
+                          <p style={{ fontSize: '0.84rem', color: 'var(--color-muted-gray)', margin: '0 auto 1.4rem', maxWidth: '440px', lineHeight: 1.55 }}>
                             {docSearchQuery || docCategoryFilter !== 'Semua'
-                              ? 'Coba ubah kata kunci pencarian atau reset filter kategori untuk melihat seluruh berkas.'
-                              : 'Belum ada berkas dokumen kerja sama atau MoU yang diunggah ke ruang proyek ini.'}
+                              ? `Pencarian untuk "${docSearchQuery || docCategoryFilter}" tidak menemukan berkas dokumen apapun dalam arsip proyek ini.`
+                              : 'Belum ada arsip dokumen nota kesepahaman (MoU) atau berkas legal yang tersimpan di ruang kerja proyek ini.'}
                           </p>
                           {(docSearchQuery || docCategoryFilter !== 'Semua') && (
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
-                              style={{ borderRadius: '9999px', fontSize: '0.75rem', padding: '0.3rem 0.75rem' }}
+                              style={{
+                                borderRadius: '9999px',
+                                fontSize: '0.8rem',
+                                padding: '0.45rem 1.15rem',
+                                fontWeight: 600,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                              }}
                               onClick={() => {
                                 setDocSearchQuery('');
                                 setDocCategoryFilter('Semua');
                               }}
                             >
-                              <i className="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+                              <i className="fa-solid fa-rotate-left"></i> Reset Filter & Tampilkan Semua Dokumen
                             </button>
                           )}
                         </td>
@@ -2137,25 +2261,25 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             id={`docRow_${doc.id}`}
                             style={{
                               borderBottom: '1px solid var(--border-color)',
-                              background: isRevoked ? '#FFFBFB' : '#FFFFFF',
-                              transition: 'background 0.12s ease',
+                              background: isRevoked ? '#FFFDFD' : '#FFFFFF',
+                              transition: 'background 0.15s ease',
                             }}
                           >
                             {/* Kolom 1: Dokumen & Versi */}
-                            <td style={{ padding: '0.7rem 0.85rem', verticalAlign: 'middle' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                            <td style={{ padding: '0.95rem 1rem', verticalAlign: 'middle' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                 {/* File Type Icon Badge */}
                                 <div
                                   style={{
-                                    width: '34px',
-                                    height: '34px',
-                                    borderRadius: '10px',
+                                    width: '38px',
+                                    height: '38px',
+                                    borderRadius: '11px',
                                     background: isDocx ? '#DBEAFE' : '#FEE2E2',
                                     border: `1px solid ${isDocx ? '#BFDBFE' : '#FECACA'}`,
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    fontSize: '1rem',
+                                    fontSize: '1.1rem',
                                     color: isDocx ? '#2563EB' : '#DC2626',
                                     flexShrink: 0,
                                   }}
@@ -2166,12 +2290,12 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                   <strong
                                     style={{
                                       display: 'block',
-                                      fontSize: '0.82rem',
+                                      fontSize: '0.86rem',
                                       fontWeight: 700,
                                       color: isRevoked ? '#6B7280' : 'var(--color-charcoal)',
                                       textDecoration: isRevoked ? 'line-through' : 'none',
-                                      lineHeight: 1.25,
-                                      marginBottom: '3px',
+                                      lineHeight: 1.3,
+                                      marginBottom: '4px',
                                       whiteSpace: 'nowrap',
                                       overflow: 'hidden',
                                       textOverflow: 'ellipsis',
@@ -2180,15 +2304,15 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                   >
                                     {doc.name}
                                   </strong>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'nowrap' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
                                     <span
                                       style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        fontSize: '0.65rem',
+                                        fontSize: '0.67rem',
                                         fontWeight: 700,
-                                        padding: '0.1rem 0.35rem',
-                                        borderRadius: '4px',
+                                        padding: '0.12rem 0.4rem',
+                                        borderRadius: '5px',
                                         background: isRevoked ? '#F3F4F6' : 'var(--color-pale-green)',
                                         border: `1px solid ${isRevoked ? '#E5E7EB' : 'var(--color-soft-green)'}`,
                                         color: isRevoked ? '#6B7280' : 'var(--color-deep-green)',
@@ -2198,7 +2322,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                     >
                                       {doc.version || 'v1.0'}
                                     </span>
-                                    <span style={{ fontSize: '0.68rem', color: 'var(--color-muted-gray)', whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)', whiteSpace: 'nowrap' }}>
                                       {doc.size || '2.4 MB'}
                                     </span>
                                     {doc.versionHistory && doc.versionHistory.length > 1 && (
@@ -2212,7 +2336,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                           background: 'none',
                                           border: 'none',
                                           padding: 0,
-                                          fontSize: '0.68rem',
+                                          fontSize: '0.7rem',
                                           fontWeight: 600,
                                           color: 'var(--color-primary-green)',
                                           cursor: 'pointer',
@@ -2230,16 +2354,16 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 2: Nomor Dokumen */}
-                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <td style={{ padding: '0.95rem 0.75rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               <span
                                 style={{
                                   display: 'inline-block',
                                   fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
-                                  fontSize: '0.74rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 600,
                                   background: '#F8FAFC',
                                   border: '1px solid #E2E8F0',
-                                  padding: '0.2rem 0.45rem',
+                                  padding: '0.22rem 0.5rem',
                                   borderRadius: '6px',
                                   color: '#334155',
                                   whiteSpace: 'nowrap',
@@ -2254,14 +2378,14 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 3: Kategori */}
-                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '0.95rem 0.75rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <span
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.72rem',
                                   fontWeight: 600,
-                                  padding: '0.2rem 0.55rem',
+                                  padding: '0.22rem 0.6rem',
                                   borderRadius: '9999px',
                                   background: catBg,
                                   color: catColor,
@@ -2274,14 +2398,14 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 4: Pengunggah & Tanggal */}
-                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                            <td style={{ padding: '0.95rem 0.75rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                               <div>
                                 <span
                                   style={{
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '5px',
-                                    fontSize: '0.78rem',
+                                    gap: '6px',
+                                    fontSize: '0.8rem',
                                     fontWeight: 600,
                                     color: 'var(--color-charcoal)',
                                     whiteSpace: 'nowrap',
@@ -2290,36 +2414,36 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                   }}
                                   title={doc.uploadedBy}
                                 >
-                                  <i className="fa-regular fa-user" style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)', flexShrink: 0 }}></i>
+                                  <i className="fa-regular fa-user" style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)', flexShrink: 0 }}></i>
                                   {doc.uploadedBy?.split('(')[0]?.trim() || 'Pengelola Proyek'}
                                 </span>
                                 <span
                                   style={{
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '5px',
-                                    fontSize: '0.7rem',
+                                    gap: '6px',
+                                    fontSize: '0.72rem',
                                     color: 'var(--color-muted-gray)',
-                                    marginTop: '2px',
+                                    marginTop: '3px',
                                     whiteSpace: 'nowrap',
                                   }}
                                 >
-                                  <i className="fa-regular fa-calendar" style={{ fontSize: '0.68rem', flexShrink: 0 }}></i>
+                                  <i className="fa-regular fa-calendar" style={{ fontSize: '0.7rem', flexShrink: 0 }}></i>
                                   {doc.date}
                                 </span>
                               </div>
                             </td>
 
                             {/* Kolom 5: Status Legalitas */}
-                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '0.95rem 0.75rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <span
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '4px',
-                                  fontSize: '0.7rem',
+                                  gap: '5px',
+                                  fontSize: '0.72rem',
                                   fontWeight: 600,
-                                  padding: '0.2rem 0.55rem',
+                                  padding: '0.25rem 0.65rem',
                                   borderRadius: '9999px',
                                   background: isRevoked ? '#FEE2E2' : '#DCFCE7',
                                   color: isRevoked ? '#B91C1C' : '#15803D',
@@ -2333,26 +2457,27 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                               </span>
                             </td>
 
-                            {/* Kolom 6: Aksi (Compact 2-Tier Row) */}
-                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', textAlign: 'right' }}>
+                            {/* Kolom 6: Aksi (Spacious, Clean, Elegant) */}
+                            <td style={{ padding: '0.85rem 1rem', verticalAlign: 'middle', textAlign: 'right' }}>
                               <div
                                 style={{
                                   display: 'flex',
                                   flexDirection: 'column',
                                   alignItems: 'flex-end',
-                                  gap: '3px',
+                                  gap: '5px',
                                 }}
                               >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                {/* Baris 1 Aksi: Unduh & Detail */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                                   {/* Tombol Unduh Dokumen (AC-2 Real Download) */}
                                   <button
                                     type="button"
                                     className="btn btn-sm"
                                     id={`btnDownloadDoc_${doc.id}`}
                                     style={{
-                                      padding: '0.2rem 0.55rem',
-                                      fontSize: '0.69rem',
-                                      borderRadius: '9999px',
+                                      padding: '0.28rem 0.65rem',
+                                      fontSize: '0.72rem',
+                                      borderRadius: '8px',
                                       background: '#E8F5E9',
                                       border: '1px solid #C8E6C9',
                                       color: '#1B5E20',
@@ -2360,7 +2485,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       whiteSpace: 'nowrap',
                                       display: 'inline-flex',
                                       alignItems: 'center',
-                                      gap: '3px',
+                                      gap: '4px',
                                       cursor: 'pointer',
                                     }}
                                     onClick={() => handleDownloadDoc(doc)}
@@ -2375,17 +2500,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                     className="btn btn-sm"
                                     id={`btnViewDoc_${doc.id}`}
                                     style={{
-                                      padding: '0.2rem 0.5rem',
-                                      fontSize: '0.69rem',
-                                      borderRadius: '9999px',
+                                      padding: '0.28rem 0.65rem',
+                                      fontSize: '0.72rem',
+                                      borderRadius: '8px',
                                       background: '#FFFFFF',
-                                      border: '1px solid var(--border-color)',
+                                      border: '1px solid #CBD5E1',
                                       color: 'var(--color-charcoal)',
                                       fontWeight: 500,
                                       whiteSpace: 'nowrap',
                                       display: 'inline-flex',
                                       alignItems: 'center',
-                                      gap: '3px',
+                                      gap: '4px',
                                       cursor: 'pointer',
                                     }}
                                     onClick={() => setPreviewDoc(doc)}
@@ -2395,25 +2520,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                   </button>
                                 </div>
 
-                                {currentRole !== 'Pengunjung' && (
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                {/* Baris 2 Aksi: Versi, Riwayat & Cabut */}
+                                {currentRole !== 'Pengunjung' ? (
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                                     {/* Tombol Ganti Versi (AC-3) */}
                                     <button
                                       type="button"
                                       className="btn btn-sm"
                                       id={`btnEditDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.18rem 0.45rem',
-                                        fontSize: '0.68rem',
-                                        borderRadius: '9999px',
+                                        padding: '0.22rem 0.55rem',
+                                        fontSize: '0.7rem',
+                                        borderRadius: '8px',
                                         background: '#FFFFFF',
-                                        border: '1px solid var(--border-color)',
+                                        border: '1px solid #CBD5E1',
                                         color: 'var(--color-charcoal)',
                                         fontWeight: 500,
                                         whiteSpace: 'nowrap',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '3px',
+                                        gap: '4px',
                                         opacity: isRevoked ? 0.45 : 1,
                                         cursor: isRevoked ? 'not-allowed' : 'pointer',
                                       }}
@@ -2437,9 +2563,9 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       className="btn btn-sm"
                                       id={`btnHistoryDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.18rem 0.45rem',
-                                        fontSize: '0.68rem',
-                                        borderRadius: '9999px',
+                                        padding: '0.22rem 0.55rem',
+                                        fontSize: '0.7rem',
+                                        borderRadius: '8px',
                                         background: '#F0FDF4',
                                         border: '1px solid #BBF7D0',
                                         color: '#166534',
@@ -2447,7 +2573,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                         whiteSpace: 'nowrap',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '3px',
+                                        gap: '4px',
                                         cursor: 'pointer',
                                       }}
                                       onClick={() => {
@@ -2465,9 +2591,9 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       className="btn btn-sm"
                                       id={`btnDeleteDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.18rem 0.45rem',
-                                        fontSize: '0.68rem',
-                                        borderRadius: '9999px',
+                                        padding: '0.22rem 0.55rem',
+                                        fontSize: '0.7rem',
+                                        borderRadius: '8px',
                                         background: isRevoked ? '#F3F4F6' : '#FEF2F2',
                                         border: `1px solid ${isRevoked ? '#E5E7EB' : '#FECACA'}`,
                                         color: isRevoked ? '#9CA3AF' : '#DC2626',
@@ -2475,7 +2601,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                         whiteSpace: 'nowrap',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '3px',
+                                        gap: '4px',
                                         opacity: isRevoked ? 0.45 : 1,
                                         cursor: isRevoked ? 'not-allowed' : 'pointer',
                                       }}
@@ -2490,6 +2616,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       <i className="fa-solid fa-ban"></i> Cabut
                                     </button>
                                   </div>
+                                ) : (
+                                  <span
+                                    style={{
+                                      fontSize: '0.67rem',
+                                      color: '#9CA3AF',
+                                      fontStyle: 'italic',
+                                      padding: '0.1rem 0',
+                                    }}
+                                  >
+                                    Aksi kelola terbatas untuk Pengunjung
+                                  </span>
                                 )}
                               </div>
                             </td>
@@ -2769,26 +2906,56 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         )}
                       </div>
 
-                      {/* Error message box */}
+                      {/* Error message box (Negative Testing UI Guard) */}
                       {docFileError && (
                         <div
                           id="docFileErrorMessage"
                           style={{
                             display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '0.65rem 0.85rem',
+                            alignItems: 'flex-start',
+                            gap: '10px',
+                            padding: '0.85rem 1rem',
                             background: '#FEF2F2',
-                            border: '1px solid #FECACA',
-                            borderRadius: '10px',
+                            border: '1px solid #FCA5A5',
+                            borderRadius: '12px',
                             color: '#DC2626',
-                            fontSize: '0.78rem',
+                            fontSize: '0.8rem',
                             fontWeight: 500,
-                            marginTop: '0.65rem',
+                            marginTop: '0.75rem',
+                            boxShadow: '0 2px 6px rgba(220, 38, 38, 0.08)',
                           }}
                         >
-                          <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '0.9rem', flexShrink: 0 }}></i>
-                          <span>{docFileError}</span>
+                          <div
+                            style={{
+                              width: '26px',
+                              height: '26px',
+                              borderRadius: '50%',
+                              background: '#FEE2E2',
+                              color: '#DC2626',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '0.85rem',
+                              flexShrink: 0,
+                              marginTop: '1px',
+                            }}
+                          >
+                            <i className="fa-solid fa-triangle-exclamation"></i>
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                              <strong style={{ fontSize: '0.82rem', color: '#991B1B' }}>
+                                Validasi Berkas Ditolak (Security Guard)
+                              </strong>
+                              <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.1rem 0.4rem', borderRadius: '4px', background: '#FEE2E2', color: '#B91C1C' }}>
+                                Upload Ditolak
+                              </span>
+                            </div>
+                            <span style={{ color: '#B91C1C', lineHeight: 1.45, display: 'block' }}>{docFileError}</span>
+                            <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #FECACA', fontSize: '0.72rem', color: '#7F1D1D' }}>
+                              <i className="fa-solid fa-circle-info mr-1"></i> Format resmi: .pdf / .docx | Kapasitas: Maks. 10MB
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -3930,14 +4097,56 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       onChange={(e) => setDeleteDocReason(e.target.value)}
                     ></textarea>
                     {!deleteDocReason.trim() ? (
-                      <p style={{ margin: '0.35rem 0 0', fontSize: '0.72rem', color: '#DC2626' }}>
-                        * Alasan resmi wajib diisi sebelum konfirmasi pencabutan dokumen.
-                      </p>
+                      <div
+                        style={{
+                          marginTop: '0.5rem',
+                          padding: '0.65rem 0.85rem',
+                          background: '#FEF2F2',
+                          border: '1px solid #FECACA',
+                          borderRadius: '8px',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '8px',
+                        }}
+                      >
+                        <i className="fa-solid fa-circle-exclamation" style={{ color: '#DC2626', fontSize: '0.85rem', marginTop: '2px', flexShrink: 0 }}></i>
+                        <div>
+                          <p style={{ margin: 0, fontSize: '0.74rem', color: '#B91C1C', fontWeight: 600 }}>
+                            * Alasan resmi wajib diisi sebelum konfirmasi pencabutan dokumen.
+                          </p>
+                          <p style={{ margin: '2px 0 0', fontSize: '0.7rem', color: '#7F1D1D' }}>
+                            Sistem menolak tindakan tanpa alasan untuk menjaga integritas jejak audit (Audit Trail PBI-12).
+                          </p>
+                        </div>
+                      </div>
                     ) : deleteDocReason.trim().length < 5 ? (
-                      <p style={{ margin: '0.35rem 0 0', fontSize: '0.72rem', color: '#DC2626' }}>
-                        * Mohon sertakan keterangan alasan yang memadai (minimal 5 karakter).
-                      </p>
-                    ) : null}
+                      <div
+                        style={{
+                          marginTop: '0.5rem',
+                          padding: '0.65rem 0.85rem',
+                          background: '#FFFBEB',
+                          border: '1px solid #FDE68A',
+                          borderRadius: '8px',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '8px',
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation" style={{ color: '#D97706', fontSize: '0.85rem', marginTop: '2px', flexShrink: 0 }}></i>
+                        <div>
+                          <p style={{ margin: 0, fontSize: '0.74rem', color: '#92400E', fontWeight: 600 }}>
+                            * Mohon sertakan keterangan alasan yang memadai (minimal 5 karakter).
+                          </p>
+                          <p style={{ margin: '2px 0 0', fontSize: '0.7rem', color: '#78350F' }}>
+                            Jumlah karakter saat ini: {deleteDocReason.trim().length} / 5 karakter.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: '#166534' }}>
+                        <i className="fa-solid fa-circle-check"></i> Alasan terverifikasi dan memenuhi syarat jejak audit ({deleteDocReason.trim().length} karakter).
+                      </div>
+                    )}
                   </div>
 
                   {/* Footer Buttons */}
