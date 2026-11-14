@@ -101,16 +101,16 @@ export default function SavedView() {
 
   return (
     <main className="view-section active" id="view-saved">
-      <div className="saved-dark-view">
+      <div className="saved-cream-view" style={{ background: 'var(--color-warm-cream, #F1E9E0)', minHeight: 'calc(100vh - 110px)', padding: '2.5rem 1.5rem 5rem' }}>
         <div className="dark-page-container">
           {/* Top row with minimal mark & close button */}
           <div className="dark-header-row">
-            <div className="dark-brand-mark">
+            <div className="dark-brand-mark" style={{ background: '#354B36', color: '#FFF' }}>
               <i className="fa-solid fa-bookmark"></i>
             </div>
             <span
               className="badge badge-sand"
-              style={{ background: 'rgba(255,255,255,0.1)', color: '#FFF' }}
+              style={{ background: '#FFFFFF', color: '#354B36', border: '1px solid #DDD5CB', fontWeight: 700 }}
             >
               Co-Care Shortlist Hub
             </span>
@@ -118,9 +118,9 @@ export default function SavedView() {
               type="button"
               className="menu-trigger-btn"
               style={{
-                background: 'transparent',
-                borderColor: 'rgba(255,255,255,0.2)',
-                color: '#FFF',
+                background: '#FFFFFF',
+                borderColor: '#DDD5CB',
+                color: '#191C1D',
               }}
               onClick={() => switchView('landing')}
               title="Kembali ke Beranda"
@@ -132,18 +132,18 @@ export default function SavedView() {
           {/* Shortlist Hub Editorial Header */}
           <div className="saved-hub-hero">
             <div className="saved-hub-badge">
-              <span className="hub-pill-tag">
+              <span className="hub-pill-tag" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB', color: '#354B36', fontWeight: 700 }}>
                 <i className="fa-solid fa-layer-group text-green"></i> Partner Recommendation & Shortlist
               </span>
             </div>
-            <h2 className="saved-hub-title">Shortlist Kandidat & Rekomendasi Mitra CSR</h2>
-            <p className="saved-hub-subtitle">
+            <h2 className="saved-hub-title" style={{ color: '#191C1D' }}>Shortlist Kandidat & Rekomendasi Mitra CSR</h2>
+            <p className="saved-hub-subtitle" style={{ color: '#4B5563' }}>
               Kelola kandidat mitra CSR pilihan dalam shortlist privat, evaluasi skor kecocokan beserta alasan rekomendasi, bandingkan kandidat secara komparatif, dan sesuaikan prioritas kolaborasi Anda.
             </p>
           </div>
 
           {/* Clean Segmented Navigation Tab Bar */}
-          <div className="saved-nav-segmented-tabs">
+          <div className="saved-nav-segmented-tabs" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB' }}>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'saved' ? 'active-pill' : ''}`}
@@ -208,8 +208,8 @@ export default function SavedView() {
 
           {/* Results Container */}
           <div className="saved-results-container">
-            <div className="saved-results-header">
-              <h3 style={{ color: '#FFF', fontSize: '1.25rem' }}>
+            <div className="saved-results-header" style={{ borderBottom: '1px solid #DDD5CB' }}>
+              <h3 style={{ color: '#191C1D', fontSize: '1.25rem', fontWeight: 800 }}>
                 {subTab === 'saved' && 'Daftar Shortlist Privat Kandidat Mitra CSR'}
                 {subTab === 'recommendations' && 'Rekomendasi Mitra & Program Aktif Terverifikasi'}
                 {subTab === 'compare' && 'Matriks Komparasi Kandidat Mitra CSR'}
@@ -222,7 +222,7 @@ export default function SavedView() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    style={{ background: 'rgba(255,255,255,0.08)', color: '#FFF', borderColor: 'rgba(255,255,255,0.2)' }}
+                    style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
                     onClick={() => setSubTab('recommendations')}
                   >
                     <i className="fa-solid fa-plus text-xs"></i> Tambah dari Rekomendasi
@@ -232,7 +232,7 @@ export default function SavedView() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    style={{ background: 'rgba(255,255,255,0.08)', color: '#FFF', borderColor: 'rgba(255,255,255,0.2)' }}
+                    style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
                     onClick={() => openModal('createMatchingCriteria')}
                   >
                     <i className="fa-solid fa-sliders text-xs text-green"></i> Atur Kriteria Matching
@@ -240,7 +240,7 @@ export default function SavedView() {
                 )}
                 <span
                   className="badge badge-sand"
-                  style={{ background: 'rgba(255,255,255,0.1)', color: '#FFF' }}
+                  style={{ background: '#FFFFFF', color: '#354B36', border: '1px solid #DDD5CB', fontWeight: 700 }}
                 >
                   <span className="badge-pbi">PBI-08</span> Shortlist & Rekomendasi
                 </span>
@@ -251,12 +251,12 @@ export default function SavedView() {
               {/* SUBTAB 1: SHORTLIST PRIVAT */}
               {subTab === 'saved' && (
                 shortlistItems.length === 0 ? (
-                  <div className="empty-state-editorial">
-                    <div className="empty-state-icon">
-                      <i className="fa-regular fa-bookmark text-muted"></i>
+                  <div className="empty-state-editorial" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB', borderRadius: '16px', padding: '3.5rem 1.5rem' }}>
+                    <div className="empty-state-icon" style={{ background: '#E2E9DE', color: '#354B36' }}>
+                      <i className="fa-regular fa-bookmark"></i>
                     </div>
-                    <h3 style={{ color: '#FFF' }}>Shortlist Privat Masih Kosong</h3>
-                    <p className="text-dark-secondary text-sm mt-1">
+                    <h3 style={{ color: '#191C1D', fontWeight: 800 }}>Shortlist Privat Masih Kosong</h3>
+                    <p className="text-sm mt-1" style={{ color: '#4B5563' }}>
                       Belum ada kandidat program atau mitra yang disimpan. Telusuri rekomendasi cerdas mitra terverifikasi untuk menambahkan kandidat ke shortlist privat Anda.
                     </p>
                     <div className="flex gap-2 justify-center mt-4">
@@ -270,6 +270,7 @@ export default function SavedView() {
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB' }}
                         onClick={() => switchView('explore')}
                       >
                         Jelajahi Katalog Program
@@ -289,7 +290,10 @@ export default function SavedView() {
                           key={prog.shortlistId || prog.id}
                           style={{
                             position: 'relative',
-                            border: isCompareSelected ? '2px solid var(--accent-green)' : '1px solid var(--border-dark)',
+                            background: '#FFFFFF',
+                            border: isCompareSelected ? '2px solid #536F50' : '1px solid #DDD5CB',
+                            borderRadius: '16px',
+                            boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
                           }}
                         >
                           <div className="dark-card-media">
@@ -298,23 +302,23 @@ export default function SavedView() {
                               <span className="badge badge-green" style={{ fontWeight: 700, padding: '4px 8px' }}>
                                 <i className="fa-solid fa-sparkles text-xs"></i> {prog.matchScore}% Match
                               </span>
-                              <span className="badge badge-sand" style={{ background: 'rgba(0,0,0,0.6)', color: '#FFF' }}>
+                              <span className="badge badge-sand" style={{ background: '#FFFFFF', color: '#191C1D', border: '1px solid #DDD5CB', fontWeight: 700 }}>
                                 #{prog.order || index + 1} Prioritas
                               </span>
                             </div>
-                            <span className="badge badge-sand card-badge-floating" style={{ top: '12px', right: '12px' }}>
+                            <span className="badge badge-sand card-badge-floating" style={{ top: '12px', right: '12px', background: '#FFFFFF', color: '#191C1D', border: '1px solid #DDD5CB' }}>
                               {prog.category}
                             </span>
                           </div>
 
                           <div className="dark-card-body">
                             <div className="flex justify-between items-start gap-2 mb-1">
-                              <h4 className="dark-card-title" style={{ fontSize: '1rem', lineHeight: '1.4' }}>
+                              <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.02rem', lineHeight: '1.35' }}>
                                 {prog.title}
                               </h4>
                             </div>
 
-                            <p className="dark-card-org" style={{ marginBottom: '8px' }}>
+                            <p style={{ marginBottom: '8px', color: '#4B5563', fontSize: '0.85rem' }}>
                               <i className="fa-solid fa-building-ngo text-green text-xs"></i> {prog.partner}
                               {prog.partnerVerified !== false && (
                                 <span className="text-green ml-1" title="Mitra Terverifikasi">
@@ -325,7 +329,7 @@ export default function SavedView() {
                               <i className="fa-solid fa-location-dot text-xs text-muted"></i> {prog.location}
                             </p>
 
-                            <p className="text-sm text-green font-semibold mb-2">
+                            <p className="text-sm font-bold mb-2" style={{ color: '#1B5E20' }}>
                               {prog.budgetFormatted || `Rp ${Number(prog.budget || 0).toLocaleString('id-ID')}`}
                             </p>
 
@@ -337,10 +341,12 @@ export default function SavedView() {
                                     key={sIdx}
                                     style={{
                                       fontSize: '0.68rem',
-                                      padding: '2px 6px',
+                                      padding: '3px 7px',
                                       borderRadius: '4px',
-                                      background: 'rgba(255,255,255,0.06)',
-                                      color: '#E0E0E0',
+                                      background: '#F0F3EC',
+                                      border: '1px solid #E2E9DE',
+                                      color: '#2D4A2F',
+                                      fontWeight: 600,
                                     }}
                                   >
                                     {sdg}
@@ -350,22 +356,22 @@ export default function SavedView() {
                             )}
 
                             {/* Match Reasons Toggle */}
-                            <div className="mb-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '8px' }}>
+                            <div className="mb-3" style={{ borderTop: '1px solid #E8E2D9', paddingTop: '8px' }}>
                               <button
                                 type="button"
-                                className="flex items-center justify-between w-full text-xs text-dark-secondary hover:text-green"
-                                style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                                className="flex items-center justify-between w-full text-xs"
+                                style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', color: '#1E3A2B' }}
                                 onClick={() => setExpandedReasonsId(isExpandedReasons ? null : (prog.shortlistId || prog.id))}
                               >
-                                <span className="font-semibold text-green">
-                                  <i className="fa-solid fa-circle-info mr-1"></i>
+                                <span className="font-bold flex items-center gap-1" style={{ color: '#1E3A2B' }}>
+                                  <i className="fa-solid fa-circle-info text-green"></i>
                                   {prog.matchReasons?.length || 2} Alasan Rekomendasi
                                 </span>
-                                <i className={`fa-solid ${isExpandedReasons ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs`}></i>
+                                <i className={`fa-solid ${isExpandedReasons ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs`} style={{ color: '#1E3A2B' }}></i>
                               </button>
 
                               {isExpandedReasons && (
-                                <ul className="mt-2 space-y-1 pl-3 text-xs text-dark-secondary" style={{ listStyleType: 'disc' }}>
+                                <ul className="mt-2 space-y-1 pl-4 text-xs" style={{ listStyleType: 'disc', color: '#4B5563' }}>
                                   {(prog.matchReasons || [
                                     'Mitra pengelola telah diverifikasi resmi oleh Governance Co-Care.',
                                     'Program aktif dan membuka peluang kemitraan CSR.',
@@ -380,19 +386,19 @@ export default function SavedView() {
                             <div
                               className="mb-3 p-2.5 rounded"
                               style={{
-                                background: 'rgba(255,255,255,0.03)',
-                                border: '1px solid rgba(255,255,255,0.07)',
+                                background: '#FDFBF7',
+                                border: '1px solid #E5DFD3',
                               }}
                             >
                               <div className="flex justify-between items-center mb-1">
-                                <span className="text-xs font-semibold text-muted flex items-center gap-1">
+                                <span className="text-xs font-bold flex items-center gap-1" style={{ color: '#1E3A2B' }}>
                                   <i className="fa-regular fa-note-sticky text-green"></i> Catatan Privat Perusahaan
                                 </span>
                                 {!isEditingThisNote && (
                                   <button
                                     type="button"
-                                    className="text-xs text-green hover:underline"
-                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+                                    className="text-xs font-semibold hover:underline"
+                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#2E7D32' }}
                                     onClick={() => {
                                       setEditingNotesId(prog.shortlistId || prog.id);
                                       setNotesDraft(prog.notes || '');
@@ -408,8 +414,8 @@ export default function SavedView() {
                                   <textarea
                                     className="w-full text-xs p-2 rounded"
                                     style={{
-                                      background: 'rgba(0,0,0,0.3)',
-                                      color: '#FFF',
+                                      background: '#FFFFFF',
+                                      color: '#191C1D',
                                       border: '1px solid var(--accent-green)',
                                       minHeight: '60px',
                                       resize: 'vertical',
@@ -422,7 +428,7 @@ export default function SavedView() {
                                     <button
                                       type="button"
                                       className="btn btn-secondary btn-sm"
-                                      style={{ padding: '3px 8px', fontSize: '0.72rem' }}
+                                      style={{ padding: '3px 8px', fontSize: '0.72rem', background: '#FFFFFF', borderColor: '#DDD5CB', color: '#191C1D' }}
                                       onClick={() => setEditingNotesId(null)}
                                     >
                                       Batal
@@ -438,15 +444,15 @@ export default function SavedView() {
                                   </div>
                                 </div>
                               ) : (
-                                <p className="text-xs text-dark-secondary italic" style={{ margin: 0 }}>
+                                <p className="text-xs italic" style={{ margin: 0, color: '#4B5563' }}>
                                   {prog.notes || 'Belum ada catatan privat untuk kandidat ini.'}
                                 </p>
                               )}
                             </div>
 
                             {/* Order adjustment & Comparison Checkbox */}
-                            <div className="flex justify-between items-center mb-3 text-xs">
-                              <label className="flex items-center gap-1.5 cursor-pointer text-muted hover:text-white">
+                            <div className="flex justify-between items-center mb-3 text-xs" style={{ color: '#374151' }}>
+                              <label className="flex items-center gap-1.5 cursor-pointer font-medium hover:text-green">
                                 <input
                                   type="checkbox"
                                   checked={isCompareSelected}
@@ -456,12 +462,12 @@ export default function SavedView() {
                               </label>
 
                               <div className="flex items-center gap-1">
-                                <span className="text-muted text-xs mr-1">Urutan:</span>
+                                <span className="text-xs mr-1" style={{ color: '#5A6258' }}>Urutan:</span>
                                 <button
                                   type="button"
                                   disabled={index === 0}
                                   className="btn btn-secondary btn-sm"
-                                  style={{ padding: '2px 6px', fontSize: '0.7rem', opacity: index === 0 ? 0.4 : 1 }}
+                                  style={{ padding: '2px 6px', fontSize: '0.7rem', background: '#FFFFFF', borderColor: '#DDD5CB', color: '#191C1D', opacity: index === 0 ? 0.4 : 1 }}
                                   onClick={() => handleMoveOrder(index, 'up')}
                                   title="Naikkan Prioritas"
                                 >
@@ -471,7 +477,7 @@ export default function SavedView() {
                                   type="button"
                                   disabled={index === shortlistItems.length - 1}
                                   className="btn btn-secondary btn-sm"
-                                  style={{ padding: '2px 6px', fontSize: '0.7rem', opacity: index === shortlistItems.length - 1 ? 0.4 : 1 }}
+                                  style={{ padding: '2px 6px', fontSize: '0.7rem', background: '#FFFFFF', borderColor: '#DDD5CB', color: '#191C1D', opacity: index === shortlistItems.length - 1 ? 0.4 : 1 }}
                                   onClick={() => handleMoveOrder(index, 'down')}
                                   title="Turunkan Prioritas"
                                 >
@@ -481,7 +487,7 @@ export default function SavedView() {
                             </div>
 
                             {/* Action Buttons */}
-                            <div className="dark-card-actions">
+                            <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9' }}>
                               <button
                                 type="button"
                                 className="btn btn-danger btn-sm"
@@ -511,25 +517,26 @@ export default function SavedView() {
                   <div
                     className="p-4 rounded-lg mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"
                     style={{
-                      background: 'linear-gradient(135deg, rgba(46,125,50,0.15) 0%, rgba(27,94,32,0.05) 100%)',
-                      border: '1px solid rgba(76,175,80,0.3)',
+                      background: '#FFFFFF',
+                      border: '1px solid #C8E6C9',
+                      borderRadius: '16px',
+                      boxShadow: '0 4px 16px rgba(46,125,50,0.06)',
                     }}
                   >
                     <div>
-                      <h4 className="text-white font-semibold flex items-center gap-2">
+                      <h4 className="font-bold flex items-center gap-2" style={{ color: '#1B5E20', fontSize: '1rem' }}>
                         <i className="fa-solid fa-wand-magic-sparkles text-green"></i> Algoritma Matching Mitra Aktif & Terverifikasi
                       </h4>
-                      <p className="text-xs text-dark-secondary mt-1">
+                      <p className="text-xs mt-1" style={{ color: '#4B5563' }}>
                         Menampilkan program aktif dari organisasi berstatus Verified yang telah diurutkan berdasarkan kesesuaian target SDGs, wilayah operasional, dan pagu anggaran perusahaan Anda.
                       </p>
                     </div>
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm whitespace-nowrap"
-                      style={{ background: 'rgba(255,255,255,0.1)', color: '#FFF', borderColor: 'rgba(255,255,255,0.2)' }}
+                      className="btn btn-green btn-sm whitespace-nowrap"
                       onClick={() => openModal('createMatchingCriteria')}
                     >
-                      <i className="fa-solid fa-sliders text-green"></i> Sesuaikan Kriteria CSR
+                      <i className="fa-solid fa-sliders text-xs mr-1"></i> Sesuaikan Kriteria CSR
                     </button>
                   </div>
 
@@ -543,9 +550,12 @@ export default function SavedView() {
                           className="dark-program-card"
                           key={prog.id}
                           style={{
+                            background: '#FFFFFF',
                             border: isShortlisted
-                              ? '1px solid rgba(76,175,80,0.4)'
-                              : '1px solid var(--border-dark)',
+                              ? '2px solid #2E7D32'
+                              : '1px solid #DDD5CB',
+                            borderRadius: '16px',
+                            boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
                           }}
                         >
                           <div className="dark-card-media">
@@ -554,23 +564,23 @@ export default function SavedView() {
                               <span className="badge badge-green" style={{ fontWeight: 700, padding: '4px 8px' }}>
                                 <i className="fa-solid fa-sparkles text-xs"></i> {prog.matchScore || 95}% Match
                               </span>
-                              <span className="badge badge-sand" style={{ background: 'rgba(0,0,0,0.6)', color: '#FFF' }}>
+                              <span className="badge badge-sand" style={{ background: '#FFFFFF', color: '#1B5E20', border: '1px solid #C8E6C9', fontWeight: 700 }}>
                                 <i className="fa-solid fa-circle-check text-green text-xs mr-1"></i> Verified
                               </span>
                             </div>
-                            <span className="badge badge-sand card-badge-floating" style={{ top: '12px', right: '12px' }}>
+                            <span className="badge badge-sand card-badge-floating" style={{ top: '12px', right: '12px', background: '#FFFFFF', color: '#191C1D', border: '1px solid #DDD5CB' }}>
                               {prog.category}
                             </span>
                           </div>
 
                           <div className="dark-card-body">
-                            <h4 className="dark-card-title" style={{ fontSize: '1rem', lineHeight: '1.4' }}>
+                            <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.02rem', lineHeight: '1.35', marginBottom: '0.35rem' }}>
                               {prog.title}
                             </h4>
-                            <p className="dark-card-org" style={{ marginBottom: '8px' }}>
+                            <p style={{ marginBottom: '8px', color: '#4B5563', fontSize: '0.85rem' }}>
                               <i className="fa-solid fa-building-ngo text-green text-xs"></i> {prog.partner} • {prog.location}
                             </p>
-                            <p className="text-sm text-green font-semibold mb-2">
+                            <p className="text-sm font-bold mb-2" style={{ color: '#1B5E20' }}>
                               {prog.budgetFormatted || `Rp ${Number(prog.budget || 0).toLocaleString('id-ID')}`}
                             </p>
 
@@ -582,10 +592,12 @@ export default function SavedView() {
                                     key={sIdx}
                                     style={{
                                       fontSize: '0.68rem',
-                                      padding: '2px 6px',
+                                      padding: '3px 7px',
                                       borderRadius: '4px',
-                                      background: 'rgba(255,255,255,0.06)',
-                                      color: '#E0E0E0',
+                                      background: '#F0F3EC',
+                                      border: '1px solid #E2E9DE',
+                                      color: '#2D4A2F',
+                                      fontWeight: 600,
                                     }}
                                   >
                                     {sdg}
@@ -598,14 +610,14 @@ export default function SavedView() {
                             <div
                               className="mb-3 p-2.5 rounded text-xs"
                               style={{
-                                background: 'rgba(255,255,255,0.03)',
-                                border: '1px solid rgba(255,255,255,0.06)',
+                                background: '#F8FAF7',
+                                border: '1px solid #E2E9DE',
                               }}
                             >
-                              <div className="font-semibold text-green mb-1.5 flex items-center gap-1">
+                              <div className="font-bold text-green mb-1.5 flex items-center gap-1" style={{ color: '#1B5E20' }}>
                                 <i className="fa-solid fa-circle-check"></i> Mengapa Direkomendasikan:
                               </div>
-                              <ul className="space-y-1 pl-3 text-dark-secondary" style={{ listStyleType: 'disc' }}>
+                              <ul className="space-y-1 pl-4" style={{ listStyleType: 'disc', color: '#4B5563' }}>
                                 {(prog.matchReasons || [
                                   'Mitra resmi berstatus Terverifikasi oleh Co-Care.',
                                   'Kebutuhan pendanaan sesuai pagu anggaran perusahaan.',
@@ -615,8 +627,8 @@ export default function SavedView() {
                               </ul>
                             </div>
 
-                            <div className="flex justify-between items-center mb-3 text-xs">
-                              <label className="flex items-center gap-1.5 cursor-pointer text-muted hover:text-white">
+                            <div className="flex justify-between items-center mb-3 text-xs" style={{ color: '#374151' }}>
+                              <label className="flex items-center gap-1.5 cursor-pointer font-medium hover:text-green">
                                 <input
                                   type="checkbox"
                                   checked={isCompareSelected}
@@ -626,12 +638,12 @@ export default function SavedView() {
                               </label>
                             </div>
 
-                            <div className="dark-card-actions">
+                            <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9' }}>
                               {isShortlisted ? (
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"
-                                  style={{ background: 'rgba(76,175,80,0.15)', color: '#A5D6A7', borderColor: 'rgba(76,175,80,0.3)' }}
+                                  style={{ background: '#E8F5E9', color: '#1B5E20', borderColor: '#C8E6C9', fontWeight: 600 }}
                                   onClick={() => removeFromShortlist(prog.id)}
                                 >
                                   <i className="fa-solid fa-bookmark text-xs"></i> Di Shortlist (Hapus)
@@ -639,7 +651,7 @@ export default function SavedView() {
                               ) : (
                                 <button
                                   type="button"
-                                  className="btn btn-green btn-sm"
+                                  className="btn btn-green btn-sm font-semibold"
                                   onClick={() => addToShortlist({ programId: prog.id })}
                                 >
                                   <i className="fa-solid fa-plus text-xs"></i> Tambah Shortlist
@@ -648,7 +660,7 @@ export default function SavedView() {
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
-                                style={{ background: 'rgba(255,255,255,0.08)', color: '#FFF' }}
+                                style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
                                 onClick={() => openModal('programDetail', { programId: prog.id })}
                               >
                                 Detail
@@ -666,18 +678,18 @@ export default function SavedView() {
               {subTab === 'compare' && (
                 <div>
                   {comparisonCandidates.length < 2 ? (
-                    <div className="empty-state-editorial">
-                      <div className="empty-state-icon">
-                        <i className="fa-solid fa-code-compare text-muted"></i>
+                    <div className="empty-state-editorial" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB', borderRadius: '16px', padding: '3.5rem 1.5rem' }}>
+                      <div className="empty-state-icon" style={{ background: '#E2E9DE', color: '#354B36' }}>
+                        <i className="fa-solid fa-code-compare"></i>
                       </div>
-                      <h3 style={{ color: '#FFF' }}>Pilih Minimal 2 Kandidat untuk Perbandingan</h3>
-                      <p className="text-dark-secondary text-sm mt-1">
+                      <h3 style={{ color: '#191C1D', fontWeight: 800 }}>Pilih Minimal 2 Kandidat untuk Perbandingan</h3>
+                      <p className="text-sm mt-1" style={{ color: '#4B5563' }}>
                         Centang kotak <strong>"Pilih Bandingkan"</strong> pada 2 atau lebih program dari tab Shortlist atau Rekomendasi untuk melihat perbandingan matriks komparatif secara berdampingan.
                       </p>
                       {shortlistItems.length >= 2 && (
                         <button
                           type="button"
-                          className="btn btn-green btn-sm mt-4"
+                          className="btn btn-green btn-sm mt-4 font-bold"
                           onClick={() => {
                             setSelectedCompareIds([
                               shortlistItems[0].programId || shortlistItems[0].id,
@@ -685,48 +697,66 @@ export default function SavedView() {
                             ]);
                           }}
                         >
-                          <i className="fa-solid fa-sparkles"></i> Bandingkan 2 Kandidat Teratas Shortlist
+                          <i className="fa-solid fa-sparkles mr-1"></i> Bandingkan 2 Kandidat Teratas Shortlist
                         </button>
                       )}
                     </div>
                   ) : (
                     <div>
                       <div className="flex justify-between items-center mb-3">
-                        <span className="text-xs text-dark-secondary">
-                          Membandingkan <strong>{comparisonCandidates.length} kandidat program</strong> berdampingan.
+                        <span className="text-xs" style={{ color: '#4B5563' }}>
+                          Membandingkan <strong style={{ color: '#191C1D' }}>{comparisonCandidates.length} kandidat program</strong> berdampingan.
                         </span>
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          style={{ padding: '3px 10px', fontSize: '0.75rem' }}
+                          style={{ padding: '4px 12px', fontSize: '0.75rem', background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
                           onClick={() => setSelectedCompareIds([])}
                         >
-                          <i className="fa-solid fa-rotate-left"></i> Reset Perbandingan
+                          <i className="fa-solid fa-rotate-left mr-1"></i> Reset Perbandingan
                         </button>
                       </div>
 
                       <div
                         className="cream-table-card"
                         style={{
+                          background: '#FFFFFF',
+                          border: '1px solid #DDD5CB',
+                          borderRadius: '16px',
                           overflowX: 'auto',
                           padding: 0,
+                          boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
                         }}
                       >
-                        <table className="editorial-table-cream has-attr-col" style={{ width: '100%', minWidth: '760px', margin: 0 }}>
+                        <table className="editorial-table-cream has-attr-col" style={{ width: '100%', minWidth: '760px', margin: 0, background: '#FFFFFF', borderCollapse: 'collapse' }}>
                           <thead>
-                            <tr>
-                              <th style={{ width: '220px' }}>Atribut Evaluasi</th>
+                            <tr style={{ background: '#F0ECE1', borderBottom: '2px solid #DDD5CB' }}>
+                              <th style={{ width: '220px', padding: '1rem', color: '#191C1D', fontWeight: 800, background: '#F0ECE1' }}>
+                                Atribut Evaluasi
+                              </th>
                               {comparisonCandidates.map((cand) => (
-                                <th key={cand.programId || cand.id} style={{ minWidth: '240px' }}>
-                                  <div className="flex items-center gap-2">
+                                <th
+                                  key={cand.programId || cand.id}
+                                  style={{
+                                    minWidth: '240px',
+                                    padding: '1rem',
+                                    background: '#F0ECE1',
+                                    borderLeft: '1px solid #DDD5CB',
+                                  }}
+                                >
+                                  <div className="flex items-center gap-2.5">
                                     <img
                                       src={cand.img}
                                       alt={cand.title}
-                                      style={{ width: '38px', height: '38px', borderRadius: '6px', objectFit: 'cover' }}
+                                      style={{ width: '42px', height: '42px', borderRadius: '6px', objectFit: 'cover' }}
                                     />
                                     <div>
-                                      <strong style={{ fontSize: '0.9rem', color: '#1E3A2B', display: 'block' }}>{cand.title}</strong>
-                                      <span className="text-xs" style={{ color: '#4B5563' }}>{cand.partner}</span>
+                                      <strong style={{ fontSize: '0.92rem', color: '#191C1D', display: 'block', lineHeight: 1.3 }}>
+                                        {cand.title}
+                                      </strong>
+                                      <span className="text-xs font-normal" style={{ color: '#5A6258' }}>
+                                        {cand.partner}
+                                      </span>
                                     </div>
                                   </div>
                                 </th>
@@ -734,10 +764,12 @@ export default function SavedView() {
                             </tr>
                           </thead>
                           <tbody>
-                            <tr>
-                              <td><strong>Skor Kecocokan (Match Score)</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Skor Kecocokan (Match Score)
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-score-${cand.programId || cand.id || cIdx}`}>
+                                <td key={`comp-score-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
                                   <div className="flex items-center gap-2">
                                     <span className="badge badge-green font-bold text-sm">
                                       {cand.matchScore || 95}% Match
@@ -746,9 +778,9 @@ export default function SavedView() {
                                   <div
                                     style={{
                                       width: '100%',
-                                      height: '6px',
+                                      height: '7px',
                                       background: '#E5E7EB',
-                                      borderRadius: '3px',
+                                      borderRadius: '4px',
                                       marginTop: '6px',
                                       overflow: 'hidden',
                                     }}
@@ -764,28 +796,43 @@ export default function SavedView() {
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Alasan Rekomendasi Utama</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Alasan Rekomendasi Utama
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`}>
-                                  <ul className="text-xs pl-3 space-y-1" style={{ listStyleType: 'disc', color: '#374151' }}>
+                                <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <ul className="text-xs pl-4 space-y-1.5" style={{ listStyleType: 'disc', color: '#374151', margin: 0 }}>
                                     {(cand.matchReasons || [
                                       'Mitra terverifikasi resmi oleh Governance Co-Care.',
                                       'Fokus program sesuai target SDGs CSR.',
                                     ]).slice(0, 3).map((r, i) => (
-                                      <li key={i}>{r}</li>
+                                      <li key={i} style={{ lineHeight: 1.4 }}>{r}</li>
                                     ))}
                                   </ul>
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Fokus SDGs</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Fokus SDGs
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-sdgs-${cand.programId || cand.id || cIdx}`}>
+                                <td key={`comp-sdgs-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
                                   <div className="flex flex-wrap gap-1">
                                     {(cand.sdgs || []).map((s, i) => (
-                                      <span key={i} className="badge badge-sand" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
+                                      <span
+                                        key={i}
+                                        style={{
+                                          fontSize: '0.7rem',
+                                          padding: '3px 7px',
+                                          borderRadius: '4px',
+                                          background: '#F0F3EC',
+                                          border: '1px solid #E2E9DE',
+                                          color: '#2D4A2F',
+                                          fontWeight: 600,
+                                        }}
+                                      >
                                         {s}
                                       </span>
                                     ))}
@@ -793,74 +840,90 @@ export default function SavedView() {
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Wilayah / Lokasi</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Wilayah / Lokasi
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`} style={{ color: '#1F2937' }}>
-                                  <i className="fa-solid fa-location-dot text-green mr-1"></i>
+                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#1F2937', fontWeight: 500 }}>
+                                  <i className="fa-solid fa-location-dot mr-1" style={{ color: '#2E7D32' }}></i>
                                   {cand.location}
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Kebutuhan Anggaran</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Kebutuhan Anggaran
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-budget-${cand.programId || cand.id || cIdx}`}>
-                                  <span style={{ color: '#1E3A2B', fontWeight: 700 }}>
+                                <td key={`comp-budget-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <span style={{ color: '#1B5E20', fontWeight: 800, fontSize: '0.95rem' }}>
                                     {cand.budgetFormatted || `Rp ${Number(cand.budget || 0).toLocaleString('id-ID')}`}
                                   </span>
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Target Penerima Manfaat</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Target Penerima Manfaat
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
+                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
                                   {cand.beneficiaries || `${cand.beneficiariesCount || 0} Penerima Manfaat`}
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Jadwal & Durasi Program</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Jadwal & Durasi Program
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
+                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
                                   {cand.timeline || 'Januari 2026 - Desember 2026'}
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Target Indikator (KPI)</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Target Indikator (KPI)
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
+                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
                                   {cand.kpi || 'Peningkatan dampak keberlanjutan dan pemberdayaan komunitas target.'}
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Status Verifikasi Mitra</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Status Verifikasi Mitra
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-verified-${cand.programId || cand.id || cIdx}`}>
-                                  <span className="badge badge-green text-xs">
+                                <td key={`comp-verified-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <span className="badge badge-green text-xs font-bold">
                                     <i className="fa-solid fa-circle-check mr-1"></i> Terverifikasi
                                   </span>
                                 </td>
                               ))}
                             </tr>
-                            <tr>
-                              <td><strong>Catatan Privat Perusahaan</strong></td>
+                            <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
+                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
+                                Catatan Privat Perusahaan
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} className="text-xs italic" style={{ color: '#4B5563' }}>
+                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#4B5563', fontStyle: 'italic', fontSize: '0.85rem' }}>
                                   {cand.notes || cand.shortlistNotes || 'Belum ada catatan internal.'}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ background: '#F0ECE1' }}>
-                              <td><strong>Tindakan Lanjutan</strong></td>
+                              <td style={{ background: '#E8E0CE', color: '#191C1D', fontWeight: 800, padding: '0.95rem 1rem' }}>
+                                Tindakan Lanjutan
+                              </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-action-${cand.programId || cand.id || cIdx}`}>
+                                <td key={`comp-action-${cand.programId || cand.id || cIdx}`} style={{ background: '#F0ECE1', padding: '0.95rem 1rem', borderLeft: '1px solid #DDD5CB' }}>
                                   <button
                                     type="button"
-                                    className="btn btn-green btn-sm w-full mb-1"
+                                    className="btn btn-green btn-sm w-full font-bold"
                                     onClick={() => openModal('programDetail', { programId: cand.programId || cand.id })}
                                   >
                                     Ajukan Ketertarikan
@@ -881,41 +944,47 @@ export default function SavedView() {
                 <div
                   className="cream-table-card"
                   style={{
+                    background: '#FFFFFF',
+                    border: '1px solid #DDD5CB',
+                    borderRadius: '16px',
                     overflowX: 'auto',
                     padding: 0,
+                    boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
                   }}
                 >
-                  <table className="editorial-table-cream" style={{ width: '100%', minWidth: '650px', margin: 0 }}>
+                  <table className="editorial-table-cream" style={{ width: '100%', minWidth: '650px', margin: 0, background: '#FFFFFF', borderCollapse: 'collapse' }}>
                     <thead>
-                      <tr>
-                        <th>Program CSR</th>
-                        <th>Tanggal Pengajuan</th>
-                        <th>Status Respon</th>
-                        <th>Catatan Proposal</th>
-                        <th style={{ textAlign: 'right' }}>Aksi</th>
+                      <tr style={{ background: '#F0ECE1', borderBottom: '2px solid #DDD5CB' }}>
+                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Program CSR</th>
+                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Tanggal Pengajuan</th>
+                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Status Respon</th>
+                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Catatan Proposal</th>
+                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800, textAlign: 'right' }}>Aksi</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {interests.map((item) => {
+                      {interests.map((item, idx) => {
                         const prog =
                           programs.find((p) => p.id === item.programId) || programs[0];
+                        const rowBg = idx % 2 === 0 ? '#FFFFFF' : '#FAF7F0';
                         return (
-                          <tr key={item.id}>
-                            <td>
-                              <strong style={{ color: '#1E3A2B', fontSize: '0.9rem' }}>{prog.title}</strong>
-                              <br />
-                              <span className="text-xs" style={{ color: '#4B5563' }}>{prog.partner}</span>
+                          <tr key={item.id} style={{ background: rowBg, borderBottom: '1px solid #E5DFD3' }}>
+                            <td style={{ padding: '0.95rem 1rem' }}>
+                              <strong style={{ color: '#191C1D', fontSize: '0.92rem', display: 'block', lineHeight: 1.3 }}>
+                                {prog.title}
+                              </strong>
+                              <span className="text-xs" style={{ color: '#5A6258' }}>{prog.partner}</span>
                             </td>
-                            <td style={{ color: '#374151', fontSize: '0.85rem' }}>{item.date}</td>
-                            <td>
-                              <span className="badge badge-green font-semibold">{item.status}</span>
+                            <td style={{ color: '#374151', fontSize: '0.85rem', padding: '0.95rem 1rem' }}>{item.date}</td>
+                            <td style={{ padding: '0.95rem 1rem' }}>
+                              <span className="badge badge-green font-bold">{item.status}</span>
                             </td>
-                            <td className="text-xs" style={{ color: '#4B5563', maxWidth: '280px' }}>{item.note}</td>
-                            <td style={{ textAlign: 'right' }}>
+                            <td style={{ color: '#4B5563', fontSize: '0.85rem', maxWidth: '280px', padding: '0.95rem 1rem' }}>{item.note}</td>
+                            <td style={{ textAlign: 'right', padding: '0.95rem 1rem' }}>
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
-                                style={{ background: '#EAE4D5', color: '#1E3A2B', borderColor: '#D6CEBE' }}
+                                style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
                                 onClick={() =>
                                   openModal('programDetail', { programId: prog.id })
                                 }
@@ -936,7 +1005,12 @@ export default function SavedView() {
                 <div className="saved-items-grid">
                   <div
                     className="dark-program-card"
-                    style={{ borderColor: 'var(--accent-green)' }}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '2px solid #536F50',
+                      borderRadius: '16px',
+                      boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
+                    }}
                   >
                     <div className="dark-card-media">
                       <img src={programs[0]?.img} alt="Mutual Match" />
@@ -945,20 +1019,23 @@ export default function SavedView() {
                       </span>
                     </div>
                     <div className="dark-card-body">
-                      <h4 className="dark-card-title">{programs[0]?.title}</h4>
-                      <p className="dark-card-org">{programs[0]?.partner}</p>
-                      <p className="text-sm text-dark-secondary mb-3">
+                      <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.05rem', marginBottom: '0.35rem' }}>
+                        {programs[0]?.title}
+                      </h4>
+                      <p style={{ color: '#5A6258', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                        {programs[0]?.partner}
+                      </p>
+                      <p className="text-sm mb-3" style={{ color: '#374151', lineHeight: 1.5 }}>
                         Kedua belah pihak telah menyetujui kriteria kolaborasi. Ruang kerja bersama
                         siap digunakan.
                       </p>
-                      <div className="dark-card-actions">
+                      <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9' }}>
                         <button
                           type="button"
-                          className="btn btn-green w-full"
+                          className="btn btn-green w-full font-bold"
                           onClick={() => switchView('workspace')}
                         >
-                          <i className="fa-solid fa-arrow-right-to-bracket"></i> Masuk Ruang
-                          Kolaborasi
+                          <i className="fa-solid fa-arrow-right-to-bracket mr-1"></i> Masuk Ruang Kolaborasi
                         </button>
                       </div>
                     </div>
@@ -971,27 +1048,32 @@ export default function SavedView() {
                 <div
                   className="dash-panel"
                   style={{
-                    background: 'var(--bg-dark-surface)',
-                    borderColor: 'var(--border-dark)',
+                    background: '#FFFFFF',
+                    border: '1px solid #DDD5CB',
+                    borderRadius: '16px',
+                    padding: '1.5rem',
+                    boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
                   }}
                 >
                   <div className="flex justify-between items-center mb-4">
                     <div>
-                      <h4 style={{ color: '#FFF' }}>{workspaceData.projectName}</h4>
-                      <p className="text-xs text-dark-secondary">
+                      <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.1rem' }}>
+                        {workspaceData.projectName}
+                      </h4>
+                      <p className="text-xs mt-1" style={{ color: '#5A6258' }}>
                         Kemitraan: {workspaceData.company} & {workspaceData.partner}
                       </p>
                     </div>
-                    <span className="badge badge-green">
+                    <span className="badge badge-green font-bold">
                       Progress: {workspaceData.progressPercent}% Selesai
                     </span>
                   </div>
                   <button
                     type="button"
-                    className="btn btn-green btn-sm"
+                    className="btn btn-green btn-sm font-semibold"
                     onClick={() => switchView('workspace')}
                   >
-                    <i className="fa-solid fa-arrow-right"></i> Buka Workspace Proyek
+                    <i className="fa-solid fa-arrow-right mr-1"></i> Buka Workspace Proyek
                   </button>
                 </div>
               )}
@@ -1013,7 +1095,7 @@ export default function SavedView() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '16px',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+                boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
                 zIndex: 100,
               }}
             >

@@ -331,3 +331,4 @@ export function downloadProposalDocument(prog) {
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
