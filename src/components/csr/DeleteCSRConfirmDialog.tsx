@@ -4,7 +4,7 @@
  * PBI-03 — DeleteCSRConfirmDialog
  * Modal konfirmasi sebelum menghapus profil CSR.
  * - Styling: modal overlay Design System Co-Care
- * - Tangani error "matching aktif" dari server (HTTP 409)
+ * - Tangani error "matching aktif" dari server
  * - Tombol konfirmasi danger (merah) + tombol batal
  */
 
@@ -64,6 +64,7 @@ export default function DeleteCSRConfirmDialog({ profile, onCancel, onDeleted }:
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-csr-title"
+      data-testid="dialog-hapus-csr"
       style={{
         position: 'fixed',
         inset: 0,
@@ -131,8 +132,8 @@ export default function DeleteCSRConfirmDialog({ profile, onCancel, onDeleted }:
             padding: '0.9rem 1.1rem',
             marginBottom: '1.25rem',
           }}>
-            <DataRow label="Fokus CSR"       value={profile.fokusCSR} />
-            <DataRow label="Pilar SDGs"       value={profile.temaSDGsLabel ?? profile.temaSDGs} />
+            <DataRow label="Fokus CSR"       value={profile.fokusCsr} />
+            <DataRow label="Pilar SDGs"       value={profile.temaSDGsLabel ?? profile.pilarSdgs} />
             <DataRow label="Rentang Anggaran" value={profile.rentangAnggaran} />
             <DataRow label="Wilayah Prioritas" value={profile.wilayahPrioritas} last />
           </div>
@@ -141,6 +142,7 @@ export default function DeleteCSRConfirmDialog({ profile, onCancel, onDeleted }:
           {deleteState === 'error' && (
             <div
               role="alert"
+              data-testid="error-message"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--accent-red)',
@@ -162,6 +164,7 @@ export default function DeleteCSRConfirmDialog({ profile, onCancel, onDeleted }:
             <button
               ref={cancelBtnRef}
               type="button"
+              data-testid="btn-batal-hapus-csr"
               className="btn btn-secondary"
               onClick={onCancel}
               disabled={isLoading}
@@ -172,6 +175,7 @@ export default function DeleteCSRConfirmDialog({ profile, onCancel, onDeleted }:
 
             <button
               type="button"
+              data-testid="btn-confirm-hapus"
               className="btn btn-danger"
               onClick={handleDelete}
               disabled={isLoading}

@@ -5,76 +5,33 @@
 
 import express from 'express';
 import { db } from '../db.js';
+import { validateCsrProfile } from '../../shared/csrProfileValidation.js';
 
 const router = express.Router();
 
-const VALID_SDGS = new Set(['4', '8', '13']);
 const SDG_LABELS = {
   '4': 'SDG 4 — Pendidikan Bermutu',
   '8': 'SDG 8 — Pekerjaan Layak & Pertumbuhan Ekonomi',
   '13': 'SDG 13 — Penanganan Perubahan Iklim',
 };
-const ACTIVE_MATCHING_STATUSES = new Set([
-  'active',
-  'matched',
-  'mutual match',
-  'matching aktif',
-  'sedang berjalan',
-]);
-
-function sanitize(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function validateProfile(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return { valid: false, errors: ['Body request harus berupa objek JSON.'] };
-  }
-
-  const data = {
-    fokusCSR: sanitize(body.fokusCSR),
-    temaSDGs: sanitize(body.temaSDGs),
-    rentangAnggaran: sanitize(body.rentangAnggaran),
-    wilayahPrioritas: sanitize(body.wilayahPrioritas),
-  };
-  const errors = [];
-
-  if (!data.fokusCSR) errors.push('Fokus CSR wajib diisi.');
-  if (!data.temaSDGs) errors.push('Pilar SDGs wajib dipilih.');
-  if (!data.rentangAnggaran) errors.push('Rentang Anggaran wajib diisi.');
-  if (!data.wilayahPrioritas) errors.push('Wilayah Prioritas wajib diisi.');
-
-  if (errors.length) return { valid: false, errors };
-  if (!VALID_SDGS.has(data.temaSDGs)) {
-    return {
-      valid: false,
-      errors: ['Pilar SDGs tidak valid. Pilihan yang tersedia: SDG 4, SDG 8, SDG 13.'],
-    };
-  }
-  if (data.fokusCSR.length > 200) {
-    return { valid: false, errors: ['Fokus CSR terlalu panjang (maks 200 karakter).'] };
-  }
-  if (data.rentangAnggaran.length > 100) {
-    return { valid: false, errors: ['Rentang Anggaran terlalu panjang (maks 100 karakter).'] };
-  }
-  if (data.wilayahPrioritas.length > 150) {
-    return { valid: false, errors: ['Wilayah Prioritas terlalu panjang (maks 150 karakter).'] };
-  }
-
-  return { valid: true, data };
-}
+const DEFAULT_ORGANIZATION = {
+  organizationId: 'ORG-001',
+  organizationName: 'PT Pertiwi Nusantara Tbk',
+};
 
 function serializeProfile(profile) {
   if (!profile) return null;
+  const fokusCsr = profile.fokusCsr ?? profile.fokusCSR ?? '';
+  const pilarSdgs = profile.pilarSdgs ?? profile.temaSDGs ?? '';
   return {
     ...profile,
-    temaSDGsLabel: SDG_LABELS[profile.temaSDGs] ?? profile.temaSDGs,
+    fokusCsr,
+    pilarSdgs,
+    // Keep the original API field names available for clients created earlier.
+    fokusCSR: fokusCsr,
+    temaSDGs: pilarSdgs,
+    temaSDGsLabel: SDG_LABELS[pilarSdgs] ?? pilarSdgs,
   };
-}
-
-function hasActiveMatching(data) {
-  const status = String(data.csrProfileMatching?.status ?? '').trim().toLowerCase();
-  return ACTIVE_MATCHING_STATUSES.has(status);
 }
 
 function sendValidationError(res, errors) {
@@ -101,13 +58,15 @@ router.post('/csr-profile', (req, res) => {
       });
     }
 
-    const validation = validateProfile(req.body);
+    const validation = validateCsrProfile(req.body);
     if (!validation.valid) return sendValidationError(res, validation.errors);
 
     const now = new Date().toISOString();
     const profile = db.update((data) => {
       data.csrProfile = {
         ...validation.data,
+        ...DEFAULT_ORGANIZATION,
+        hasActiveMatching: false,
         createdAt: now,
         updatedAt: now,
       };
@@ -135,12 +94,15 @@ router.put('/csr-profile', (req, res) => {
       });
     }
 
-    const validation = validateProfile(req.body);
+    const validation = validateCsrProfile(req.body);
     if (!validation.valid) return sendValidationError(res, validation.errors);
 
     const profile = db.update((data) => {
       data.csrProfile = {
         ...validation.data,
+        organizationId: existing.organizationId ?? DEFAULT_ORGANIZATION.organizationId,
+        organizationName: existing.organizationName ?? DEFAULT_ORGANIZATION.organizationName,
+        hasActiveMatching: existing.hasActiveMatching === true,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
       };
@@ -168,11 +130,10 @@ router.delete('/csr-profile', (req, res) => {
       });
     }
 
-    if (hasActiveMatching(data)) {
-      return res.status(409).json({
+    if (data.csrProfile.hasActiveMatching === true) {
+      return res.status(400).json({
         message:
-          'Profil CSR tidak dapat dihapus karena perusahaan sedang dalam status matching aktif. ' +
-          'Selesaikan atau batalkan kolaborasi yang sedang berjalan terlebih dahulu.',
+          'Profil prioritas CSR tidak dapat dihapus karena sedang digunakan pada proses matching aktif.',
         code: 'ACTIVE_MATCHING',
       });
     }

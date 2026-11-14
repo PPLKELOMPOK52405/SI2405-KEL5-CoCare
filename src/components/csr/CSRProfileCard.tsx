@@ -17,8 +17,10 @@ import DeleteCSRConfirmDialog from './DeleteCSRConfirmDialog';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 export type CSRProfile = {
-  fokusCSR: string;
-  temaSDGs: string;
+  fokusCsr: string;
+  pilarSdgs: string;
+  fokusCSR?: string;
+  temaSDGs?: string;
   temaSDGsLabel?: string;
   rentangAnggaran: string;
   wilayahPrioritas: string;
@@ -59,7 +61,11 @@ export default function CSRProfileCard() {
       if (!res.ok) {
         throw new Error(json.message ?? 'Gagal memuat profil CSR.');
       }
-      setProfile(json.data ?? null);
+      setProfile(json.data ? {
+        ...json.data,
+        fokusCsr: json.data.fokusCsr ?? json.data.fokusCSR ?? '',
+        pilarSdgs: json.data.pilarSdgs ?? json.data.temaSDGs ?? '',
+      } : null);
       setLoadState('loaded');
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'Gagal memuat profil CSR.');
@@ -112,7 +118,7 @@ export default function CSRProfileCard() {
   // ── Empty State ───────────────────────────────────────────────────────────
   if (!profile) {
     return (
-      <div style={{ ...cardStyle, textAlign: 'center', padding: '2.5rem 1.5rem' }}>
+      <div data-testid="csr-profile-empty-state" style={{ ...cardStyle, textAlign: 'center', padding: '2.5rem 1.5rem' }}>
         {/* Ikon ilustrasi */}
         <div style={{
           width: 52, height: 52,
@@ -129,7 +135,7 @@ export default function CSRProfileCard() {
         <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '30ch', margin: '0 auto 1.25rem' }}>
           Tambahkan fokus, pilar SDGs, dan wilayah prioritas agar Co-Care bisa menampilkan program yang relevan.
         </p>
-        <Link href="/profile-csr" className="btn btn-primary btn-sm">
+        <Link href="/profile-csr" className="btn btn-primary btn-sm" data-testid="btn-buat-csr">
           <i className="fa-solid fa-plus" />
           Buat Profil CSR
         </Link>
@@ -138,11 +144,11 @@ export default function CSRProfileCard() {
   }
 
   // ── Profil tersedia ───────────────────────────────────────────────────────
-  const badge = SDG_BADGE[profile.temaSDGs] ?? SDG_BADGE['13'];
+  const badge = SDG_BADGE[profile.pilarSdgs] ?? SDG_BADGE['13'];
 
   return (
     <>
-      <div style={cardStyle}>
+      <div style={cardStyle} data-testid="csr-profile-card">
 
         {/* Header kartu */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
@@ -153,8 +159,8 @@ export default function CSRProfileCard() {
             }}>
               Prioritas CSR Aktif
             </span>
-            <h3 style={{ margin: '0.3rem 0 0', fontSize: '1rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-              {profile.fokusCSR}
+            <h3 data-testid="csr-profile-fokus" style={{ margin: '0.3rem 0 0', fontSize: '1rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+              {profile.fokusCsr}
             </h3>
           </div>
 
@@ -162,15 +168,18 @@ export default function CSRProfileCard() {
           <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
             <Link
               href="/profile-csr?mode=edit"
+              data-testid="btn-edit-csr"
               className="btn btn-secondary btn-sm"
               title="Edit Profil CSR"
               style={{ gap: '0.35rem' }}
             >
               <i className="fa-solid fa-pen-to-square" />
-              Edit
+              Kelola Profil
             </Link>
             <button
               type="button"
+              id="btn-hapus-csr"
+              data-testid="btn-hapus-csr"
               className="btn btn-danger btn-sm"
               title="Hapus Profil CSR"
               onClick={() => setShowDelete(true)}
@@ -189,7 +198,7 @@ export default function CSRProfileCard() {
           gap: '0.85rem',
         }}>
           <MetaItem icon="fa-seedling" label="Pilar SDGs">
-            <span style={{
+            <span data-testid="csr-profile-pilar-sdgs" style={{
               display: 'inline-block',
               padding: '0.25rem 0.65rem',
               borderRadius: 'var(--radius-pill)',
@@ -198,18 +207,18 @@ export default function CSRProfileCard() {
               color: badge.color,
               border: `1px solid ${badge.border}`,
             }}>
-              {profile.temaSDGsLabel ?? profile.temaSDGs}
+              {profile.temaSDGsLabel ?? profile.pilarSdgs}
             </span>
           </MetaItem>
 
           <MetaItem icon="fa-coins" label="Rentang Anggaran">
-            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--color-deep-green)' }}>
+            <span data-testid="csr-profile-rentang-anggaran" style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--color-deep-green)' }}>
               {profile.rentangAnggaran}
             </span>
           </MetaItem>
 
           <MetaItem icon="fa-location-dot" label="Wilayah Prioritas">
-            <span style={{ fontSize: '0.88rem', color: 'var(--text-primary)', fontWeight: 500 }}>
+            <span data-testid="csr-profile-wilayah-prioritas" style={{ fontSize: '0.88rem', color: 'var(--text-primary)', fontWeight: 500 }}>
               {profile.wilayahPrioritas}
             </span>
           </MetaItem>

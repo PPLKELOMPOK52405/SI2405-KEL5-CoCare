@@ -14,11 +14,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DeleteCSRConfirmDialog from './DeleteCSRConfirmDialog';
 import type { CSRProfile } from './CSRProfileCard';
+import { validateCsrProfile } from '../../../shared/csrProfileValidation.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 type FormData = {
-  fokusCSR: string;
-  temaSDGs: string;
+  fokusCsr: string;
+  pilarSdgs: string;
   rentangAnggaran: string;
   wilayahPrioritas: string;
 };
@@ -35,7 +36,7 @@ const SDG_OPTIONS = [
 ];
 
 const EMPTY_FORM: FormData = {
-  fokusCSR: '', temaSDGs: '', rentangAnggaran: '', wilayahPrioritas: '',
+  fokusCsr: '', pilarSdgs: '', rentangAnggaran: '', wilayahPrioritas: '',
 };
 
 // ─── Shared styles ─────────────────────────────────────────────────────────
@@ -76,30 +77,45 @@ export default function CreateCSRForm() {
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [statusMessage, setStatusMessage] = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [isLoadingData, setIsLoadingData] = useState(mode === 'edit');
+  const [isLoadingData, setIsLoadingData] = useState(true);
   const [dataLoadError, setDataLoadError] = useState('');
   const [profileForDelete, setProfileForDelete] = useState<CSRProfile | null>(null);
   const [showDelete, setShowDelete] = useState(false);
 
-  // ── Saat mode edit: load data yang sudah ada untuk pre-fill ──────────────
-  const fetchExisting = useCallback(async () => {
+  // ── Sinkronkan mode URL dengan profil yang tersimpan ───────────────────
+  const loadProfile = useCallback(async () => {
     setIsLoadingData(true);
     setDataLoadError('');
+    let isRedirecting = false;
+
     try {
       const res = await fetch('/api/csr-profile', { cache: 'no-store' });
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.message ?? 'Gagal memuat data profil.');
       }
+
       if (json.data) {
+        if (mode === 'create') {
+          isRedirecting = true;
+          router.replace('/profile-csr?mode=edit');
+          return;
+        }
+
         setFormData({
-          fokusCSR: json.data.fokusCSR ?? '',
-          temaSDGs: json.data.temaSDGs ?? '',
+          fokusCsr: json.data.fokusCsr ?? json.data.fokusCSR ?? '',
+          pilarSdgs: json.data.pilarSdgs ?? json.data.temaSDGs ?? '',
           rentangAnggaran: json.data.rentangAnggaran ?? '',
           wilayahPrioritas: json.data.wilayahPrioritas ?? '',
         });
         setProfileForDelete(json.data);
-      } else {
+        return;
+      }
+
+      setProfileForDelete(null);
+      setFormData(EMPTY_FORM);
+      if (mode === 'edit') {
+        isRedirecting = true;
         router.replace('/profile-csr');
       }
     } catch (error) {
@@ -107,13 +123,13 @@ export default function CreateCSRForm() {
         ? error.message
         : 'Gagal memuat data profil. Silakan kembali dan coba lagi.');
     } finally {
-      setIsLoadingData(false);
+      if (!isRedirecting) setIsLoadingData(false);
     }
-  }, [router]);
+  }, [mode, router]);
 
   useEffect(() => {
-    if (mode === 'edit') void fetchExisting();
-  }, [mode, fetchExisting]);
+    void loadProfile();
+  }, [loadProfile]);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -127,10 +143,10 @@ export default function CreateCSRForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const { fokusCSR, temaSDGs, rentangAnggaran, wilayahPrioritas } = formData;
-    if (!fokusCSR.trim() || !temaSDGs || !rentangAnggaran.trim() || !wilayahPrioritas.trim()) {
+    const validation = validateCsrProfile(formData);
+    if (!validation.valid) {
       setSubmitStatus('error');
-      setStatusMessage('Semua kolom wajib diisi sebelum menyimpan.');
+      setStatusMessage(validation.errors.join(' '));
       return;
     }
 
@@ -260,8 +276,8 @@ export default function CreateCSRForm() {
               </div>
             ))}
           </div>
-        ) : mode === 'edit' && dataLoadError ? (
-          <div role="alert" style={{
+        ) : dataLoadError ? (
+          <div role="alert" data-testid="error-message" style={{
             padding: '1rem',
             border: '1px solid var(--accent-red)',
             borderRadius: 'var(--radius-md)',
@@ -269,7 +285,7 @@ export default function CreateCSRForm() {
             backgroundColor: 'var(--bg-surface)',
           }}>
             <p style={{ margin: '0 0 0.85rem' }}>{dataLoadError}</p>
-            <button type="button" className="btn btn-secondary" onClick={fetchExisting}>
+            <button type="button" className="btn btn-secondary" onClick={loadProfile}>
               Coba Lagi
             </button>
           </div>
@@ -278,34 +294,34 @@ export default function CreateCSRForm() {
 
             {/* Fokus CSR */}
             <div style={{ marginBottom: '1.5rem' }}>
-              <label htmlFor="fokusCSR" style={labelStyle}>
+              <label htmlFor="fokus-csr" style={labelStyle}>
                 Fokus CSR {requiredMark}
               </label>
               <input
-                id="fokusCSR" type="text" name="fokusCSR"
-                value={formData.fokusCSR}
+                id="fokus-csr" data-testid="input-fokus-csr" type="text" name="fokusCsr"
+                value={formData.fokusCsr}
                 placeholder="Contoh: Pemberdayaan UMKM, Lingkungan, Pendidikan..."
                 onChange={handleChange}
-                onFocus={() => setFocusedField('fokusCSR')}
+                onFocus={() => setFocusedField('fokusCsr')}
                 onBlur={() => setFocusedField(null)}
                 required disabled={isDisabled} maxLength={200}
-                style={{ ...inputStyle, ...getFocusStyle('fokusCSR') }}
+                style={{ ...inputStyle, ...getFocusStyle('fokusCsr') }}
               />
             </div>
 
             {/* Pilar SDGs */}
             <div style={{ marginBottom: '1.5rem' }}>
-              <label htmlFor="temaSDGs" style={labelStyle}>
+              <label htmlFor="pilar-sdgs" style={labelStyle}>
                 Pilar SDGs Utama {requiredMark}
               </label>
               <select
-                id="temaSDGs" name="temaSDGs"
-                value={formData.temaSDGs}
+                id="pilar-sdgs" data-testid="select-pilar-sdgs" name="pilarSdgs"
+                value={formData.pilarSdgs}
                 onChange={handleChange}
-                onFocus={() => setFocusedField('temaSDGs')}
+                onFocus={() => setFocusedField('pilarSdgs')}
                 onBlur={() => setFocusedField(null)}
                 required disabled={isDisabled}
-                style={{ ...inputStyle, ...getFocusStyle('temaSDGs'), appearance: 'auto', cursor: isDisabled ? 'not-allowed' : 'pointer' }}
+                style={{ ...inputStyle, ...getFocusStyle('pilarSdgs'), appearance: 'auto', cursor: isDisabled ? 'not-allowed' : 'pointer' }}
               >
                 {SDG_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -319,13 +335,13 @@ export default function CreateCSRForm() {
               gap: '1.5rem', marginBottom: '2.25rem',
             }}>
               <div>
-                <label htmlFor="rentangAnggaran" style={labelStyle}>
+                <label htmlFor="rentang-anggaran" style={labelStyle}>
                   Rentang Anggaran {requiredMark}
                 </label>
                 <input
-                  id="rentangAnggaran" type="text" name="rentangAnggaran"
+                  id="rentang-anggaran" data-testid="input-rentang-anggaran" type="text" name="rentangAnggaran"
                   value={formData.rentangAnggaran}
-                  placeholder="Contoh: Rp 150 jt – Rp 500 jt"
+                  placeholder="Contoh: Rp 10 jt – Rp 100 jt"
                   onChange={handleChange}
                   onFocus={() => setFocusedField('rentangAnggaran')}
                   onBlur={() => setFocusedField(null)}
@@ -334,11 +350,11 @@ export default function CreateCSRForm() {
                 />
               </div>
               <div>
-                <label htmlFor="wilayahPrioritas" style={labelStyle}>
+                <label htmlFor="wilayah-prioritas" style={labelStyle}>
                   Wilayah Prioritas {requiredMark}
                 </label>
                 <input
-                  id="wilayahPrioritas" type="text" name="wilayahPrioritas"
+                  id="wilayah-prioritas" data-testid="input-wilayah-prioritas" type="text" name="wilayahPrioritas"
                   value={formData.wilayahPrioritas}
                   placeholder="Contoh: Demak, Jawa Tengah"
                   onChange={handleChange}
@@ -354,6 +370,7 @@ export default function CreateCSRForm() {
             {submitStatus !== 'idle' && (
               <div
                 role="alert" aria-live="polite"
+                data-testid={submitStatus === 'success' ? 'success-message' : submitStatus === 'error' ? 'error-message' : undefined}
                 style={{
                   marginBottom: '1.5rem',
                   padding: '0.85rem 1.1rem',
@@ -362,7 +379,7 @@ export default function CreateCSRForm() {
                   ...(submitStatus === 'success'
                     ? { backgroundColor: 'var(--color-soft-green)', color: 'var(--color-deep-green)', border: '1px solid var(--color-primary-green)' }
                     : submitStatus === 'error'
-                    ? { backgroundColor: '#FEE2E2', color: '#DC2626', border: '1px solid #FECACA' }
+                    ? { backgroundColor: 'var(--bg-surface)', color: 'var(--accent-red)', border: '1px solid var(--accent-red)' }
                     : { backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }
                   ),
                 }}
@@ -377,6 +394,8 @@ export default function CreateCSRForm() {
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
               <button
                 type="button"
+                id="btn-batal-csr"
+                data-testid="btn-batal-csr"
                 className="btn btn-secondary"
                 onClick={() => router.push('/dashboard')}
                 disabled={isDisabled}
@@ -389,8 +408,14 @@ export default function CreateCSRForm() {
               {mode === 'edit' && (
                 <button
                   type="button"
+                  id="btn-hapus-csr"
+                  data-testid="btn-hapus-csr"
                   className="btn btn-danger btn-sm"
-                  onClick={() => setShowDelete(true)}
+                  onClick={() => {
+                    setSubmitStatus('idle');
+                    setStatusMessage('');
+                    setShowDelete(true);
+                  }}
                   disabled={isDisabled || !profileForDelete}
                   style={{ padding: '0.85rem 1.1rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
                   title="Hapus profil prioritas CSR"
@@ -402,6 +427,8 @@ export default function CreateCSRForm() {
 
               <button
                 type="submit"
+                id="btn-simpan-csr"
+                data-testid="btn-simpan-csr"
                 className="btn btn-primary"
                 disabled={isDisabled}
                 style={{

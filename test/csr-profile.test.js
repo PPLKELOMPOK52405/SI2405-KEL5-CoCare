@@ -17,9 +17,9 @@ let server;
 let baseUrl;
 
 const profileInput = {
-  fokusCSR: 'Pendidikan inklusif',
-  temaSDGs: '4',
-  rentangAnggaran: 'Rp 100 jt - Rp 250 jt',
+  fokusCsr: 'Pendidikan inklusif',
+  pilarSdgs: '4',
+  rentangAnggaran: 'Rp 10 jt - Rp 100 jt',
   wilayahPrioritas: 'Jawa Barat',
 };
 
@@ -65,18 +65,32 @@ describe('CSR profile API', () => {
     assert.equal(createResponse.status, 201);
     const created = (await createResponse.json()).data;
     assert.equal(created.temaSDGsLabel, 'SDG 4 — Pendidikan Bermutu');
-    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile.fokusCSR, profileInput.fokusCSR);
+    assert.equal(created.fokusCsr, profileInput.fokusCsr);
+    assert.equal(created.pilarSdgs, profileInput.pilarSdgs);
+    assert.equal(created.organizationId, 'ORG-001');
+    assert.equal(created.organizationName, 'PT Pertiwi Nusantara Tbk');
+    assert.equal(created.minBudget, 10_000_000);
+    assert.equal(created.maxBudget, 100_000_000);
+    const savedProfile = JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile;
+    assert.equal(savedProfile.fokusCsr, profileInput.fokusCsr);
+    assert.equal(savedProfile.organizationId, 'ORG-001');
+    assert.equal(savedProfile.minBudget, 10_000_000);
+    assert.equal(savedProfile.maxBudget, 100_000_000);
 
     const getResponse = await request('GET');
-    assert.equal((await getResponse.json()).data.fokusCSR, profileInput.fokusCSR);
+    assert.equal((await getResponse.json()).data.fokusCsr, profileInput.fokusCsr);
 
-    const updateResponse = await request('PUT', { ...profileInput, fokusCSR: 'Literasi digital' });
+    const updateResponse = await request('PUT', { ...profileInput, fokusCsr: 'Literasi digital' });
     assert.equal(updateResponse.status, 200);
     const updated = (await updateResponse.json()).data;
-    assert.equal(updated.fokusCSR, 'Literasi digital');
+    assert.equal(updated.fokusCsr, 'Literasi digital');
+    assert.equal(updated.organizationId, created.organizationId);
+    assert.equal(updated.organizationName, created.organizationName);
+    assert.equal(updated.minBudget, 10_000_000);
+    assert.equal(updated.maxBudget, 100_000_000);
     assert.equal(updated.createdAt, created.createdAt);
     assert.ok(updated.updatedAt);
-    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile.fokusCSR, 'Literasi digital');
+    assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile.fokusCsr, 'Literasi digital');
   });
 
   test('allows deletion when demo interests are not linked to the CSR profile', async () => {
@@ -88,31 +102,72 @@ describe('CSR profile API', () => {
     assert.equal(JSON.parse(fs.readFileSync(databaseFile, 'utf8')).csrProfile, null);
   });
 
-  test('rejects malformed or non-text profile fields with 400', async () => {
+  test('rejects malformed body and missing, blank, or default required values with 400', async () => {
     const invalidBodyResponse = await request('POST', ['not', 'an', 'object']);
     assert.equal(invalidBodyResponse.status, 400);
     assert.match((await invalidBodyResponse.json()).message, /objek JSON/);
 
-    const invalidFieldResponse = await request('POST', { ...profileInput, fokusCSR: { value: 'Pendidikan' } });
-    assert.equal(invalidFieldResponse.status, 400);
+    const invalidInputs = [
+      { ...profileInput, fokusCsr: '' },
+      { ...profileInput, fokusCsr: '   ' },
+      { ...profileInput, pilarSdgs: '   ' },
+      { ...profileInput, pilarSdgs: '' },
+      { ...profileInput, pilarSdgs: '-- Pilih Target SDGs Utama --' },
+      { ...profileInput, rentangAnggaran: '' },
+      { ...profileInput, rentangAnggaran: '   ' },
+      { ...profileInput, wilayahPrioritas: '' },
+      { ...profileInput, wilayahPrioritas: '   ' },
+      { ...profileInput, fokusCsr: { value: 'Pendidikan' } },
+    ];
+
+    for (const invalidInput of invalidInputs) {
+      const response = await request('POST', invalidInput);
+      assert.equal(response.status, 400);
+    }
   });
 
   test('blocks deletion only when the CSR profile has an explicit active matching simulation', async () => {
     await request('POST', profileInput);
     db.update((data) => {
-      data.csrProfileMatching = { status: 'Mutual Match' };
+      data.csrProfile.hasActiveMatching = true;
     });
 
     const blockedResponse = await request('DELETE');
-    assert.equal(blockedResponse.status, 409);
-    assert.equal((await blockedResponse.json()).code, 'ACTIVE_MATCHING');
+    assert.equal(blockedResponse.status, 400);
+    const blockedBody = await blockedResponse.json();
+    assert.equal(blockedBody.code, 'ACTIVE_MATCHING');
+    assert.match(blockedBody.message, /matching aktif/);
     assert.ok(db.data.csrProfile);
 
     db.update((data) => {
-      data.csrProfileMatching.status = 'Selesai';
+      data.csrProfile.hasActiveMatching = false;
     });
     const deleteResponse = await request('DELETE');
     assert.equal(deleteResponse.status, 200);
     assert.deepEqual((await (await request('GET')).json()).data, null);
+  });
+
+  test('enforces budget BVA and accepts inclusive minimum and maximum', async () => {
+    const cases = [
+      ['Rp 10.000.000', 201],
+      ['Rp 100 M', 201],
+      ['Rp 9.999.999', 400],
+      ['Rp 100.000.000.001', 400],
+      ['Rp 0', 400],
+      ['-Rp 10 jt', 400],
+      ['Rp 500 jt - Rp -10 jt', 400],
+      ['anggaran fleksibel', 400],
+      ['Rp 500 jt - Rp 100 jt', 400],
+      ['Rp 10 jt - Rp 100 jt', 201],
+    ];
+
+    for (const [rentangAnggaran, expectedStatus] of cases) {
+      db.reset();
+      const response = await request('POST', { ...profileInput, rentangAnggaran });
+      assert.equal(response.status, expectedStatus, rentangAnggaran);
+      if (expectedStatus === 400) {
+        assert.ok((await response.json()).message);
+      }
+    }
   });
 });
