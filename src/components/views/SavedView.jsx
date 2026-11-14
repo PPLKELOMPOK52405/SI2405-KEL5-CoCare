@@ -147,68 +147,143 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'saved' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'saved' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'saved' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('saved')}
             >
               <i className="fa-regular fa-bookmark" style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Shortlist Privat</span>
-              <span className="tab-counter" id="darkSavedCounter">
+              <span
+                className="tab-counter"
+                id="darkSavedCounter"
+                style={{
+                  backgroundColor: subTab === 'saved' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
+                  color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B',
+                }}
+              >
                 {shortlistItems.length}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'recommendations' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'recommendations' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'recommendations' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('recommendations')}
             >
               <i className="fa-solid fa-wand-magic-sparkles" style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Rekomendasi Cerdas</span>
-              <span className="tab-counter highlight">
+              <span
+                className="tab-counter highlight"
+                style={{
+                  backgroundColor: subTab === 'recommendations' ? '#22C55E' : '#DCFCE7',
+                  color: subTab === 'recommendations' ? '#FFFFFF' : '#166534',
+                }}
+              >
                 {recommendations.length > 0 ? recommendations.length : 'Baru'}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'compare' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'compare' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'compare' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('compare')}
             >
               <i className="fa-solid fa-code-compare" style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Bandingkan Kandidat</span>
               {selectedCompareIds.length >= 2 && (
-                <span className="tab-counter highlight">{selectedCompareIds.length}</span>
+                <span
+                  className="tab-counter highlight"
+                  style={{
+                    backgroundColor: subTab === 'compare' ? '#22C55E' : '#DCFCE7',
+                    color: subTab === 'compare' ? '#FFFFFF' : '#166534',
+                  }}
+                >
+                  {selectedCompareIds.length}
+                </span>
               )}
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'interests' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'interests' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'interests' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('interests')}
             >
               <i className="fa-regular fa-paper-plane" style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Ketertarikan</span>
-              <span className="tab-counter">{interests.length}</span>
+              <span
+                className="tab-counter"
+                style={{
+                  backgroundColor: subTab === 'interests' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
+                  color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B',
+                }}
+              >
+                {interests.length}
+              </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'mutual' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'mutual' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'mutual' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('mutual')}
             >
               <i className="fa-solid fa-handshake" style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Mutual Match</span>
-              <span className="tab-counter highlight">1</span>
+              <span
+                className="tab-counter highlight"
+                style={{
+                  backgroundColor: subTab === 'mutual' ? '#22C55E' : '#DCFCE7',
+                  color: subTab === 'mutual' ? '#FFFFFF' : '#166534',
+                }}
+              >
+                1
+              </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'collabs' ? 'active-pill' : ''}`}
-              style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
+              style={{
+                backgroundColor: subTab === 'collabs' ? '#1E3A2B' : 'transparent',
+                color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B',
+                fontWeight: 700,
+                boxShadow: subTab === 'collabs' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
+              }}
               onClick={() => setSubTab('collabs')}
             >
               <i className="fa-solid fa-spinner" style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B' }}></i>
               <span style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Kolaborasi Aktif</span>
-              <span className="tab-counter">1</span>
+              <span
+                className="tab-counter"
+                style={{
+                  backgroundColor: subTab === 'collabs' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
+                  color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B',
+                }}
+              >
+                1
+              </span>
             </button>
           </div>
 
