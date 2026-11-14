@@ -1652,38 +1652,251 @@ export default function WorkspaceView() {
               </div>
 
               {/* Status Metrics Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ background: 'var(--bg-surface)', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                  <span className="text-xs text-muted block">Total Dokumen Proyek</span>
-                  <strong className="text-lg" style={{ color: 'var(--color-charcoal)' }}>{documents.length} Berkas</strong>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+                {/* Metric 1: Total Dokumen */}
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid var(--border-color)',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '12px',
+                      background: 'var(--color-pale-green)',
+                      color: 'var(--color-primary-green)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.2rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="fa-solid fa-folder-closed"></i>
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase',
+                        color: 'var(--color-muted-gray)',
+                        marginBottom: '3px',
+                      }}
+                    >
+                      Total Dokumen Proyek
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-charcoal)', lineHeight: 1 }}>
+                        {documents.length}
+                      </span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--color-muted-gray)' }}>
+                        Berkas
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div style={{ background: '#F0FDF4', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid #DCFCE7' }}>
-                  <span className="text-xs text-muted block">Dokumen Aktif (E-Signed)</span>
-                  <strong className="text-lg text-green">{documents.filter((d) => !d.status?.includes('Tidak Berlaku') && !d.status?.includes('Dicabut')).length} Berkas</strong>
+
+                {/* Metric 2: Dokumen Aktif */}
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid #DCFCE7',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 8px rgba(22, 163, 74, 0.05)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '12px',
+                      background: '#ECFDF5',
+                      color: '#059669',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.2rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="fa-solid fa-file-circle-check"></i>
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase',
+                        color: '#047857',
+                        marginBottom: '3px',
+                      }}
+                    >
+                      Dokumen Aktif (E-Signed)
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#065F46', lineHeight: 1 }}>
+                        {documents.filter((d) => !d.status?.includes('Tidak Berlaku') && !d.status?.includes('Dicabut')).length}
+                      </span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#047857' }}>
+                        Berkas
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div style={{ background: '#FFF1F2', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE4E6' }}>
-                  <span className="text-xs text-muted block">Dokumen Dicabut (Audit)</span>
-                  <strong className="text-lg" style={{ color: '#E11D48' }}>{documents.filter((d) => d.status?.includes('Tidak Berlaku') || d.status?.includes('Dicabut')).length} Berkas</strong>
+
+                {/* Metric 3: Dokumen Dicabut */}
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid #FFE4E6',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '0 2px 8px rgba(225, 29, 72, 0.05)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '12px',
+                      background: '#FFF1F2',
+                      color: '#E11D48',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.2rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="fa-solid fa-file-circle-xmark"></i>
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase',
+                        color: '#BE123C',
+                        marginBottom: '3px',
+                      }}
+                    >
+                      Dokumen Dicabut (Audit)
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#9F1239', lineHeight: 1 }}>
+                        {documents.filter((d) => d.status?.includes('Tidak Berlaku') || d.status?.includes('Dicabut')).length}
+                      </span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#BE123C' }}>
+                        Berkas
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Search & Filter Bar */}
-              <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-                <div className="flex items-center gap-2 flex-1" style={{ minWidth: '240px' }}>
-                  <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
-                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-muted-gray)', fontSize: '0.8rem' }}></i>
+              {/* Search & Filter Toolbar */}
+              <div
+                style={{
+                  background: 'var(--bg-surface)',
+                  borderRadius: '14px',
+                  border: '1px solid var(--border-color)',
+                  padding: '0.75rem 1rem',
+                  marginBottom: '1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: '1 1 360px', flexWrap: 'wrap' }}>
+                  {/* Search Box */}
+                  <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '420px' }}>
+                    <i
+                      className="fa-solid fa-magnifying-glass"
+                      style={{
+                        position: 'absolute',
+                        left: '14px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        color: 'var(--color-muted-gray)',
+                        fontSize: '0.85rem',
+                        pointerEvents: 'none',
+                      }}
+                    ></i>
                     <input
                       type="text"
                       className="input-text form-input-sm w-full"
-                      style={{ paddingLeft: '2rem', fontSize: '0.82rem' }}
+                      style={{
+                        paddingLeft: '2.4rem',
+                        paddingRight: docSearchQuery ? '2.2rem' : '1rem',
+                        fontSize: '0.84rem',
+                        height: '38px',
+                        borderRadius: '9999px',
+                        background: '#FFFFFF',
+                        border: '1px solid var(--border-color)',
+                      }}
                       placeholder="Cari nama dokumen, nomor MoU, pengunggah..."
                       value={docSearchQuery}
                       onChange={(e) => setDocSearchQuery(e.target.value)}
                     />
+                    {docSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setDocSearchQuery('')}
+                        style={{
+                          position: 'absolute',
+                          right: '10px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--color-muted-gray)',
+                          cursor: 'pointer',
+                          padding: '4px',
+                          fontSize: '0.75rem',
+                        }}
+                        title="Hapus pencarian"
+                      >
+                        <i className="fa-solid fa-xmark"></i>
+                      </button>
+                    )}
                   </div>
+
+                  {/* Category Dropdown */}
                   <select
                     className="input-select form-input-sm"
-                    style={{ fontSize: '0.82rem', width: 'auto' }}
+                    style={{
+                      fontSize: '0.84rem',
+                      height: '38px',
+                      borderRadius: '9999px',
+                      paddingLeft: '1rem',
+                      paddingRight: '2rem',
+                      background: '#FFFFFF',
+                      border: '1px solid var(--border-color)',
+                      cursor: 'pointer',
+                      fontWeight: 500,
+                      color: 'var(--color-charcoal)',
+                    }}
                     value={docCategoryFilter}
                     onChange={(e) => setDocCategoryFilter(e.target.value)}
                   >
@@ -1694,174 +1907,466 @@ export default function WorkspaceView() {
                     <option value="Laporan Legalitas">Laporan Legalitas</option>
                   </select>
                 </div>
-                <span className="text-xs text-muted">
-                  Menampilkan {filteredDocuments.length} dari {documents.length} dokumen
-                </span>
+
+                {/* Counter Badge */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <span
+                    className="badge badge-sand"
+                    style={{
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      padding: '0.35rem 0.75rem',
+                      borderRadius: '9999px',
+                    }}
+                  >
+                    <i className="fa-regular fa-file-lines mr-1" style={{ color: 'var(--color-primary-green)' }}></i>
+                    Menampilkan {filteredDocuments.length} dari {documents.length} dokumen
+                  </span>
+                </div>
               </div>
 
               {/* Table Dokumen */}
-              <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                <table className="editorial-table">
-                  <thead>
-                    <tr>
-                      <th style={{ minWidth: '240px' }}>Dokumen & Versi</th>
-                      <th style={{ minWidth: '130px' }}>Nomor Dokumen</th>
-                      <th style={{ minWidth: '120px' }}>Kategori</th>
-                      <th style={{ minWidth: '140px' }}>Pengunggah & Tanggal</th>
-                      <th style={{ minWidth: '140px' }}>Status Legalitas</th>
-                      <th style={{ minWidth: '240px', textAlign: 'center' }}>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="wsDocumentsList">
-                    {filteredDocuments.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="text-center text-muted" style={{ padding: '3rem 1rem' }}>
-                          <i className="fa-regular fa-folder-open text-2xl mb-2 block" style={{ color: 'var(--color-muted-gray)' }}></i>
-                          {docSearchQuery || docCategoryFilter !== 'Semua'
-                            ? 'Tidak ada dokumen yang cocok dengan filter pencarian.'
-                            : 'Belum ada dokumen yang diunggah pada ruang proyek ini.'}
-                        </td>
+              <div
+                style={{
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  background: '#FFFFFF',
+                  boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
+                }}
+              >
+                <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                  <table className="editorial-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr style={{ background: '#FAF7F2', borderBottom: '1px solid var(--border-color)' }}>
+                        <th style={{ minWidth: '270px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                          Dokumen & Versi
+                        </th>
+                        <th style={{ minWidth: '170px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                          Nomor Dokumen
+                        </th>
+                        <th style={{ minWidth: '130px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                          Kategori
+                        </th>
+                        <th style={{ minWidth: '170px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                          Pengunggah & Tanggal
+                        </th>
+                        <th style={{ minWidth: '150px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                          Status Legalitas
+                        </th>
+                        <th style={{ minWidth: '320px', padding: '0.85rem 1rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)', textAlign: 'center' }}>
+                          Aksi
+                        </th>
                       </tr>
-                    ) : (
-                      filteredDocuments.map((doc) => {
-                        const isRevoked = doc.status?.includes('Dicabut') || doc.status?.includes('Tidak Berlaku');
-                        return (
-                          <tr key={doc.id} id={`docRow_${doc.id}`} style={{ opacity: isRevoked ? 0.78 : 1 }}>
-                            <td>
-                              <div className="flex items-start gap-2">
-                                <i className={`fa-solid ${doc.name?.endsWith('.docx') ? 'fa-file-word text-blue' : 'fa-file-pdf text-red'} mt-1`} style={{ fontSize: '1.1rem' }}></i>
-                                <div>
-                                  <strong style={{ color: isRevoked ? 'var(--color-charcoal)' : 'var(--color-primary-green)', fontSize: '0.86rem' }}>
-                                    {doc.name}
-                                  </strong>
-                                  <div className="flex items-center gap-1 mt-1">
-                                    <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }} title="Versi Aktif Saat Ini">
-                                      {doc.version || 'v1.0'}
-                                    </span>
-                                    {doc.versionHistory && doc.versionHistory.length > 1 && (
-                                      <span className="text-xs text-muted" style={{ fontSize: '0.7rem' }}>
-                                        ({doc.versionHistory.length} revisi)
+                    </thead>
+                    <tbody id="wsDocumentsList">
+                      {filteredDocuments.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} style={{ padding: '3.5rem 1.5rem', textAlign: 'center' }}>
+                            <div style={{ width: '54px', height: '54px', borderRadius: '50%', background: 'var(--color-pale-green)', color: 'var(--color-primary-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', fontSize: '1.4rem' }}>
+                              <i className="fa-regular fa-folder-open"></i>
+                            </div>
+                            <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-charcoal)', margin: '0 0 0.35rem' }}>
+                              Tidak Ada Dokumen yang Ditemukan
+                            </h4>
+                            <p className="text-xs text-muted" style={{ margin: '0 0 1rem', maxWidth: '380px', marginInline: 'auto' }}>
+                              {docSearchQuery || docCategoryFilter !== 'Semua'
+                                ? 'Coba ubah kata kunci pencarian atau reset filter kategori untuk melihat seluruh berkas.'
+                                : 'Belum ada berkas dokumen kerja sama atau MoU yang diunggah ke ruang proyek ini.'}
+                            </p>
+                            {(docSearchQuery || docCategoryFilter !== 'Semua') && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{ borderRadius: '9999px', fontSize: '0.78rem', padding: '0.35rem 0.85rem' }}
+                                onClick={() => {
+                                  setDocSearchQuery('');
+                                  setDocCategoryFilter('Semua');
+                                }}
+                              >
+                                <i className="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredDocuments.map((doc) => {
+                          const isRevoked = doc.status?.includes('Dicabut') || doc.status?.includes('Tidak Berlaku');
+                          const isDocx = doc.name?.endsWith('.docx');
+
+                          // Category pill styling helper
+                          let catBg = '#E8F5E9';
+                          let catColor = '#1B5E20';
+                          let catBorder = '#C8E6C9';
+                          const catName = doc.category || doc.type || 'MoU Bersama';
+                          if (catName.includes('SPK')) {
+                            catBg = '#EFF6FF';
+                            catColor = '#1D4ED8';
+                            catBorder = '#BFDBFE';
+                          } else if (catName.includes('KAK')) {
+                            catBg = '#FEF3C7';
+                            catColor = '#92400E';
+                            catBorder = '#FDE68A';
+                          } else if (catName.includes('Laporan')) {
+                            catBg = '#F3E8FF';
+                            catColor = '#6B21A8';
+                            catBorder = '#E9D5FF';
+                          }
+
+                          return (
+                            <tr
+                              key={doc.id}
+                              id={`docRow_${doc.id}`}
+                              style={{
+                                borderBottom: '1px solid var(--border-color)',
+                                background: isRevoked ? '#FFFBFB' : '#FFFFFF',
+                                transition: 'background 0.15s ease',
+                              }}
+                            >
+                              {/* Kolom 1: Dokumen & Versi */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                                  {/* File Type Icon Badge */}
+                                  <div
+                                    style={{
+                                      width: '40px',
+                                      height: '40px',
+                                      borderRadius: '10px',
+                                      background: isDocx ? '#DBEAFE' : '#FEE2E2',
+                                      border: `1px solid ${isDocx ? '#BFDBFE' : '#FECACA'}`,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontSize: '1.25rem',
+                                      color: isDocx ? '#2563EB' : '#DC2626',
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    <i className={`fa-solid ${isDocx ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
+                                  </div>
+                                  <div style={{ minWidth: 0 }}>
+                                    <strong
+                                      style={{
+                                        display: 'block',
+                                        fontSize: '0.88rem',
+                                        fontWeight: 700,
+                                        color: isRevoked ? '#6B7280' : 'var(--color-charcoal)',
+                                        textDecoration: isRevoked ? 'line-through' : 'none',
+                                        lineHeight: 1.35,
+                                        marginBottom: '4px',
+                                        wordBreak: 'break-word',
+                                      }}
+                                    >
+                                      {doc.name}
+                                    </strong>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                      <span
+                                        style={{
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          fontSize: '0.68rem',
+                                          fontWeight: 700,
+                                          padding: '0.15rem 0.45rem',
+                                          borderRadius: '6px',
+                                          background: isRevoked ? '#F3F4F6' : 'var(--color-pale-green)',
+                                          border: `1px solid ${isRevoked ? '#E5E7EB' : 'var(--color-soft-green)'}`,
+                                          color: isRevoked ? '#6B7280' : 'var(--color-deep-green)',
+                                        }}
+                                        title="Versi Dokumen"
+                                      >
+                                        {doc.version || 'v1.0'}
                                       </span>
-                                    )}
+                                      <span style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)' }}>
+                                        {doc.size || '2.4 MB'}
+                                      </span>
+                                      {doc.versionHistory && doc.versionHistory.length > 1 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setViewingHistoryDoc(doc);
+                                            setHistoryActiveTab('versions');
+                                          }}
+                                          style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            padding: 0,
+                                            fontSize: '0.72rem',
+                                            fontWeight: 600,
+                                            color: 'var(--color-primary-green)',
+                                            cursor: 'pointer',
+                                            textDecoration: 'underline',
+                                          }}
+                                          title="Lihat riwayat revisi"
+                                        >
+                                          ({doc.versionHistory.length} revisi)
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </td>
-                            <td>
-                              <span style={{ fontSize: '0.78rem', color: 'var(--color-charcoal)', fontFamily: 'monospace' }}>
-                                {doc.docNumber || '-'}
-                              </span>
-                            </td>
-                            <td>
-                              <span className="badge badge-outline" style={{ fontSize: '0.72rem' }}>
-                                {doc.category || doc.type || 'Dokumen Proyek'}
-                              </span>
-                            </td>
-                            <td>
-                              <div style={{ fontSize: '0.78rem' }}>
-                                <span className="font-medium block">{doc.uploadedBy?.split('(')[0] || 'Pengelola Proyek'}</span>
-                                <span className="text-xs text-muted">{doc.date}</span>
-                              </div>
-                            </td>
-                            <td>
-                              <span
-                                className={`badge ${isRevoked ? 'badge-sand text-danger' : 'badge-green'}`}
-                                style={{ fontSize: '0.72rem' }}
-                                title={isRevoked && doc.revokedReason ? `Alasan: ${doc.revokedReason}` : undefined}
-                              >
-                                <i className={`fa-solid ${isRevoked ? 'fa-ban' : 'fa-certificate'} mr-1`}></i>
-                                {doc.status || 'Aktif (E-Signed)'}
-                              </span>
-                            </td>
-                            <td style={{ textAlign: 'center' }}>
-                              <div className="flex items-center justify-center gap-1 flex-wrap">
-                                {/* Tombol Detail / Preview (AC-2) */}
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  id={`btnViewDoc_${doc.id}`}
-                                  style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
-                                  onClick={() => setPreviewDoc(doc)}
-                                  title="Lihat Detail Metadata Dokumen"
+                              </td>
+
+                              {/* Kolom 2: Nomor Dokumen */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
+                                    fontSize: '0.78rem',
+                                    fontWeight: 600,
+                                    background: '#F5F2EB',
+                                    border: '1px solid #E5E0D8',
+                                    padding: '0.25rem 0.55rem',
+                                    borderRadius: '6px',
+                                    color: 'var(--color-charcoal)',
+                                  }}
                                 >
-                                  <i className="fa-regular fa-eye"></i> Detail
-                                </button>
+                                  {doc.docNumber || '-'}
+                                </span>
+                              </td>
 
-                                {/* Tombol Unduh Dokumen (AC-2) */}
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  id={`btnDownloadDoc_${doc.id}`}
-                                  style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
-                                  onClick={() => showToast(`Mengunduh berkas: ${doc.name}...`)}
-                                  title="Unduh Berkas Dokumen"
+                              {/* Kolom 3: Kategori */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 600,
+                                    padding: '0.28rem 0.65rem',
+                                    borderRadius: '9999px',
+                                    background: catBg,
+                                    color: catColor,
+                                    border: `1px solid ${catBorder}`,
+                                  }}
                                 >
-                                  <i className="fa-solid fa-download"></i> Unduh
-                                </button>
+                                  {catName}
+                                </span>
+                              </td>
 
-                                {currentRole !== 'Pengunjung' && (
-                                  <>
-                                    {/* Tombol Ganti Versi (AC-3) */}
-                                    <button
-                                      type="button"
-                                      className="btn btn-secondary btn-sm"
-                                      id={`btnEditDoc_${doc.id}`}
-                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
-                                      onClick={() => {
-                                        setEditingDoc(doc);
-                                        setEditDocName(doc.name);
-                                        setEditDocCategory(doc.category || doc.type || 'MoU Bersama');
-                                        const currentNum = parseFloat((doc.version || 'v1.0').replace(/[^\d.]/g, '')) || 1.0;
-                                        setEditDocVersion(`v${(currentNum + 0.1).toFixed(1)}`);
-                                        setEditDocNotes('');
-                                      }}
-                                      title="Ganti Versi Dokumen / Upload Revisi"
-                                      disabled={isRevoked}
-                                    >
-                                      <i className="fa-solid fa-code-compare"></i> Versi
-                                    </button>
+                              {/* Kolom 4: Pengunggah & Tanggal */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                                <div>
+                                  <span
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '5px',
+                                      fontSize: '0.82rem',
+                                      fontWeight: 600,
+                                      color: 'var(--color-charcoal)',
+                                    }}
+                                  >
+                                    <i className="fa-regular fa-user" style={{ fontSize: '0.74rem', color: 'var(--color-muted-gray)' }}></i>
+                                    {doc.uploadedBy?.split('(')[0]?.trim() || 'Pengelola Proyek'}
+                                  </span>
+                                  <span
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '5px',
+                                      fontSize: '0.74rem',
+                                      color: 'var(--color-muted-gray)',
+                                      marginTop: '3px',
+                                    }}
+                                  >
+                                    <i className="fa-regular fa-calendar" style={{ fontSize: '0.72rem' }}></i>
+                                    {doc.date}
+                                  </span>
+                                </div>
+                              </td>
 
-                                    {/* Tombol Riwayat Versi & Audit (AC-3, AC-4) */}
-                                    <button
-                                      type="button"
-                                      className="btn btn-secondary btn-sm"
-                                      id={`btnHistoryDoc_${doc.id}`}
-                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem', color: 'var(--color-primary-green)' }}
-                                      onClick={() => {
-                                        setViewingHistoryDoc(doc);
-                                        setHistoryActiveTab('versions');
-                                      }}
-                                      title="Riwayat Versi Terdahulu & Jejak Audit"
-                                    >
-                                      <i className="fa-solid fa-clock-rotate-left"></i> Riwayat
-                                    </button>
+                              {/* Kolom 5: Status Legalitas */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '5px',
+                                    fontSize: '0.73rem',
+                                    fontWeight: 600,
+                                    padding: '0.3rem 0.7rem',
+                                    borderRadius: '9999px',
+                                    background: isRevoked ? '#FEE2E2' : '#DCFCE7',
+                                    color: isRevoked ? '#B91C1C' : '#15803D',
+                                    border: `1px solid ${isRevoked ? '#FECACA' : '#BBF7D0'}`,
+                                  }}
+                                  title={isRevoked && doc.revokedReason ? `Alasan pencabutan: ${doc.revokedReason}` : undefined}
+                                >
+                                  <i className={`fa-solid ${isRevoked ? 'fa-ban' : 'fa-circle-check'}`}></i>
+                                  {doc.status || 'Aktif (E-Signed)'}
+                                </span>
+                              </td>
 
-                                    {/* Tombol Cabut / Hapus (AC-4) */}
-                                    <button
-                                      type="button"
-                                      className="btn btn-secondary btn-sm"
-                                      id={`btnDeleteDoc_${doc.id}`}
-                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem', color: '#DC2626' }}
-                                      onClick={() => {
-                                        setConfirmDeleteDoc(doc);
-                                        setDeleteDocReason('');
-                                        setDeleteMode('revoke');
-                                      }}
-                                      title="Tandai Tidak Berlaku / Cabut Dokumen"
-                                      disabled={isRevoked}
-                                    >
-                                      <i className="fa-solid fa-trash-can"></i> Cabut
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                              {/* Kolom 6: Aksi */}
+                              <td style={{ padding: '0.9rem 1rem', verticalAlign: 'middle', textAlign: 'center' }}>
+                                <div
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '6px',
+                                    flexWrap: 'nowrap',
+                                  }}
+                                >
+                                  {/* Tombol Detail / Preview (AC-2) */}
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm"
+                                    id={`btnViewDoc_${doc.id}`}
+                                    style={{
+                                      padding: '0.32rem 0.65rem',
+                                      fontSize: '0.74rem',
+                                      borderRadius: '9999px',
+                                      background: '#FFFFFF',
+                                      border: '1px solid var(--border-color)',
+                                      color: 'var(--color-charcoal)',
+                                      fontWeight: 500,
+                                      whiteSpace: 'nowrap',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                    }}
+                                    onClick={() => setPreviewDoc(doc)}
+                                    title="Lihat Detail Metadata Dokumen"
+                                  >
+                                    <i className="fa-regular fa-eye" style={{ color: 'var(--color-muted-gray)' }}></i> Detail
+                                  </button>
+
+                                  {/* Tombol Unduh Dokumen (AC-2) */}
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm"
+                                    id={`btnDownloadDoc_${doc.id}`}
+                                    style={{
+                                      padding: '0.32rem 0.7rem',
+                                      fontSize: '0.74rem',
+                                      borderRadius: '9999px',
+                                      background: '#E8F5E9',
+                                      border: '1px solid #C8E6C9',
+                                      color: '#1B5E20',
+                                      fontWeight: 600,
+                                      whiteSpace: 'nowrap',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      boxShadow: '0 1px 2px rgba(27, 94, 32, 0.08)',
+                                    }}
+                                    onClick={() => showToast(`Mengunduh berkas: ${doc.name}...`)}
+                                    title="Unduh Berkas Dokumen"
+                                  >
+                                    <i className="fa-solid fa-arrow-down-to-line"></i> Unduh
+                                  </button>
+
+                                  {currentRole !== 'Pengunjung' && (
+                                    <>
+                                      {/* Tombol Ganti Versi (AC-3) */}
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm"
+                                        id={`btnEditDoc_${doc.id}`}
+                                        style={{
+                                          padding: '0.32rem 0.65rem',
+                                          fontSize: '0.74rem',
+                                          borderRadius: '9999px',
+                                          background: '#FFFFFF',
+                                          border: '1px solid var(--border-color)',
+                                          color: 'var(--color-charcoal)',
+                                          fontWeight: 500,
+                                          whiteSpace: 'nowrap',
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: '4px',
+                                          opacity: isRevoked ? 0.45 : 1,
+                                          cursor: isRevoked ? 'not-allowed' : 'pointer',
+                                          boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                        }}
+                                        onClick={() => {
+                                          setEditingDoc(doc);
+                                          setEditDocName(doc.name);
+                                          setEditDocCategory(doc.category || doc.type || 'MoU Bersama');
+                                          const currentNum = parseFloat((doc.version || 'v1.0').replace(/[^\d.]/g, '')) || 1.0;
+                                          setEditDocVersion(`v${(currentNum + 0.1).toFixed(1)}`);
+                                          setEditDocNotes('');
+                                        }}
+                                        title="Ganti Versi Dokumen / Upload Revisi"
+                                        disabled={isRevoked}
+                                      >
+                                        <i className="fa-solid fa-code-compare" style={{ color: 'var(--color-muted-gray)' }}></i> Versi
+                                      </button>
+
+                                      {/* Tombol Riwayat Versi & Audit (AC-3, AC-4) */}
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm"
+                                        id={`btnHistoryDoc_${doc.id}`}
+                                        style={{
+                                          padding: '0.32rem 0.65rem',
+                                          fontSize: '0.74rem',
+                                          borderRadius: '9999px',
+                                          background: '#F0FDF4',
+                                          border: '1px solid #BBF7D0',
+                                          color: '#166534',
+                                          fontWeight: 500,
+                                          whiteSpace: 'nowrap',
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: '4px',
+                                          boxShadow: '0 1px 2px rgba(22, 101, 52, 0.06)',
+                                        }}
+                                        onClick={() => {
+                                          setViewingHistoryDoc(doc);
+                                          setHistoryActiveTab('versions');
+                                        }}
+                                        title="Riwayat Versi Terdahulu & Jejak Audit"
+                                      >
+                                        <i className="fa-solid fa-clock-rotate-left"></i> Riwayat
+                                      </button>
+
+                                      {/* Tombol Cabut / Hapus (AC-4) */}
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm"
+                                        id={`btnDeleteDoc_${doc.id}`}
+                                        style={{
+                                          padding: '0.32rem 0.65rem',
+                                          fontSize: '0.74rem',
+                                          borderRadius: '9999px',
+                                          background: isRevoked ? '#F3F4F6' : '#FEF2F2',
+                                          border: `1px solid ${isRevoked ? '#E5E7EB' : '#FECACA'}`,
+                                          color: isRevoked ? '#9CA3AF' : '#DC2626',
+                                          fontWeight: 500,
+                                          whiteSpace: 'nowrap',
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: '4px',
+                                          opacity: isRevoked ? 0.45 : 1,
+                                          cursor: isRevoked ? 'not-allowed' : 'pointer',
+                                          boxShadow: isRevoked ? 'none' : '0 1px 2px rgba(220, 38, 38, 0.08)',
+                                        }}
+                                        onClick={() => {
+                                          setConfirmDeleteDoc(doc);
+                                          setDeleteDocReason('');
+                                          setDeleteMode('revoke');
+                                        }}
+                                        title="Tandai Tidak Berlaku / Cabut Dokumen"
+                                        disabled={isRevoked}
+                                      >
+                                        <i className="fa-solid fa-ban"></i> Cabut
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
