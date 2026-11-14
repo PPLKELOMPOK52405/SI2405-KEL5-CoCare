@@ -907,8 +907,16 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspace/documents`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(docData)
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          ...docData,
+          requesterRole: currentRole,
+          uploadedBy: currentUser?.name ? `${currentUser.name} (${currentUser.org || currentRole})` : docData.uploadedBy,
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal mengunggah dokumen.');
@@ -926,7 +934,7 @@ export function AppProvider({ children }) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, syncToServer]);
+  }, [currentRole, currentUser, showToast, syncToServer]);
 
   const updateWorkspaceDocument = useCallback(async (docId, updates) => {
     if (currentRole === 'Pengunjung') {
@@ -938,8 +946,16 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspace/documents/${docId}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates)
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          ...updates,
+          requesterRole: currentRole,
+          updatedBy: currentUser?.name ? `${currentUser.name} (${currentUser.org || currentRole})` : 'Pengelola Proyek',
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal memperbarui dokumen.');
@@ -953,15 +969,15 @@ export function AppProvider({ children }) {
         return updated;
       });
 
-      showToast(`Versi dan metadata dokumen berhasil diperbarui.`);
+      showToast(`Versi dan metadata dokumen berhasil diperbarui ke ${data.version || 'terbaru'}.`);
       return { success: true, doc: data };
     } catch (err) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, syncToServer]);
+  }, [currentRole, currentUser, showToast, syncToServer]);
 
-  const removeWorkspaceDocument = useCallback(async (docId, reason) => {
+  const removeWorkspaceDocument = useCallback(async (docId, reason, permanent = false) => {
     if (currentRole === 'Pengunjung') {
       const msg = "Akses ditolak: Hanya pihak berwenang yang dapat menghapus/mencabut dokumen.";
       showToast(msg, "fa-circle-exclamation");
@@ -969,7 +985,7 @@ export function AppProvider({ children }) {
     }
 
     if (!reason || !reason.trim()) {
-      const msg = "Alasan penghapusan atau penandaan tidak berlaku wajib diisi.";
+      const msg = "Alasan pencabutan atau penandaan tidak berlaku wajib diisi.";
       showToast(msg, "fa-circle-exclamation");
       return { success: false, error: msg };
     }
@@ -977,26 +993,56 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspace/documents/${docId}`, {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          reason: reason.trim(),
+          requesterRole: currentRole,
+          revokedBy: currentUser?.name ? `${currentUser.name} (${currentUser.org || currentRole})` : currentRole,
+          permanent,
+        }),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Gagal menghapus dokumen.');
+        throw new Error(data.error || 'Gagal mencabut/menghapus dokumen.');
       }
 
       setWorkspaceData((prev) => {
-        const updatedDocs = (prev.documents || []).filter((d) => String(d.id) !== String(docId));
+        let updatedDocs;
+        if (permanent) {
+          updatedDocs = (prev.documents || []).filter((d) => String(d.id) !== String(docId));
+        } else {
+          updatedDocs = (prev.documents || []).map((d) =>
+            String(d.id) === String(docId)
+              ? {
+                  ...d,
+                  status: 'Tidak Berlaku (Dicabut)',
+                  revokedReason: reason.trim(),
+                  revokedAt: new Date().toISOString(),
+                  revokedBy: currentUser?.name || currentRole,
+                }
+              : d
+          );
+        }
         const updated = { ...prev, documents: updatedDocs };
         syncToServer({ workspaceData: updated });
         return updated;
       });
 
-      showToast(`Dokumen berhasil dihapus/dicabut.`);
+      showToast(
+        permanent
+          ? `Dokumen berhasil dihapus permanen dari ruang kerja.`
+          : `Dokumen berhasil ditandai tidak berlaku dengan jejak audit resmi.`
+      );
       return { success: true };
     } catch (err) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, syncToServer]);
+  }, [currentRole, currentUser, showToast, syncToServer]);
 
   // Task Toggle
   const toggleTaskStatus = useCallback((taskId) => {

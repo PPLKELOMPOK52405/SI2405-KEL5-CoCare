@@ -98,17 +98,37 @@ export default function WorkspaceView() {
   // Document states (PBI-12 Dokumen & MoU)
   const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false);
   const [docNameInput, setDocNameInput] = useState('');
+  const [docNumberInput, setDocNumberInput] = useState('');
   const [docCategoryInput, setDocCategoryInput] = useState('MoU Bersama');
+  const [docDescInput, setDocDescInput] = useState('');
   const [docFileError, setDocFileError] = useState('');
   const [selectedFileName, setSelectedFileName] = useState('');
+  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
+  // Search & Filter state for documents
+  const [docSearchQuery, setDocSearchQuery] = useState('');
+  const [docCategoryFilter, setDocCategoryFilter] = useState('Semua');
+
+  // Ganti Versi & Metadata state (AC-3)
   const [editingDoc, setEditingDoc] = useState(null);
   const [editDocName, setEditDocName] = useState('');
   const [editDocCategory, setEditDocCategory] = useState('');
-  const [editDocVersion, setEditDocVersion] = useState('v1.0');
+  const [editDocVersion, setEditDocVersion] = useState('v2.0');
+  const [editDocNotes, setEditDocNotes] = useState('');
+  const [isUpdatingDoc, setIsUpdatingDoc] = useState(false);
 
+  // Pencabutan Dokumen dengan Jejak Audit (AC-4)
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState(null);
   const [deleteDocReason, setDeleteDocReason] = useState('');
+  const [deleteMode, setDeleteMode] = useState('revoke'); // 'revoke' | 'permanent'
+  const [isDeletingDoc, setIsDeletingDoc] = useState(false);
+
+  // Penelusuran Riwayat Versi & Audit Trail (AC-3, AC-4)
+  const [viewingHistoryDoc, setViewingHistoryDoc] = useState(null);
+  const [historyActiveTab, setHistoryActiveTab] = useState('versions'); // 'versions' | 'audit'
+
+  // Detail / Preview Dokumen (AC-2)
+  const [previewDoc, setPreviewDoc] = useState(null);
 
   // Fetch / refresh project members when entering ws-anggota tab
   useEffect(() => {
@@ -157,6 +177,24 @@ export default function WorkspaceView() {
   const isOnlyOneMemberTotal = members.length <= 1;
 
   const completedTasks = tasks.filter((t) => t.completed).length;
+
+  // PBI-12 Filtered Documents
+  const documents = workspaceData.documents || [];
+  const filteredDocuments = useMemo(() => {
+    let list = documents;
+    if (docSearchQuery.trim()) {
+      const q = docSearchQuery.trim().toLowerCase();
+      list = list.filter((d) =>
+        [d.name, d.type, d.category, d.docNumber, d.uploadedBy, d.version, d.status].some((f) =>
+          f?.toLowerCase().includes(q)
+        )
+      );
+    }
+    if (docCategoryFilter && docCategoryFilter !== 'Semua') {
+      list = list.filter((d) => (d.type || d.category) === docCategoryFilter);
+    }
+    return list;
+  }, [documents, docSearchQuery, docCategoryFilter]);
 
   return (
     <main className="view-section active" id="view-workspace">
@@ -1580,7 +1618,8 @@ export default function WorkspaceView() {
         {activeTab === 'ws-dokumen' && (
           <div className="ws-tab-content active" id="ws-dokumen">
             <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+              {/* Header Tab Dokumen */}
+              <div className="flex justify-between items-center mb-4 flex-wrap gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="badge-pbi">PBI-12</span>
@@ -1589,7 +1628,7 @@ export default function WorkspaceView() {
                     </h3>
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    Repositori dokumen legal, MoU kemitraan, kerangka acuan kerja, dan audit trail versi dokumen proyek.
+                    Repositori dokumen legal, MoU kemitraan, kerangka acuan kerja (KAK), SPK, dan penelusuran riwayat versi dokumen.
                   </p>
                 </div>
                 {currentRole !== 'Pengunjung' && (
@@ -1599,116 +1638,234 @@ export default function WorkspaceView() {
                     id="btnUploadDocModal"
                     onClick={() => {
                       setDocNameInput('');
+                      setDocNumberInput(`MOU/CSR-DEMAK/${new Date().getFullYear()}/${String(documents.length + 1).padStart(3, '0')}`);
                       setDocCategoryInput('MoU Bersama');
+                      setDocDescInput('');
                       setDocFileError('');
                       setSelectedFileName('');
                       setIsUploadDocModalOpen(true);
                     }}
                   >
-                    <i className="fa-solid fa-upload"></i> Unggah Dokumen Baru
+                    <i className="fa-solid fa-cloud-arrow-up"></i> Unggah Dokumen Baru
                   </button>
                 )}
               </div>
 
+              {/* Status Metrics Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
+                <div style={{ background: 'var(--bg-surface)', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+                  <span className="text-xs text-muted block">Total Dokumen Proyek</span>
+                  <strong className="text-lg" style={{ color: 'var(--color-charcoal)' }}>{documents.length} Berkas</strong>
+                </div>
+                <div style={{ background: '#F0FDF4', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid #DCFCE7' }}>
+                  <span className="text-xs text-muted block">Dokumen Aktif (E-Signed)</span>
+                  <strong className="text-lg text-green">{documents.filter((d) => !d.status?.includes('Tidak Berlaku') && !d.status?.includes('Dicabut')).length} Berkas</strong>
+                </div>
+                <div style={{ background: '#FFF1F2', padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE4E6' }}>
+                  <span className="text-xs text-muted block">Dokumen Dicabut (Audit)</span>
+                  <strong className="text-lg" style={{ color: '#E11D48' }}>{documents.filter((d) => d.status?.includes('Tidak Berlaku') || d.status?.includes('Dicabut')).length} Berkas</strong>
+                </div>
+              </div>
+
+              {/* Search & Filter Bar */}
+              <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                <div className="flex items-center gap-2 flex-1" style={{ minWidth: '240px' }}>
+                  <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
+                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-muted-gray)', fontSize: '0.8rem' }}></i>
+                    <input
+                      type="text"
+                      className="input-text form-input-sm w-full"
+                      style={{ paddingLeft: '2rem', fontSize: '0.82rem' }}
+                      placeholder="Cari nama dokumen, nomor MoU, pengunggah..."
+                      value={docSearchQuery}
+                      onChange={(e) => setDocSearchQuery(e.target.value)}
+                    />
+                  </div>
+                  <select
+                    className="input-select form-input-sm"
+                    style={{ fontSize: '0.82rem', width: 'auto' }}
+                    value={docCategoryFilter}
+                    onChange={(e) => setDocCategoryFilter(e.target.value)}
+                  >
+                    <option value="Semua">Semua Kategori</option>
+                    <option value="MoU Bersama">MoU Bersama</option>
+                    <option value="SPK Legal">SPK Legal</option>
+                    <option value="KAK Lapangan">KAK Lapangan</option>
+                    <option value="Laporan Legalitas">Laporan Legalitas</option>
+                  </select>
+                </div>
+                <span className="text-xs text-muted">
+                  Menampilkan {filteredDocuments.length} dari {documents.length} dokumen
+                </span>
+              </div>
+
+              {/* Table Dokumen */}
               <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                 <table className="editorial-table">
                   <thead>
                     <tr>
-                      <th style={{ minWidth: '220px' }}>Nama Dokumen</th>
-                      <th style={{ minWidth: '140px' }}>Kategori</th>
-                      <th style={{ minWidth: '110px' }}>Tanggal Unggah</th>
-                      <th style={{ minWidth: '130px' }}>Status Legalitas</th>
-                      <th style={{ minWidth: '200px', textAlign: 'center' }}>Aksi</th>
+                      <th style={{ minWidth: '240px' }}>Dokumen & Versi</th>
+                      <th style={{ minWidth: '130px' }}>Nomor Dokumen</th>
+                      <th style={{ minWidth: '120px' }}>Kategori</th>
+                      <th style={{ minWidth: '140px' }}>Pengunggah & Tanggal</th>
+                      <th style={{ minWidth: '140px' }}>Status Legalitas</th>
+                      <th style={{ minWidth: '240px', textAlign: 'center' }}>Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="wsDocumentsList">
-                    {(workspaceData.documents || []).length === 0 ? (
+                    {filteredDocuments.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
-                          Belum ada dokumen yang diunggah pada proyek ini.
+                        <td colSpan={6} className="text-center text-muted" style={{ padding: '3rem 1rem' }}>
+                          <i className="fa-regular fa-folder-open text-2xl mb-2 block" style={{ color: 'var(--color-muted-gray)' }}></i>
+                          {docSearchQuery || docCategoryFilter !== 'Semua'
+                            ? 'Tidak ada dokumen yang cocok dengan filter pencarian.'
+                            : 'Belum ada dokumen yang diunggah pada ruang proyek ini.'}
                         </td>
                       </tr>
                     ) : (
-                      (workspaceData.documents || []).map((doc) => (
-                        <tr key={doc.id} id={`docRow_${doc.id}`}>
-                          <td>
-                            <strong>{doc.name}</strong>
-                            {doc.version && (
-                              <span className="badge badge-sand ml-2" style={{ fontSize: '0.68rem' }}>
-                                {doc.version}
+                      filteredDocuments.map((doc) => {
+                        const isRevoked = doc.status?.includes('Dicabut') || doc.status?.includes('Tidak Berlaku');
+                        return (
+                          <tr key={doc.id} id={`docRow_${doc.id}`} style={{ opacity: isRevoked ? 0.78 : 1 }}>
+                            <td>
+                              <div className="flex items-start gap-2">
+                                <i className={`fa-solid ${doc.name?.endsWith('.docx') ? 'fa-file-word text-blue' : 'fa-file-pdf text-red'} mt-1`} style={{ fontSize: '1.1rem' }}></i>
+                                <div>
+                                  <strong style={{ color: isRevoked ? 'var(--color-charcoal)' : 'var(--color-primary-green)', fontSize: '0.86rem' }}>
+                                    {doc.name}
+                                  </strong>
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }} title="Versi Aktif Saat Ini">
+                                      {doc.version || 'v1.0'}
+                                    </span>
+                                    {doc.versionHistory && doc.versionHistory.length > 1 && (
+                                      <span className="text-xs text-muted" style={{ fontSize: '0.7rem' }}>
+                                        ({doc.versionHistory.length} revisi)
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <span style={{ fontSize: '0.78rem', color: 'var(--color-charcoal)', fontFamily: 'monospace' }}>
+                                {doc.docNumber || '-'}
                               </span>
-                            )}
-                          </td>
-                          <td>{doc.type}</td>
-                          <td>{doc.date}</td>
-                          <td>
-                            <span
-                              className={`badge ${
-                                doc.status?.includes('Dicabut') || doc.status?.includes('Tidak Berlaku')
-                                  ? 'badge-sand text-danger'
-                                  : 'badge-green'
-                              }`}
-                            >
-                              {doc.status}
-                            </span>
-                          </td>
-                          <td style={{ textAlign: 'center' }}>
-                            <div className="flex items-center justify-center gap-1">
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                id={`btnDownloadDoc_${doc.id}`}
-                                style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                                onClick={() => showToast(`Mengunduh dokumen: ${doc.name}...`)}
-                                title="Unduh Dokumen"
+                            </td>
+                            <td>
+                              <span className="badge badge-outline" style={{ fontSize: '0.72rem' }}>
+                                {doc.category || doc.type || 'Dokumen Proyek'}
+                              </span>
+                            </td>
+                            <td>
+                              <div style={{ fontSize: '0.78rem' }}>
+                                <span className="font-medium block">{doc.uploadedBy?.split('(')[0] || 'Pengelola Proyek'}</span>
+                                <span className="text-xs text-muted">{doc.date}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span
+                                className={`badge ${isRevoked ? 'badge-sand text-danger' : 'badge-green'}`}
+                                style={{ fontSize: '0.72rem' }}
+                                title={isRevoked && doc.revokedReason ? `Alasan: ${doc.revokedReason}` : undefined}
                               >
-                                <i className="fa-solid fa-download"></i> Unduh
-                              </button>
+                                <i className={`fa-solid ${isRevoked ? 'fa-ban' : 'fa-certificate'} mr-1`}></i>
+                                {doc.status || 'Aktif (E-Signed)'}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <div className="flex items-center justify-center gap-1 flex-wrap">
+                                {/* Tombol Detail / Preview (AC-2) */}
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  id={`btnViewDoc_${doc.id}`}
+                                  style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
+                                  onClick={() => setPreviewDoc(doc)}
+                                  title="Lihat Detail Metadata Dokumen"
+                                >
+                                  <i className="fa-regular fa-eye"></i> Detail
+                                </button>
 
-                              {currentRole !== 'Pengunjung' && (
-                                <>
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    id={`btnEditDoc_${doc.id}`}
-                                    style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                                    onClick={() => {
-                                      setEditingDoc(doc);
-                                      setEditDocName(doc.name);
-                                      setEditDocCategory(doc.type);
-                                      setEditDocVersion(doc.version || 'v2.0');
-                                    }}
-                                    title="Ganti Versi & Metadata"
-                                  >
-                                    <i className="fa-solid fa-code-compare"></i> Versi
-                                  </button>
+                                {/* Tombol Unduh Dokumen (AC-2) */}
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  id={`btnDownloadDoc_${doc.id}`}
+                                  style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
+                                  onClick={() => showToast(`Mengunduh berkas: ${doc.name}...`)}
+                                  title="Unduh Berkas Dokumen"
+                                >
+                                  <i className="fa-solid fa-download"></i> Unduh
+                                </button>
 
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    id={`btnDeleteDoc_${doc.id}`}
-                                    style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem', color: '#DC2626' }}
-                                    onClick={() => {
-                                      setConfirmDeleteDoc(doc);
-                                      setDeleteDocReason('');
-                                    }}
-                                    title="Tandai Tidak Berlaku / Hapus"
-                                  >
-                                    <i className="fa-solid fa-trash-can"></i> Cabut
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))
+                                {currentRole !== 'Pengunjung' && (
+                                  <>
+                                    {/* Tombol Ganti Versi (AC-3) */}
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      id={`btnEditDoc_${doc.id}`}
+                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem' }}
+                                      onClick={() => {
+                                        setEditingDoc(doc);
+                                        setEditDocName(doc.name);
+                                        setEditDocCategory(doc.category || doc.type || 'MoU Bersama');
+                                        const currentNum = parseFloat((doc.version || 'v1.0').replace(/[^\d.]/g, '')) || 1.0;
+                                        setEditDocVersion(`v${(currentNum + 0.1).toFixed(1)}`);
+                                        setEditDocNotes('');
+                                      }}
+                                      title="Ganti Versi Dokumen / Upload Revisi"
+                                      disabled={isRevoked}
+                                    >
+                                      <i className="fa-solid fa-code-compare"></i> Versi
+                                    </button>
+
+                                    {/* Tombol Riwayat Versi & Audit (AC-3, AC-4) */}
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      id={`btnHistoryDoc_${doc.id}`}
+                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem', color: 'var(--color-primary-green)' }}
+                                      onClick={() => {
+                                        setViewingHistoryDoc(doc);
+                                        setHistoryActiveTab('versions');
+                                      }}
+                                      title="Riwayat Versi Terdahulu & Jejak Audit"
+                                    >
+                                      <i className="fa-solid fa-clock-rotate-left"></i> Riwayat
+                                    </button>
+
+                                    {/* Tombol Cabut / Hapus (AC-4) */}
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      id={`btnDeleteDoc_${doc.id}`}
+                                      style={{ padding: '0.25rem 0.5rem', fontSize: '0.74rem', color: '#DC2626' }}
+                                      onClick={() => {
+                                        setConfirmDeleteDoc(doc);
+                                        setDeleteDocReason('');
+                                        setDeleteMode('revoke');
+                                      }}
+                                      title="Tandai Tidak Berlaku / Cabut Dokumen"
+                                      disabled={isRevoked}
+                                    >
+                                      <i className="fa-solid fa-trash-can"></i> Cabut
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Modal Unggah Dokumen Baru (PBI-12) */}
+            {/* Modal 1: Unggah Dokumen Baru (PBI-12 AC-1) */}
             {isUploadDocModalOpen && (
               <div
                 className="modal-backdrop open"
@@ -1724,33 +1881,42 @@ export default function WorkspaceView() {
                   justifyContent: 'center',
                   padding: '1rem',
                 }}
-                onClick={() => setIsUploadDocModalOpen(false)}
+                onClick={() => !isUploadingDoc && setIsUploadDocModalOpen(false)}
               >
                 <div
                   className="modal-box"
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '500px',
+                    maxWidth: '520px',
                     width: '100%',
-                    padding: '1.5rem',
+                    padding: '1.6rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex justify-between items-center mb-3">
-                    <h4 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
-                      <i className="fa-solid fa-file-arrow-up text-green mr-2"></i> Unggah Dokumen Proyek / MoU
-                    </h4>
+                    <div className="flex items-center gap-2">
+                      <span className="badge-pbi">PBI-12</span>
+                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
+                        <i className="fa-solid fa-file-arrow-up text-green mr-1"></i> Unggah Dokumen Kerja Sama / MoU
+                      </h4>
+                    </div>
                     <button
                       type="button"
                       className="modal-close"
+                      disabled={isUploadingDoc}
                       onClick={() => setIsUploadDocModalOpen(false)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
+
+                  <p className="text-xs text-muted mb-3" style={{ lineHeight: 1.45 }}>
+                    Unggah nota kesepahaman (MoU), surat perintah kerja (SPK), atau kerangka acuan kerja (KAK). Dokumen akan tersimpan permanen dan terikat pada workspace proyek ini.
+                  </p>
 
                   <form
                     onSubmit={async (e) => {
@@ -1761,23 +1927,27 @@ export default function WorkspaceView() {
                       }
                       if (docFileError) return;
 
+                      setIsUploadingDoc(true);
+                      const cleanName = docNameInput.trim();
+                      const fileName = cleanName.endsWith('.pdf') || cleanName.endsWith('.docx') ? cleanName : `${cleanName}.pdf`;
+
                       const newDoc = {
-                        name: docNameInput.trim().endsWith('.pdf') || docNameInput.trim().endsWith('.docx')
-                          ? docNameInput.trim()
-                          : `${docNameInput.trim()}.pdf`,
+                        name: fileName,
                         type: docCategoryInput,
-                        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
-                        status: 'Terverifikasi (v1.0)',
-                        version: 'v1.0',
+                        category: docCategoryInput,
+                        docNumber: docNumberInput.trim() || `MOU/COCARE/${Date.now().toString().slice(-4)}`,
+                        description: docDescInput.trim() || 'Dokumen kerja sama resmi proyek yang diunggah ke workspace.',
+                        size: selectedFileName ? '3.2 MB' : '2.4 MB',
                       };
 
                       const res = await addWorkspaceDocument(newDoc);
+                      setIsUploadingDoc(false);
                       if (res.success) {
                         setIsUploadDocModalOpen(false);
                       }
                     }}
                   >
-                    <div className="form-group mb-3">
+                    <div className="form-group mb-2">
                       <label className="label-sm font-semibold mb-1" htmlFor="docNameInput">
                         Nama Dokumen <span className="text-danger">*</span>
                       </label>
@@ -1785,7 +1955,7 @@ export default function WorkspaceView() {
                         type="text"
                         id="docNameInput"
                         className="input-text w-full"
-                        placeholder="Contoh: MoU_Kerjasama_2026.pdf"
+                        placeholder="Contoh: MoU_Kemitraan_Demak_2026.pdf"
                         value={docNameInput}
                         onChange={(e) => {
                           setDocNameInput(e.target.value);
@@ -1795,26 +1965,55 @@ export default function WorkspaceView() {
                       />
                     </div>
 
-                    <div className="form-group mb-3">
-                      <label className="label-sm font-semibold mb-1" htmlFor="docCategorySelect">
-                        Kategori Dokumen <span className="text-danger">*</span>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                      <div className="form-group mb-0">
+                        <label className="label-sm font-semibold mb-1" htmlFor="docNumberInput">
+                          Nomor Surat / MoU
+                        </label>
+                        <input
+                          type="text"
+                          id="docNumberInput"
+                          className="input-text w-full"
+                          placeholder="MOU/DEMAK/2026/01"
+                          value={docNumberInput}
+                          onChange={(e) => setDocNumberInput(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group mb-0">
+                        <label className="label-sm font-semibold mb-1" htmlFor="docCategorySelect">
+                          Kategori Dokumen <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          id="docCategorySelect"
+                          className="input-select w-full"
+                          value={docCategoryInput}
+                          onChange={(e) => setDocCategoryInput(e.target.value)}
+                        >
+                          <option value="MoU Bersama">MoU Bersama</option>
+                          <option value="SPK Legal">SPK Legal</option>
+                          <option value="KAK Lapangan">KAK Lapangan</option>
+                          <option value="Laporan Legalitas">Laporan Legalitas</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-2">
+                      <label className="label-sm font-semibold mb-1" htmlFor="docDescInput">
+                        Ringkasan / Keterangan Dokumen
                       </label>
-                      <select
-                        id="docCategorySelect"
-                        className="input-select w-full"
-                        value={docCategoryInput}
-                        onChange={(e) => setDocCategoryInput(e.target.value)}
-                      >
-                        <option value="MoU Bersama">MoU Bersama</option>
-                        <option value="SPK Legal">SPK Legal</option>
-                        <option value="KAK Lapangan">KAK Lapangan</option>
-                        <option value="Laporan Legalitas">Laporan Legalitas</option>
-                      </select>
+                      <input
+                        type="text"
+                        id="docDescInput"
+                        className="input-text w-full"
+                        placeholder="Keterangan singkat substansi dokumen..."
+                        value={docDescInput}
+                        onChange={(e) => setDocDescInput(e.target.value)}
+                      />
                     </div>
 
                     <div className="form-group mb-3">
                       <label className="label-sm font-semibold mb-1" htmlFor="docFileInput">
-                        Pilih File (Maks. 10MB, Format .pdf / .docx) <span className="text-danger">*</span>
+                        Pilih Berkas File (Maks. 10MB, Format .pdf / .docx) <span className="text-danger">*</span>
                       </label>
                       <input
                         type="file"
@@ -1845,8 +2044,8 @@ export default function WorkspaceView() {
                           setDocFileError('');
                         }}
                       />
-                      <p className="text-xs text-muted mt-1">
-                        Batas ukuran file: 10MB (Boundary Value Analysis). Format didukung: PDF, DOCX.
+                      <p className="text-xs text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                        Aturan keamanan: Batas ukuran 10MB (BVA). Ekstensi file terlarang (.exe, dsb) otomatis ditolak sistem.
                       </p>
                     </div>
 
@@ -1873,6 +2072,7 @@ export default function WorkspaceView() {
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        disabled={isUploadingDoc}
                         onClick={() => setIsUploadDocModalOpen(false)}
                       >
                         Batal
@@ -1881,9 +2081,17 @@ export default function WorkspaceView() {
                         type="submit"
                         id="btnSubmitUploadDoc"
                         className="btn btn-primary btn-sm"
-                        disabled={!!docFileError || !docNameInput.trim()}
+                        disabled={isUploadingDoc || !!docFileError || !docNameInput.trim()}
                       >
-                        <i className="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen
+                        {isUploadingDoc ? (
+                          <>
+                            <i className="fa-solid fa-spinner fa-spin mr-1"></i> Mengunggah...
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan Dokumen
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>
@@ -1891,7 +2099,7 @@ export default function WorkspaceView() {
               </div>
             )}
 
-            {/* Modal Ganti Versi & Metadata Dokumen (PBI-12 UC-12) */}
+            {/* Modal 2: Ganti Versi & Metadata Dokumen (PBI-12 AC-3) */}
             {editingDoc && (
               <div
                 className="modal-backdrop open"
@@ -1907,50 +2115,70 @@ export default function WorkspaceView() {
                   justifyContent: 'center',
                   padding: '1rem',
                 }}
-                onClick={() => setEditingDoc(null)}
+                onClick={() => !isUpdatingDoc && setEditingDoc(null)}
               >
                 <div
                   className="modal-box"
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '500px',
+                    maxWidth: '520px',
                     width: '100%',
-                    padding: '1.5rem',
+                    padding: '1.6rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex justify-between items-center mb-3">
-                    <h4 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
-                      <i className="fa-solid fa-code-compare text-green mr-2"></i> Perbarui Versi & Metadata Dokumen
-                    </h4>
+                    <div className="flex items-center gap-2">
+                      <span className="badge-pbi">AC-3</span>
+                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
+                        <i className="fa-solid fa-code-compare text-green mr-1"></i> Perbarui Versi & Metadata Dokumen
+                      </h4>
+                    </div>
                     <button
                       type="button"
                       className="modal-close"
+                      disabled={isUpdatingDoc}
                       onClick={() => setEditingDoc(null)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
 
+                  <div style={{ background: 'var(--bg-surface)', padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '1rem' }}>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-muted">Dokumen Saat Ini:</span>
+                      <span className="badge badge-sand" style={{ fontSize: '0.68rem' }}>Versi Aktif: {editingDoc.version || 'v1.0'}</span>
+                    </div>
+                    <strong style={{ fontSize: '0.86rem', color: 'var(--color-charcoal)', display: 'block', marginTop: '2px' }}>
+                      {editingDoc.name}
+                    </strong>
+                  </div>
+
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
+                      setIsUpdatingDoc(true);
                       const res = await updateWorkspaceDocument(editingDoc.id, {
                         name: editDocName.trim() || editingDoc.name,
                         type: editDocCategory || editingDoc.type,
+                        category: editDocCategory || editingDoc.category,
                         version: editDocVersion.trim() || 'v2.0',
-                        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                        changeNotes: editDocNotes.trim() || `Pembaruan versi dokumen ke ${editDocVersion.trim() || 'v2.0'}`,
                       });
+                      setIsUpdatingDoc(false);
                       if (res.success) {
                         setEditingDoc(null);
                       }
                     }}
                   >
-                    <div className="form-group mb-3">
-                      <label className="label-sm font-semibold mb-1">Nama Dokumen</label>
+                    <div className="form-group mb-2">
+                      <label className="label-sm font-semibold mb-1" htmlFor="editDocNameInput">
+                        Nama Dokumen Baru
+                      </label>
                       <input
                         type="text"
                         id="editDocNameInput"
@@ -1961,23 +2189,62 @@ export default function WorkspaceView() {
                       />
                     </div>
 
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                      <div className="form-group mb-0">
+                        <label className="label-sm font-semibold mb-1" htmlFor="editDocVersionInput">
+                          Nomor Versi Baru <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="editDocVersionInput"
+                          className="input-text w-full"
+                          placeholder="v2.0 atau v2.1_Addendum"
+                          value={editDocVersion}
+                          onChange={(e) => setEditDocVersion(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-group mb-0">
+                        <label className="label-sm font-semibold mb-1" htmlFor="editDocCategorySelect">
+                          Kategori
+                        </label>
+                        <select
+                          id="editDocCategorySelect"
+                          className="input-select w-full"
+                          value={editDocCategory}
+                          onChange={(e) => setEditDocCategory(e.target.value)}
+                        >
+                          <option value="MoU Bersama">MoU Bersama</option>
+                          <option value="SPK Legal">SPK Legal</option>
+                          <option value="KAK Lapangan">KAK Lapangan</option>
+                          <option value="Laporan Legalitas">Laporan Legalitas</option>
+                        </select>
+                      </div>
+                    </div>
+
                     <div className="form-group mb-3">
-                      <label className="label-sm font-semibold mb-1">Versi Dokumen Baru</label>
-                      <input
-                        type="text"
-                        id="editDocVersionInput"
+                      <label className="label-sm font-semibold mb-1" htmlFor="editDocNotesInput">
+                        Catatan Perubahan / Revisi (Changelog) <span className="text-danger">*</span>
+                      </label>
+                      <textarea
+                        id="editDocNotesInput"
                         className="input-text w-full"
-                        placeholder="Contoh: v2.0 atau Revisi_Final"
-                        value={editDocVersion}
-                        onChange={(e) => setEditDocVersion(e.target.value)}
+                        rows={2}
+                        placeholder="Contoh: Addendum pasal 4 alokasi anggaran termin kedua telah disetujui..."
+                        value={editDocNotes}
+                        onChange={(e) => setEditDocNotes(e.target.value)}
                         required
-                      />
+                      ></textarea>
+                      <p className="text-xs text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                        Versi lama dokumen akan diarsipkan secara otomatis ke dalam riwayat penelusuran.
+                      </p>
                     </div>
 
                     <div className="flex justify-end gap-2 mt-4">
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        disabled={isUpdatingDoc}
                         onClick={() => setEditingDoc(null)}
                       >
                         Batal
@@ -1986,8 +2253,17 @@ export default function WorkspaceView() {
                         type="submit"
                         id="btnSubmitEditDoc"
                         className="btn btn-primary btn-sm"
+                        disabled={isUpdatingDoc || !editDocVersion.trim()}
                       >
-                        Simpan Versi Baru
+                        {isUpdatingDoc ? (
+                          <>
+                            <i className="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-check mr-1"></i> Simpan Versi Baru
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>
@@ -1995,7 +2271,338 @@ export default function WorkspaceView() {
               </div>
             )}
 
-            {/* Modal Tandai Tidak Berlaku / Cabut Dokumen (PBI-12 UC-12 Audit Trail) */}
+            {/* Modal 3: Penelusuran Riwayat Versi & Audit Dokumen (PBI-12 AC-3 & AC-4) */}
+            {viewingHistoryDoc && (
+              <div
+                className="modal-backdrop open"
+                id="versionHistoryModal"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+                onClick={() => setViewingHistoryDoc(null)}
+              >
+                <div
+                  className="modal-box"
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '20px',
+                    maxWidth: '560px',
+                    width: '100%',
+                    padding: '1.6rem',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                    maxHeight: '85vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <div>
+                      <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
+                        Audit Trail & Versioning
+                      </span>
+                      <h4 className="font-bold text-base m-0 mt-1" style={{ color: 'var(--color-charcoal)' }}>
+                        <i className="fa-solid fa-clock-rotate-left text-green mr-1"></i> Riwayat Versi & Audit Dokumen
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      className="modal-close"
+                      onClick={() => setViewingHistoryDoc(null)}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      aria-label="Tutup"
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-muted mb-3">
+                    Dokumen: <strong>{viewingHistoryDoc.name}</strong> • Nomor: <span style={{ fontFamily: 'monospace' }}>{viewingHistoryDoc.docNumber || '-'}</span>
+                  </p>
+
+                  {/* Tab Selector */}
+                  <div className="flex gap-2 mb-3" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${historyActiveTab === 'versions' ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ padding: '0.3rem 0.8rem', fontSize: '0.78rem' }}
+                      onClick={() => setHistoryActiveTab('versions')}
+                    >
+                      <i className="fa-solid fa-code-compare mr-1"></i> Timeline Versi ({(viewingHistoryDoc.versionHistory || []).length || 1})
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${historyActiveTab === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ padding: '0.3rem 0.8rem', fontSize: '0.78rem' }}
+                      onClick={() => setHistoryActiveTab('audit')}
+                    >
+                      <i className="fa-solid fa-shield-halved mr-1"></i> Jejak Audit ({(viewingHistoryDoc.auditTrail || []).length || 1})
+                    </button>
+                  </div>
+
+                  {/* Tab Body */}
+                  <div style={{ overflowY: 'auto', flex: 1, paddingRight: '0.25rem' }}>
+                    {historyActiveTab === 'versions' ? (
+                      <div>
+                        {/* Current Active Version */}
+                        <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '12px', padding: '0.85rem', marginBottom: '0.75rem' }}>
+                          <div className="flex justify-between items-center mb-1">
+                            <div className="flex items-center gap-2">
+                              <span className="badge badge-green" style={{ fontSize: '0.72rem' }}>
+                                Versi Aktif Saat Ini
+                              </span>
+                              <strong style={{ color: 'var(--color-primary-green)', fontSize: '0.9rem' }}>
+                                {viewingHistoryDoc.version || 'v1.0'}
+                              </strong>
+                            </div>
+                            <span className="text-xs text-muted">{viewingHistoryDoc.date}</span>
+                          </div>
+                          <p className="text-xs" style={{ margin: '0.25rem 0', color: 'var(--color-charcoal)' }}>
+                            {viewingHistoryDoc.lastChangeNotes || 'Dokumen versi aktif yang saat ini berlaku dalam proyek.'}
+                          </p>
+                          <div className="flex justify-between items-center mt-2 pt-2" style={{ borderTop: '1px dashed #DCFCE7' }}>
+                            <span className="text-xs text-muted" style={{ fontSize: '0.72rem' }}>
+                              Pengunggah: {viewingHistoryDoc.uploadedBy}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem' }}
+                              onClick={() => showToast(`Mengunduh versi aktif: ${viewingHistoryDoc.name}...`)}
+                            >
+                              <i className="fa-solid fa-download"></i> Unduh Berkas
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Previous Versions Timeline (AC-3: Versi lama dapat ditelusuri) */}
+                        <h5 className="font-bold text-xs uppercase text-muted mb-2">Riwayat Versi Terdahulu (Arsip)</h5>
+                        {(!viewingHistoryDoc.versionHistory || viewingHistoryDoc.versionHistory.length <= 1) ? (
+                          <div style={{ padding: '1rem', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                            <span className="text-xs text-muted">Belum ada riwayat pergantian versi sebelumnya untuk dokumen ini.</span>
+                          </div>
+                        ) : (
+                          viewingHistoryDoc.versionHistory.slice(1).map((v, idx) => (
+                            <div
+                              key={idx}
+                              style={{
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border-color)',
+                                borderRadius: '10px',
+                                padding: '0.75rem 0.85rem',
+                                marginBottom: '0.5rem',
+                              }}
+                            >
+                              <div className="flex justify-between items-center mb-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
+                                    {v.version} (Arsip)
+                                  </span>
+                                  <span className="text-xs text-muted" style={{ fontSize: '0.72rem' }}>{v.date}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ padding: '0.15rem 0.45rem', fontSize: '0.7rem' }}
+                                  onClick={() => showToast(`Mengunduh arsip versi ${v.version}: ${v.fileName || viewingHistoryDoc.name}...`)}
+                                >
+                                  <i className="fa-solid fa-download"></i> Unduh
+                                </button>
+                              </div>
+                              <p className="text-xs text-muted" style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.4 }}>
+                                Catatan: {v.notes || 'Versi arsip terdahulu.'}
+                              </p>
+                              <span className="text-xs text-muted block mt-1" style={{ fontSize: '0.7rem' }}>
+                                Pelaku arsip: {v.uploadedBy || 'Pengelola Proyek'}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    ) : (
+                      /* Tab Jejak Audit Legalitas (AC-4) */
+                      <div>
+                        <h5 className="font-bold text-xs uppercase text-muted mb-2">Log Jejak Audit Legalitas Proyek</h5>
+                        {(!viewingHistoryDoc.auditTrail || viewingHistoryDoc.auditTrail.length === 0) ? (
+                          <div style={{ padding: '1rem', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                            <span className="text-xs text-muted">Belum ada jejak audit yang dicatat.</span>
+                          </div>
+                        ) : (
+                          viewingHistoryDoc.auditTrail.map((audit, idx) => (
+                            <div
+                              key={idx}
+                              style={{
+                                borderLeft: audit.action === 'PENCABUTAN_DOKUMEN' ? '3px solid #DC2626' : '3px solid var(--color-primary-green)',
+                                background: audit.action === 'PENCABUTAN_DOKUMEN' ? '#FFF5F5' : 'var(--bg-surface)',
+                                borderTop: '1px solid var(--border-color)',
+                                borderRight: '1px solid var(--border-color)',
+                                borderBottom: '1px solid var(--border-color)',
+                                borderRadius: '0 8px 8px 0',
+                                padding: '0.65rem 0.85rem',
+                                marginBottom: '0.5rem',
+                              }}
+                            >
+                              <div className="flex justify-between items-center mb-1">
+                                <strong style={{ fontSize: '0.78rem', color: audit.action === 'PENCABUTAN_DOKUMEN' ? '#DC2626' : 'var(--color-primary-green)' }}>
+                                  {audit.action?.replace(/_/g, ' ')}
+                                </strong>
+                                <span className="text-xs text-muted" style={{ fontSize: '0.7rem' }}>
+                                  {audit.timestamp ? new Date(audit.timestamp).toLocaleString('id-ID') : '-'}
+                                </span>
+                              </div>
+                              <p className="text-xs" style={{ margin: 0, fontSize: '0.76rem', color: 'var(--color-charcoal)' }}>
+                                Alasan / Keterangan: {audit.reason || audit.details || '-'}
+                              </p>
+                              <span className="text-xs text-muted block mt-1" style={{ fontSize: '0.7rem' }}>
+                                Oleh: {audit.actionBy || 'Pengelola Proyek'}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end mt-3 pt-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setViewingHistoryDoc(null)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Modal 4: Detail / Preview Dokumen Proyek (PBI-12 AC-2) */}
+            {previewDoc && (
+              <div
+                className="modal-backdrop open"
+                id="previewDocModal"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+                onClick={() => setPreviewDoc(null)}
+              >
+                <div
+                  className="modal-box"
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '20px',
+                    maxWidth: '520px',
+                    width: '100%',
+                    padding: '1.6rem',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="badge-pbi">Detail Berkas</span>
+                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
+                        Informasi Dokumen Legal
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      className="modal-close"
+                      onClick={() => setPreviewDoc(null)}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      aria-label="Tutup"
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  <div style={{ background: 'var(--bg-surface)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '1rem' }}>
+                    <div className="flex items-start gap-2 mb-2">
+                      <i className={`fa-solid ${previewDoc.name?.endsWith('.docx') ? 'fa-file-word text-blue' : 'fa-file-pdf text-red'} mt-1 text-xl`}></i>
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                          {previewDoc.name}
+                        </h4>
+                        <span className="badge badge-sand mt-1" style={{ fontSize: '0.68rem' }}>
+                          Versi Aktif: {previewDoc.version || 'v1.0'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.75rem', fontSize: '0.78rem' }}>
+                      <div>
+                        <span className="text-muted block text-xs">Nomor Dokumen:</span>
+                        <strong style={{ fontFamily: 'monospace' }}>{previewDoc.docNumber || '-'}</strong>
+                      </div>
+                      <div>
+                        <span className="text-muted block text-xs">Kategori Dokumen:</span>
+                        <strong>{previewDoc.category || previewDoc.type || '-'}</strong>
+                      </div>
+                      <div>
+                        <span className="text-muted block text-xs">Tanggal Unggah:</span>
+                        <span>{previewDoc.date || '-'}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted block text-xs">Status Legalitas:</span>
+                        <span className={previewDoc.status?.includes('Dicabut') ? 'text-danger font-semibold' : 'text-green font-semibold'}>
+                          {previewDoc.status || 'Aktif'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 pt-2" style={{ borderTop: '1px solid var(--border-color)', fontSize: '0.78rem' }}>
+                      <span className="text-muted block text-xs">Pengunggah Resmi:</span>
+                      <span>{previewDoc.uploadedBy || 'Pengelola Proyek'}</span>
+                    </div>
+
+                    {previewDoc.description && (
+                      <div className="mt-2 pt-2" style={{ borderTop: '1px solid var(--border-color)', fontSize: '0.78rem' }}>
+                        <span className="text-muted block text-xs">Deskripsi Substansi:</span>
+                        <p style={{ margin: 0, color: 'var(--color-charcoal)' }}>{previewDoc.description}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setPreviewDoc(null)}
+                    >
+                      Tutup
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        showToast(`Mengunduh berkas: ${previewDoc.name}...`);
+                        setPreviewDoc(null);
+                      }}
+                    >
+                      <i className="fa-solid fa-download mr-1"></i> Unduh Berkas
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Modal 5: Tandai Tidak Berlaku / Cabut Dokumen (PBI-12 AC-4 Audit Trail) */}
             {confirmDeleteDoc && (
               <div
                 className="modal-backdrop open"
@@ -2011,27 +2618,71 @@ export default function WorkspaceView() {
                   justifyContent: 'center',
                   padding: '1rem',
                 }}
-                onClick={() => setConfirmDeleteDoc(null)}
+                onClick={() => !isDeletingDoc && setConfirmDeleteDoc(null)}
               >
                 <div
                   className="modal-box"
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '480px',
+                    maxWidth: '490px',
                     width: '100%',
-                    padding: '1.5rem',
+                    padding: '1.6rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                     border: '1px solid #FECACA',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <h4 className="font-bold text-base mb-2" style={{ color: '#DC2626' }}>
-                    <i className="fa-solid fa-triangle-exclamation mr-2"></i> Cabut / Hapus Dokumen
-                  </h4>
-                  <p className="text-sm mb-3">
-                    Apakah Anda yakin ingin mencabut dokumen <strong>{confirmDeleteDoc.name}</strong>? Tindakan ini akan dicatat ke dalam audit trail legalitas proyek.
+                  <div className="flex justify-between items-center mb-2">
+                    <h4 className="font-bold text-base m-0" style={{ color: '#DC2626' }}>
+                      <i className="fa-solid fa-triangle-exclamation mr-1"></i> Cabut / Hapus Dokumen Proyek
+                    </h4>
+                    <button
+                      type="button"
+                      className="modal-close"
+                      disabled={isDeletingDoc}
+                      onClick={() => setConfirmDeleteDoc(null)}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      aria-label="Tutup"
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  <p className="text-sm mb-3" style={{ lineHeight: 1.45 }}>
+                    Apakah Anda yakin ingin mencabut dokumen <strong>{confirmDeleteDoc.name}</strong>? Tindakan ini wajib disertai alasan resmi dan akan dicatat permanen ke dalam audit trail legalitas proyek.
                   </p>
+
+                  {/* Mode Selector */}
+                  <div style={{ background: '#FFF8F8', border: '1px solid #FEE2E2', borderRadius: '10px', padding: '0.75rem', marginBottom: '1rem' }}>
+                    <span className="text-xs font-semibold block mb-2" style={{ color: '#991B1B' }}>
+                      Pilih Jenis Tindakan:
+                    </span>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.35rem' }}>
+                      <input
+                        type="radio"
+                        name="deleteMode"
+                        value="revoke"
+                        checked={deleteMode === 'revoke'}
+                        onChange={() => setDeleteMode('revoke')}
+                      />
+                      <span>
+                        <strong>Tandai Tidak Berlaku (Dicabut)</strong> — <span className="text-muted">Diarsipkan untuk audit legalitas (Rekomendasi).</span>
+                      </span>
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer' }}>
+                      <input
+                        type="radio"
+                        name="deleteMode"
+                        value="permanent"
+                        checked={deleteMode === 'permanent'}
+                        onChange={() => setDeleteMode('permanent')}
+                      />
+                      <span>
+                        <strong>Hapus Permanen</strong> — <span className="text-muted">Dihapus seluruhnya dari ruang kerja.</span>
+                      </span>
+                    </label>
+                  </div>
 
                   <div className="form-group mb-3">
                     <label className="label-sm font-semibold mb-1" htmlFor="deleteDocReasonInput">
@@ -2041,21 +2692,26 @@ export default function WorkspaceView() {
                       id="deleteDocReasonInput"
                       className="input-text w-full"
                       rows={3}
-                      placeholder="Tuliskan alasan resmi pencabutan dokumen ini..."
+                      placeholder="Contoh: Dokumen digantikan oleh Addendum Kerja Sama Versi 2.0 per tanggal rapat evaluasi..."
                       value={deleteDocReason}
                       onChange={(e) => setDeleteDocReason(e.target.value)}
                     ></textarea>
-                    {!deleteDocReason.trim() && (
+                    {!deleteDocReason.trim() ? (
                       <p className="text-xs text-danger mt-1">
-                        * Alasan wajib diisi sebelum konfirmasi pencabutan dokumen.
+                        * Alasan resmi wajib diisi sebelum konfirmasi pencabutan dokumen.
                       </p>
-                    )}
+                    ) : deleteDocReason.trim().length < 5 ? (
+                      <p className="text-xs text-danger mt-1">
+                        * Alasan minimal 5 karakter untuk memenuhi standar audit trail.
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="flex justify-end gap-2 mt-4">
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
+                      disabled={isDeletingDoc}
                       onClick={() => setConfirmDeleteDoc(null)}
                     >
                       Batal
@@ -2065,15 +2721,27 @@ export default function WorkspaceView() {
                       id="btnConfirmDeleteDoc"
                       className="btn btn-danger btn-sm"
                       style={{ background: '#DC2626', color: '#fff', borderColor: '#DC2626' }}
-                      disabled={!deleteDocReason.trim()}
+                      disabled={isDeletingDoc || !deleteDocReason.trim() || deleteDocReason.trim().length < 5}
                       onClick={async () => {
-                        const res = await removeWorkspaceDocument(confirmDeleteDoc.id, deleteDocReason.trim());
+                        setIsDeletingDoc(true);
+                        const res = await removeWorkspaceDocument(
+                          confirmDeleteDoc.id,
+                          deleteDocReason.trim(),
+                          deleteMode === 'permanent'
+                        );
+                        setIsDeletingDoc(false);
                         if (res.success) {
                           setConfirmDeleteDoc(null);
                         }
                       }}
                     >
-                      Ya, Cabut Dokumen
+                      {isDeletingDoc ? (
+                        <>
+                          <i className="fa-solid fa-spinner fa-spin mr-1"></i> Memproses...
+                        </>
+                      ) : (
+                        'Ya, Cabut Dokumen'
+                      )}
                     </button>
                   </div>
                 </div>
@@ -2081,7 +2749,6 @@ export default function WorkspaceView() {
             )}
           </div>
         )}
-
         {/* TAB 4: JADWAL PERTEMUAN (PBI-13) */}
         {activeTab === 'ws-jadwal' && (
           <div className="ws-tab-content active" id="ws-jadwal">

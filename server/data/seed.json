@@ -314,22 +314,91 @@
         "id": 1,
         "name": "Perjanjian_Kerjasama_MoU_CoCare_2026.pdf",
         "type": "MoU Bersama",
+        "category": "MoU Bersama",
+        "docNumber": "MOU/PPL-CSR/2026/001",
         "date": "15 Jan 2026",
-        "status": "Ditandatangani Digital (E-Signed)"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Bambang Sudiro (PT Pertiwi Nusantara)",
+        "size": "2.4 MB",
+        "description": "Nota kesepahaman utama kemitraan restorasi ekosistem pesisir Demak.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "15 Jan 2026",
+            "uploadedBy": "Bambang Sudiro",
+            "notes": "MoU awal disepakati para pihak dan ditandatangani digital.",
+            "fileName": "Perjanjian_Kerjasama_MoU_CoCare_2026.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Bambang Sudiro",
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "reason": "Pengesahan dokumen kerja sama legalitas proyek tahap I."
+          }
+        ]
       },
       {
         "id": 2,
         "name": "Surat_Perintah_Kerja_SPK_Termin1.pdf",
         "type": "SPK Legal",
+        "category": "SPK Legal",
+        "docNumber": "SPK/CSR-DEMAK/2026/012",
         "date": "20 Jan 2026",
-        "status": "Terverifikasi"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "size": "1.8 MB",
+        "description": "Surat perintah kerja operasional lapangan penanaman 10.000 bibit mangrove.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "20 Jan 2026",
+            "uploadedBy": "Siti Rahmawati, S.Hut",
+            "notes": "SPK operasional penanaman bibit mangrove tahap I disetujui.",
+            "fileName": "Surat_Perintah_Kerja_SPK_Termin1.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Siti Rahmawati, S.Hut",
+            "timestamp": "2026-01-20T10:30:00.000Z",
+            "reason": "Pengunggahan SPK pelaksanaan lapangan termin pertama."
+          }
+        ]
       },
       {
         "id": 3,
         "name": "Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf",
         "type": "KAK Lapangan",
+        "category": "KAK Lapangan",
+        "docNumber": "KAK/DEMAK-MGRV/2026/003",
         "date": "10 Jan 2026",
-        "status": "Disetujui"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "size": "3.1 MB",
+        "description": "Panduan teknis penanaman mangrove, zonasi tanam, dan indikator keberhasilan ESG.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "10 Jan 2026",
+            "uploadedBy": "Siti Rahmawati, S.Hut",
+            "notes": "Kerangka acuan kerja teknis disahkan oleh dewan pakar yayasan.",
+            "fileName": "Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Siti Rahmawati, S.Hut",
+            "timestamp": "2026-01-10T14:15:00.000Z",
+            "reason": "Pengunggahan panduan KAK teknis zonasi dan metodologi konservasi."
+          }
+        ]
       }
     ],
     "meetings": [
