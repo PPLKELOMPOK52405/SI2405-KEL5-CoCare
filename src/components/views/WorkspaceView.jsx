@@ -2561,7 +2561,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>PBI-12</span>
+                          <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 600 }}>Dokumen Resmi</span>
                           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
                             Unggah Dokumen Kerja Sama / MoU
                           </h4>
@@ -2664,17 +2664,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             setSelectedFileName(file.name);
                             if (!docNameInput) setDocNameInput(file.name);
 
-                            // Validasi Ekstensi (EP)
+                            // Validasi Ekstensi Dokumen
                             const ext = file.name.split('.').pop()?.toLowerCase();
                             if (ext !== 'pdf' && ext !== 'docx') {
-                              setDocFileError('Format file tidak diizinkan! Hanya file .pdf dan .docx yang diterima.');
+                              setDocFileError('Format file tidak diizinkan! Hanya dokumen resmi .pdf dan .docx yang diterima.');
                               return;
                             }
 
-                            // Validasi Ukuran Maksimal 10MB (BVA: 10MB = 10 * 1024 * 1024)
+                            // Validasi Kapasitas Alokasi Server Dokumen
                             const maxBytes = 10 * 1024 * 1024;
                             if (file.size > maxBytes) {
-                              setDocFileError('Ukuran file melebihi batas maksimum 10MB!');
+                              setDocFileError('Ukuran file melebihi batas alokasi penyimpanan dokumen server (maks. 10MB).');
                               return;
                             }
 
@@ -2704,7 +2704,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                               Pilih dokumen atau seret & lepas berkas ke sini
                             </p>
                             <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--color-muted-gray)' }}>
-                              Mendukung berkas <strong style={{ color: '#0F172A' }}>.PDF</strong> dan <strong style={{ color: '#0F172A' }}>.DOCX</strong> (Maksimum 10 MB)
+                              Mendukung format berkas resmi <strong style={{ color: '#0F172A' }}>.PDF</strong> dan <strong style={{ color: '#0F172A' }}>.DOCX</strong>
                             </p>
                           </div>
                         ) : (
@@ -2733,10 +2733,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                 </strong>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                                   <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#166534', background: '#DCFCE7', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
-                                    <i className="fa-solid fa-check mr-1"></i> Siap Diunggah
-                                  </span>
-                                  <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
-                                    Maks. 10MB
+                                    <i className="fa-solid fa-check mr-1"></i> Berkas Terverifikasi
                                   </span>
                                 </div>
                               </div>
@@ -2770,12 +2767,6 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </button>
                           </div>
                         )}
-                      </div>
-
-                      {/* Security validation hint */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '0.4rem', fontSize: '0.71rem', color: 'var(--color-muted-gray)' }}>
-                        <i className="fa-solid fa-shield-halved" style={{ color: 'var(--color-primary-green)', fontSize: '0.75rem' }}></i>
-                        <span>Aturan keamanan BVA: Maksimum 10MB. File terlarang (.exe, .bat, script) otomatis ditolak.</span>
                       </div>
 
                       {/* Error message box */}
@@ -3015,7 +3006,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>AC-3</span>
+                          <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 600 }}>Revisi Berkas</span>
                           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
                             Perbarui Versi & Metadata Dokumen
                           </h4>
@@ -3853,7 +3844,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                           Cabut / Hapus Dokumen Proyek
                         </h4>
                         <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
-                          Wajib mencantumkan alasan resmi untuk pencatatan audit trail.
+                          Mohon cantumkan keterangan alasan resmi pembatalan berkas.
                         </p>
                       </div>
                     </div>
@@ -3919,7 +3910,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
                   <div className="form-group mb-3">
                     <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="deleteDocReasonInput">
-                      Alasan Pencabutan / Penghapusan <span style={{ color: '#DC2626' }}>* (Wajib Audit)</span>
+                      Alasan Pencabutan / Penghapusan <span style={{ color: '#DC2626' }}>*</span>
                     </label>
                     <textarea
                       id="deleteDocReasonInput"
@@ -3944,7 +3935,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       </p>
                     ) : deleteDocReason.trim().length < 5 ? (
                       <p style={{ margin: '0.35rem 0 0', fontSize: '0.72rem', color: '#DC2626' }}>
-                        * Alasan minimal 5 karakter untuk memenuhi standar audit trail.
+                        * Mohon sertakan keterangan alasan yang memadai (minimal 5 karakter).
                       </p>
                     ) : null}
                   </div>
