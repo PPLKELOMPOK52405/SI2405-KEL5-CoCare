@@ -147,10 +147,11 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'saved' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('saved')}
             >
-              <i className="fa-regular fa-bookmark"></i>
-              <span>Shortlist Privat</span>
+              <i className="fa-regular fa-bookmark" style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Shortlist Privat</span>
               <span className="tab-counter" id="darkSavedCounter">
                 {shortlistItems.length}
               </span>
@@ -158,10 +159,11 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'recommendations' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('recommendations')}
             >
-              <i className="fa-solid fa-wand-magic-sparkles text-green"></i>
-              <span>Rekomendasi Cerdas</span>
+              <i className="fa-solid fa-wand-magic-sparkles" style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Rekomendasi Cerdas</span>
               <span className="tab-counter highlight">
                 {recommendations.length > 0 ? recommendations.length : 'Baru'}
               </span>
@@ -169,10 +171,11 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'compare' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('compare')}
             >
-              <i className="fa-solid fa-code-compare"></i>
-              <span>Bandingkan Kandidat</span>
+              <i className="fa-solid fa-code-compare" style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Bandingkan Kandidat</span>
               {selectedCompareIds.length >= 2 && (
                 <span className="tab-counter highlight">{selectedCompareIds.length}</span>
               )}
@@ -180,28 +183,31 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'interests' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('interests')}
             >
-              <i className="fa-regular fa-paper-plane"></i>
-              <span>Ketertarikan</span>
+              <i className="fa-regular fa-paper-plane" style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Ketertarikan</span>
               <span className="tab-counter">{interests.length}</span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'mutual' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('mutual')}
             >
-              <i className="fa-solid fa-handshake"></i>
-              <span>Mutual Match</span>
+              <i className="fa-solid fa-handshake" style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Mutual Match</span>
               <span className="tab-counter highlight">1</span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'collabs' ? 'active-pill' : ''}`}
+              style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}
               onClick={() => setSubTab('collabs')}
             >
-              <i className="fa-solid fa-spinner"></i>
-              <span>Kolaborasi Aktif</span>
+              <i className="fa-solid fa-spinner" style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B' }}></i>
+              <span style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Kolaborasi Aktif</span>
               <span className="tab-counter">1</span>
             </button>
           </div>
@@ -209,7 +215,7 @@ export default function SavedView() {
           {/* Results Container */}
           <div className="saved-results-container">
             <div className="saved-results-header" style={{ borderBottom: '1px solid #DDD5CB' }}>
-              <h3 style={{ color: '#191C1D', fontSize: '1.25rem', fontWeight: 800 }}>
+              <h3 style={{ color: '#1E3A2B', fontSize: '1.25rem', fontWeight: 800 }}>
                 {subTab === 'saved' && 'Daftar Shortlist Privat Kandidat Mitra CSR'}
                 {subTab === 'recommendations' && 'Rekomendasi Mitra & Program Aktif Terverifikasi'}
                 {subTab === 'compare' && 'Matriks Komparasi Kandidat Mitra CSR'}
@@ -514,32 +520,6 @@ export default function SavedView() {
               {/* SUBTAB 2: REKOMENDASI CERDAS MITRA */}
               {subTab === 'recommendations' && (
                 <div>
-                  <div
-                    className="p-4 rounded-lg mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3"
-                    style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #C8E6C9',
-                      borderRadius: '16px',
-                      boxShadow: '0 4px 16px rgba(46,125,50,0.06)',
-                    }}
-                  >
-                    <div>
-                      <h4 className="font-bold flex items-center gap-2" style={{ color: '#1B5E20', fontSize: '1rem' }}>
-                        <i className="fa-solid fa-wand-magic-sparkles text-green"></i> Algoritma Matching Mitra Aktif & Terverifikasi
-                      </h4>
-                      <p className="text-xs mt-1" style={{ color: '#4B5563' }}>
-                        Menampilkan program aktif dari organisasi berstatus Verified yang telah diurutkan berdasarkan kesesuaian target SDGs, wilayah operasional, dan pagu anggaran perusahaan Anda.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-green btn-sm whitespace-nowrap"
-                      onClick={() => openModal('createMatchingCriteria')}
-                    >
-                      <i className="fa-solid fa-sliders text-xs mr-1"></i> Sesuaikan Kriteria CSR
-                    </button>
-                  </div>
-
                   <div className="saved-items-grid">
                     {(recommendations.length > 0 ? recommendations : programs.filter((p) => p.verified && p.status !== 'Selesai')).map((prog) => {
                       const isShortlisted = savedProgramIds.includes(prog.id) || prog.isShortlisted;
@@ -722,41 +702,49 @@ export default function SavedView() {
                         style={{
                           background: '#FFFFFF',
                           border: '1px solid #DDD5CB',
-                          borderRadius: '16px',
+                          borderRadius: '18px',
                           overflowX: 'auto',
                           padding: 0,
-                          boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
+                          boxShadow: '0 6px 24px rgba(53, 75, 54, 0.07)',
                         }}
                       >
-                        <table className="editorial-table-cream has-attr-col" style={{ width: '100%', minWidth: '760px', margin: 0, background: '#FFFFFF', borderCollapse: 'collapse' }}>
+                        <table className="editorial-table-cream has-attr-col" style={{ width: '100%', minWidth: '780px', margin: 0, background: '#FFFFFF', borderCollapse: 'collapse' }}>
                           <thead>
-                            <tr style={{ background: '#F0ECE1', borderBottom: '2px solid #DDD5CB' }}>
-                              <th style={{ width: '220px', padding: '1rem', color: '#191C1D', fontWeight: 800, background: '#F0ECE1' }}>
-                                Atribut Evaluasi
+                            <tr style={{ background: '#EAE5D8', borderBottom: '2px solid #536F50' }}>
+                              <th style={{ width: '240px', padding: '1.25rem 1.1rem', color: '#1E3A2B', fontWeight: 800, background: '#EAE5D8' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-list-check text-green text-sm"></i>
+                                  <span style={{ letterSpacing: '0.04em', textTransform: 'uppercase', fontSize: '0.8rem' }}>Atribut Evaluasi</span>
+                                </div>
                               </th>
                               {comparisonCandidates.map((cand) => (
                                 <th
                                   key={cand.programId || cand.id}
                                   style={{
-                                    minWidth: '240px',
-                                    padding: '1rem',
-                                    background: '#F0ECE1',
+                                    minWidth: '270px',
+                                    padding: '1.25rem 1.1rem',
+                                    background: '#F4EFE6',
                                     borderLeft: '1px solid #DDD5CB',
+                                    borderBottom: '2px solid #536F50',
                                   }}
                                 >
-                                  <div className="flex items-center gap-2.5">
-                                    <img
-                                      src={cand.img}
-                                      alt={cand.title}
-                                      style={{ width: '42px', height: '42px', borderRadius: '6px', objectFit: 'cover' }}
-                                    />
-                                    <div>
-                                      <strong style={{ fontSize: '0.92rem', color: '#191C1D', display: 'block', lineHeight: 1.3 }}>
-                                        {cand.title}
-                                      </strong>
-                                      <span className="text-xs font-normal" style={{ color: '#5A6258' }}>
-                                        {cand.partner}
-                                      </span>
+                                  <div style={{ background: '#FFFFFF', padding: '12px 14px', borderRadius: '12px', border: '1px solid #DDD5CB', boxShadow: '0 2px 8px rgba(53,75,54,0.06)' }}>
+                                    <div className="flex items-center gap-3">
+                                      <img
+                                        src={cand.img}
+                                        alt={cand.title}
+                                        style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0, border: '1px solid #E2DDD0' }}
+                                      />
+                                      <div style={{ minWidth: 0, textAlign: 'left' }}>
+                                        <strong style={{ fontSize: '0.94rem', color: '#1E3A2B', display: 'block', lineHeight: 1.35, fontWeight: 800 }}>
+                                          {cand.title}
+                                        </strong>
+                                        <span className="text-xs font-semibold flex items-center gap-1.5 mt-1" style={{ color: '#5A6258' }}>
+                                          <i className="fa-solid fa-building-ngo text-green text-xs"></i>
+                                          <span className="truncate">{cand.partner}</span>
+                                          <i className="fa-solid fa-circle-check text-green text-xs" title="Terverifikasi"></i>
+                                        </span>
+                                      </div>
                                     </div>
                                   </div>
                                 </th>
@@ -765,23 +753,27 @@ export default function SavedView() {
                           </thead>
                           <tbody>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Skor Kecocokan (Match Score)
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-bullseye text-green text-sm"></i>
+                                  <span>Skor Kecocokan</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-score-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                <td key={`comp-score-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3' }}>
                                   <div className="flex items-center gap-2">
-                                    <span className="badge badge-green font-bold text-sm">
+                                    <span className="badge badge-green font-bold text-sm" style={{ padding: '4px 10px', fontSize: '0.85rem' }}>
+                                      <i className="fa-solid fa-sparkles mr-1 text-xs"></i>
                                       {cand.matchScore || 95}% Match
                                     </span>
                                   </div>
                                   <div
                                     style={{
                                       width: '100%',
-                                      height: '7px',
+                                      height: '8px',
                                       background: '#E5E7EB',
                                       borderRadius: '4px',
-                                      marginTop: '6px',
+                                      marginTop: '8px',
                                       overflow: 'hidden',
                                     }}
                                   >
@@ -789,7 +781,7 @@ export default function SavedView() {
                                       style={{
                                         width: `${cand.matchScore || 95}%`,
                                         height: '100%',
-                                        background: '#2E7D32',
+                                        background: 'linear-gradient(90deg, #536F50 0%, #2E7D32 100%)',
                                       }}
                                     ></div>
                                   </div>
@@ -797,40 +789,46 @@ export default function SavedView() {
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Alasan Rekomendasi Utama
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-circle-info text-green text-sm"></i>
+                                  <span>Alasan Rekomendasi Utama</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
-                                  <ul className="text-xs pl-4 space-y-1.5" style={{ listStyleType: 'disc', color: '#374151', margin: 0 }}>
+                                <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF8F3', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <ul className="text-xs pl-4 space-y-1.5" style={{ listStyleType: 'disc', color: '#2D3748', margin: 0 }}>
                                     {(cand.matchReasons || [
                                       'Mitra terverifikasi resmi oleh Governance Co-Care.',
                                       'Fokus program sesuai target SDGs CSR.',
                                     ]).slice(0, 3).map((r, i) => (
-                                      <li key={i} style={{ lineHeight: 1.4 }}>{r}</li>
+                                      <li key={i} style={{ lineHeight: 1.45, fontWeight: 500 }}>{r}</li>
                                     ))}
                                   </ul>
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Fokus SDGs
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-earth-americas text-green text-sm"></i>
+                                  <span>Fokus SDGs Target</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-sdgs-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
-                                  <div className="flex flex-wrap gap-1">
+                                <td key={`comp-sdgs-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <div className="flex flex-wrap gap-1.5">
                                     {(cand.sdgs || []).map((s, i) => (
                                       <span
                                         key={i}
                                         style={{
-                                          fontSize: '0.7rem',
-                                          padding: '3px 7px',
+                                          fontSize: '0.72rem',
+                                          padding: '3px 8px',
                                           borderRadius: '4px',
                                           background: '#F0F3EC',
-                                          border: '1px solid #E2E9DE',
-                                          color: '#2D4A2F',
-                                          fontWeight: 600,
+                                          border: '1px solid #D1E0CE',
+                                          color: '#1E3A2B',
+                                          fontWeight: 700,
                                         }}
                                       >
                                         {s}
@@ -841,92 +839,117 @@ export default function SavedView() {
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Wilayah / Lokasi
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-location-dot text-green text-sm"></i>
+                                  <span>Wilayah / Lokasi Target</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#1F2937', fontWeight: 500 }}>
-                                  <i className="fa-solid fa-location-dot mr-1" style={{ color: '#2E7D32' }}></i>
+                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF8F3', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3', color: '#1F2937', fontWeight: 600 }}>
+                                  <i className="fa-solid fa-location-dot mr-1.5" style={{ color: '#2E7D32' }}></i>
                                   {cand.location}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Kebutuhan Anggaran
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-coins text-green text-sm"></i>
+                                  <span>Kebutuhan Anggaran CSR</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-budget-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
-                                  <span style={{ color: '#1B5E20', fontWeight: 800, fontSize: '0.95rem' }}>
+                                <td key={`comp-budget-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <span style={{ color: '#1B5E20', fontWeight: 800, fontSize: '1rem' }}>
                                     {cand.budgetFormatted || `Rp ${Number(cand.budget || 0).toLocaleString('id-ID')}`}
                                   </span>
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Target Penerima Manfaat
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-users text-green text-sm"></i>
+                                  <span>Target Penerima Manfaat</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
+                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF8F3', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3', color: '#2D3748', fontSize: '0.88rem', fontWeight: 500 }}>
                                   {cand.beneficiaries || `${cand.beneficiariesCount || 0} Penerima Manfaat`}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Jadwal & Durasi Program
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-calendar-days text-green text-sm"></i>
+                                  <span>Jadwal & Durasi Program</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
+                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3', color: '#2D3748', fontSize: '0.88rem', fontWeight: 500 }}>
                                   {cand.timeline || 'Januari 2026 - Desember 2026'}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Target Indikator (KPI)
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-chart-line text-green text-sm"></i>
+                                  <span>Target Indikator (KPI)</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#374151', fontSize: '0.85rem' }}>
+                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF8F3', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3', color: '#2D3748', fontSize: '0.88rem', fontWeight: 500 }}>
                                   {cand.kpi || 'Peningkatan dampak keberlanjutan dan pemberdayaan komunitas target.'}
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Status Verifikasi Mitra
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-shield-halved text-green text-sm"></i>
+                                  <span>Status Verifikasi Mitra</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-verified-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3' }}>
-                                  <span className="badge badge-green text-xs font-bold">
-                                    <i className="fa-solid fa-circle-check mr-1"></i> Terverifikasi
+                                <td key={`comp-verified-${cand.programId || cand.id || cIdx}`} style={{ background: '#FFFFFF', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3' }}>
+                                  <span className="badge badge-green text-xs font-bold" style={{ padding: '4px 10px', fontSize: '0.8rem' }}>
+                                    <i className="fa-solid fa-circle-check mr-1.5 text-green"></i> Terverifikasi Resmi
                                   </span>
                                 </td>
                               ))}
                             </tr>
                             <tr style={{ borderBottom: '1px solid #E5DFD3' }}>
-                              <td style={{ background: '#F3EFE6', color: '#191C1D', fontWeight: 700, padding: '0.95rem 1rem' }}>
-                                Catatan Privat Perusahaan
+                              <td style={{ background: '#F5F2EB', color: '#1E3A2B', fontWeight: 700, padding: '1rem 1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-regular fa-note-sticky text-green text-sm"></i>
+                                  <span>Catatan Privat Perusahaan</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF7F0', padding: '0.95rem 1rem', borderLeft: '1px solid #E5DFD3', color: '#4B5563', fontStyle: 'italic', fontSize: '0.85rem' }}>
+                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} style={{ background: '#FAF8F3', padding: '1rem 1.1rem', borderLeft: '1px solid #E5DFD3', color: '#4B5563', fontStyle: 'italic', fontSize: '0.88rem' }}>
                                   {cand.notes || cand.shortlistNotes || 'Belum ada catatan internal.'}
                                 </td>
                               ))}
                             </tr>
-                            <tr style={{ background: '#F0ECE1' }}>
-                              <td style={{ background: '#E8E0CE', color: '#191C1D', fontWeight: 800, padding: '0.95rem 1rem' }}>
-                                Tindakan Lanjutan
+                            <tr style={{ background: '#EAE5D8', borderTop: '2px solid #DDD5CB' }}>
+                              <td style={{ background: '#E2DDD0', color: '#1E3A2B', fontWeight: 800, padding: '1.1rem', borderRight: '2px solid #DDD5CB' }}>
+                                <div className="flex items-center gap-2">
+                                  <i className="fa-solid fa-handshake text-green text-sm"></i>
+                                  <span>Tindakan Lanjutan</span>
+                                </div>
                               </td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-action-${cand.programId || cand.id || cIdx}`} style={{ background: '#F0ECE1', padding: '0.95rem 1rem', borderLeft: '1px solid #DDD5CB' }}>
+                                <td key={`comp-action-${cand.programId || cand.id || cIdx}`} style={{ background: '#EAE5D8', padding: '1.1rem', borderLeft: '1px solid #DDD5CB' }}>
                                   <button
                                     type="button"
                                     className="btn btn-green btn-sm w-full font-bold"
+                                    style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem' }}
                                     onClick={() => openModal('programDetail', { programId: cand.programId || cand.id })}
                                   >
-                                    Ajukan Ketertarikan
+                                    <i className="fa-solid fa-paper-plane mr-1.5"></i> Ajukan Ketertarikan
                                   </button>
                                 </td>
                               ))}
