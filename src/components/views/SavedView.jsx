@@ -31,20 +31,20 @@ export default function SavedView() {
       Array.isArray(shortlists) && shortlists.length > 0
         ? shortlists
         : (programs || [])
-            .filter((p) => (savedProgramIds || []).includes(p.id))
-            .map((p, idx) => ({
-              ...p,
-              shortlistId: p.id,
-              programId: p.id,
-              order: idx + 1,
-              notes: '',
-              matchScore: p.matchScore || 90,
-              matchReasons: [
-                'Mitra pengelola telah diverifikasi resmi oleh Governance Co-Care.',
-                `Fokus SDGs sejalan dengan target: ${(p.sdgs || []).join(', ')}.`,
-              ],
-              partnerVerified: Boolean(p.verified),
-            }));
+          .filter((p) => (savedProgramIds || []).includes(p.id))
+          .map((p, idx) => ({
+            ...p,
+            shortlistId: p.id,
+            programId: p.id,
+            order: idx + 1,
+            notes: '',
+            matchScore: p.matchScore || 90,
+            matchReasons: [
+              'Mitra pengelola telah diverifikasi resmi oleh Governance Co-Care.',
+              `Fokus SDGs sejalan dengan target: ${(p.sdgs || []).join(', ')}.`,
+            ],
+            partnerVerified: Boolean(p.verified),
+          }));
 
     return [...list].sort((a, b) => {
       const orderDiff = (a?.order || 0) - (b?.order || 0);
@@ -706,17 +706,15 @@ export default function SavedView() {
                       </div>
 
                       <div
-                        className="dash-panel"
+                        className="cream-table-card"
                         style={{
-                          background: 'var(--bg-dark-surface)',
-                          borderColor: 'var(--border-dark)',
                           overflowX: 'auto',
                           padding: 0,
                         }}
                       >
-                        <table className="editorial-table" style={{ color: '#FFF', minWidth: '700px', margin: 0 }}>
+                        <table className="editorial-table-cream has-attr-col" style={{ width: '100%', minWidth: '760px', margin: 0 }}>
                           <thead>
-                            <tr style={{ borderColor: 'var(--border-dark)', background: 'rgba(0,0,0,0.3)' }}>
+                            <tr>
                               <th style={{ width: '220px' }}>Atribut Evaluasi</th>
                               {comparisonCandidates.map((cand) => (
                                 <th key={cand.programId || cand.id} style={{ minWidth: '240px' }}>
@@ -724,12 +722,11 @@ export default function SavedView() {
                                     <img
                                       src={cand.img}
                                       alt={cand.title}
-                                      style={{ width: '36px', height: '36px', borderRadius: '4px', objectFit: 'cover' }}
+                                      style={{ width: '38px', height: '38px', borderRadius: '6px', objectFit: 'cover' }}
                                     />
                                     <div>
-                                      <strong style={{ fontSize: '0.88rem' }}>{cand.title}</strong>
-                                      <br />
-                                      <span className="text-xs text-dark-secondary">{cand.partner}</span>
+                                      <strong style={{ fontSize: '0.9rem', color: '#1E3A2B', display: 'block' }}>{cand.title}</strong>
+                                      <span className="text-xs" style={{ color: '#4B5563' }}>{cand.partner}</span>
                                     </div>
                                   </div>
                                 </th>
@@ -750,7 +747,7 @@ export default function SavedView() {
                                     style={{
                                       width: '100%',
                                       height: '6px',
-                                      background: 'rgba(255,255,255,0.1)',
+                                      background: '#E5E7EB',
                                       borderRadius: '3px',
                                       marginTop: '6px',
                                       overflow: 'hidden',
@@ -760,7 +757,7 @@ export default function SavedView() {
                                       style={{
                                         width: `${cand.matchScore || 95}%`,
                                         height: '100%',
-                                        background: 'var(--accent-green)',
+                                        background: '#2E7D32',
                                       }}
                                     ></div>
                                   </div>
@@ -771,7 +768,7 @@ export default function SavedView() {
                               <td><strong>Alasan Rekomendasi Utama</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
                                 <td key={`comp-reasons-${cand.programId || cand.id || cIdx}`}>
-                                  <ul className="text-xs pl-3 space-y-1 text-dark-secondary" style={{ listStyleType: 'disc' }}>
+                                  <ul className="text-xs pl-3 space-y-1" style={{ listStyleType: 'disc', color: '#374151' }}>
                                     {(cand.matchReasons || [
                                       'Mitra terverifikasi resmi oleh Governance Co-Care.',
                                       'Fokus program sesuai target SDGs CSR.',
@@ -799,7 +796,7 @@ export default function SavedView() {
                             <tr>
                               <td><strong>Wilayah / Lokasi</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`}>
+                                <td key={`comp-loc-${cand.programId || cand.id || cIdx}`} style={{ color: '#1F2937' }}>
                                   <i className="fa-solid fa-location-dot text-green mr-1"></i>
                                   {cand.location}
                                 </td>
@@ -809,7 +806,7 @@ export default function SavedView() {
                               <td><strong>Kebutuhan Anggaran</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
                                 <td key={`comp-budget-${cand.programId || cand.id || cIdx}`}>
-                                  <span className="text-green font-semibold">
+                                  <span style={{ color: '#1E3A2B', fontWeight: 700 }}>
                                     {cand.budgetFormatted || `Rp ${Number(cand.budget || 0).toLocaleString('id-ID')}`}
                                   </span>
                                 </td>
@@ -818,7 +815,7 @@ export default function SavedView() {
                             <tr>
                               <td><strong>Target Penerima Manfaat</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
+                                <td key={`comp-beneficiaries-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
                                   {cand.beneficiaries || `${cand.beneficiariesCount || 0} Penerima Manfaat`}
                                 </td>
                               ))}
@@ -826,7 +823,7 @@ export default function SavedView() {
                             <tr>
                               <td><strong>Jadwal & Durasi Program</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
+                                <td key={`comp-timeline-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
                                   {cand.timeline || 'Januari 2026 - Desember 2026'}
                                 </td>
                               ))}
@@ -834,7 +831,7 @@ export default function SavedView() {
                             <tr>
                               <td><strong>Target Indikator (KPI)</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} className="text-xs text-dark-secondary">
+                                <td key={`comp-kpi-${cand.programId || cand.id || cIdx}`} className="text-xs" style={{ color: '#374151' }}>
                                   {cand.kpi || 'Peningkatan dampak keberlanjutan dan pemberdayaan komunitas target.'}
                                 </td>
                               ))}
@@ -852,12 +849,12 @@ export default function SavedView() {
                             <tr>
                               <td><strong>Catatan Privat Perusahaan</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
-                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} className="text-xs italic text-dark-secondary">
+                                <td key={`comp-notes-${cand.programId || cand.id || cIdx}`} className="text-xs italic" style={{ color: '#4B5563' }}>
                                   {cand.notes || cand.shortlistNotes || 'Belum ada catatan internal.'}
                                 </td>
                               ))}
                             </tr>
-                            <tr style={{ background: 'rgba(0,0,0,0.2)' }}>
+                            <tr style={{ background: '#F0ECE1' }}>
                               <td><strong>Tindakan Lanjutan</strong></td>
                               {comparisonCandidates.map((cand, cIdx) => (
                                 <td key={`comp-action-${cand.programId || cand.id || cIdx}`}>
@@ -882,20 +879,20 @@ export default function SavedView() {
               {/* SUBTAB 4: KETERTARIKAN */}
               {subTab === 'interests' && (
                 <div
-                  className="dash-panel"
+                  className="cream-table-card"
                   style={{
-                    background: 'var(--bg-dark-surface)',
-                    borderColor: 'var(--border-dark)',
+                    overflowX: 'auto',
+                    padding: 0,
                   }}
                 >
-                  <table className="editorial-table" style={{ color: '#FFF' }}>
+                  <table className="editorial-table-cream" style={{ width: '100%', minWidth: '650px', margin: 0 }}>
                     <thead>
-                      <tr style={{ borderColor: 'var(--border-dark)' }}>
+                      <tr>
                         <th>Program CSR</th>
                         <th>Tanggal Pengajuan</th>
                         <th>Status Respon</th>
                         <th>Catatan Proposal</th>
-                        <th>Aksi</th>
+                        <th style={{ textAlign: 'right' }}>Aksi</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -905,19 +902,20 @@ export default function SavedView() {
                         return (
                           <tr key={item.id}>
                             <td>
-                              <strong>{prog.title}</strong>
+                              <strong style={{ color: '#1E3A2B', fontSize: '0.9rem' }}>{prog.title}</strong>
                               <br />
-                              <span className="text-xs text-dark-secondary">{prog.partner}</span>
+                              <span className="text-xs" style={{ color: '#4B5563' }}>{prog.partner}</span>
                             </td>
-                            <td>{item.date}</td>
+                            <td style={{ color: '#374151', fontSize: '0.85rem' }}>{item.date}</td>
                             <td>
-                              <span className="badge badge-green">{item.status}</span>
+                              <span className="badge badge-green font-semibold">{item.status}</span>
                             </td>
-                            <td className="text-xs text-dark-secondary">{item.note}</td>
-                            <td>
+                            <td className="text-xs" style={{ color: '#4B5563', maxWidth: '280px' }}>{item.note}</td>
+                            <td style={{ textAlign: 'right' }}>
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
+                                style={{ background: '#EAE4D5', color: '#1E3A2B', borderColor: '#D6CEBE' }}
                                 onClick={() =>
                                   openModal('programDetail', { programId: prog.id })
                                 }

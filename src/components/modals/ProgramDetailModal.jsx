@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { viewProposalDocument, downloadProposalDocument } from '../../utils/proposalGenerator';
 
 export default function ProgramDetailModal() {
   const {
@@ -180,23 +181,64 @@ export default function ProgramDetailModal() {
 
               <div
                 className="dash-panel"
-                style={{ background: 'var(--bg-surface)', padding: '1.25rem' }}
+                style={{
+                  background: '#FAF7F0',
+                  border: '1px solid #E5DFD3',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '1.25rem',
+                }}
               >
-                <div className="flex justify-between items-center">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div className="flex items-center gap-3">
-                    <i className="fa-regular fa-file-pdf text-2xl text-red"></i>
+                    <div
+                      style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '8px',
+                        background: '#FEE2E2',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#DC2626',
+                        fontSize: '1.25rem',
+                      }}
+                    >
+                      <i className="fa-regular fa-file-pdf"></i>
+                    </div>
                     <div>
-                      <h5 className="font-bold text-sm">{prog.proposalFile || 'Proposal_Program.pdf'}</h5>
-                      <p className="text-xs text-muted">Dokumen Proposal Lengkap • 4.2 MB</p>
+                      <h5 className="font-bold text-sm" style={{ color: '#1E3A2B', margin: 0 }}>
+                        {prog.proposalFile || 'Proposal_Program.pdf'}
+                      </h5>
+                      <p className="text-xs text-muted" style={{ margin: '2px 0 0' }}>
+                        Dokumen Proposal Resmi Terverifikasi • Siap Unduh & Cetak
+                      </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => showToast('Mengunduh dokumen proposal...')}
-                  >
-                    <i className="fa-solid fa-download"></i> Unduh Proposal
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ background: '#FFFFFF', borderColor: '#CBD5E1', color: '#1E293B' }}
+                      onClick={() => {
+                        viewProposalDocument(prog);
+                        showToast(`Membuka dokumen proposal "${prog.title}"...`, 'fa-eye');
+                      }}
+                      title="Lihat Dokumen Proposal di Tab Baru"
+                    >
+                      <i className="fa-solid fa-eye text-green"></i> Lihat Proposal
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-green btn-sm"
+                      onClick={() => {
+                        downloadProposalDocument(prog);
+                        showToast(`Dokumen proposal "${prog.proposalFile || 'Proposal_Program.pdf'}" berhasil diunduh!`, 'fa-download');
+                      }}
+                      title="Unduh Berkas Proposal Resmi"
+                    >
+                      <i className="fa-solid fa-download"></i> Unduh Proposal
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -1982,6 +1982,86 @@ img {
   background: var(--color-pale-green);
 }
 
+/* Cream Table Card for Comparison & Interests (PBI-08/09) */
+.cream-table-card {
+  background: #FAF7F0 !important;
+  border: 1px solid #E5DFD3 !important;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  color: #1F2937 !important;
+}
+
+.editorial-table-cream {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: #FAF7F0 !important;
+  color: #1F2937 !important;
+}
+
+.editorial-table-cream th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #1E3A2B !important;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: #F0ECE1 !important;
+  border-bottom: 2px solid #DDD6C6 !important;
+}
+
+.editorial-table-cream td {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid #E8E2D5 !important;
+  color: #1F2937 !important;
+  vertical-align: middle;
+  background: #FAF7F0 !important;
+}
+
+.editorial-table-cream tbody tr:nth-child(even) td {
+  background: #FFFFFF !important;
+}
+
+.editorial-table-cream tbody tr td.cream-attr-cell,
+.editorial-table-cream.has-attr-col tbody tr td:first-child {
+  background: #F3EFE6 !important;
+  color: #1E3A2B !important;
+  font-weight: 700;
+  border-right: 1px solid #E5DFD3 !important;
+}
+
+.editorial-table-cream tbody tr:hover td {
+  background: #EDE6D6 !important;
+}
+
+.editorial-table-cream tbody tr:hover td.cream-attr-cell,
+.editorial-table-cream.has-attr-col tbody tr:hover td:first-child {
+  background: #E8E0CE !important;
+}
+
+.editorial-table-cream strong {
+  color: #1E3A2B !important;
+}
+
+.editorial-table-cream .text-dark-secondary,
+.editorial-table-cream .text-muted {
+  color: #4B5563 !important;
+}
+
+.editorial-table-cream .badge-sand {
+  background: #EAE4D5 !important;
+  color: #2D3748 !important;
+  border: 1px solid #D6CEBE !important;
+}
+
+.editorial-table-cream .badge-green {
+  background: #E8F5E9 !important;
+  color: #1B5E20 !important;
+  border: 1px solid #C8E6C9 !important;
+}
+
 /* ==========================================================================
    PAGE G: RUANG KOLABORASI / WORKSPACE (3 Structured Modules)
    ========================================================================== */
