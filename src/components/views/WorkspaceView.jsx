@@ -1,7 +1,70 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+
+// Matriks Peran Proyek (PBI-11 COCARE-56)
+const ROLE_CATEGORIES = [
+  {
+    category: 'Pengelola Utama Proyek',
+    badge: 'Penanggung Jawab',
+    badgeColor: '#E8F5E9',
+    badgeTextColor: '#2E7D32',
+    roles: [
+      {
+        name: 'Project Sponsor',
+        desc: 'Inisiator utama, penanggung jawab anggaran & kemitraan strategis.',
+        icon: 'fa-solid fa-crown',
+      },
+      {
+        name: 'Field Project Lead',
+        desc: 'Pemimpin operasional lapangan dan koordinasi tim pelaksana.',
+        icon: 'fa-solid fa-compass-drafting',
+      },
+    ],
+  },
+  {
+    category: 'Spesialis Teknis & Tata Kelola',
+    badge: 'Spesialis',
+    badgeColor: '#E3F2FD',
+    badgeTextColor: '#1565C0',
+    roles: [
+      {
+        name: 'CSR Finance PIC',
+        desc: 'Pengelola alokasi anggaran, termin dana, dan verifikasi kuitansi.',
+        icon: 'fa-solid fa-wallet',
+      },
+      {
+        name: 'M&E Specialist',
+        desc: 'Pemantauan indikator capaian, milestone target, & evaluasi dampak.',
+        icon: 'fa-solid fa-chart-line',
+      },
+      {
+        name: 'ESG Reporting Specialist',
+        desc: 'Penyusunan laporan standar keberlanjutan & kepatuhan metrik ESG.',
+        icon: 'fa-solid fa-leaf',
+      },
+    ],
+  },
+  {
+    category: 'Koordinasi & Lapangan',
+    badge: 'Operasional',
+    badgeColor: '#FFF3E0',
+    badgeTextColor: '#E65100',
+    roles: [
+      {
+        name: 'Project Coordinator',
+        desc: 'Pengatur timeline kerja harian dan komunikasi lintas pihak.',
+        icon: 'fa-solid fa-calendar-check',
+      },
+      {
+        name: 'Field Officer',
+        desc: 'Pelaksana teknis kegiatan dan pendampingan warga di lapangan.',
+        icon: 'fa-solid fa-person-digging',
+      },
+    ],
+  },
+];
 
 export default function WorkspaceView() {
   const {
@@ -10,6 +73,11 @@ export default function WorkspaceView() {
     isMembersLoading,
     membersError,
     fetchWorkspaceMembers,
+    updateWorkspaceMemberRole,
+    removeWorkspaceMember,
+    addWorkspaceDocument,
+    updateWorkspaceDocument,
+    removeWorkspaceDocument,
     toggleTaskStatus,
     sendWorkspaceMessage,
     openModal,
@@ -18,6 +86,29 @@ export default function WorkspaceView() {
 
   const [activeTab, setActiveTab] = useState(workspaceData.currentTab || 'ws-ringkasan');
   const [chatInput, setChatInput] = useState('');
+
+  // Editing and removing member state (COCARE-56 AC-3, AC-4)
+  const [editingMember, setEditingMember] = useState(null);
+  const [newRoleInput, setNewRoleInput] = useState('');
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+
+  const [confirmRemoveMember, setConfirmRemoveMember] = useState(null);
+  const [isRemovingMember, setIsRemovingMember] = useState(false);
+
+  // Document states (PBI-12 Dokumen & MoU)
+  const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false);
+  const [docNameInput, setDocNameInput] = useState('');
+  const [docCategoryInput, setDocCategoryInput] = useState('MoU Bersama');
+  const [docFileError, setDocFileError] = useState('');
+  const [selectedFileName, setSelectedFileName] = useState('');
+
+  const [editingDoc, setEditingDoc] = useState(null);
+  const [editDocName, setEditDocName] = useState('');
+  const [editDocCategory, setEditDocCategory] = useState('');
+  const [editDocVersion, setEditDocVersion] = useState('v1.0');
+
+  const [confirmDeleteDoc, setConfirmDeleteDoc] = useState(null);
+  const [deleteDocReason, setDeleteDocReason] = useState('');
 
   // Fetch / refresh project members when entering ws-anggota tab
   useEffect(() => {
@@ -36,6 +127,34 @@ export default function WorkspaceView() {
   const tasks = workspaceData.tasks || [];
   const disbursements = workspaceData.disbursements || [];
   const messages = workspaceData.messages || [];
+
+  // PBI-11 Safety Guards (AC-3, AC-4)
+  const primaryLeads = useMemo(() => {
+    return members.filter(
+      (m) => m.role === 'Project Sponsor' || m.role === 'Field Project Lead'
+    );
+  }, [members]);
+
+  const isEditingLastLead = useMemo(() => {
+    if (!editingMember) return false;
+    const isCurrentLead = ['Project Sponsor', 'Field Project Lead'].includes(editingMember.role);
+    if (!isCurrentLead) return false;
+    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(editingMember.id));
+    return remainingLeads.length === 0;
+  }, [editingMember, primaryLeads]);
+
+  const isSelectedRoleInvalidForLastLead =
+    isEditingLastLead && !['Project Sponsor', 'Field Project Lead'].includes(newRoleInput);
+
+  const isRemovingLastLead = useMemo(() => {
+    if (!confirmRemoveMember) return false;
+    const isTargetLead = ['Project Sponsor', 'Field Project Lead'].includes(confirmRemoveMember.role);
+    if (!isTargetLead) return false;
+    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(confirmRemoveMember.id));
+    return remainingLeads.length === 0;
+  }, [confirmRemoveMember, primaryLeads]);
+
+  const isOnlyOneMemberTotal = members.length <= 1;
 
   const completedTasks = tasks.filter((t) => t.completed).length;
 
@@ -579,13 +698,14 @@ export default function WorkspaceView() {
                         <th>Organisasi Asal</th>
                         <th>Email Akun</th>
                         <th>Status</th>
+                        {currentRole !== 'Pengunjung' && <th style={{ textAlign: 'center' }}>Aksi</th>}
                       </tr>
                     </thead>
                     <tbody id="wsMembersList">
                       {members.length === 0 ? (
                         /* Empty State */
                         <tr>
-                          <td colSpan={5} className="text-center text-muted" style={{ padding: '3rem 1rem' }}>
+                          <td colSpan={currentRole !== 'Pengunjung' ? 6 : 5} className="text-center text-muted" style={{ padding: '3rem 1rem' }}>
                             <div
                               style={{
                                 width: '48px',
@@ -663,6 +783,82 @@ export default function WorkspaceView() {
                                   <i className="fa-solid fa-circle-check" style={{ fontSize: '0.65rem' }}></i> Aktif
                                 </span>
                               </td>
+                              {currentRole !== 'Pengunjung' && (
+                                <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                  <div className="flex items-center justify-center gap-2">
+                                    <button
+                                      type="button"
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.4rem',
+                                        padding: '0.4rem 0.8rem',
+                                        fontSize: '0.78rem',
+                                        fontWeight: 600,
+                                        color: 'var(--color-primary-green)',
+                                        background: 'var(--color-pale-green)',
+                                        border: '1px solid #D2E0CE',
+                                        borderRadius: 'var(--radius-pill)',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.18s ease',
+                                        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.background = '#E2ECD8';
+                                        e.currentTarget.style.borderColor = 'var(--color-primary-green)';
+                                        e.currentTarget.style.transform = 'translateY(-1px)';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.background = 'var(--color-pale-green)';
+                                        e.currentTarget.style.borderColor = '#D2E0CE';
+                                        e.currentTarget.style.transform = 'none';
+                                      }}
+                                      onClick={() => {
+                                        setEditingMember(m);
+                                        setNewRoleInput(m.role);
+                                      }}
+                                      title={`Ubah peran ${m.name}`}
+                                    >
+                                      <i className="fa-solid fa-user-pen" style={{ fontSize: '0.75rem' }}></i>
+                                      <span>Ubah Peran</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.4rem',
+                                        padding: '0.4rem 0.8rem',
+                                        fontSize: '0.78rem',
+                                        fontWeight: 600,
+                                        color: '#DC2626',
+                                        background: '#FEF2F2',
+                                        border: '1px solid #FECACA',
+                                        borderRadius: 'var(--radius-pill)',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.18s ease',
+                                        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.background = '#FEE2E2';
+                                        e.currentTarget.style.borderColor = '#DC2626';
+                                        e.currentTarget.style.transform = 'translateY(-1px)';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.background = '#FEF2F2';
+                                        e.currentTarget.style.borderColor = '#FECACA';
+                                        e.currentTarget.style.transform = 'none';
+                                      }}
+                                      onClick={() => setConfirmRemoveMember(m)}
+                                      title={`Keluarkan ${m.name} dari proyek`}
+                                    >
+                                      <i className="fa-solid fa-user-minus" style={{ fontSize: '0.75rem' }}></i>
+                                      <span>Keluarkan</span>
+                                    </button>
+                                  </div>
+                                </td>
+                              )}
                             </tr>
                           );
                         })
@@ -672,6 +868,711 @@ export default function WorkspaceView() {
                 </div>
               )}
             </div>
+
+            {/* Modal Dialog: Ubah Peran Anggota Proyek (COCARE-56 AC-3 Premium UX) */}
+            {editingMember && (
+              <div
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1.25rem',
+                }}
+                onClick={() => !isUpdatingRole && setEditingMember(null)}
+              >
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '24px',
+                    maxWidth: '620px',
+                    width: '100%',
+                    maxHeight: '92vh',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+                    border: '1px solid var(--border-color)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                    animation: 'fadeInModal 0.2s ease-out',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Header */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid var(--border-color)',
+                      background: 'var(--bg-surface)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="badge-pbi" style={{ fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
+                          PBI-11 • Matriks Otorisasi
+                        </span>
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: '1.18rem',
+                          fontWeight: 800,
+                          color: 'var(--color-charcoal)',
+                          margin: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-user-gear text-green"></i> Ubah Peran Anggota Tim
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isUpdatingRole}
+                      onClick={() => setEditingMember(null)}
+                      style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '50%',
+                        border: 'none',
+                        background: 'rgba(0,0,0,0.05)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--color-muted-gray)',
+                        fontSize: '1.3rem',
+                        lineHeight: 1,
+                        transition: 'background 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(0,0,0,0.1)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(0,0,0,0.05)')}
+                      aria-label="Tutup"
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  {/* Body Content (Scrollable) */}
+                  <div style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
+                    {/* Profil Anggota Card */}
+                    <div
+                      style={{
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '16px',
+                        padding: '1rem 1.25rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '0.85rem',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          style={{
+                            width: '44px',
+                            height: '44px',
+                            borderRadius: '50%',
+                            background: 'var(--color-pale-green)',
+                            color: 'var(--color-deep-green)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '1rem',
+                            fontWeight: 800,
+                            border: '1px solid #D2E0CE',
+                          }}
+                        >
+                          {(editingMember.name || 'U').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            {editingMember.name}
+                          </h4>
+                          <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: 'var(--color-muted-gray)' }}>
+                            <i className="fa-regular fa-envelope mr-1"></i> {editingMember.email} •{' '}
+                            <i className="fa-regular fa-building mr-1"></i> {editingMember.org || '-'}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="badge badge-green" style={{ fontSize: '0.72rem', padding: '0.3rem 0.65rem' }}>
+                        <i className="fa-solid fa-circle-check"></i> Anggota Aktif
+                      </span>
+                    </div>
+
+                    {/* Live Diff Role Comparison */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '0.85rem 1.25rem',
+                        background: '#FAF8F5',
+                        borderRadius: '14px',
+                        border: '1px solid #E6E0D6',
+                        marginBottom: '1.5rem',
+                      }}
+                    >
+                      <div style={{ flex: 1 }}>
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            textTransform: 'uppercase',
+                            fontWeight: 800,
+                            letterSpacing: '0.04em',
+                            color: 'var(--color-muted-gray)',
+                            display: 'block',
+                            marginBottom: '0.3rem',
+                          }}
+                        >
+                          Peran Saat Ini
+                        </span>
+                        <span className="badge badge-sand" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                          {editingMember.role}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          padding: '0 1rem',
+                          color: 'var(--color-primary-green)',
+                          fontSize: '1.2rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <i className="fa-solid fa-arrow-right"></i>
+                      </div>
+
+                      <div style={{ flex: 1, textAlign: 'right' }}>
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            textTransform: 'uppercase',
+                            fontWeight: 800,
+                            letterSpacing: '0.04em',
+                            color: 'var(--color-muted-gray)',
+                            display: 'block',
+                            marginBottom: '0.3rem',
+                          }}
+                        >
+                          Peran Baru Terpilih
+                        </span>
+                        <span
+                          className={`badge ${
+                            newRoleInput === editingMember.role ? 'badge-sand' : 'badge-green'
+                          }`}
+                          style={{ fontSize: '0.82rem', fontWeight: 700 }}
+                        >
+                          {newRoleInput || editingMember.role}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Matriks Peran Berkelompok */}
+                    <div className="mb-2">
+                      <label
+                        style={{
+                          fontSize: '0.82rem',
+                          fontWeight: 700,
+                          color: 'var(--color-charcoal)',
+                          display: 'block',
+                          marginBottom: '0.65rem',
+                        }}
+                      >
+                        Pilih Peran Baru dari Matriks Hak Akses <span className="text-danger">*</span>
+                      </label>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+                        {ROLE_CATEGORIES.map((cat, cIdx) => (
+                          <div key={cIdx}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.5rem',
+                                marginBottom: '0.5rem',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: 800,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.03em',
+                                  color: cat.badgeTextColor,
+                                  background: cat.badgeColor,
+                                  padding: '0.15rem 0.5rem',
+                                  borderRadius: 'var(--radius-pill)',
+                                }}
+                              >
+                                {cat.badge}
+                              </span>
+                              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                                {cat.category}
+                              </span>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.5rem' }}>
+                              {cat.roles.map((r) => {
+                                const isSelected = newRoleInput === r.name;
+                                const isCurrent = editingMember.role === r.name;
+
+                                return (
+                                  <div
+                                    key={r.name}
+                                    onClick={() => !isUpdatingRole && setNewRoleInput(r.name)}
+                                    style={{
+                                      padding: '0.75rem 0.9rem',
+                                      borderRadius: '12px',
+                                      border: isSelected
+                                        ? '2px solid var(--color-primary-green)'
+                                        : '1px solid var(--border-color)',
+                                      background: isSelected ? 'var(--color-pale-green)' : '#FFFFFF',
+                                      cursor: isUpdatingRole ? 'not-allowed' : 'pointer',
+                                      transition: 'all 0.15s ease',
+                                      display: 'flex',
+                                      alignItems: 'flex-start',
+                                      gap: '0.65rem',
+                                      position: 'relative',
+                                      boxShadow: isSelected ? '0 2px 6px rgba(83, 111, 80, 0.15)' : 'none',
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        width: '18px',
+                                        height: '18px',
+                                        borderRadius: '50%',
+                                        border: isSelected
+                                          ? '5px solid var(--color-primary-green)'
+                                          : '2px solid var(--color-border-neutral)',
+                                        background: '#FFFFFF',
+                                        marginTop: '0.1rem',
+                                        flexShrink: 0,
+                                        transition: 'all 0.15s ease',
+                                      }}
+                                    ></div>
+                                    <div style={{ flex: 1 }}>
+                                      <div className="flex items-center justify-between gap-1">
+                                        <strong style={{ fontSize: '0.84rem', color: 'var(--color-charcoal)' }}>
+                                          {r.name}
+                                        </strong>
+                                        {isCurrent && (
+                                          <span
+                                            style={{
+                                              fontSize: '0.65rem',
+                                              padding: '0.1rem 0.4rem',
+                                              borderRadius: '4px',
+                                              background: '#ECE7DC',
+                                              color: 'var(--color-muted-gray)',
+                                              fontWeight: 600,
+                                            }}
+                                          >
+                                            Saat Ini
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.72rem', color: 'var(--color-muted-gray)', lineHeight: 1.35 }}>
+                                        {r.desc}
+                                      </p>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Warning jika ini pengelola utama terakhir dan ingin diubah ke non-lead */}
+                    {isSelectedRoleInvalidForLastLead && (
+                      <div
+                        style={{
+                          marginTop: '1.25rem',
+                          padding: '0.85rem 1rem',
+                          background: '#FEF2F2',
+                          border: '1px solid #FECACA',
+                          borderRadius: '12px',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '0.75rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation" style={{ color: '#DC2626', marginTop: '0.15rem' }}></i>
+                        <div>
+                          <h5 style={{ margin: 0, fontSize: '0.82rem', fontWeight: 700, color: '#B91C1C' }}>
+                            Perubahan Peran Dibatasi Sistem
+                          </h5>
+                          <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.75rem', color: '#DC2626', lineHeight: 1.4 }}>
+                            <strong>{editingMember.name}</strong> saat ini merupakan satu-satunya pengelola utama aktif ({editingMember.role}) pada workspace ini.
+                            Sistem mewajibkan minimal satu pengelola utama (Project Sponsor atau Field Project Lead). Tetapkan anggota lain sebagai pengelola utama terlebih dahulu sebelum mengganti peran ini.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer */}
+                  <div
+                    style={{
+                      padding: '1.15rem 1.75rem',
+                      borderTop: '1px solid var(--border-color)',
+                      background: 'var(--bg-surface)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                      <i className="fa-solid fa-shield-halved text-green mr-1"></i> Perubahan peran langsung berlaku pada hak akses modul.
+                    </p>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ borderRadius: 'var(--radius-pill)', padding: '0.45rem 1.1rem' }}
+                        disabled={isUpdatingRole}
+                        onClick={() => setEditingMember(null)}
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="button"
+                        id="btnSubmitEditRole"
+                        className="btn btn-primary btn-sm"
+                        style={{
+                          borderRadius: 'var(--radius-pill)',
+                          padding: '0.45rem 1.25rem',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                        }}
+                        disabled={
+                          isUpdatingRole ||
+                          !newRoleInput ||
+                          newRoleInput === editingMember.role ||
+                          isSelectedRoleInvalidForLastLead
+                        }
+                        onClick={async () => {
+                          setIsUpdatingRole(true);
+                          const res = await updateWorkspaceMemberRole(editingMember.id, newRoleInput);
+                          setIsUpdatingRole(false);
+                          if (res.success) {
+                            setEditingMember(null);
+                          }
+                        }}
+                      >
+                        {isUpdatingRole ? (
+                          <>
+                            <i className="fa-solid fa-spinner fa-spin"></i> Menyimpan...
+                          </>
+                        ) : newRoleInput === editingMember.role ? (
+                          'Peran Sama'
+                        ) : isSelectedRoleInvalidForLastLead ? (
+                          'Peran Dibatasi'
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-check"></i> Simpan Perubahan Peran
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Modal Dialog: Konfirmasi Keluarkan Anggota (COCARE-56 AC-4 Premium UX) */}
+            {confirmRemoveMember && (
+              <div
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1.25rem',
+                }}
+                onClick={() => !isRemovingMember && setConfirmRemoveMember(null)}
+              >
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '24px',
+                    maxWidth: '540px',
+                    width: '100%',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+                    border: '1px solid #FECACA',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                    animation: 'fadeInModal 0.2s ease-out',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Danger Header */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid #FEE2E2',
+                      background: '#FFF5F5',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 800,
+                          letterSpacing: '0.04em',
+                          textTransform: 'uppercase',
+                          color: '#DC2626',
+                          background: '#FEE2E2',
+                          padding: '0.15rem 0.5rem',
+                          borderRadius: 'var(--radius-pill)',
+                          display: 'inline-block',
+                          marginBottom: '0.25rem',
+                        }}
+                      >
+                        Pencabutan Hak Akses Tim
+                      </span>
+                      <h3
+                        style={{
+                          fontSize: '1.18rem',
+                          fontWeight: 800,
+                          color: '#B91C1C',
+                          margin: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation"></i> Konfirmasi Keluarkan Anggota
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isRemovingMember}
+                      onClick={() => setConfirmRemoveMember(null)}
+                      style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '50%',
+                        border: 'none',
+                        background: 'rgba(220, 38, 38, 0.08)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#B91C1C',
+                        fontSize: '1.3rem',
+                        lineHeight: 1,
+                        transition: 'background 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(220, 38, 38, 0.15)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(220, 38, 38, 0.08)')}
+                      aria-label="Tutup"
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  {/* Body Content */}
+                  <div style={{ padding: '1.5rem 1.75rem' }}>
+                    <p style={{ margin: '0 0 1rem 0', fontSize: '0.92rem', color: 'var(--color-charcoal)', lineHeight: 1.5 }}>
+                      Apakah Anda yakin ingin mengeluarkan anggota tim berikut dari workspace proyek?
+                    </p>
+
+                    {/* Member Summary Card */}
+                    <div
+                      style={{
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '16px',
+                        padding: '1rem 1.25rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '1rem',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '46px',
+                          height: '46px',
+                          borderRadius: '50%',
+                          background: '#FEE2E2',
+                          color: '#B91C1C',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.05rem',
+                          fontWeight: 800,
+                          border: '1px solid #FECACA',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {(confirmRemoveMember.name || 'U').slice(0, 2).toUpperCase()}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            {confirmRemoveMember.name}
+                          </h4>
+                          <span className="badge badge-sand" style={{ fontSize: '0.72rem' }}>
+                            {confirmRemoveMember.role}
+                          </span>
+                        </div>
+                        <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.78rem', color: 'var(--color-muted-gray)' }}>
+                          <i className="fa-regular fa-envelope mr-1"></i> {confirmRemoveMember.email} •{' '}
+                          <i className="fa-regular fa-building mr-1"></i> {confirmRemoveMember.org || '-'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Dampak & Konsekuensi Checklist */}
+                    <div
+                      style={{
+                        background: '#FFF8F8',
+                        border: '1px solid #FEE2E2',
+                        borderRadius: '14px',
+                        padding: '1rem 1.15rem',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          color: '#B91C1C',
+                          display: 'block',
+                          marginBottom: '0.5rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-circle-exclamation mr-1"></i> Dampak Pengeluaran Anggota:
+                      </span>
+                      <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.78rem', color: '#7F1D1D', lineHeight: 1.55 }}>
+                        <li>Akses login akun ini ke ruang kerja proyek akan dicabut seketika.</li>
+                        <li>Hak approval alokasi dana, milestone tugas, dan pengunggahan MoU akan dinonaktifkan.</li>
+                        <li style={{ color: 'var(--color-deep-green)' }}>
+                          <i className="fa-solid fa-check text-green mr-1"></i> Dokumen dan riwayat kontribusi yang telah diselesaikan sebelumnya tetap aman tercatat dalam sistem.
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Block Warning jika Target adalah Lead Utama Terakhir atau Anggota Terakhir */}
+                    {(isRemovingLastLead || isOnlyOneMemberTotal) && (
+                      <div
+                        style={{
+                          padding: '0.9rem 1rem',
+                          background: '#FEF2F2',
+                          border: '2px solid #DC2626',
+                          borderRadius: '12px',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '0.75rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-ban" style={{ color: '#DC2626', fontSize: '1.1rem', marginTop: '0.1rem' }}></i>
+                        <div>
+                          <h5 style={{ margin: 0, fontSize: '0.84rem', fontWeight: 800, color: '#B91C1C' }}>
+                            Aksi Ditolak oleh Aturan Keamanan Proyek
+                          </h5>
+                          <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.76rem', color: '#991B1B', lineHeight: 1.45 }}>
+                            {isRemovingLastLead
+                              ? `Sistem mencegah pengeluaran "${confirmRemoveMember.name}" karena beliau adalah satu-satunya pengelola utama aktif (${confirmRemoveMember.role}). Ruang kolaborasi wajib memiliki minimal 1 pengelola utama.`
+                              : 'Proyek wajib memiliki minimal 1 anggota aktif terdaftar.'}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Danger Footer */}
+                  <div
+                    style={{
+                      padding: '1.15rem 1.75rem',
+                      borderTop: '1px solid var(--border-color)',
+                      background: 'var(--bg-surface)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ borderRadius: 'var(--radius-pill)', padding: '0.45rem 1.1rem' }}
+                      disabled={isRemovingMember}
+                      onClick={() => setConfirmRemoveMember(null)}
+                    >
+                      Batal, Pertahankan Anggota
+                    </button>
+                    <button
+                      type="button"
+                      id="btnSubmitRemoveMember"
+                      className="btn btn-sm"
+                      style={{
+                        background: '#DC2626',
+                        color: '#FFFFFF',
+                        border: '1px solid #B91C1C',
+                        fontWeight: 700,
+                        borderRadius: 'var(--radius-pill)',
+                        padding: '0.45rem 1.25rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        opacity: isRemovingLastLead || isOnlyOneMemberTotal ? 0.5 : 1,
+                        cursor: isRemovingLastLead || isOnlyOneMemberTotal ? 'not-allowed' : 'pointer',
+                        boxShadow: '0 2px 4px rgba(220, 38, 38, 0.2)',
+                      }}
+                      disabled={isRemovingMember || isRemovingLastLead || isOnlyOneMemberTotal}
+                      onClick={async () => {
+                        setIsRemovingMember(true);
+                        const res = await removeWorkspaceMember(confirmRemoveMember.id, confirmRemoveMember.name);
+                        setIsRemovingMember(false);
+                        if (res.success) {
+                          setConfirmRemoveMember(null);
+                        }
+                      }}
+                    >
+                      {isRemovingMember ? (
+                        <>
+                          <i className="fa-solid fa-spinner fa-spin"></i> Memproses Pengeluaran...
+                        </>
+                      ) : isRemovingLastLead || isOnlyOneMemberTotal ? (
+                        'Aksi Dicegah Sistem'
+                      ) : (
+                        <>
+                          <i className="fa-solid fa-user-xmark"></i> Ya, Keluarkan Anggota
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -679,79 +1580,505 @@ export default function WorkspaceView() {
         {activeTab === 'ws-dokumen' && (
           <div className="ws-tab-content active" id="ws-dokumen">
             <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-base">Dokumen Kerja Sama & Nota Kesepahaman (MoU)</h3>
-                <button
-                  type="button"
-                  className="btn btn-green btn-sm"
-                  onClick={() => showToast('Simulasi unggah dokumen kontrak berhasil!')}
-                >
-                  <i className="fa-solid fa-upload"></i> Unggah Dokumen Baru
-                </button>
+              <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="badge-pbi">PBI-12</span>
+                    <h3 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
+                      Dokumen Kerja Sama & Nota Kesepahaman (MoU)
+                    </h3>
+                  </div>
+                  <p className="text-xs text-muted mt-1">
+                    Repositori dokumen legal, MoU kemitraan, kerangka acuan kerja, dan audit trail versi dokumen proyek.
+                  </p>
+                </div>
+                {currentRole !== 'Pengunjung' && (
+                  <button
+                    type="button"
+                    className="btn btn-green btn-sm"
+                    id="btnUploadDocModal"
+                    onClick={() => {
+                      setDocNameInput('');
+                      setDocCategoryInput('MoU Bersama');
+                      setDocFileError('');
+                      setSelectedFileName('');
+                      setIsUploadDocModalOpen(true);
+                    }}
+                  >
+                    <i className="fa-solid fa-upload"></i> Unggah Dokumen Baru
+                  </button>
+                )}
               </div>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Nama Dokumen</th>
-                    <th>Kategori</th>
-                    <th>Tanggal Unggah</th>
-                    <th>Status Legalitas</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Perjanjian_Kerjasama_MoU_CoCare_2026.pdf</strong></td>
-                    <td>MoU Bersama</td>
-                    <td>15 Jan 2026</td>
-                    <td>
-                      <span className="badge badge-green">
-                        <i className="fa-solid fa-signature"></i> E-Signed Sah
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen MoU...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Surat_Perintah_Kerja_SPK_Termin1.pdf</strong></td>
-                    <td>SPK Operasional</td>
-                    <td>20 Jan 2026</td>
-                    <td><span className="badge badge-green">Terverifikasi</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen SPK...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf</strong></td>
-                    <td>KAK Lapangan</td>
-                    <td>10 Jan 2026</td>
-                    <td><span className="badge badge-sand">Disetujui</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh dokumen KAK...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+
+              <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th style={{ minWidth: '220px' }}>Nama Dokumen</th>
+                      <th style={{ minWidth: '140px' }}>Kategori</th>
+                      <th style={{ minWidth: '110px' }}>Tanggal Unggah</th>
+                      <th style={{ minWidth: '130px' }}>Status Legalitas</th>
+                      <th style={{ minWidth: '200px', textAlign: 'center' }}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wsDocumentsList">
+                    {(workspaceData.documents || []).length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="text-center text-muted" style={{ padding: '2.5rem 1rem' }}>
+                          Belum ada dokumen yang diunggah pada proyek ini.
+                        </td>
+                      </tr>
+                    ) : (
+                      (workspaceData.documents || []).map((doc) => (
+                        <tr key={doc.id} id={`docRow_${doc.id}`}>
+                          <td>
+                            <strong>{doc.name}</strong>
+                            {doc.version && (
+                              <span className="badge badge-sand ml-2" style={{ fontSize: '0.68rem' }}>
+                                {doc.version}
+                              </span>
+                            )}
+                          </td>
+                          <td>{doc.type}</td>
+                          <td>{doc.date}</td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                doc.status?.includes('Dicabut') || doc.status?.includes('Tidak Berlaku')
+                                  ? 'badge-sand text-danger'
+                                  : 'badge-green'
+                              }`}
+                            >
+                              {doc.status}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                id={`btnDownloadDoc_${doc.id}`}
+                                style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                                onClick={() => showToast(`Mengunduh dokumen: ${doc.name}...`)}
+                                title="Unduh Dokumen"
+                              >
+                                <i className="fa-solid fa-download"></i> Unduh
+                              </button>
+
+                              {currentRole !== 'Pengunjung' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    id={`btnEditDoc_${doc.id}`}
+                                    style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                                    onClick={() => {
+                                      setEditingDoc(doc);
+                                      setEditDocName(doc.name);
+                                      setEditDocCategory(doc.type);
+                                      setEditDocVersion(doc.version || 'v2.0');
+                                    }}
+                                    title="Ganti Versi & Metadata"
+                                  >
+                                    <i className="fa-solid fa-code-compare"></i> Versi
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    id={`btnDeleteDoc_${doc.id}`}
+                                    style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem', color: '#DC2626' }}
+                                    onClick={() => {
+                                      setConfirmDeleteDoc(doc);
+                                      setDeleteDocReason('');
+                                    }}
+                                    title="Tandai Tidak Berlaku / Hapus"
+                                  >
+                                    <i className="fa-solid fa-trash-can"></i> Cabut
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            {/* Modal Unggah Dokumen Baru (PBI-12) */}
+            {isUploadDocModalOpen && (
+              <div
+                className="modal-backdrop open"
+                id="uploadDocModal"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+                onClick={() => setIsUploadDocModalOpen(false)}
+              >
+                <div
+                  className="modal-box"
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '20px',
+                    maxWidth: '500px',
+                    width: '100%',
+                    padding: '1.5rem',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <h4 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
+                      <i className="fa-solid fa-file-arrow-up text-green mr-2"></i> Unggah Dokumen Proyek / MoU
+                    </h4>
+                    <button
+                      type="button"
+                      className="modal-close"
+                      onClick={() => setIsUploadDocModalOpen(false)}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!docNameInput.trim()) {
+                        setDocFileError('Nama dokumen wajib diisi.');
+                        return;
+                      }
+                      if (docFileError) return;
+
+                      const newDoc = {
+                        name: docNameInput.trim().endsWith('.pdf') || docNameInput.trim().endsWith('.docx')
+                          ? docNameInput.trim()
+                          : `${docNameInput.trim()}.pdf`,
+                        type: docCategoryInput,
+                        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                        status: 'Terverifikasi (v1.0)',
+                        version: 'v1.0',
+                      };
+
+                      const res = await addWorkspaceDocument(newDoc);
+                      if (res.success) {
+                        setIsUploadDocModalOpen(false);
+                      }
+                    }}
+                  >
+                    <div className="form-group mb-3">
+                      <label className="label-sm font-semibold mb-1" htmlFor="docNameInput">
+                        Nama Dokumen <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="docNameInput"
+                        className="input-text w-full"
+                        placeholder="Contoh: MoU_Kerjasama_2026.pdf"
+                        value={docNameInput}
+                        onChange={(e) => {
+                          setDocNameInput(e.target.value);
+                          if (docFileError && !e.target.value.includes('.exe')) setDocFileError('');
+                        }}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-group mb-3">
+                      <label className="label-sm font-semibold mb-1" htmlFor="docCategorySelect">
+                        Kategori Dokumen <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        id="docCategorySelect"
+                        className="input-select w-full"
+                        value={docCategoryInput}
+                        onChange={(e) => setDocCategoryInput(e.target.value)}
+                      >
+                        <option value="MoU Bersama">MoU Bersama</option>
+                        <option value="SPK Legal">SPK Legal</option>
+                        <option value="KAK Lapangan">KAK Lapangan</option>
+                        <option value="Laporan Legalitas">Laporan Legalitas</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group mb-3">
+                      <label className="label-sm font-semibold mb-1" htmlFor="docFileInput">
+                        Pilih File (Maks. 10MB, Format .pdf / .docx) <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="file"
+                        id="docFileInput"
+                        className="input-text w-full"
+                        accept=".pdf,.docx"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+
+                          setSelectedFileName(file.name);
+                          if (!docNameInput) setDocNameInput(file.name);
+
+                          // Validasi Ekstensi (EP)
+                          const ext = file.name.split('.').pop()?.toLowerCase();
+                          if (ext !== 'pdf' && ext !== 'docx') {
+                            setDocFileError('Format file tidak diizinkan! Hanya file .pdf dan .docx yang diterima.');
+                            return;
+                          }
+
+                          // Validasi Ukuran Maksimal 10MB (BVA: 10MB = 10 * 1024 * 1024)
+                          const maxBytes = 10 * 1024 * 1024;
+                          if (file.size > maxBytes) {
+                            setDocFileError('Ukuran file melebihi batas maksimum 10MB!');
+                            return;
+                          }
+
+                          setDocFileError('');
+                        }}
+                      />
+                      <p className="text-xs text-muted mt-1">
+                        Batas ukuran file: 10MB (Boundary Value Analysis). Format didukung: PDF, DOCX.
+                      </p>
+                    </div>
+
+                    {/* File error message */}
+                    {docFileError && (
+                      <div
+                        id="docFileErrorMessage"
+                        style={{
+                          padding: '0.65rem 0.85rem',
+                          background: '#FEF2F2',
+                          border: '1px solid #FECACA',
+                          borderRadius: '8px',
+                          color: '#DC2626',
+                          fontSize: '0.78rem',
+                          marginBottom: '1rem',
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation mr-1"></i>
+                        {docFileError}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end gap-2 mt-4">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setIsUploadDocModalOpen(false)}
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        id="btnSubmitUploadDoc"
+                        className="btn btn-primary btn-sm"
+                        disabled={!!docFileError || !docNameInput.trim()}
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Modal Ganti Versi & Metadata Dokumen (PBI-12 UC-12) */}
+            {editingDoc && (
+              <div
+                className="modal-backdrop open"
+                id="editDocModal"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+                onClick={() => setEditingDoc(null)}
+              >
+                <div
+                  className="modal-box"
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '20px',
+                    maxWidth: '500px',
+                    width: '100%',
+                    padding: '1.5rem',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <h4 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
+                      <i className="fa-solid fa-code-compare text-green mr-2"></i> Perbarui Versi & Metadata Dokumen
+                    </h4>
+                    <button
+                      type="button"
+                      className="modal-close"
+                      onClick={() => setEditingDoc(null)}
+                      style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+                    >
+                      &times;
+                    </button>
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const res = await updateWorkspaceDocument(editingDoc.id, {
+                        name: editDocName.trim() || editingDoc.name,
+                        type: editDocCategory || editingDoc.type,
+                        version: editDocVersion.trim() || 'v2.0',
+                        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      });
+                      if (res.success) {
+                        setEditingDoc(null);
+                      }
+                    }}
+                  >
+                    <div className="form-group mb-3">
+                      <label className="label-sm font-semibold mb-1">Nama Dokumen</label>
+                      <input
+                        type="text"
+                        id="editDocNameInput"
+                        className="input-text w-full"
+                        value={editDocName}
+                        onChange={(e) => setEditDocName(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-group mb-3">
+                      <label className="label-sm font-semibold mb-1">Versi Dokumen Baru</label>
+                      <input
+                        type="text"
+                        id="editDocVersionInput"
+                        className="input-text w-full"
+                        placeholder="Contoh: v2.0 atau Revisi_Final"
+                        value={editDocVersion}
+                        onChange={(e) => setEditDocVersion(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 mt-4">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setEditingDoc(null)}
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        id="btnSubmitEditDoc"
+                        className="btn btn-primary btn-sm"
+                      >
+                        Simpan Versi Baru
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Modal Tandai Tidak Berlaku / Cabut Dokumen (PBI-12 UC-12 Audit Trail) */}
+            {confirmDeleteDoc && (
+              <div
+                className="modal-backdrop open"
+                id="deleteDocModal"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                  backdropFilter: 'blur(8px)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+                onClick={() => setConfirmDeleteDoc(null)}
+              >
+                <div
+                  className="modal-box"
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: '20px',
+                    maxWidth: '480px',
+                    width: '100%',
+                    padding: '1.5rem',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                    border: '1px solid #FECACA',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <h4 className="font-bold text-base mb-2" style={{ color: '#DC2626' }}>
+                    <i className="fa-solid fa-triangle-exclamation mr-2"></i> Cabut / Hapus Dokumen
+                  </h4>
+                  <p className="text-sm mb-3">
+                    Apakah Anda yakin ingin mencabut dokumen <strong>{confirmDeleteDoc.name}</strong>? Tindakan ini akan dicatat ke dalam audit trail legalitas proyek.
+                  </p>
+
+                  <div className="form-group mb-3">
+                    <label className="label-sm font-semibold mb-1" htmlFor="deleteDocReasonInput">
+                      Alasan Pencabutan / Penghapusan <span className="text-danger">* (Wajib Audit)</span>
+                    </label>
+                    <textarea
+                      id="deleteDocReasonInput"
+                      className="input-text w-full"
+                      rows={3}
+                      placeholder="Tuliskan alasan resmi pencabutan dokumen ini..."
+                      value={deleteDocReason}
+                      onChange={(e) => setDeleteDocReason(e.target.value)}
+                    ></textarea>
+                    {!deleteDocReason.trim() && (
+                      <p className="text-xs text-danger mt-1">
+                        * Alasan wajib diisi sebelum konfirmasi pencabutan dokumen.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end gap-2 mt-4">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setConfirmDeleteDoc(null)}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      id="btnConfirmDeleteDoc"
+                      className="btn btn-danger btn-sm"
+                      style={{ background: '#DC2626', color: '#fff', borderColor: '#DC2626' }}
+                      disabled={!deleteDocReason.trim()}
+                      onClick={async () => {
+                        const res = await removeWorkspaceDocument(confirmDeleteDoc.id, deleteDocReason.trim());
+                        if (res.success) {
+                          setConfirmDeleteDoc(null);
+                        }
+                      }}
+                    >
+                      Ya, Cabut Dokumen
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

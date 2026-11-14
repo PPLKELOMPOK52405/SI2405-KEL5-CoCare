@@ -344,27 +344,102 @@ function createWorkspaceMembersRouter() {
     res.status(201).json(created);
   });
 
-  const patch = (req, res) => {
+  // PUT/PATCH /api/workspace/members/:id (PBI-11 AC-3: Update member role based on permission matrix)
+  const updateMember = (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengubah peran anggota.');
+    }
+
+    const { role } = req.body ?? {};
+    if (!role || !String(role).trim()) {
+      throw new HttpError(400, 'Peran (role) baru wajib ditentukan.');
+    }
+
+    const VALID_ROLES = [
+      'Project Sponsor',
+      'Field Project Lead',
+      'CSR Finance PIC',
+      'M&E Specialist',
+      'Project Coordinator',
+      'Field Officer',
+      'ESG Reporting Specialist',
+    ];
+    if (!VALID_ROLES.includes(String(role).trim())) {
+      throw new HttpError(400, `Peran "${role}" tidak valid. Pilih dari matriks peran yang tersedia.`);
+    }
+
     const updated = db.update((d) => {
       const list = d.workspaceData.members;
       const item = list.find((m) => String(m.id) === String(req.params.id));
       if (!item) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
-      Object.assign(item, req.body, { id: item.id });
+
+      // Business rule: If target is the last primary project lead/sponsor, prevent changing them into a non-lead role if needed
+      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
+      if (primaryLeadRoles.includes(item.role) && !primaryLeadRoles.includes(String(role).trim())) {
+        const remainingLeads = list.filter(
+          (m) => String(m.id) !== String(item.id) && primaryLeadRoles.includes(m.role)
+        );
+        if (remainingLeads.length === 0) {
+          throw new HttpError(
+            400,
+            `Tidak dapat mengubah peran "${item.name}". Proyek wajib memiliki minimal satu pengelola utama (${primaryLeadRoles.join(' / ')}).`
+          );
+        }
+      }
+
+      item.role = String(role).trim();
+      if (req.body.org) item.org = String(req.body.org).trim();
       return item;
     });
+
     res.json(updated);
   };
-  router.put('/:id', patch);
-  router.patch('/:id', patch);
 
+  router.put('/:id', updateMember);
+  router.patch('/:id', updateMember);
+
+  // DELETE /api/workspace/members/:id (PBI-11 AC-4: Remove member & prevent deleting last project lead)
   router.delete('/:id', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengeluarkan anggota.');
+    }
+
     db.update((d) => {
       const list = d.workspaceData.members;
       const idx = list.findIndex((m) => String(m.id) === String(req.params.id));
       if (idx === -1) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
+
+      const targetMember = list[idx];
+
+      // Rule AC-4: Prevent deleting the last primary manager/lead who is required to manage the project
+      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
+      if (primaryLeadRoles.includes(targetMember.role)) {
+        const remainingLeads = list.filter(
+          (m) => String(m.id) !== String(targetMember.id) && primaryLeadRoles.includes(m.role)
+        );
+        if (remainingLeads.length === 0) {
+          throw new HttpError(
+            400,
+            `Sistem mencegah pengeluaran anggota: "${targetMember.name}" adalah satu-satunya pengelola proyek tersisa (${targetMember.role}). Workspace wajib memiliki minimal satu pengelola proyek aktif.`
+          );
+        }
+      }
+
+      // Also prevent deleting if total active members is 1
+      if (list.length <= 1) {
+        throw new HttpError(400, 'Sistem mencegah pengeluaran anggota: Proyek wajib memiliki minimal satu anggota aktif.');
+      }
+
       list.splice(idx, 1);
     });
-    res.status(204).end();
+
+    res.status(200).json({ success: true, message: 'Anggota berhasil dikeluarkan dari proyek.' });
   });
 
   return router;

@@ -824,6 +824,180 @@ export function AppProvider({ children }) {
     }
   }, [currentRole, showToast, closeModal, syncToServer]);
 
+  // Workspace Operations (PBI-11 AC-3: Update Member Role)
+  const updateWorkspaceMemberRole = useCallback(async (memberId, newRole) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengubah peran anggota.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/members/${memberId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+        },
+        body: JSON.stringify({ role: newRole, requesterRole: currentRole })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengubah peran anggota.');
+
+      setWorkspaceData((prev) => {
+        const updatedMembers = (prev.members || []).map((m) =>
+          String(m.id) === String(memberId) ? { ...m, role: data.role } : m
+        );
+        const updated = { ...prev, members: updatedMembers };
+        syncToServer({ workspaceData: updated });
+        return updated;
+      });
+
+      showToast(`Peran anggota "${data.name}" berhasil diubah menjadi "${data.role}".`);
+      return { success: true, member: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast, syncToServer]);
+
+  // Workspace Operations (PBI-11 AC-4: Remove Member)
+  const removeWorkspaceMember = useCallback(async (memberId, memberName) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengeluarkan anggota.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/members/${memberId}`, {
+        method: 'DELETE',
+        headers: {
+          'x-user-role': currentRole,
+        },
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengeluarkan anggota.');
+
+      setWorkspaceData((prev) => {
+        const updatedMembers = (prev.members || []).filter((m) => String(m.id) !== String(memberId));
+        const updated = { ...prev, members: updatedMembers };
+        syncToServer({ workspaceData: updated });
+        return updated;
+      });
+
+      showToast(`Anggota "${memberName || 'terpilih'}" berhasil dikeluarkan dari proyek.`);
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast, syncToServer]);
+
+  // Workspace Documents (PBI-12)
+  const addWorkspaceDocument = useCallback(async (docData) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya anggota proyek berwenang yang dapat mengunggah dokumen.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/documents`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(docData)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengunggah dokumen.');
+
+      setWorkspaceData((prev) => {
+        const updatedDocs = [...(prev.documents || []), data];
+        const updated = { ...prev, documents: updatedDocs };
+        syncToServer({ workspaceData: updated });
+        return updated;
+      });
+
+      showToast(`Dokumen "${data.name}" berhasil diunggah.`);
+      return { success: true, doc: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast, syncToServer]);
+
+  const updateWorkspaceDocument = useCallback(async (docId, updates) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya anggota proyek berwenang yang dapat memperbarui dokumen.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/documents/${docId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui dokumen.');
+
+      setWorkspaceData((prev) => {
+        const updatedDocs = (prev.documents || []).map((d) =>
+          String(d.id) === String(docId) ? { ...d, ...data } : d
+        );
+        const updated = { ...prev, documents: updatedDocs };
+        syncToServer({ workspaceData: updated });
+        return updated;
+      });
+
+      showToast(`Versi dan metadata dokumen berhasil diperbarui.`);
+      return { success: true, doc: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast, syncToServer]);
+
+  const removeWorkspaceDocument = useCallback(async (docId, reason) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pihak berwenang yang dapat menghapus/mencabut dokumen.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    if (!reason || !reason.trim()) {
+      const msg = "Alasan penghapusan atau penandaan tidak berlaku wajib diisi.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/documents/${docId}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Gagal menghapus dokumen.');
+      }
+
+      setWorkspaceData((prev) => {
+        const updatedDocs = (prev.documents || []).filter((d) => String(d.id) !== String(docId));
+        const updated = { ...prev, documents: updatedDocs };
+        syncToServer({ workspaceData: updated });
+        return updated;
+      });
+
+      showToast(`Dokumen berhasil dihapus/dicabut.`);
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast, syncToServer]);
+
   // Task Toggle
   const toggleTaskStatus = useCallback((taskId) => {
     setWorkspaceData((prev) => {
@@ -936,6 +1110,11 @@ export function AppProvider({ children }) {
     membersError,
     fetchWorkspaceMembers,
     addWorkspaceMember,
+    updateWorkspaceMemberRole,
+    removeWorkspaceMember,
+    addWorkspaceDocument,
+    updateWorkspaceDocument,
+    removeWorkspaceDocument,
     toggleTaskStatus,
     sendWorkspaceMessage,
     createProgram,

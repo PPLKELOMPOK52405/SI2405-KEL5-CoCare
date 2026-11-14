@@ -4,4 +4,5 @@ out
 npm-debug.log*
 .DS_Store
 /data
-test/
+__pycache__/
+.pytest_cache/
