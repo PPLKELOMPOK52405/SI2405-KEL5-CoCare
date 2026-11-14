@@ -1,7 +1,20 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
+
+// Helper Portal untuk me-render modal langsung di document.body
+// agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
+function PortalModal({ children }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || typeof document === 'undefined') return null;
+  return createPortal(children, document.body);
+}
 
 // Matriks Peran Proyek (PBI-11 COCARE-56)
 const ROLE_CATEGORIES = [
@@ -257,6 +270,34 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     }
     return list;
   }, [documents, docSearchQuery, docCategoryFilter]);
+
+  // Lock body scroll when any modal is open
+  useEffect(() => {
+    const isAnyModalOpen =
+      !!editingMember ||
+      !!confirmRemoveMember ||
+      isUploadDocModalOpen ||
+      !!editingDoc ||
+      !!viewingHistoryDoc ||
+      !!previewDoc ||
+      !!confirmDeleteDoc;
+    if (isAnyModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [
+    editingMember,
+    confirmRemoveMember,
+    isUploadDocModalOpen,
+    editingDoc,
+    viewingHistoryDoc,
+    previewDoc,
+    confirmDeleteDoc,
+  ]);
 
   return (
     <main className="view-section active" id="view-workspace">
@@ -971,21 +1012,28 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
             {/* Modal Dialog: Ubah Peran Anggota Proyek (COCARE-56 AC-3 Premium UX) */}
             {editingMember && (
-              <div
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1.25rem',
-                }}
-                onClick={() => !isUpdatingRole && setEditingMember(null)}
-              >
+              <PortalModal>
+                <div
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1.25rem',
+                  }}
+                  onClick={() => !isUpdatingRole && setEditingMember(null)}
+                >
                 <div
                   style={{
                     background: '#FFFFFF',
@@ -1394,25 +1442,33 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </div>
                 </div>
               </div>
+            </PortalModal>
             )}
 
             {/* Modal Dialog: Konfirmasi Keluarkan Anggota (COCARE-56 AC-4 Premium UX) */}
             {confirmRemoveMember && (
-              <div
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1.25rem',
-                }}
-                onClick={() => !isRemovingMember && setConfirmRemoveMember(null)}
-              >
+              <PortalModal>
+                <div
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1.25rem',
+                  }}
+                  onClick={() => !isRemovingMember && setConfirmRemoveMember(null)}
+                >
                 <div
                   style={{
                     background: '#FFFFFF',
@@ -1672,6 +1728,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </div>
                 </div>
               </div>
+            </PortalModal>
             )}
           </div>
         )}
@@ -2447,22 +2504,30 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
             {/* Modal 1: Unggah Dokumen Baru (PBI-12 AC-1) */}
             {isUploadDocModalOpen && (
-              <div
-                className="modal-backdrop open"
-                id="uploadDocModal"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1rem',
-                }}
-                onClick={() => !isUploadingDoc && setIsUploadDocModalOpen(false)}
-              >
+              <PortalModal>
+                <div
+                  className="modal-backdrop open"
+                  id="uploadDocModal"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                  onClick={() => !isUploadingDoc && setIsUploadDocModalOpen(false)}
+                >
                 <div
                   className="modal-box"
                   style={{
@@ -2888,26 +2953,35 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </form>
                 </div>
               </div>
+            </PortalModal>
             )}
 
             {/* Modal 2: Ganti Versi & Metadata Dokumen (PBI-12 AC-3) */}
             {editingDoc && (
-              <div
-                className="modal-backdrop open"
-                id="editDocModal"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1rem',
-                }}
-                onClick={() => !isUpdatingDoc && setEditingDoc(null)}
-              >
+              <PortalModal>
+                <div
+                  className="modal-backdrop open"
+                  id="editDocModal"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                  onClick={() => !isUpdatingDoc && setEditingDoc(null)}
+                >
                 <div
                   className="modal-box"
                   style={{
@@ -3187,26 +3261,35 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </form>
                 </div>
               </div>
+            </PortalModal>
             )}
 
             {/* Modal 3: Penelusuran Riwayat Versi & Audit Dokumen (PBI-12 AC-3 & AC-4) */}
             {viewingHistoryDoc && (
-              <div
-                className="modal-backdrop open"
-                id="versionHistoryModal"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1rem',
-                }}
-                onClick={() => setViewingHistoryDoc(null)}
-              >
+              <PortalModal>
+                <div
+                  className="modal-backdrop open"
+                  id="versionHistoryModal"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                  onClick={() => setViewingHistoryDoc(null)}
+                >
                 <div
                   className="modal-box"
                   style={{
@@ -3457,26 +3540,35 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </div>
                 </div>
               </div>
+            </PortalModal>
             )}
 
             {/* Modal 4: Detail / Preview Dokumen Proyek (PBI-12 AC-2) */}
             {previewDoc && (
-              <div
-                className="modal-backdrop open"
-                id="previewDocModal"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1rem',
-                }}
-                onClick={() => setPreviewDoc(null)}
-              >
+              <PortalModal>
+                <div
+                  className="modal-backdrop open"
+                  id="previewDocModal"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                  onClick={() => setPreviewDoc(null)}
+                >
                 <div
                   className="modal-box"
                   style={{
@@ -3696,26 +3788,35 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </div>
                 </div>
               </div>
+            </PortalModal>
             )}
 
             {/* Modal 5: Tandai Tidak Berlaku / Cabut Dokumen (PBI-12 AC-4 Audit Trail) */}
             {confirmDeleteDoc && (
-              <div
-                className="modal-backdrop open"
-                id="deleteDocModal"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(16, 23, 27, 0.72)',
-                  backdropFilter: 'blur(8px)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '1rem',
-                }}
-                onClick={() => !isDeletingDoc && setConfirmDeleteDoc(null)}
-              >
+              <PortalModal>
+                <div
+                  className="modal-backdrop open"
+                  id="deleteDocModal"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    backgroundColor: 'rgba(16, 23, 27, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    zIndex: 99999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                  onClick={() => !isDeletingDoc && setConfirmDeleteDoc(null)}
+                >
                 <div
                   className="modal-box"
                   style={{
@@ -3908,6 +4009,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </div>
                 </div>
               </div>
+            </PortalModal>
             )}
           </div>
         )}
