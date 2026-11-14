@@ -1714,31 +1714,31 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               </div>
 
               {/* Status Metrics Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.85rem', marginBottom: '1rem' }}>
                 {/* Metric 1: Total Dokumen */}
                 <div
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '12px',
+                    borderRadius: '14px',
                     border: '1px solid var(--border-color)',
-                    padding: '0.75rem 1rem',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.02)',
+                    padding: '0.85rem 1.1rem',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
+                    gap: '0.85rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '12px',
                       background: 'var(--color-pale-green)',
                       color: 'var(--color-primary-green)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.05rem',
+                      fontSize: '1.15rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1747,21 +1747,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.64rem',
+                        fontSize: '0.66rem',
                         fontWeight: 700,
-                        letterSpacing: '0.04em',
+                        letterSpacing: '0.05em',
                         textTransform: 'uppercase',
                         color: 'var(--color-muted-gray)',
-                        marginBottom: '2px',
+                        marginBottom: '3px',
                       }}
                     >
                       Total Dokumen Proyek
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                      <span style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--color-charcoal)', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--color-charcoal)', lineHeight: 1 }}>
                         {documents.length}
                       </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--color-muted-gray)' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--color-muted-gray)' }}>
                         Berkas
                       </span>
                     </div>
@@ -1772,26 +1772,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <div
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '12px',
-                    border: '1px solid #DCFCE7',
-                    padding: '0.75rem 1rem',
-                    boxShadow: '0 1px 4px rgba(22, 163, 74, 0.04)',
+                    borderRadius: '14px',
+                    border: '1px solid #D1FAE5',
+                    padding: '0.85rem 1.1rem',
+                    boxShadow: '0 1px 3px rgba(16, 185, 129, 0.05)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
+                    gap: '0.85rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '12px',
                       background: '#ECFDF5',
                       color: '#059669',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.05rem',
+                      fontSize: '1.15rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1800,21 +1800,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.64rem',
+                        fontSize: '0.66rem',
                         fontWeight: 700,
-                        letterSpacing: '0.04em',
+                        letterSpacing: '0.05em',
                         textTransform: 'uppercase',
                         color: '#047857',
-                        marginBottom: '2px',
+                        marginBottom: '3px',
                       }}
                     >
                       Dokumen Aktif (E-Signed)
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                      <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#065F46', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#065F46', lineHeight: 1 }}>
                         {documents.filter((d) => !d.status?.includes('Tidak Berlaku') && !d.status?.includes('Dicabut')).length}
                       </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#047857' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#047857' }}>
                         Berkas
                       </span>
                     </div>
@@ -1825,26 +1825,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <div
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '12px',
+                    borderRadius: '14px',
                     border: '1px solid #FFE4E6',
-                    padding: '0.75rem 1rem',
-                    boxShadow: '0 1px 4px rgba(225, 29, 72, 0.04)',
+                    padding: '0.85rem 1.1rem',
+                    boxShadow: '0 1px 3px rgba(225, 29, 72, 0.05)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
+                    gap: '0.85rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '12px',
                       background: '#FFF1F2',
                       color: '#E11D48',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.05rem',
+                      fontSize: '1.15rem',
                       flexShrink: 0,
                     }}
                   >
@@ -1853,21 +1853,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
-                        fontSize: '0.64rem',
+                        fontSize: '0.66rem',
                         fontWeight: 700,
-                        letterSpacing: '0.04em',
+                        letterSpacing: '0.05em',
                         textTransform: 'uppercase',
                         color: '#BE123C',
-                        marginBottom: '2px',
+                        marginBottom: '3px',
                       }}
                     >
                       Dokumen Dicabut (Audit)
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                      <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#9F1239', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px' }}>
+                      <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#9F1239', lineHeight: 1 }}>
                         {documents.filter((d) => d.status?.includes('Tidak Berlaku') || d.status?.includes('Dicabut')).length}
                       </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 500, color: '#BE123C' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#BE123C' }}>
                         Berkas
                       </span>
                     </div>
@@ -1991,7 +1991,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               <div
                 style={{
                   border: '1px solid var(--border-color)',
-                  borderRadius: '12px',
+                  borderRadius: '14px',
                   background: '#FFFFFF',
                   boxShadow: '0 1px 4px rgba(0,0,0,0.02)',
                   overflow: 'hidden',
@@ -2000,22 +2000,22 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <table className="editorial-table" style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', margin: 0 }}>
                   <thead>
                     <tr style={{ background: '#FAF7F2', borderBottom: '1px solid var(--border-color)' }}>
-                      <th style={{ width: '28%', padding: '0.65rem 0.75rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '28%', padding: '0.75rem 0.85rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
                         Dokumen & Versi
                       </th>
-                      <th style={{ width: '17%', padding: '0.65rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '15%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
                         Nomor Dokumen
                       </th>
-                      <th style={{ width: '12%', padding: '0.65rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '12%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
                         Kategori
                       </th>
-                      <th style={{ width: '17%', padding: '0.65rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '16%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
                         Pengunggah & Tanggal
                       </th>
-                      <th style={{ width: '10%', padding: '0.65rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '11%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)' }}>
                         Status
                       </th>
-                      <th style={{ width: '16%', padding: '0.65rem 0.5rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)', textAlign: 'center' }}>
+                      <th style={{ width: '18%', padding: '0.75rem 0.6rem', fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)', textAlign: 'right' }}>
                         Aksi
                       </th>
                     </tr>
@@ -2085,14 +2085,14 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             }}
                           >
                             {/* Kolom 1: Dokumen & Versi */}
-                            <td style={{ padding: '0.65rem 0.75rem', verticalAlign: 'middle' }}>
+                            <td style={{ padding: '0.7rem 0.85rem', verticalAlign: 'middle' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                                 {/* File Type Icon Badge */}
                                 <div
                                   style={{
-                                    width: '32px',
-                                    height: '32px',
-                                    borderRadius: '8px',
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '10px',
                                     background: isDocx ? '#DBEAFE' : '#FEE2E2',
                                     border: `1px solid ${isDocx ? '#BFDBFE' : '#FECACA'}`,
                                     display: 'flex',
@@ -2114,7 +2114,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       color: isRevoked ? '#6B7280' : 'var(--color-charcoal)',
                                       textDecoration: isRevoked ? 'line-through' : 'none',
                                       lineHeight: 1.25,
-                                      marginBottom: '2px',
+                                      marginBottom: '3px',
                                       whiteSpace: 'nowrap',
                                       overflow: 'hidden',
                                       textOverflow: 'ellipsis',
@@ -2173,27 +2173,31 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 2: Nomor Dokumen */}
-                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               <span
                                 style={{
                                   display: 'inline-block',
                                   fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
                                   fontSize: '0.74rem',
                                   fontWeight: 600,
-                                  background: '#F5F2EB',
-                                  border: '1px solid #E5E0D8',
-                                  padding: '0.18rem 0.45rem',
+                                  background: '#F8FAFC',
+                                  border: '1px solid #E2E8F0',
+                                  padding: '0.2rem 0.45rem',
                                   borderRadius: '6px',
-                                  color: 'var(--color-charcoal)',
+                                  color: '#334155',
                                   whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  maxWidth: '100%',
                                 }}
+                                title={doc.docNumber || '-'}
                               >
                                 {doc.docNumber || '-'}
                               </span>
                             </td>
 
                             {/* Kolom 3: Kategori */}
-                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <span
                                 style={{
                                   display: 'inline-flex',
@@ -2213,13 +2217,13 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 4: Pengunggah & Tanggal */}
-                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                               <div>
                                 <span
                                   style={{
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '4px',
+                                    gap: '5px',
                                     fontSize: '0.78rem',
                                     fontWeight: 600,
                                     color: 'var(--color-charcoal)',
@@ -2236,7 +2240,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                   style={{
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '4px',
+                                    gap: '5px',
                                     fontSize: '0.7rem',
                                     color: 'var(--color-muted-gray)',
                                     marginTop: '2px',
@@ -2250,7 +2254,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             </td>
 
                             {/* Kolom 5: Status Legalitas */}
-                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '0.7rem 0.6rem', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <span
                                 style={{
                                   display: 'inline-flex',
@@ -2272,75 +2276,78 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                               </span>
                             </td>
 
-                            {/* Kolom 6: Aksi (Compact Horizontal Row) */}
-                            <td style={{ padding: '0.65rem 0.4rem', verticalAlign: 'middle', textAlign: 'center' }}>
+                            {/* Kolom 6: Aksi (Compact 2-Tier Row) */}
+                            <td style={{ padding: '0.65rem 0.6rem', verticalAlign: 'middle', textAlign: 'right' }}>
                               <div
                                 style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  gap: '2px',
-                                  flexWrap: 'nowrap',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  alignItems: 'flex-end',
+                                  gap: '3px',
                                 }}
                               >
-                                {/* Tombol Detail / Preview (AC-2) */}
-                                <button
-                                  type="button"
-                                  className="btn btn-sm"
-                                  id={`btnViewDoc_${doc.id}`}
-                                  style={{
-                                    padding: '0.22rem 0.45rem',
-                                    fontSize: '0.69rem',
-                                    borderRadius: '9999px',
-                                    background: '#FFFFFF',
-                                    border: '1px solid var(--border-color)',
-                                    color: 'var(--color-charcoal)',
-                                    fontWeight: 500,
-                                    whiteSpace: 'nowrap',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '3px',
-                                  }}
-                                  onClick={() => setPreviewDoc(doc)}
-                                  title="Lihat Detail Metadata Dokumen"
-                                >
-                                  <i className="fa-regular fa-eye text-muted"></i> Detail
-                                </button>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                  {/* Tombol Unduh Dokumen (AC-2 Real Download) */}
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm"
+                                    id={`btnDownloadDoc_${doc.id}`}
+                                    style={{
+                                      padding: '0.2rem 0.55rem',
+                                      fontSize: '0.69rem',
+                                      borderRadius: '9999px',
+                                      background: '#E8F5E9',
+                                      border: '1px solid #C8E6C9',
+                                      color: '#1B5E20',
+                                      fontWeight: 600,
+                                      whiteSpace: 'nowrap',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '3px',
+                                      cursor: 'pointer',
+                                    }}
+                                    onClick={() => handleDownloadDoc(doc)}
+                                    title="Unduh Berkas Dokumen ke Komputer"
+                                  >
+                                    <i className="fa-solid fa-download"></i> Unduh
+                                  </button>
 
-                                {/* Tombol Unduh Dokumen (AC-2 Real Download) */}
-                                <button
-                                  type="button"
-                                  className="btn btn-sm"
-                                  id={`btnDownloadDoc_${doc.id}`}
-                                  style={{
-                                    padding: '0.22rem 0.5rem',
-                                    fontSize: '0.69rem',
-                                    borderRadius: '9999px',
-                                    background: '#E8F5E9',
-                                    border: '1px solid #C8E6C9',
-                                    color: '#1B5E20',
-                                    fontWeight: 600,
-                                    whiteSpace: 'nowrap',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '3px',
-                                  }}
-                                  onClick={() => handleDownloadDoc(doc)}
-                                  title="Unduh Berkas Dokumen ke Komputer"
-                                >
-                                  <i className="fa-solid fa-download"></i> Unduh
-                                </button>
+                                  {/* Tombol Detail / Preview (AC-2) */}
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm"
+                                    id={`btnViewDoc_${doc.id}`}
+                                    style={{
+                                      padding: '0.2rem 0.5rem',
+                                      fontSize: '0.69rem',
+                                      borderRadius: '9999px',
+                                      background: '#FFFFFF',
+                                      border: '1px solid var(--border-color)',
+                                      color: 'var(--color-charcoal)',
+                                      fontWeight: 500,
+                                      whiteSpace: 'nowrap',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '3px',
+                                      cursor: 'pointer',
+                                    }}
+                                    onClick={() => setPreviewDoc(doc)}
+                                    title="Lihat Detail Metadata Dokumen"
+                                  >
+                                    <i className="fa-regular fa-eye text-muted"></i> Detail
+                                  </button>
+                                </div>
 
                                 {currentRole !== 'Pengunjung' && (
-                                  <>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
                                     {/* Tombol Ganti Versi (AC-3) */}
                                     <button
                                       type="button"
                                       className="btn btn-sm"
                                       id={`btnEditDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.22rem 0.45rem',
-                                        fontSize: '0.69rem',
+                                        padding: '0.18rem 0.45rem',
+                                        fontSize: '0.68rem',
                                         borderRadius: '9999px',
                                         background: '#FFFFFF',
                                         border: '1px solid var(--border-color)',
@@ -2373,8 +2380,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       className="btn btn-sm"
                                       id={`btnHistoryDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.22rem 0.45rem',
-                                        fontSize: '0.69rem',
+                                        padding: '0.18rem 0.45rem',
+                                        fontSize: '0.68rem',
                                         borderRadius: '9999px',
                                         background: '#F0FDF4',
                                         border: '1px solid #BBF7D0',
@@ -2384,6 +2391,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '3px',
+                                        cursor: 'pointer',
                                       }}
                                       onClick={() => {
                                         setViewingHistoryDoc(doc);
@@ -2400,8 +2408,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                       className="btn btn-sm"
                                       id={`btnDeleteDoc_${doc.id}`}
                                       style={{
-                                        padding: '0.22rem 0.45rem',
-                                        fontSize: '0.69rem',
+                                        padding: '0.18rem 0.45rem',
+                                        fontSize: '0.68rem',
                                         borderRadius: '9999px',
                                         background: isRevoked ? '#F3F4F6' : '#FEF2F2',
                                         border: `1px solid ${isRevoked ? '#E5E7EB' : '#FECACA'}`,
@@ -2424,7 +2432,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                     >
                                       <i className="fa-solid fa-ban"></i> Cabut
                                     </button>
-                                  </>
+                                  </div>
                                 )}
                               </div>
                             </td>
@@ -2460,35 +2468,68 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '520px',
+                    maxWidth: '540px',
                     width: '100%',
-                    padding: '1.6rem',
+                    padding: '1.75rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="badge-pbi">PBI-12</span>
-                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
-                        <i className="fa-solid fa-file-arrow-up text-green mr-1"></i> Unggah Dokumen Kerja Sama / MoU
-                      </h4>
+                  {/* Modal Header */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '12px',
+                          background: 'var(--color-pale-green)',
+                          color: 'var(--color-primary-green)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.15rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up"></i>
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>PBI-12</span>
+                          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            Unggah Dokumen Kerja Sama / MoU
+                          </h4>
+                        </div>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                          Simpan nota kesepahaman (MoU), SPK, atau KAK ke repositori proyek.
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       className="modal-close"
                       disabled={isUploadingDoc}
                       onClick={() => setIsUploadDocModalOpen(false)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: '#64748B',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
                       aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
-
-                  <p className="text-xs text-muted mb-3" style={{ lineHeight: 1.45 }}>
-                    Unggah nota kesepahaman (MoU), surat perintah kerja (SPK), atau kerangka acuan kerja (KAK). Dokumen akan tersimpan permanen dan terikat pada workspace proyek ini.
-                  </p>
 
                   <form
                     onSubmit={async (e) => {
@@ -2519,14 +2560,200 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       }
                     }}
                   >
-                    <div className="form-group mb-2">
-                      <label className="label-sm font-semibold mb-1" htmlFor="docNameInput">
-                        Nama Dokumen <span className="text-danger">*</span>
+                    {/* File Dropzone Area */}
+                    <div style={{ marginBottom: '1.1rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.45rem' }}>
+                        Berkas Dokumen <span style={{ color: '#DC2626' }}>*</span>
+                      </label>
+
+                      <div
+                        style={{
+                          position: 'relative',
+                          border: docFileError ? '2px dashed #FCA5A5' : selectedFileName ? '2px solid var(--color-primary-green)' : '2px dashed #CBD5E1',
+                          borderRadius: '14px',
+                          background: selectedFileName ? '#F0FDF4' : '#F8FAFC',
+                          padding: selectedFileName ? '0.9rem 1rem' : '1.4rem 1rem',
+                          textAlign: 'center',
+                          transition: 'all 0.2s ease',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {/* Native File Input overlaying the dropzone */}
+                        <input
+                          type="file"
+                          id="docFileInput"
+                          accept=".pdf,.docx"
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            width: '100%',
+                            height: '100%',
+                            opacity: 0,
+                            cursor: 'pointer',
+                            zIndex: 10,
+                          }}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+
+                            setSelectedFileName(file.name);
+                            if (!docNameInput) setDocNameInput(file.name);
+
+                            // Validasi Ekstensi (EP)
+                            const ext = file.name.split('.').pop()?.toLowerCase();
+                            if (ext !== 'pdf' && ext !== 'docx') {
+                              setDocFileError('Format file tidak diizinkan! Hanya file .pdf dan .docx yang diterima.');
+                              return;
+                            }
+
+                            // Validasi Ukuran Maksimal 10MB (BVA: 10MB = 10 * 1024 * 1024)
+                            const maxBytes = 10 * 1024 * 1024;
+                            if (file.size > maxBytes) {
+                              setDocFileError('Ukuran file melebihi batas maksimum 10MB!');
+                              return;
+                            }
+
+                            setDocFileError('');
+                          }}
+                        />
+
+                        {!selectedFileName ? (
+                          <div style={{ pointerEvents: 'none' }}>
+                            <div
+                              style={{
+                                width: '46px',
+                                height: '46px',
+                                borderRadius: '50%',
+                                background: 'var(--color-pale-green)',
+                                color: 'var(--color-primary-green)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '1.25rem',
+                                margin: '0 auto 0.6rem',
+                              }}
+                            >
+                              <i className="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p style={{ margin: '0 0 0.35rem', fontSize: '0.86rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                              Pilih dokumen atau seret & lepas berkas ke sini
+                            </p>
+                            <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--color-muted-gray)' }}>
+                              Mendukung berkas <strong style={{ color: '#0F172A' }}>.PDF</strong> dan <strong style={{ color: '#0F172A' }}>.DOCX</strong> (Maksimum 10 MB)
+                            </p>
+                          </div>
+                        ) : (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', position: 'relative', zIndex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                              <div
+                                style={{
+                                  width: '40px',
+                                  height: '40px',
+                                  borderRadius: '10px',
+                                  background: selectedFileName.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
+                                  border: `1px solid ${selectedFileName.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '1.25rem',
+                                  color: selectedFileName.endsWith('.docx') ? '#2563EB' : '#DC2626',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <i className={`fa-solid ${selectedFileName.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
+                              </div>
+                              <div style={{ textAlign: 'left', minWidth: 0 }}>
+                                <strong style={{ display: 'block', fontSize: '0.84rem', color: 'var(--color-charcoal)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {selectedFileName}
+                                </strong>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+                                  <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#166534', background: '#DCFCE7', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                                    <i className="fa-solid fa-check mr-1"></i> Siap Diunggah
+                                  </span>
+                                  <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
+                                    Maks. 10MB
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedFileName('');
+                                setDocFileError('');
+                                const input = document.getElementById('docFileInput');
+                                if (input) input.value = '';
+                              }}
+                              style={{
+                                position: 'relative',
+                                zIndex: 20,
+                                background: '#FFFFFF',
+                                border: '1px solid #E2E8F0',
+                                borderRadius: '8px',
+                                padding: '0.3rem 0.6rem',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                color: '#64748B',
+                                cursor: 'pointer',
+                                flexShrink: 0,
+                              }}
+                              title="Ganti Berkas"
+                            >
+                              <i className="fa-solid fa-arrow-rotate-left mr-1"></i> Ganti
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Security validation hint */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '0.4rem', fontSize: '0.71rem', color: 'var(--color-muted-gray)' }}>
+                        <i className="fa-solid fa-shield-halved" style={{ color: 'var(--color-primary-green)', fontSize: '0.75rem' }}></i>
+                        <span>Aturan keamanan BVA: Maksimum 10MB. File terlarang (.exe, .bat, script) otomatis ditolak.</span>
+                      </div>
+
+                      {/* Error message box */}
+                      {docFileError && (
+                        <div
+                          id="docFileErrorMessage"
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '0.65rem 0.85rem',
+                            background: '#FEF2F2',
+                            border: '1px solid #FECACA',
+                            borderRadius: '10px',
+                            color: '#DC2626',
+                            fontSize: '0.78rem',
+                            fontWeight: 500,
+                            marginTop: '0.65rem',
+                          }}
+                        >
+                          <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '0.9rem', flexShrink: 0 }}></i>
+                          <span>{docFileError}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Document Name Field */}
+                    <div className="form-group mb-3">
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="docNameInput">
+                        Nama Dokumen <span style={{ color: '#DC2626' }}>*</span>
                       </label>
                       <input
                         type="text"
                         id="docNameInput"
                         className="input-text w-full"
+                        style={{
+                          borderRadius: '10px',
+                          border: '1px solid #CBD5E1',
+                          padding: '0.55rem 0.85rem',
+                          fontSize: '0.82rem',
+                          color: 'var(--color-charcoal)',
+                          background: '#FFFFFF',
+                        }}
                         placeholder="Contoh: MoU_Kemitraan_Demak_2026.pdf"
                         value={docNameInput}
                         onChange={(e) => {
@@ -2537,27 +2764,45 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                    {/* Document Number and Category Fields */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
                       <div className="form-group mb-0">
-                        <label className="label-sm font-semibold mb-1" htmlFor="docNumberInput">
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="docNumberInput">
                           Nomor Surat / MoU
                         </label>
                         <input
                           type="text"
                           id="docNumberInput"
                           className="input-text w-full"
-                          placeholder="MOU/DEMAK/2026/01"
+                          style={{
+                            borderRadius: '10px',
+                            border: '1px solid #CBD5E1',
+                            padding: '0.55rem 0.85rem',
+                            fontSize: '0.8rem',
+                            fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
+                            color: 'var(--color-charcoal)',
+                            background: '#FFFFFF',
+                          }}
+                          placeholder="MOU/CSR-DEMAK/2026/001"
                           value={docNumberInput}
                           onChange={(e) => setDocNumberInput(e.target.value)}
                         />
                       </div>
                       <div className="form-group mb-0">
-                        <label className="label-sm font-semibold mb-1" htmlFor="docCategorySelect">
-                          Kategori Dokumen <span className="text-danger">*</span>
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="docCategorySelect">
+                          Kategori Dokumen <span style={{ color: '#DC2626' }}>*</span>
                         </label>
                         <select
                           id="docCategorySelect"
                           className="input-select w-full"
+                          style={{
+                            borderRadius: '10px',
+                            border: '1px solid #CBD5E1',
+                            padding: '0.55rem 0.85rem',
+                            fontSize: '0.82rem',
+                            color: 'var(--color-charcoal)',
+                            background: '#FFFFFF',
+                          }}
                           value={docCategoryInput}
                           onChange={(e) => setDocCategoryInput(e.target.value)}
                         >
@@ -2569,81 +2814,44 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       </div>
                     </div>
 
-                    <div className="form-group mb-2">
-                      <label className="label-sm font-semibold mb-1" htmlFor="docDescInput">
+                    {/* Document Description Field */}
+                    <div className="form-group mb-3">
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="docDescInput">
                         Ringkasan / Keterangan Dokumen
                       </label>
                       <input
                         type="text"
                         id="docDescInput"
                         className="input-text w-full"
+                        style={{
+                          borderRadius: '10px',
+                          border: '1px solid #CBD5E1',
+                          padding: '0.55rem 0.85rem',
+                          fontSize: '0.82rem',
+                          color: 'var(--color-charcoal)',
+                          background: '#FFFFFF',
+                        }}
                         placeholder="Keterangan singkat substansi dokumen..."
                         value={docDescInput}
                         onChange={(e) => setDocDescInput(e.target.value)}
                       />
                     </div>
 
-                    <div className="form-group mb-3">
-                      <label className="label-sm font-semibold mb-1" htmlFor="docFileInput">
-                        Pilih Berkas File (Maks. 10MB, Format .pdf / .docx) <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        type="file"
-                        id="docFileInput"
-                        className="input-text w-full"
-                        accept=".pdf,.docx"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-
-                          setSelectedFileName(file.name);
-                          if (!docNameInput) setDocNameInput(file.name);
-
-                          // Validasi Ekstensi (EP)
-                          const ext = file.name.split('.').pop()?.toLowerCase();
-                          if (ext !== 'pdf' && ext !== 'docx') {
-                            setDocFileError('Format file tidak diizinkan! Hanya file .pdf dan .docx yang diterima.');
-                            return;
-                          }
-
-                          // Validasi Ukuran Maksimal 10MB (BVA: 10MB = 10 * 1024 * 1024)
-                          const maxBytes = 10 * 1024 * 1024;
-                          if (file.size > maxBytes) {
-                            setDocFileError('Ukuran file melebihi batas maksimum 10MB!');
-                            return;
-                          }
-
-                          setDocFileError('');
-                        }}
-                      />
-                      <p className="text-xs text-muted mt-1" style={{ fontSize: '0.72rem' }}>
-                        Aturan keamanan: Batas ukuran 10MB (BVA). Ekstensi file terlarang (.exe, dsb) otomatis ditolak sistem.
-                      </p>
-                    </div>
-
-                    {/* File error message */}
-                    {docFileError && (
-                      <div
-                        id="docFileErrorMessage"
-                        style={{
-                          padding: '0.65rem 0.85rem',
-                          background: '#FEF2F2',
-                          border: '1px solid #FECACA',
-                          borderRadius: '8px',
-                          color: '#DC2626',
-                          fontSize: '0.78rem',
-                          marginBottom: '1rem',
-                        }}
-                      >
-                        <i className="fa-solid fa-triangle-exclamation mr-1"></i>
-                        {docFileError}
-                      </div>
-                    )}
-
-                    <div className="flex justify-end gap-2 mt-4">
+                    {/* Footer Buttons */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '1.25rem', paddingTop: '0.85rem', borderTop: '1px solid #F1F5F9' }}>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        style={{
+                          padding: '0.45rem 1rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          background: '#F1F5F9',
+                          border: '1px solid #E2E8F0',
+                          color: '#475569',
+                          cursor: 'pointer',
+                        }}
                         disabled={isUploadingDoc}
                         onClick={() => setIsUploadDocModalOpen(false)}
                       >
@@ -2653,6 +2861,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         type="submit"
                         id="btnSubmitUploadDoc"
                         className="btn btn-primary btn-sm"
+                        style={{
+                          padding: '0.45rem 1.25rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          background: 'var(--color-primary-green)',
+                          border: 'none',
+                          color: '#FFFFFF',
+                          boxShadow: '0 2px 8px rgba(45, 90, 39, 0.25)',
+                          cursor: 'pointer',
+                        }}
                         disabled={isUploadingDoc || !!docFileError || !docNameInput.trim()}
                       >
                         {isUploadingDoc ? (
@@ -2694,40 +2913,110 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '520px',
+                    maxWidth: '540px',
                     width: '100%',
-                    padding: '1.6rem',
+                    padding: '1.75rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="badge-pbi">AC-3</span>
-                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
-                        <i className="fa-solid fa-code-compare text-green mr-1"></i> Perbarui Versi & Metadata Dokumen
-                      </h4>
+                  {/* Header */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '12px',
+                          background: 'var(--color-pale-green)',
+                          color: 'var(--color-primary-green)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.15rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className="fa-solid fa-code-compare"></i>
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>AC-3</span>
+                          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            Perbarui Versi & Metadata Dokumen
+                          </h4>
+                        </div>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                          Unggah pembaruan versi revisi atau addendum dokumen kerja sama.
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       className="modal-close"
                       disabled={isUpdatingDoc}
                       onClick={() => setEditingDoc(null)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: '#64748B',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
                       aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
 
-                  <div style={{ background: 'var(--bg-surface)', padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '1rem' }}>
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs text-muted">Dokumen Saat Ini:</span>
-                      <span className="badge badge-sand" style={{ fontSize: '0.68rem' }}>Versi Aktif: {editingDoc.version || 'v1.0'}</span>
+                  {/* Active Document Reference Box */}
+                  <div
+                    style={{
+                      background: '#F8FAFC',
+                      padding: '0.85rem 1rem',
+                      borderRadius: '12px',
+                      border: '1px solid #E2E8F0',
+                      marginBottom: '1.15rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '8px',
+                        background: editingDoc.name?.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
+                        border: `1px solid ${editingDoc.name?.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: editingDoc.name?.endsWith('.docx') ? '#2563EB' : '#DC2626',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <i className={`fa-solid ${editingDoc.name?.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
                     </div>
-                    <strong style={{ fontSize: '0.86rem', color: 'var(--color-charcoal)', display: 'block', marginTop: '2px' }}>
-                      {editingDoc.name}
-                    </strong>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)', fontWeight: 600 }}>Dokumen Saat Ini:</span>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--color-deep-green)', background: 'var(--color-pale-green)', border: '1px solid var(--color-soft-green)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                          Versi Aktif: {editingDoc.version || 'v1.0'}
+                        </span>
+                      </div>
+                      <strong style={{ fontSize: '0.84rem', color: 'var(--color-charcoal)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {editingDoc.name}
+                      </strong>
+                    </div>
                   </div>
 
                   <form
@@ -2747,29 +3036,46 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       }
                     }}
                   >
-                    <div className="form-group mb-2">
-                      <label className="label-sm font-semibold mb-1" htmlFor="editDocNameInput">
+                    <div className="form-group mb-3">
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNameInput">
                         Nama Dokumen Baru
                       </label>
                       <input
                         type="text"
                         id="editDocNameInput"
                         className="input-text w-full"
+                        style={{
+                          borderRadius: '10px',
+                          border: '1px solid #CBD5E1',
+                          padding: '0.55rem 0.85rem',
+                          fontSize: '0.82rem',
+                          color: 'var(--color-charcoal)',
+                          background: '#FFFFFF',
+                        }}
                         value={editDocName}
                         onChange={(e) => setEditDocName(e.target.value)}
                         required
                       />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
                       <div className="form-group mb-0">
-                        <label className="label-sm font-semibold mb-1" htmlFor="editDocVersionInput">
-                          Nomor Versi Baru <span className="text-danger">*</span>
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocVersionInput">
+                          Nomor Versi Baru <span style={{ color: '#DC2626' }}>*</span>
                         </label>
                         <input
                           type="text"
                           id="editDocVersionInput"
                           className="input-text w-full"
+                          style={{
+                            borderRadius: '10px',
+                            border: '1px solid #CBD5E1',
+                            padding: '0.55rem 0.85rem',
+                            fontSize: '0.8rem',
+                            fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
+                            color: 'var(--color-charcoal)',
+                            background: '#FFFFFF',
+                          }}
                           placeholder="v2.0 atau v2.1_Addendum"
                           value={editDocVersion}
                           onChange={(e) => setEditDocVersion(e.target.value)}
@@ -2777,12 +3083,20 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         />
                       </div>
                       <div className="form-group mb-0">
-                        <label className="label-sm font-semibold mb-1" htmlFor="editDocCategorySelect">
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocCategorySelect">
                           Kategori
                         </label>
                         <select
                           id="editDocCategorySelect"
                           className="input-select w-full"
+                          style={{
+                            borderRadius: '10px',
+                            border: '1px solid #CBD5E1',
+                            padding: '0.55rem 0.85rem',
+                            fontSize: '0.82rem',
+                            color: 'var(--color-charcoal)',
+                            background: '#FFFFFF',
+                          }}
                           value={editDocCategory}
                           onChange={(e) => setEditDocCategory(e.target.value)}
                         >
@@ -2795,27 +3109,48 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     </div>
 
                     <div className="form-group mb-3">
-                      <label className="label-sm font-semibold mb-1" htmlFor="editDocNotesInput">
-                        Catatan Perubahan / Revisi (Changelog) <span className="text-danger">*</span>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNotesInput">
+                        Catatan Perubahan / Revisi (Changelog) <span style={{ color: '#DC2626' }}>*</span>
                       </label>
                       <textarea
                         id="editDocNotesInput"
                         className="input-text w-full"
-                        rows={2}
+                        rows={3}
+                        style={{
+                          borderRadius: '10px',
+                          border: '1px solid #CBD5E1',
+                          padding: '0.55rem 0.85rem',
+                          fontSize: '0.82rem',
+                          color: 'var(--color-charcoal)',
+                          background: '#FFFFFF',
+                          resize: 'vertical',
+                        }}
                         placeholder="Contoh: Addendum pasal 4 alokasi anggaran termin kedua telah disetujui..."
                         value={editDocNotes}
                         onChange={(e) => setEditDocNotes(e.target.value)}
                         required
                       ></textarea>
-                      <p className="text-xs text-muted mt-1" style={{ fontSize: '0.72rem' }}>
-                        Versi lama dokumen akan diarsipkan secara otomatis ke dalam riwayat penelusuran.
-                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '0.35rem', fontSize: '0.71rem', color: 'var(--color-muted-gray)' }}>
+                        <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--color-primary-green)' }}></i>
+                        <span>Versi lama dokumen akan diarsipkan secara otomatis ke dalam riwayat penelusuran.</span>
+                      </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-4">
+                    {/* Footer Buttons */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '1.25rem', paddingTop: '0.85rem', borderTop: '1px solid #F1F5F9' }}>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        style={{
+                          padding: '0.45rem 1rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          background: '#F1F5F9',
+                          border: '1px solid #E2E8F0',
+                          color: '#475569',
+                          cursor: 'pointer',
+                        }}
                         disabled={isUpdatingDoc}
                         onClick={() => setEditingDoc(null)}
                       >
@@ -2825,6 +3160,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         type="submit"
                         id="btnSubmitEditDoc"
                         className="btn btn-primary btn-sm"
+                        style={{
+                          padding: '0.45rem 1.25rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          background: 'var(--color-primary-green)',
+                          border: 'none',
+                          color: '#FFFFFF',
+                          boxShadow: '0 2px 8px rgba(45, 90, 39, 0.25)',
+                          cursor: 'pointer',
+                        }}
                         disabled={isUpdatingDoc || !editDocVersion.trim()}
                       >
                         {isUpdatingDoc ? (
@@ -2868,7 +3214,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     borderRadius: '20px',
                     maxWidth: '560px',
                     width: '100%',
-                    padding: '1.6rem',
+                    padding: '1.75rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                     maxHeight: '85vh',
                     display: 'flex',
@@ -2876,44 +3222,96 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex justify-between items-center mb-3">
-                    <div>
-                      <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                        Audit Trail & Versioning
-                      </span>
-                      <h4 className="font-bold text-base m-0 mt-1" style={{ color: 'var(--color-charcoal)' }}>
-                        <i className="fa-solid fa-clock-rotate-left text-green mr-1"></i> Riwayat Versi & Audit Dokumen
-                      </h4>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '12px',
+                          background: 'var(--color-pale-green)',
+                          color: 'var(--color-primary-green)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.15rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className="fa-solid fa-clock-rotate-left"></i>
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>Audit Trail</span>
+                          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            Riwayat Versi & Audit Dokumen
+                          </h4>
+                        </div>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                          {viewingHistoryDoc.name} • <span style={{ fontFamily: 'monospace' }}>{viewingHistoryDoc.docNumber || '-'}</span>
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       className="modal-close"
                       onClick={() => setViewingHistoryDoc(null)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: '#64748B',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
                       aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
 
-                  <p className="text-xs text-muted mb-3">
-                    Dokumen: <strong>{viewingHistoryDoc.name}</strong> • Nomor: <span style={{ fontFamily: 'monospace' }}>{viewingHistoryDoc.docNumber || '-'}</span>
-                  </p>
-
-                  {/* Tab Selector */}
-                  <div className="flex gap-2 mb-3" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+                  {/* Tab Selector Segmented Control */}
+                  <div style={{ display: 'flex', gap: '4px', background: '#F1F5F9', padding: '4px', borderRadius: '9999px', marginBottom: '1rem' }}>
                     <button
                       type="button"
-                      className={`btn btn-sm ${historyActiveTab === 'versions' ? 'btn-primary' : 'btn-secondary'}`}
-                      style={{ padding: '0.3rem 0.8rem', fontSize: '0.78rem' }}
+                      style={{
+                        flex: 1,
+                        padding: '0.4rem 0.8rem',
+                        fontSize: '0.78rem',
+                        fontWeight: historyActiveTab === 'versions' ? 700 : 500,
+                        borderRadius: '9999px',
+                        background: historyActiveTab === 'versions' ? '#FFFFFF' : 'transparent',
+                        color: historyActiveTab === 'versions' ? 'var(--color-primary-green)' : '#64748B',
+                        boxShadow: historyActiveTab === 'versions' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
                       onClick={() => setHistoryActiveTab('versions')}
                     >
                       <i className="fa-solid fa-code-compare mr-1"></i> Timeline Versi ({(viewingHistoryDoc.versionHistory || []).length || 1})
                     </button>
                     <button
                       type="button"
-                      className={`btn btn-sm ${historyActiveTab === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
-                      style={{ padding: '0.3rem 0.8rem', fontSize: '0.78rem' }}
+                      style={{
+                        flex: 1,
+                        padding: '0.4rem 0.8rem',
+                        fontSize: '0.78rem',
+                        fontWeight: historyActiveTab === 'audit' ? 700 : 500,
+                        borderRadius: '9999px',
+                        background: historyActiveTab === 'audit' ? '#FFFFFF' : 'transparent',
+                        color: historyActiveTab === 'audit' ? 'var(--color-primary-green)' : '#64748B',
+                        boxShadow: historyActiveTab === 'audit' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
                       onClick={() => setHistoryActiveTab('audit')}
                     >
                       <i className="fa-solid fa-shield-halved mr-1"></i> Jejak Audit ({(viewingHistoryDoc.auditTrail || []).length || 1})
@@ -2925,74 +3323,76 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     {historyActiveTab === 'versions' ? (
                       <div>
                         {/* Current Active Version */}
-                        <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '12px', padding: '0.85rem', marginBottom: '0.75rem' }}>
-                          <div className="flex justify-between items-center mb-1">
-                            <div className="flex items-center gap-2">
-                              <span className="badge badge-green" style={{ fontSize: '0.72rem' }}>
+                        <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '14px', padding: '0.95rem', marginBottom: '0.85rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.45rem', borderRadius: '4px', background: '#DCFCE7', color: '#166534' }}>
                                 Versi Aktif Saat Ini
                               </span>
-                              <strong style={{ color: 'var(--color-primary-green)', fontSize: '0.9rem' }}>
+                              <strong style={{ color: 'var(--color-primary-green)', fontSize: '0.95rem' }}>
                                 {viewingHistoryDoc.version || 'v1.0'}
                               </strong>
                             </div>
-                            <span className="text-xs text-muted">{viewingHistoryDoc.date}</span>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)' }}>{viewingHistoryDoc.date}</span>
                           </div>
-                          <p className="text-xs" style={{ margin: '0.25rem 0', color: 'var(--color-charcoal)' }}>
+                          <p style={{ margin: '0.35rem 0', fontSize: '0.78rem', color: 'var(--color-charcoal)', lineHeight: 1.45 }}>
                             {viewingHistoryDoc.lastChangeNotes || 'Dokumen versi aktif yang saat ini berlaku dalam proyek.'}
                           </p>
-                          <div className="flex justify-between items-center mt-2 pt-2" style={{ borderTop: '1px dashed #DCFCE7' }}>
-                            <span className="text-xs text-muted" style={{ fontSize: '0.72rem' }}>
-                              Pengunggah: {viewingHistoryDoc.uploadedBy}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.65rem', paddingTop: '0.55rem', borderTop: '1px dashed #DCFCE7' }}>
+                            <span style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)' }}>
+                              <i className="fa-regular fa-user mr-1"></i> {viewingHistoryDoc.uploadedBy}
                             </span>
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
-                              style={{ padding: '0.2rem 0.5rem', fontSize: '0.72rem' }}
+                              style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', borderRadius: '9999px', background: '#FFFFFF', border: '1px solid #BBF7D0', color: '#166534', fontWeight: 600 }}
                               onClick={() => handleDownloadDoc(viewingHistoryDoc)}
                             >
-                              <i className="fa-solid fa-download"></i> Unduh Berkas
+                              <i className="fa-solid fa-download mr-1"></i> Unduh Berkas
                             </button>
                           </div>
                         </div>
 
                         {/* Previous Versions Timeline (AC-3: Versi lama dapat ditelusuri) */}
-                        <h5 className="font-bold text-xs uppercase text-muted mb-2">Riwayat Versi Terdahulu (Arsip)</h5>
+                        <h5 style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)', marginBottom: '0.6rem' }}>
+                          Riwayat Versi Terdahulu (Arsip)
+                        </h5>
                         {(!viewingHistoryDoc.versionHistory || viewingHistoryDoc.versionHistory.length <= 1) ? (
-                          <div style={{ padding: '1rem', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                            <span className="text-xs text-muted">Belum ada riwayat pergantian versi sebelumnya untuk dokumen ini.</span>
+                          <div style={{ padding: '1.25rem', textAlign: 'center', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--color-muted-gray)' }}>Belum ada riwayat pergantian versi sebelumnya untuk dokumen ini.</span>
                           </div>
                         ) : (
                           viewingHistoryDoc.versionHistory.slice(1).map((v, idx) => (
                             <div
                               key={idx}
                               style={{
-                                background: 'var(--bg-surface)',
-                                border: '1px solid var(--border-color)',
-                                borderRadius: '10px',
-                                padding: '0.75rem 0.85rem',
-                                marginBottom: '0.5rem',
+                                background: '#F8FAFC',
+                                border: '1px solid #E2E8F0',
+                                borderRadius: '12px',
+                                padding: '0.85rem 0.95rem',
+                                marginBottom: '0.6rem',
                               }}
                             >
-                              <div className="flex justify-between items-center mb-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.45rem', borderRadius: '4px', background: '#E2E8F0', color: '#475569' }}>
                                     {v.version} (Arsip)
                                   </span>
-                                  <span className="text-xs text-muted" style={{ fontSize: '0.72rem' }}>{v.date}</span>
+                                  <span style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)' }}>{v.date}</span>
                                 </div>
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"
-                                  style={{ padding: '0.15rem 0.45rem', fontSize: '0.7rem' }}
+                                  style={{ padding: '0.18rem 0.5rem', fontSize: '0.7rem', borderRadius: '9999px', background: '#FFFFFF', border: '1px solid #CBD5E1', color: '#334155', fontWeight: 600 }}
                                   onClick={() => handleDownloadDoc({ ...viewingHistoryDoc, name: v.fileName || viewingHistoryDoc.name, version: v.version, lastChangeNotes: v.notes })}
                                 >
-                                  <i className="fa-solid fa-download"></i> Unduh
+                                  <i className="fa-solid fa-download mr-1"></i> Unduh
                                 </button>
                               </div>
-                              <p className="text-xs text-muted" style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.4 }}>
+                              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--color-charcoal)', lineHeight: 1.45 }}>
                                 Catatan: {v.notes || 'Versi arsip terdahulu.'}
                               </p>
-                              <span className="text-xs text-muted block mt-1" style={{ fontSize: '0.7rem' }}>
+                              <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
                                 Pelaku arsip: {v.uploadedBy || 'Pengelola Proyek'}
                               </span>
                             </div>
@@ -3002,38 +3402,40 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     ) : (
                       /* Tab Jejak Audit Legalitas (AC-4) */
                       <div>
-                        <h5 className="font-bold text-xs uppercase text-muted mb-2">Log Jejak Audit Legalitas Proyek</h5>
+                        <h5 style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-gray)', marginBottom: '0.6rem' }}>
+                          Log Jejak Audit Legalitas Proyek
+                        </h5>
                         {(!viewingHistoryDoc.auditTrail || viewingHistoryDoc.auditTrail.length === 0) ? (
-                          <div style={{ padding: '1rem', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                            <span className="text-xs text-muted">Belum ada jejak audit yang dicatat.</span>
+                          <div style={{ padding: '1.25rem', textAlign: 'center', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--color-muted-gray)' }}>Belum ada jejak audit yang dicatat.</span>
                           </div>
                         ) : (
                           viewingHistoryDoc.auditTrail.map((audit, idx) => (
                             <div
                               key={idx}
                               style={{
-                                borderLeft: audit.action === 'PENCABUTAN_DOKUMEN' ? '3px solid #DC2626' : '3px solid var(--color-primary-green)',
-                                background: audit.action === 'PENCABUTAN_DOKUMEN' ? '#FFF5F5' : 'var(--bg-surface)',
-                                borderTop: '1px solid var(--border-color)',
-                                borderRight: '1px solid var(--border-color)',
-                                borderBottom: '1px solid var(--border-color)',
-                                borderRadius: '0 8px 8px 0',
-                                padding: '0.65rem 0.85rem',
-                                marginBottom: '0.5rem',
+                                borderLeft: audit.action === 'PENCABUTAN_DOKUMEN' ? '4px solid #DC2626' : '4px solid var(--color-primary-green)',
+                                background: audit.action === 'PENCABUTAN_DOKUMEN' ? '#FFF5F5' : '#F8FAFC',
+                                borderTop: '1px solid #E2E8F0',
+                                borderRight: '1px solid #E2E8F0',
+                                borderBottom: '1px solid #E2E8F0',
+                                borderRadius: '0 12px 12px 0',
+                                padding: '0.75rem 0.95rem',
+                                marginBottom: '0.6rem',
                               }}
                             >
-                              <div className="flex justify-between items-center mb-1">
-                                <strong style={{ fontSize: '0.78rem', color: audit.action === 'PENCABUTAN_DOKUMEN' ? '#DC2626' : 'var(--color-primary-green)' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                                <strong style={{ fontSize: '0.8rem', color: audit.action === 'PENCABUTAN_DOKUMEN' ? '#DC2626' : 'var(--color-primary-green)' }}>
                                   {audit.action?.replace(/_/g, ' ')}
                                 </strong>
-                                <span className="text-xs text-muted" style={{ fontSize: '0.7rem' }}>
+                                <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
                                   {audit.timestamp ? new Date(audit.timestamp).toLocaleString('id-ID') : '-'}
                                 </span>
                               </div>
-                              <p className="text-xs" style={{ margin: 0, fontSize: '0.76rem', color: 'var(--color-charcoal)' }}>
-                                Alasan / Keterangan: {audit.reason || audit.details || '-'}
+                              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--color-charcoal)' }}>
+                                <strong>Alasan:</strong> {audit.reason || audit.details || '-'}
                               </p>
-                              <span className="text-xs text-muted block mt-1" style={{ fontSize: '0.7rem' }}>
+                              <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
                                 Oleh: {audit.actionBy || 'Pengelola Proyek'}
                               </span>
                             </div>
@@ -3043,10 +3445,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     )}
                   </div>
 
-                  <div className="flex justify-end mt-3 pt-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9' }}>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
+                      style={{ padding: '0.45rem 1.25rem', borderRadius: '9999px', fontSize: '0.78rem', fontWeight: 600, background: '#F1F5F9', border: '1px solid #E2E8F0', color: '#475569' }}
                       onClick={() => setViewingHistoryDoc(null)}
                     >
                       Tutup
@@ -3079,109 +3482,192 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '520px',
+                    maxWidth: '540px',
                     width: '100%',
-                    padding: '1.6rem',
+                    padding: '1.75rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="badge-pbi">Detail Berkas</span>
-                      <h4 className="font-bold text-base m-0" style={{ color: 'var(--color-charcoal)' }}>
-                        Informasi Dokumen Legal
-                      </h4>
+                  {/* Header */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1px solid #F1F5F9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '12px',
+                          background: 'var(--color-pale-green)',
+                          color: 'var(--color-primary-green)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.15rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className="fa-regular fa-file-lines"></i>
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge-pbi" style={{ fontSize: '0.65rem', padding: '0.12rem 0.45rem' }}>Detail Berkas</span>
+                          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                            Informasi Dokumen Legal
+                          </h4>
+                        </div>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                          Metadata resmi dan bukti legalitas kemitraan CSR proyek.
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       className="modal-close"
                       onClick={() => setPreviewDoc(null)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: '#64748B',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
                       aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
 
-                  <div style={{ background: 'var(--bg-surface)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '1rem' }}>
-                    <div className="flex items-start gap-2 mb-2">
-                      <i className={`fa-solid ${previewDoc.name?.endsWith('.docx') ? 'fa-file-word text-blue' : 'fa-file-pdf text-red'} mt-1 text-xl`}></i>
-                      <div>
-                        <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                  {/* Document Hero Card */}
+                  <div
+                    style={{
+                      background: '#F8FAFC',
+                      padding: '1.1rem',
+                      borderRadius: '14px',
+                      border: '1px solid #E2E8F0',
+                      marginBottom: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1rem' }}>
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '12px',
+                          background: previewDoc.name?.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
+                          border: `1px solid ${previewDoc.name?.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.35rem',
+                          color: previewDoc.name?.endsWith('.docx') ? '#2563EB' : '#DC2626',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className={`fa-solid ${previewDoc.name?.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '0.96rem', fontWeight: 700, color: 'var(--color-charcoal)', wordBreak: 'break-word' }}>
                           {previewDoc.name}
                         </h4>
-                        <span className="badge badge-sand mt-1" style={{ fontSize: '0.68rem' }}>
-                          Versi Aktif: {previewDoc.version || 'v1.0'}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--color-deep-green)', background: 'var(--color-pale-green)', border: '1px solid var(--color-soft-green)', padding: '0.12rem 0.45rem', borderRadius: '4px' }}>
+                            Versi Aktif: {previewDoc.version || 'v1.0'}
+                          </span>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--color-muted-gray)' }}>
+                            {previewDoc.size || '2.4 MB'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', marginTop: '0.75rem', fontSize: '0.78rem' }}>
-                      <div>
-                        <span className="text-muted block text-xs mb-1">Nomor Dokumen:</span>
+                    {/* 2x2 Information Grid */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.78rem' }}>
+                      <div style={{ background: '#FFFFFF', padding: '0.65rem 0.75rem', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '3px', fontWeight: 600 }}>Nomor Dokumen:</span>
                         <span
                           style={{
                             display: 'inline-block',
-                            whiteSpace: 'nowrap',
                             fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
-                            fontSize: '0.76rem',
+                            fontSize: '0.74rem',
                             fontWeight: 600,
-                            background: '#F5F2EB',
-                            border: '1px solid #E5E0D8',
-                            padding: '0.2rem 0.5rem',
-                            borderRadius: '6px',
-                            color: 'var(--color-charcoal)',
+                            color: '#1E293B',
                           }}
                         >
                           {previewDoc.docNumber || '-'}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-muted block text-xs mb-1">Kategori Dokumen:</span>
-                        <span className="badge badge-sand" style={{ fontSize: '0.72rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+
+                      <div style={{ background: '#FFFFFF', padding: '0.65rem 0.75rem', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '3px', fontWeight: 600 }}>Kategori Dokumen:</span>
+                        <span style={{ fontWeight: 600, color: 'var(--color-primary-green)' }}>
                           {previewDoc.category || previewDoc.type || '-'}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-muted block text-xs mb-1">Tanggal Unggah:</span>
-                        <span style={{ fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+
+                      <div style={{ background: '#FFFFFF', padding: '0.65rem 0.75rem', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '3px', fontWeight: 600 }}>Tanggal Unggah:</span>
+                        <span style={{ fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#334155' }}>
                           <i className="fa-regular fa-calendar text-muted" style={{ fontSize: '0.72rem' }}></i> {previewDoc.date || '-'}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-muted block text-xs mb-1">Status Legalitas:</span>
+
+                      <div style={{ background: '#FFFFFF', padding: '0.65rem 0.75rem', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '3px', fontWeight: 600 }}>Status Legalitas:</span>
                         <span
-                          className={`badge ${previewDoc.status?.includes('Dicabut') ? 'badge-sand text-danger' : 'badge-green'}`}
-                          style={{ fontSize: '0.72rem', fontWeight: 600, whiteSpace: 'nowrap' }}
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            color: previewDoc.status?.includes('Dicabut') ? '#B91C1C' : '#15803D',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
                         >
-                          <i className={`fa-solid ${previewDoc.status?.includes('Dicabut') ? 'fa-ban' : 'fa-certificate'} mr-1`}></i>
-                          {previewDoc.status || 'Aktif'}
+                          <i className={`fa-solid ${previewDoc.status?.includes('Dicabut') ? 'fa-ban' : 'fa-circle-check'}`}></i>
+                          {previewDoc.status || 'Aktif (E-Signed)'}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2" style={{ borderTop: '1px solid var(--border-color)', fontSize: '0.78rem' }}>
-                      <span className="text-muted block text-xs mb-1">Pengunggah Resmi:</span>
+                    <div style={{ marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px solid #E2E8F0', fontSize: '0.78rem' }}>
+                      <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '2px', fontWeight: 600 }}>Pengunggah Resmi:</span>
                       <span style={{ fontWeight: 600, color: 'var(--color-charcoal)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <i className="fa-regular fa-user text-muted" style={{ fontSize: '0.72rem' }}></i> {previewDoc.uploadedBy || 'Pengelola Proyek'}
                       </span>
                     </div>
 
                     {previewDoc.description && (
-                      <div className="mt-2 pt-2" style={{ borderTop: '1px solid var(--border-color)', fontSize: '0.78rem' }}>
-                        <span className="text-muted block text-xs mb-1">Deskripsi Substansi:</span>
-                        <p style={{ margin: 0, color: 'var(--color-charcoal)', lineHeight: 1.45, background: '#FFFFFF', padding: '0.5rem 0.65rem', borderRadius: '8px', border: '1px solid #E5E0D8' }}>
+                      <div style={{ marginTop: '0.65rem', paddingTop: '0.65rem', borderTop: '1px solid #E2E8F0', fontSize: '0.78rem' }}>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--color-muted-gray)', marginBottom: '3px', fontWeight: 600 }}>Deskripsi Substansi:</span>
+                        <p style={{ margin: 0, color: 'var(--color-charcoal)', lineHeight: 1.45, background: '#FFFFFF', padding: '0.55rem 0.75rem', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
                           {previewDoc.description}
                         </p>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex justify-end gap-2">
+                  {/* Footer Buttons */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.65rem' }}>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
+                      style={{
+                        padding: '0.45rem 1rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        background: '#F1F5F9',
+                        border: '1px solid #E2E8F0',
+                        color: '#475569',
+                        cursor: 'pointer',
+                      }}
                       onClick={() => setPreviewDoc(null)}
                     >
                       Tutup
@@ -3189,6 +3675,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
+                      style={{
+                        padding: '0.45rem 1.25rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        background: 'var(--color-primary-green)',
+                        border: 'none',
+                        color: '#FFFFFF',
+                        boxShadow: '0 2px 8px rgba(45, 90, 39, 0.25)',
+                        cursor: 'pointer',
+                      }}
                       onClick={() => {
                         handleDownloadDoc(previewDoc);
                         setPreviewDoc(null);
@@ -3224,40 +3721,76 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '490px',
+                    maxWidth: '510px',
                     width: '100%',
-                    padding: '1.6rem',
+                    padding: '1.75rem',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
                     border: '1px solid #FECACA',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex justify-between items-center mb-2">
-                    <h4 className="font-bold text-base m-0" style={{ color: '#DC2626' }}>
-                      <i className="fa-solid fa-triangle-exclamation mr-1"></i> Cabut / Hapus Dokumen Proyek
-                    </h4>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid #FEE2E2' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '12px',
+                          background: '#FEE2E2',
+                          color: '#DC2626',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.2rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation"></i>
+                      </div>
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#DC2626' }}>
+                          Cabut / Hapus Dokumen Proyek
+                        </h4>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                          Wajib mencantumkan alasan resmi untuk pencatatan audit trail.
+                        </p>
+                      </div>
+                    </div>
                     <button
                       type="button"
                       className="modal-close"
                       disabled={isDeletingDoc}
                       onClick={() => setConfirmDeleteDoc(null)}
-                      style={{ background: 'transparent', border: 'none', fontSize: '1.3rem', cursor: 'pointer', lineHeight: 1 }}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: '#FFF1F2',
+                        border: '1px solid #FECACA',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.1rem',
+                        color: '#E11D48',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
                       aria-label="Tutup"
                     >
                       &times;
                     </button>
                   </div>
 
-                  <p className="text-sm mb-3" style={{ lineHeight: 1.45 }}>
-                    Apakah Anda yakin ingin mencabut dokumen <strong>{confirmDeleteDoc.name}</strong>? Tindakan ini wajib disertai alasan resmi dan akan dicatat permanen ke dalam audit trail legalitas proyek.
+                  <p style={{ fontSize: '0.82rem', color: 'var(--color-charcoal)', lineHeight: 1.5, marginBottom: '0.85rem' }}>
+                    Apakah Anda yakin ingin mencabut dokumen <strong style={{ color: '#0F172A' }}>{confirmDeleteDoc.name}</strong>? Tindakan ini akan dicatat secara permanen ke dalam audit trail legalitas proyek.
                   </p>
 
                   {/* Mode Selector */}
-                  <div style={{ background: '#FFF8F8', border: '1px solid #FEE2E2', borderRadius: '10px', padding: '0.75rem', marginBottom: '1rem' }}>
-                    <span className="text-xs font-semibold block mb-2" style={{ color: '#991B1B' }}>
+                  <div style={{ background: '#FFF8F8', border: '1px solid #FEE2E2', borderRadius: '12px', padding: '0.85rem', marginBottom: '1rem' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, display: 'block', color: '#991B1B', marginBottom: '0.45rem' }}>
                       Pilih Jenis Tindakan:
                     </span>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.35rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer', marginBottom: '0.45rem' }}>
                       <input
                         type="radio"
                         name="deleteMode"
@@ -3266,7 +3799,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         onChange={() => setDeleteMode('revoke')}
                       />
                       <span>
-                        <strong>Tandai Tidak Berlaku (Dicabut)</strong> — <span className="text-muted">Diarsipkan untuk audit legalitas (Rekomendasi).</span>
+                        <strong style={{ color: '#0F172A' }}>Tandai Tidak Berlaku (Dicabut)</strong> — <span style={{ color: '#64748B' }}>Diarsipkan untuk audit legalitas (Rekomendasi).</span>
                       </span>
                     </label>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer' }}>
@@ -3278,38 +3811,58 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         onChange={() => setDeleteMode('permanent')}
                       />
                       <span>
-                        <strong>Hapus Permanen</strong> — <span className="text-muted">Dihapus seluruhnya dari ruang kerja.</span>
+                        <strong style={{ color: '#0F172A' }}>Hapus Permanen</strong> — <span style={{ color: '#64748B' }}>Dihapus seluruhnya dari ruang kerja.</span>
                       </span>
                     </label>
                   </div>
 
                   <div className="form-group mb-3">
-                    <label className="label-sm font-semibold mb-1" htmlFor="deleteDocReasonInput">
-                      Alasan Pencabutan / Penghapusan <span className="text-danger">* (Wajib Audit)</span>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="deleteDocReasonInput">
+                      Alasan Pencabutan / Penghapusan <span style={{ color: '#DC2626' }}>* (Wajib Audit)</span>
                     </label>
                     <textarea
                       id="deleteDocReasonInput"
                       className="input-text w-full"
                       rows={3}
+                      style={{
+                        borderRadius: '10px',
+                        border: '1px solid #CBD5E1',
+                        padding: '0.55rem 0.85rem',
+                        fontSize: '0.82rem',
+                        color: 'var(--color-charcoal)',
+                        background: '#FFFFFF',
+                        resize: 'vertical',
+                      }}
                       placeholder="Contoh: Dokumen digantikan oleh Addendum Kerja Sama Versi 2.0 per tanggal rapat evaluasi..."
                       value={deleteDocReason}
                       onChange={(e) => setDeleteDocReason(e.target.value)}
                     ></textarea>
                     {!deleteDocReason.trim() ? (
-                      <p className="text-xs text-danger mt-1">
+                      <p style={{ margin: '0.35rem 0 0', fontSize: '0.72rem', color: '#DC2626' }}>
                         * Alasan resmi wajib diisi sebelum konfirmasi pencabutan dokumen.
                       </p>
                     ) : deleteDocReason.trim().length < 5 ? (
-                      <p className="text-xs text-danger mt-1">
+                      <p style={{ margin: '0.35rem 0 0', fontSize: '0.72rem', color: '#DC2626' }}>
                         * Alasan minimal 5 karakter untuk memenuhi standar audit trail.
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="flex justify-end gap-2 mt-4">
+                  {/* Footer Buttons */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '1.25rem', paddingTop: '0.85rem', borderTop: '1px solid #F1F5F9' }}>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
+                      style={{
+                        padding: '0.45rem 1rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        background: '#F1F5F9',
+                        border: '1px solid #E2E8F0',
+                        color: '#475569',
+                        cursor: 'pointer',
+                      }}
                       disabled={isDeletingDoc}
                       onClick={() => setConfirmDeleteDoc(null)}
                     >
@@ -3319,7 +3872,17 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       type="button"
                       id="btnConfirmDeleteDoc"
                       className="btn btn-danger btn-sm"
-                      style={{ background: '#DC2626', color: '#fff', borderColor: '#DC2626' }}
+                      style={{
+                        padding: '0.45rem 1.25rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        background: '#DC2626',
+                        border: 'none',
+                        color: '#FFFFFF',
+                        boxShadow: '0 2px 8px rgba(220, 38, 38, 0.25)',
+                        cursor: isDeletingDoc || !deleteDocReason.trim() || deleteDocReason.trim().length < 5 ? 'not-allowed' : 'pointer',
+                      }}
                       disabled={isDeletingDoc || !deleteDocReason.trim() || deleteDocReason.trim().length < 5}
                       onClick={async () => {
                         setIsDeletingDoc(true);
