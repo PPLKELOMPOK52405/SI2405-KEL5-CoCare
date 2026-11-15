@@ -130,13 +130,25 @@ export default function MitraView() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => showToast('Form registrasi mitra baru dibuka!')}
-            >
-              <i className="fa-solid fa-plus"></i> Daftarkan Mitra Baru
-            </button>
+            {currentUser?.role === 'Mitra' ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => switchView('partner-profile')}
+                id="btnKelolaProfilMitra"
+              >
+                <i className="fa-solid fa-building-user"></i> Kelola Profil &amp; Legalitas Saya
+              </button>
+            ) : currentUser?.role === 'Admin' ? (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => switchView('dash-admin')}
+                id="btnAdminVerifikasiMitra"
+              >
+                <i className="fa-solid fa-stamp"></i> Verifikasi Legalitas Mitra (Admin)
+              </button>
+            ) : null}
           </div>
         </div>
 
