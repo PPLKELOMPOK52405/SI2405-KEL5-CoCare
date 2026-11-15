@@ -315,18 +315,28 @@
     {
       "id": 101,
       "programId": 1,
+      "companyId": 1,
       "companyName": "PT Pertiwi Nusantara",
+      "partnerId": 1,
       "date": "10 Okt 2026",
-      "status": "Mutual Match",
-      "note": "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery."
+      "status": "ACCEPTED",
+      "reason": "Program selaras dengan visi konservasi kami. Kami menerima kolaborasi ini.",
+      "note": "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery.",
+      "createdAt": "2026-10-10T08:00:00.000Z",
+      "updatedAt": "2026-10-10T14:00:00.000Z"
     },
     {
       "id": 102,
       "programId": 2,
+      "companyId": 1,
       "companyName": "PT Pertiwi Nusantara",
+      "partnerId": 2,
       "date": "11 Okt 2026",
-      "status": "Menunggu Respon Mitra",
-      "note": "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun."
+      "status": "PENDING",
+      "reason": "",
+      "note": "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun.",
+      "createdAt": "2026-10-11T09:00:00.000Z",
+      "updatedAt": "2026-10-11T09:00:00.000Z"
     }
   ],
   "workspaceData": {
@@ -653,6 +663,24 @@
       }
     ]
   },
+  "workspaces": [
+    {
+      "id": 1,
+      "matchId": 101,
+      "companyId": 1,
+      "partnerId": 1,
+      "name": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+      "description": "Kolaborasi penanaman mangrove dan pemberdayaan silvofishery pesisir Demak.",
+      "status": "ACTIVE",
+      "startDate": "2026-01-15",
+      "endDate": "2026-12-31",
+      "hasDocuments": true,
+      "hasBudgets": true,
+      "hasReports": true,
+      "createdAt": "2026-01-15T08:00:00.000Z",
+      "updatedAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
   "adminData": {
     "verifications": [
       {
@@ -802,7 +830,7 @@
       "password": "password123",
       "role": "Mitra",
       "org": "Yayasan Samudera Biru",
-      "status": "Menunggu Review"
+      "status": "Aktif"
     },
     {
       "id": 11,

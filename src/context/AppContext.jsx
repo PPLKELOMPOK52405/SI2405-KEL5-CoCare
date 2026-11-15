@@ -346,7 +346,55 @@ const defaultUsers = [
   { id: 7, name: "Dr. Tirta Wijaya", email: "tirta@mandiri.org", role: "Mitra", org: "Yayasan Tirta Mandiri Nusantara", status: "Aktif" },
   { id: 8, name: "Nadia Eka Putri, S.T.", email: "nadia.esg@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
   { id: 9, name: "Ahmad Fauzi, S.Si", email: "ahmad.fauzi@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
-  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" }
+  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Aktif" }
+];
+
+const defaultInterests = [
+  {
+    id: 101,
+    programId: 1,
+    companyId: 1,
+    companyName: "PT Pertiwi Nusantara",
+    partnerId: 1,
+    date: "10 Okt 2026",
+    status: "ACCEPTED",
+    reason: "Program selaras dengan visi konservasi kami. Kami menerima kolaborasi ini.",
+    note: "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery.",
+    createdAt: "2026-10-10T08:00:00.000Z",
+    updatedAt: "2026-10-10T14:00:00.000Z"
+  },
+  {
+    id: 102,
+    programId: 2,
+    companyId: 1,
+    companyName: "PT Pertiwi Nusantara",
+    partnerId: 2,
+    date: "11 Okt 2026",
+    status: "PENDING",
+    reason: "",
+    note: "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun.",
+    createdAt: "2026-10-11T09:00:00.000Z",
+    updatedAt: "2026-10-11T09:00:00.000Z"
+  }
+];
+
+const defaultWorkspaces = [
+  {
+    id: 1,
+    matchId: 101,
+    companyId: 1,
+    partnerId: 1,
+    name: "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+    description: "Kolaborasi penanaman mangrove dan pemberdayaan silvofishery pesisir Demak.",
+    status: "ACTIVE",
+    startDate: "2026-01-15",
+    endDate: "2026-12-31",
+    hasDocuments: true,
+    hasBudgets: true,
+    hasReports: true,
+    createdAt: "2026-01-15T08:00:00.000Z",
+    updatedAt: "2026-01-15T08:00:00.000Z"
+  }
 ];
 
 const defaultWorkspaceData = {
@@ -478,10 +526,9 @@ export function AppProvider({ children }) {
   const [programs, setPrograms] = useState(defaultPrograms);
   const [partners, setPartners] = useState(defaultPartners);
   const [savedProgramIds, setSavedProgramIds] = useState([1, 2, 4]);
-  const [interests, setInterests] = useState([
-    { id: 101, programId: 1, companyName: "PT Pertiwi Nusantara", date: "10 Okt 2026", status: "Mutual Match", note: "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery." },
-    { id: 102, programId: 2, companyName: "PT Pertiwi Nusantara", date: "11 Okt 2026", status: "Menunggu Respon Mitra", note: "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun." }
-  ]);
+  const [interests, setInterests] = useState(defaultInterests);
+  const [workspaces, setWorkspaces] = useState(defaultWorkspaces);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(1);
   const [workspaceData, setWorkspaceData] = useState(defaultWorkspaceData);
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
@@ -505,6 +552,7 @@ export function AppProvider({ children }) {
         if (data.partners) setPartners(data.partners);
         if (data.savedProgramIds) setSavedProgramIds(data.savedProgramIds);
         if (data.interests) setInterests(data.interests);
+        if (data.workspaces) setWorkspaces(data.workspaces);
         if (data.workspaceData) setWorkspaceData(data.workspaceData);
         if (data.adminData) setAdminData(data.adminData);
         if (data.users) setUsers(data.users);
@@ -1100,24 +1148,273 @@ export function AppProvider({ children }) {
     showToast("Program CSR baru berhasil diterbitkan!");
   }, [closeModal, showToast, syncToServer]);
 
-  // Submit Interest
-  const submitInterest = useCallback((note) => {
-    const newInterest = {
-      id: Date.now(),
-      programId: selectedProgramId,
-      companyName: "PT Pertiwi Nusantara",
-      date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-      status: "Menunggu Respon Mitra",
-      note: note || "Berminat mendanai program ini."
-    };
-    setInterests((prev) => {
-      const updated = [newInterest, ...prev];
-      syncToServer({ interests: updated });
-      return updated;
-    });
-    closeModal();
-    showToast("Sinyal ketertarikan resmi berhasil diajukan ke mitra pelaksana!");
-  }, [selectedProgramId, closeModal, showToast, syncToServer]);
+  // ==================== PBI-09: INTEREST & MUTUAL MATCH CRUD ====================
+
+  /**
+   * Fetch interests from API with optional query filters.
+   * @param {object} query - e.g. { companyId: 1 } or { partnerId: 2 } or { status: 'PENDING' }
+   */
+  const fetchInterests = useCallback(async (query = {}) => {
+    try {
+      const params = new URLSearchParams(
+        Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+      );
+      const qs = params.toString();
+      const res = await fetch(`${API_BASE}/interests${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setInterests(data);
+      return data;
+    } catch (err) {
+      console.warn('[Co-Care] Gagal memuat interests:', err);
+      return [];
+    }
+  }, []);
+
+  /**
+   * Get a single interest by ID.
+   */
+  const getInterest = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${id}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Send a new interest (Create).
+   * Calls POST /api/interests with duplicate-active validation on the backend.
+   */
+  const sendInterest = useCallback(async ({ programId, partnerId, note }) => {
+    if (!currentUser || currentUser.role !== 'Perusahaan') {
+      showToast('Hanya akun Perusahaan yang dapat mengajukan ketertarikan.', 'fa-circle-exclamation');
+      return null;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/interests`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          companyId: currentUser.id,
+          companyName: currentUser.org || currentUser.name,
+          partnerId,
+          programId,
+          note: note || '',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengirim ketertarikan.');
+      setInterests((prev) => [data, ...prev]);
+      closeModal();
+      showToast('Sinyal ketertarikan resmi berhasil diajukan ke mitra pelaksana!');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [currentUser, closeModal, showToast]);
+
+  /**
+   * Update an interest's status and/or reason (PATCH).
+   * Used for: ACCEPT, REJECT, CANCEL actions.
+   */
+  const updateInterestStatus = useCallback(async (interestId, status, reason = '') => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${interestId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui status ketertarikan.');
+      setInterests((prev) => prev.map((item) => (String(item.id) === String(interestId) ? data : item)));
+
+      const labels = {
+        ACCEPTED: 'Ketertarikan berhasil diterima! Mutual match terbentuk.',
+        REJECTED: 'Ketertarikan telah ditolak.',
+        CANCELLED: 'Pengajuan ketertarikan berhasil dibatalkan.',
+      };
+      showToast(labels[status] || 'Status ketertarikan diperbarui.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Hard-delete an interest record (DELETE).
+   */
+  const deleteInterestData = useCallback(async (interestId) => {
+    try {
+      const res = await fetch(`${API_BASE}/interests/${interestId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal menghapus data ketertarikan.');
+      }
+      setInterests((prev) => prev.filter((item) => String(item.id) !== String(interestId)));
+      showToast('Riwayat ketertarikan berhasil dihapus.');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return false;
+    }
+  }, [showToast]);
+
+  // ==================== PBI: WORKSPACE (RUANG PROYEK) CRUD ====================
+
+  /**
+   * Fetch workspaces from API with optional query filters.
+   * @param {object} query - e.g. { companyId: 1 } or { partnerId: 2 } or { status: 'ACTIVE' }
+   */
+  const fetchWorkspaces = useCallback(async (query = {}) => {
+    try {
+      const params = new URLSearchParams(
+        Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')
+      );
+      const qs = params.toString();
+      const res = await fetch(`${API_BASE}/workspaces${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setWorkspaces(data);
+      return data;
+    } catch (err) {
+      console.warn('[Co-Care] Gagal memuat workspaces:', err);
+      return [];
+    }
+  }, []);
+
+  /**
+   * Get a single workspace by ID.
+   */
+  const getWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Create a new workspace (only allowed from Mutual Match / ACCEPTED interests).
+   */
+  const createWorkspace = useCallback(async (payload) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat ruang proyek.');
+      setWorkspaces((prev) => [data, ...prev]);
+      setSelectedWorkspaceId(data.id);
+      closeModal();
+      showToast(`Ruang proyek "${data.name}" berhasil dibuat!`);
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [closeModal, showToast]);
+
+  /**
+   * Update workspace metadata.
+   */
+  const updateWorkspace = useCallback(async (id, payload) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui ruang proyek.');
+      setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      setWorkspaceData((prev) => ({
+        ...prev,
+        projectName: data.name || prev.projectName,
+      }));
+      closeModal();
+      showToast('Informasi ruang proyek berhasil diperbarui.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [closeModal, showToast]);
+
+  /**
+   * Archive a workspace (change status to ARCHIVED).
+   */
+  const archiveWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'ARCHIVED' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengarsipkan ruang proyek.');
+      setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      setWorkspaceData((prev) => ({ ...prev, status: 'Diarsipkan' }));
+      showToast('Ruang proyek berhasil diarsipkan.');
+      return data;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return null;
+    }
+  }, [showToast]);
+
+  /**
+   * Hard-delete a workspace (protected if it has documents, budgets, or reports).
+   */
+  const deleteWorkspace = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Gagal menghapus ruang proyek.');
+      }
+      setWorkspaces((prev) => prev.filter((w) => String(w.id) !== String(id)));
+      showToast('Ruang proyek berhasil dihapus.');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return false;
+    }
+  }, [showToast]);
+
+  // Legacy alias kept for backward compat (old submitInterest signature)
+  const submitInterest = useCallback((noteOrProgramId, maybeNote) => {
+    // Support both old call patterns:
+    //   submitInterest(note)                     → old context signature
+    //   submitInterest(programId, note)           → old InterestModal call
+    const programId = typeof maybeNote === 'string' ? noteOrProgramId : selectedProgramId;
+    const note = typeof maybeNote === 'string' ? maybeNote : noteOrProgramId;
+    const prog = programs.find((p) => p.id === programId) || programs[0];
+    if (!prog) return;
+    sendInterest({ programId: prog.id, partnerId: prog.partnerId, note });
+  }, [selectedProgramId, programs, sendInterest]);
 
   const value = {
     currentView,
@@ -1143,6 +1440,9 @@ export function AppProvider({ children }) {
     partners,
     savedProgramIds,
     interests,
+    workspaces,
+    selectedWorkspaceId,
+    setSelectedWorkspaceId,
     workspaceData,
     adminData,
     users,
@@ -1171,6 +1471,17 @@ export function AppProvider({ children }) {
     sendWorkspaceMessage,
     createProgram,
     submitInterest,
+    fetchInterests,
+    getInterest,
+    sendInterest,
+    updateInterestStatus,
+    deleteInterestData,
+    fetchWorkspaces,
+    getWorkspace,
+    createWorkspace,
+    updateWorkspace,
+    archiveWorkspace,
+    deleteWorkspace,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

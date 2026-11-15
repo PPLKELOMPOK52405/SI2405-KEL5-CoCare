@@ -199,7 +199,7 @@ export default function ExploreView() {
 
         {/* Results Count & Program Grid */}
         <div className="flex justify-between items-center mb-4">
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted" id="exploreResultCounter">
             Menampilkan <strong>{filteredPrograms.length}</strong> program CSR siap kolaborasi
           </p>
           {(categoryFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all' || searchKeyword) && (
@@ -264,10 +264,23 @@ export default function ExploreView() {
                   </div>
                   <div className="flex gap-2 mt-auto">
                     <button
-                      className="btn btn-primary w-full"
+                      id={`btn-detail-${p.id}`}
+                      data-testid={`btn-detail-${p.id}`}
+                      className="btn btn-primary"
+                      style={{ flex: 1 }}
                       onClick={() => openModal('programDetail', { programId: p.id })}
                     >
                       Lihat Rincian &amp; Kemitraan
+                    </button>
+                    <button
+                      id={`btn-interest-${p.id}`}
+                      data-testid={`btn-interest-${p.id}`}
+                      className="btn btn-green"
+                      style={{ padding: '0 0.85rem' }}
+                      onClick={() => openModal('interest', { programId: p.id })}
+                      title="Kirim Ketertarikan Langsung (PBI-09)"
+                    >
+                      <i className="fa-solid fa-paper-plane"></i>
                     </button>
                   </div>
                 </div>

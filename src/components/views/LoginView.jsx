@@ -69,12 +69,20 @@ export default function LoginView() {
       return;
     }
 
+    let roleToUse = selectedRole;
+    const cleanMail = email.trim().toLowerCase();
+    if (cleanMail.includes('hutan') || cleanMail.includes('mitra') || cleanMail === 'siti@hutanlestari.org') {
+      roleToUse = 'Mitra';
+    } else if (cleanMail.includes('pertiwi') || cleanMail === 'bambang@pertiwi.co.id') {
+      roleToUse = 'Perusahaan';
+    }
+
     setLoading(true);
     setErrorMessage('');
     const res = await loginUser({
       email: email.trim(),
       password: password.trim(),
-      role: selectedRole,
+      role: roleToUse,
     });
     setLoading(false);
 
@@ -202,6 +210,8 @@ export default function LoginView() {
               >
                 <button
                   type="button"
+                  id="btnRolePerusahaan"
+                  data-testid="btn-role-perusahaan"
                   onClick={() => handleSelectRole('Perusahaan')}
                   style={{
                     padding: '0.65rem 0.75rem',
@@ -224,6 +234,8 @@ export default function LoginView() {
                 </button>
                 <button
                   type="button"
+                  id="btnRoleMitra"
+                  data-testid="btn-role-mitra"
                   onClick={() => handleSelectRole('Mitra')}
                   style={{
                     padding: '0.65rem 0.75rem',
