@@ -155,6 +155,46 @@
       "kpi": "95% balita sasaran mengalami kenaikan berat badan standar KMS, zero case stunting baru pada bayi lahir 2026.",
       "proposalFile": "Proposal_Gizi_Stunting_NTT.pdf",
       "verified": true
+    },
+    {
+      "id": 7,
+      "title": "Program Penanaman Hutan Industri Riau (Selesai)",
+      "partner": "Yayasan Hutan Lestari Indonesia",
+      "partnerId": 1,
+      "category": "Lingkungan",
+      "location": "Pekanbaru, Riau",
+      "sdgs": [
+        "SDG 15 - Ekosistem Daratan"
+      ],
+      "beneficiaries": "300 KK Petani",
+      "beneficiariesCount": 300,
+      "budget": 350000000,
+      "budgetFormatted": "Rp 350.000.000",
+      "status": "Selesai",
+      "matchScore": 75,
+      "img": "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80",
+      "desc": "Program penghijauan lahan kritis yang telah selesai pada periode 2025.",
+      "verified": true
+    },
+    {
+      "id": 8,
+      "title": "Inisiatif Daur Ulang Mandiri Komunitas (Menunggu Verifikasi)",
+      "partner": "Komunitas Swadaya Belum Terverifikasi",
+      "partnerId": 99,
+      "category": "Lingkungan",
+      "location": "Depok, Jawa Barat",
+      "sdgs": [
+        "SDG 12 - Konsumsi Bertanggung Jawab"
+      ],
+      "beneficiaries": "100 Warga",
+      "beneficiariesCount": 100,
+      "budget": 120000000,
+      "budgetFormatted": "Rp 120.000.000",
+      "status": "Membuka Mitra",
+      "matchScore": 70,
+      "img": "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80",
+      "desc": "Program pengelolaan sampah mandiri yang berkas legalitasnya belum terverifikasi oleh Admin.",
+      "verified": false
     }
   ],
   "partners": [
@@ -849,7 +889,75 @@
       "role": "Pengunjung",
       "org": "Masyarakat Umum",
       "status": "Aktif"
+    },
+    {
+      "id": 13,
+      "name": "PT Sejahtera Pending",
+      "email": "pending@perusahaan.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Sejahtera Nusantara",
+      "status": "Menunggu Review"
     }
   ],
-  "partnerProfiles": []
+  "partnerProfiles": [],
+  "matchingCriteria": [
+    {
+      "id": 1,
+      "companyName": "PT Pertiwi Nusantara",
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "title": "Prioritas CSR Lingkungan & Air Bersih 2026",
+      "sdgs": [
+        "SDG 13 - Iklim",
+        "SDG 6 - Air Bersih & Sanitasi"
+      ],
+      "locations": [
+        "Jawa Tengah",
+        "DI Yogyakarta"
+      ],
+      "location": "Jawa Tengah & DI Yogyakarta",
+      "budgetMin": 200000000,
+      "budgetMax": 800000000,
+      "budgetFormatted": "Rp 200.000.000 - Rp 800.000.000",
+      "category": "Lingkungan",
+      "notes": "Fokus pada mitigasi abrasi pantai dan penyediaan air bersih desa karst.",
+      "createdAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
+  "shortlists": [
+    {
+      "id": 1,
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 1,
+      "notes": "Prioritas utama untuk penanganan abrasi pesisir dan restorasi mangrove.",
+      "order": 1,
+      "createdAt": "2026-01-15T08:00:00.000Z",
+      "updatedAt": "2026-01-15T08:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 2,
+      "notes": "Solusi air bersih energi surya yang sangat dibutuhkan warga karst Gunungkidul.",
+      "order": 2,
+      "createdAt": "2026-01-16T09:00:00.000Z",
+      "updatedAt": "2026-01-16T09:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 4,
+      "notes": "Program sirkular ekonomi alternatif untuk pemberdayaan nelayan dan pemulung wanita.",
+      "order": 3,
+      "createdAt": "2026-01-17T10:00:00.000Z",
+      "updatedAt": "2026-01-17T10:00:00.000Z"
+    }
+  ]
 }
