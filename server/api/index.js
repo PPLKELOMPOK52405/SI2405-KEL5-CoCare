@@ -399,11 +399,23 @@ function calculateProgramMatch(program, criteriaList = [], partner = null) {
     reasons.push('Program sedang aktif berjalan dengan dampak terukur di lapangan.');
   }
 
-  if (Array.isArray(criteriaList) && criteriaList.length > 0) {
-    let bestCriterion = criteriaList[0];
+  // Inter-PBI Integration: Use CSR Profile (PBI-03) if explicit criteriaList is not provided
+  let activeCriteria = Array.isArray(criteriaList) && criteriaList.length > 0 ? criteriaList : [];
+  if (activeCriteria.length === 0 && db.data.csrProfile) {
+    const cp = db.data.csrProfile;
+    const sdgStr = String(cp.pilarSdgs || cp.temaSDGs || '');
+    const locStr = String(cp.wilayahPrioritas || '');
+    activeCriteria = [{
+      sdgs: sdgStr ? [sdgStr] : [],
+      locations: locStr ? locStr.split(',').map((s) => s.trim()).filter(Boolean) : [],
+    }];
+  }
+
+  if (Array.isArray(activeCriteria) && activeCriteria.length > 0) {
+    let bestCriterion = activeCriteria[0];
     let maxOverlap = -1;
 
-    for (const c of criteriaList) {
+    for (const c of activeCriteria) {
       let overlap = 0;
       if (Array.isArray(c.sdgs) && Array.isArray(program.sdgs)) {
         const matchingSdgs = program.sdgs.filter((ps) =>

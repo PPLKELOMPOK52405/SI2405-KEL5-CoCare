@@ -12,10 +12,13 @@ export const STATE_KEYS = [
   'partners',
   'savedProgramIds',
   'interests',
+  'workspaces',
   'workspaceData',
   'adminData',
   'users',
   'shortlists',
+  'csrProfile',
+  'partnerProfiles',
 ];
 
 let cache = null;
@@ -46,6 +49,10 @@ function load() {
     }
     if (!Array.isArray(cache.partnerProfiles)) {
       cache.partnerProfiles = [];
+      dirty = true;
+    }
+    if (!Array.isArray(cache.workspaces)) {
+      cache.workspaces = readSeed().workspaces || [];
       dirty = true;
     }
     if (!Array.isArray(cache.shortlists)) {
