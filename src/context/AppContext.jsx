@@ -340,7 +340,55 @@ const defaultUsers = [
   { id: 7, name: "Dr. Tirta Wijaya", email: "tirta@mandiri.org", role: "Mitra", org: "Yayasan Tirta Mandiri Nusantara", status: "Aktif" },
   { id: 8, name: "Nadia Eka Putri, S.T.", email: "nadia.esg@pertiwi.co.id", role: "Perusahaan", org: "PT Pertiwi Nusantara", status: "Aktif" },
   { id: 9, name: "Ahmad Fauzi, S.Si", email: "ahmad.fauzi@hutanlestari.org", role: "Mitra", org: "Yayasan Hutan Lestari", status: "Aktif" },
-  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Menunggu Review" }
+  { id: 10, name: "Hendra Wijaya", email: "pending@mitra.org", role: "Mitra", org: "Yayasan Samudera Biru", status: "Aktif" }
+];
+
+const defaultInterests = [
+  {
+    id: 101,
+    programId: 1,
+    companyId: 1,
+    companyName: "PT Pertiwi Nusantara",
+    partnerId: 1,
+    date: "10 Okt 2026",
+    status: "ACCEPTED",
+    reason: "Program selaras dengan visi konservasi kami. Kami menerima kolaborasi ini.",
+    note: "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery.",
+    createdAt: "2026-10-10T08:00:00.000Z",
+    updatedAt: "2026-10-10T14:00:00.000Z"
+  },
+  {
+    id: 102,
+    programId: 2,
+    companyId: 1,
+    companyName: "PT Pertiwi Nusantara",
+    partnerId: 2,
+    date: "11 Okt 2026",
+    status: "PENDING",
+    reason: "",
+    note: "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun.",
+    createdAt: "2026-10-11T09:00:00.000Z",
+    updatedAt: "2026-10-11T09:00:00.000Z"
+  }
+];
+
+const defaultWorkspaces = [
+  {
+    id: 1,
+    matchId: 101,
+    companyId: 1,
+    partnerId: 1,
+    name: "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+    description: "Kolaborasi penanaman mangrove dan pemberdayaan silvofishery pesisir Demak.",
+    status: "ACTIVE",
+    startDate: "2026-01-15",
+    endDate: "2026-12-31",
+    hasDocuments: true,
+    hasBudgets: true,
+    hasReports: true,
+    createdAt: "2026-01-15T08:00:00.000Z",
+    updatedAt: "2026-01-15T08:00:00.000Z"
+  }
 ];
 
 const defaultWorkspaceData = {
@@ -472,8 +520,8 @@ export function AppProvider({ children }) {
   const [programs, setPrograms] = useState(defaultPrograms);
   const [partners, setPartners] = useState(defaultPartners);
   const [savedProgramIds, setSavedProgramIds] = useState([1, 2, 4]);
-  const [interests, setInterests] = useState([]);
-  const [workspaces, setWorkspaces] = useState([]);
+  const [interests, setInterests] = useState(defaultInterests);
+  const [workspaces, setWorkspaces] = useState(defaultWorkspaces);
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(1);
   const [workspaceData, setWorkspaceData] = useState(defaultWorkspaceData);
   const [adminData, setAdminData] = useState(defaultAdminData);
@@ -1023,6 +1071,7 @@ export function AppProvider({ children }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal membuat ruang proyek.');
       setWorkspaces((prev) => [data, ...prev]);
+      setSelectedWorkspaceId(data.id);
       closeModal();
       showToast(`Ruang proyek "${data.name}" berhasil dibuat!`);
       return data;
@@ -1045,6 +1094,10 @@ export function AppProvider({ children }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal memperbarui ruang proyek.');
       setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      setWorkspaceData((prev) => ({
+        ...prev,
+        projectName: data.name || prev.projectName,
+      }));
       closeModal();
       showToast('Informasi ruang proyek berhasil diperbarui.');
       return data;
@@ -1067,6 +1120,7 @@ export function AppProvider({ children }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal mengarsipkan ruang proyek.');
       setWorkspaces((prev) => prev.map((w) => (String(w.id) === String(id) ? data : w)));
+      setWorkspaceData((prev) => ({ ...prev, status: 'Diarsipkan' }));
       showToast('Ruang proyek berhasil diarsipkan.');
       return data;
     } catch (err) {

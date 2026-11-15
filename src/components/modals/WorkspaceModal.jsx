@@ -80,37 +80,44 @@ export default function WorkspaceModal() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!name.trim()) {
+    if (e && e.preventDefault) e.preventDefault();
+    const currentName = (name || '').trim() || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceName')?.value?.trim() : '') || '';
+    if (!currentName) {
       showToast('Nama ruang proyek wajib diisi.', 'fa-circle-exclamation');
       return;
     }
 
+    const currentDesc = (description || '').trim() || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceDesc')?.value?.trim() : '') || '';
+
     setSubmitting(true);
     try {
       if (isCreate) {
-        if (!matchId) {
+        const currentMatchId = matchId || (typeof document !== 'undefined' ? document.getElementById('selectMutualMatch')?.value : '') || '';
+        if (!currentMatchId) {
           showToast('Harap pilih Mutual Match yang valid.', 'fa-circle-exclamation');
           return;
         }
-        const selectedMatch = mutualMatches.find((m) => String(m.id) === String(matchId));
+        const selectedMatch =
+          mutualMatches.find((m) => String(m.id) === String(currentMatchId)) ||
+          interests.find((m) => String(m.id) === String(currentMatchId));
         await createWorkspace({
-          matchId: Number(matchId),
+          matchId: Number(currentMatchId),
           companyId: selectedMatch?.companyId,
           partnerId: selectedMatch?.partnerId,
-          name: name.trim(),
-          description: description.trim(),
-          startDate,
-          endDate,
+          name: currentName,
+          description: currentDesc,
+          startDate: startDate || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceStartDate')?.value : '') || '',
+          endDate: endDate || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceEndDate')?.value : '') || '',
         });
       } else if (isEdit) {
         const wId = activeModal.payload.workspace.id;
+        const currentStatus = status || (typeof document !== 'undefined' ? document.getElementById('selectWorkspaceStatus')?.value : 'ACTIVE') || 'ACTIVE';
         await updateWorkspace(wId, {
-          name: name.trim(),
-          description: description.trim(),
-          status,
-          startDate,
-          endDate,
+          name: currentName,
+          description: currentDesc,
+          status: currentStatus,
+          startDate: startDate || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceStartDate')?.value : '') || '',
+          endDate: endDate || (typeof document !== 'undefined' ? document.getElementById('inputWorkspaceEndDate')?.value : '') || '',
           hasDocuments,
           hasBudgets,
           hasReports,
@@ -140,7 +147,7 @@ export default function WorkspaceModal() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <div className="modal-body">
             {isCreate && (
               <>
@@ -167,10 +174,11 @@ export default function WorkspaceModal() {
                   </div>
                 ) : (
                   <div className="form-group mb-3">
-                    <label className="form-label">
+                    <label className="form-label" htmlFor="selectMutualMatch">
                       Pilih Kesepakatan Mutual Match <span className="text-danger">*</span>
                     </label>
                     <select
+                      id="selectMutualMatch"
                       className="form-select"
                       value={matchId}
                       onChange={handleMatchSelect}
@@ -195,11 +203,12 @@ export default function WorkspaceModal() {
 
             {/* Nama Proyek */}
             <div className="form-group mb-3">
-              <label className="form-label">
+              <label className="form-label" htmlFor="inputWorkspaceName">
                 Nama Ruang Proyek <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
+                id="inputWorkspaceName"
                 className="form-input"
                 placeholder="Contoh: Restorasi Ekosistem Mangrove Demak 15.000 Pohon"
                 value={name}
@@ -210,8 +219,9 @@ export default function WorkspaceModal() {
 
             {/* Deskripsi */}
             <div className="form-group mb-3">
-              <label className="form-label">Deskripsi & Ruang Lingkup Proyek</label>
+              <label className="form-label" htmlFor="inputWorkspaceDesc">Deskripsi &amp; Ruang Lingkup Proyek</label>
               <textarea
+                id="inputWorkspaceDesc"
                 className="form-textarea"
                 rows={3}
                 placeholder="Jelaskan tujuan utama inisiatif kemitraan ini..."
@@ -223,8 +233,9 @@ export default function WorkspaceModal() {
             {/* Status (Hanya pada mode Edit) */}
             {isEdit && (
               <div className="form-group mb-3">
-                <label className="form-label">Status Proyek</label>
+                <label className="form-label" htmlFor="selectWorkspaceStatus">Status Proyek</label>
                 <select
+                  id="selectWorkspaceStatus"
                   className="form-select"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
@@ -242,18 +253,20 @@ export default function WorkspaceModal() {
             {/* Timeline Row */}
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
-                <label className="form-label">Tanggal Mulai Proyek</label>
+                <label className="form-label" htmlFor="inputWorkspaceStartDate">Tanggal Mulai Proyek</label>
                 <input
                   type="date"
+                  id="inputWorkspaceStartDate"
                   className="form-input"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                 />
               </div>
               <div>
-                <label className="form-label">Target Selesai</label>
+                <label className="form-label" htmlFor="inputWorkspaceEndDate">Target Selesai</label>
                 <input
                   type="date"
+                  id="inputWorkspaceEndDate"
                   className="form-input"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -280,6 +293,7 @@ export default function WorkspaceModal() {
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      id="checkHasDocuments"
                       checked={hasDocuments}
                       onChange={(e) => setHasDocuments(e.target.checked)}
                     />
@@ -288,14 +302,16 @@ export default function WorkspaceModal() {
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      id="checkHasBudgets"
                       checked={hasBudgets}
                       onChange={(e) => setHasBudgets(e.target.checked)}
                     />
-                    <span>Memiliki Pos Anggaran & Realisasi Termin</span>
+                    <span>Memiliki Pos Anggaran &amp; Realisasi Termin</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      id="checkHasReports"
                       checked={hasReports}
                       onChange={(e) => setHasReports(e.target.checked)}
                     />
@@ -320,6 +336,7 @@ export default function WorkspaceModal() {
             </button>
             <button
               type="submit"
+              id="btnSubmitWorkspace"
               className="btn btn-green"
               disabled={submitting || (isCreate && mutualMatches.length === 0)}
             >

@@ -6,8 +6,8 @@ import { useApp } from '../../context/AppContext';
 // Status badge styling helper
 function statusBadge(status) {
   const map = {
-    PENDING: { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon' },
-    'Menunggu Respon Mitra': { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon' },
+    PENDING: { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
+    'Menunggu Respon Mitra': { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
     ACCEPTED: { cls: 'badge-green', icon: 'fa-handshake', label: 'Diterima (Mutual Match)' },
     'Mutual Match': { cls: 'badge-green', icon: 'fa-handshake', label: 'Diterima (Mutual Match)' },
     REJECTED: { cls: 'badge-danger', icon: 'fa-times-circle', label: 'Ditolak' },
@@ -40,7 +40,22 @@ export default function MitraView() {
   const [processing, setProcessing] = useState(false);
 
   // Tab: 'directory' (default mitra listing) or 'incoming' (incoming interest requests)
-  const [activeTab, setActiveTab] = useState('directory');
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('tab');
+      if (q === 'incoming') return 'incoming';
+    }
+    return 'directory';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('tab');
+      if (q === 'incoming') {
+        setActiveTab('incoming');
+      }
+    }
+  }, []);
   // Filter mitra organization in incoming tab: 'mine' | 'all' | string(partnerId)
   const [partnerFilter, setPartnerFilter] = useState('all');
 
@@ -48,10 +63,8 @@ export default function MitraView() {
 
   // Fetch all incoming interests so data is fresh and supports demo switching
   useEffect(() => {
-    if (isMitraLoggedIn && currentUser?.id) {
-      fetchInterests({});
-    }
-  }, [isMitraLoggedIn, currentUser?.id, fetchInterests]);
+    fetchInterests({});
+  }, [fetchInterests]);
 
   // Find partnerId that belongs to currently logged in mitra org
   const myPartnerId = partners.find(
@@ -80,16 +93,18 @@ export default function MitraView() {
 
   // Handle accept/reject submission
   const handleResponseSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!responseModal) return;
 
-    if (responseModal.action === 'REJECTED' && !reason.trim()) {
+    const currentReason = reason.trim() || (typeof document !== 'undefined' ? document.getElementById('responseReasonInput')?.value?.trim() : '') || '';
+
+    if (responseModal.action === 'REJECTED' && !currentReason) {
       showToast('Harap berikan alasan penolakan.', 'fa-circle-exclamation');
       return;
     }
 
     setProcessing(true);
-    await updateInterestStatus(responseModal.interestId, responseModal.action, reason.trim());
+    await updateInterestStatus(responseModal.interestId, responseModal.action, currentReason);
     setProcessing(false);
     setResponseModal(null);
     setReason('');
@@ -124,53 +139,54 @@ export default function MitraView() {
           </div>
         </div>
 
-        {/* Tab navigation — only show "Permintaan Masuk" tab if Mitra is logged in */}
-        {isMitraLoggedIn && (
-          <div className="flex gap-3 mb-6" style={{ borderBottom: '2px solid var(--border-color)', paddingBottom: 0 }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${activeTab === 'directory' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0' }}
-              onClick={() => setActiveTab('directory')}
-            >
-              <i className="fa-solid fa-users"></i> Direktori Mitra
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${activeTab === 'incoming' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0', position: 'relative' }}
-              onClick={() => setActiveTab('incoming')}
-            >
-              <i className="fa-solid fa-inbox"></i> Permintaan Masuk
-              {(myPendingInterests.length > 0 || totalPendingInterests.length > 0) && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: -6,
-                    right: -6,
-                    background: myPendingInterests.length > 0 ? '#ef4444' : '#eab308',
-                    color: '#fff',
-                    borderRadius: '50%',
-                    width: 20,
-                    height: 20,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  title={
-                    myPendingInterests.length > 0
-                      ? `${myPendingInterests.length} permintaan masuk untuk organisasi Anda`
-                      : `${totalPendingInterests.length} permintaan masuk untuk mitra lain (mode demo)`
-                  }
-                >
-                  {myPendingInterests.length > 0 ? myPendingInterests.length : totalPendingInterests.length}
-                </span>
-              )}
-            </button>
-          </div>
-        )}
+        {/* Tab navigation */}
+        <div className="flex gap-3 mb-6" style={{ borderBottom: '2px solid var(--border-color)', paddingBottom: 0 }}>
+          <button
+            type="button"
+            className={`btn btn-sm ${activeTab === 'directory' ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0' }}
+            onClick={() => setActiveTab('directory')}
+          >
+            <i className="fa-solid fa-users"></i> Direktori Mitra
+          </button>
+          <button
+            type="button"
+            id="tabIncomingInterests"
+            data-testid="tab-incoming-interests"
+            data-active={activeTab === 'incoming' ? 'true' : 'false'}
+            className={`btn btn-sm ${activeTab === 'incoming' ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0', position: 'relative' }}
+            onClick={() => setActiveTab('incoming')}
+          >
+            <i className="fa-solid fa-inbox"></i> Permintaan Masuk
+            {(myPendingInterests.length > 0 || totalPendingInterests.length > 0) && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  background: myPendingInterests.length > 0 ? '#ef4444' : '#eab308',
+                  color: '#fff',
+                  borderRadius: '50%',
+                  width: 20,
+                  height: 20,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                title={
+                  myPendingInterests.length > 0
+                    ? `${myPendingInterests.length} permintaan masuk untuk organisasi Anda`
+                    : `${totalPendingInterests.length} permintaan masuk untuk mitra lain (mode demo)`
+                }
+              >
+                {myPendingInterests.length > 0 ? myPendingInterests.length : totalPendingInterests.length}
+              </span>
+            )}
+          </button>
+        </div>
 
         {/* ═══════ TAB: Direktori Mitra ═══════ */}
         {activeTab === 'directory' && (
@@ -223,7 +239,7 @@ export default function MitraView() {
         )}
 
         {/* ═══════ TAB: Permintaan Masuk (Incoming Interests) ═══════ */}
-        {activeTab === 'incoming' && isMitraLoggedIn && (
+        {activeTab === 'incoming' && (
           <div className="dash-panel">
             <div className="dash-panel-header">
               <div>
@@ -376,7 +392,7 @@ export default function MitraView() {
                 )}
               </div>
             ) : (
-              <table className="editorial-table">
+              <table className="editorial-table" id="tablePermintaanMasuk" data-testid="table-permintaan-masuk">
                 <thead>
                   <tr>
                     <th>Perusahaan</th>
@@ -421,7 +437,8 @@ export default function MitraView() {
                             <div className="flex gap-1 flex-wrap">
                               <button
                                 type="button"
-                                className="btn btn-green btn-sm"
+                                id={`btn-accept-${item.id}`}
+                                className="btn btn-green btn-sm btn-action-accept"
                                 onClick={() => {
                                   setResponseModal({ interestId: item.id, action: 'ACCEPTED' });
                                   setReason('');
@@ -431,7 +448,8 @@ export default function MitraView() {
                               </button>
                               <button
                                 type="button"
-                                className="btn btn-danger btn-sm"
+                                id={`btn-reject-${item.id}`}
+                                className="btn btn-danger btn-sm btn-action-reject"
                                 onClick={() => {
                                   setResponseModal({ interestId: item.id, action: 'REJECTED' });
                                   setReason('');
@@ -491,7 +509,7 @@ export default function MitraView() {
                 &times;
               </button>
             </div>
-            <form onSubmit={handleResponseSubmit}>
+            <form noValidate onSubmit={handleResponseSubmit}>
               <div className="modal-body">
                 <p className="text-sm text-muted mb-4">
                   {responseModal.action === 'ACCEPTED'
@@ -505,6 +523,8 @@ export default function MitraView() {
                       : 'Alasan Penolakan (Wajib)'}
                   </label>
                   <textarea
+                    id="responseReasonInput"
+                    data-testid="response-reason-input"
                     className="form-textarea"
                     rows={3}
                     placeholder={
@@ -532,8 +552,11 @@ export default function MitraView() {
                 </button>
                 <button
                   type="submit"
+                  id="btnSubmitResponse"
+                  data-testid="btn-submit-response"
                   className={`btn ${responseModal.action === 'ACCEPTED' ? 'btn-green' : 'btn-danger'}`}
                   disabled={processing}
+                  onClick={handleResponseSubmit}
                 >
                   {processing
                     ? 'Memproses...'

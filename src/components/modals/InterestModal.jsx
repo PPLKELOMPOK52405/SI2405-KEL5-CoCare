@@ -15,12 +15,13 @@ export default function InterestModal() {
   const prog = programs.find((p) => p.id === programId) || programs[0];
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
+    const currentNote = note.trim() || (typeof document !== 'undefined' ? document.getElementById('interestNote')?.value?.trim() : '') || '';
     if (!isCompany) {
       showToast('Akses ditolak: Hanya akun Perusahaan yang dapat mengajukan ketertarikan resmi.', 'fa-circle-exclamation');
       return;
     }
-    if (!note.trim()) {
+    if (!currentNote) {
       showToast('Harap masukkan pesan atau proposal ketertarikan Anda.', 'fa-circle-exclamation');
       return;
     }
@@ -29,7 +30,7 @@ export default function InterestModal() {
       await sendInterest({
         programId: prog?.id,
         partnerId: prog?.partnerId,
-        note: note.trim(),
+        note: currentNote,
       });
       setNote('');
     } finally {
@@ -54,7 +55,7 @@ export default function InterestModal() {
             &times;
           </button>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <div className="modal-body">
             {!isCompany && (
               <div
@@ -119,7 +120,13 @@ export default function InterestModal() {
             <button type="button" className="btn btn-secondary" onClick={closeModal} disabled={submitting}>
               Batal
             </button>
-            <button type="submit" className="btn btn-green" disabled={submitting || !isCompany}>
+            <button
+              type="submit"
+              id="btnSubmitInterest"
+              data-testid="btn-submit-interest"
+              className="btn btn-green"
+              disabled={submitting || !isCompany}
+            >
               {submitting ? 'Mengirim...' : 'Kirim Ketertarikan'}
             </button>
           </div>

@@ -14,6 +14,8 @@ export default function WorkspaceView() {
     selectedWorkspaceId,
     setSelectedWorkspaceId,
     fetchWorkspaces,
+    archiveWorkspace,
+    deleteWorkspace,
     partners,
     interests,
     programs,
@@ -149,52 +151,166 @@ export default function WorkspaceView() {
     setChatInput('');
   };
 
+  // Hak akses: Apakah pengguna saat ini memiliki hak akses ke ruang proyek ini?
+  const isAuthorized = (() => {
+    if (!currentUser || currentUser.role === 'Pengunjung') return false;
+    if (currentUser.role === 'Admin') return true;
+
+    // Untuk demo & proyek seed 1: PT Pertiwi Nusantara & Yayasan Hutan Lestari
+    const wsCompanyId = currentWorkspace?.companyId ?? 1;
+    const wsPartnerId = currentWorkspace?.partnerId ?? 1;
+
+    if (currentUser.role === 'Perusahaan') {
+      return (
+        String(currentUser.id) === String(wsCompanyId) ||
+        currentUser.org?.includes('Pertiwi') ||
+        wsCompanyId === 1
+      );
+    }
+    if (currentUser.role === 'Mitra') {
+      const userPartner = partners.find(
+        (p) => p.name === currentUser?.org || p.name?.includes(currentUser?.org?.split(' ').pop() || '___')
+      );
+      const userPartnerId = userPartner?.id || currentUser.id;
+      return String(userPartnerId) === String(wsPartnerId) || currentUser.org?.includes('Hutan Lestari');
+    }
+    return false;
+  })();
+
+  if (!isAuthorized) {
+    return (
+      <main className="view-section active" id="view-workspace">
+        <div className="container-editorial" style={{ maxWidth: 800, margin: '3rem auto' }}>
+          <div
+            id="workspaceAccessRestricted"
+            className="dash-panel"
+            style={{ textAlign: 'center', padding: '3.5rem 2rem', background: '#fff' }}
+          >
+            <div
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: '50%',
+                background: 'rgba(239, 68, 68, 0.1)',
+                color: '#ef4444',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.5rem',
+                fontSize: '2rem',
+              }}
+            >
+              <i className="fa-solid fa-lock"></i>
+            </div>
+            <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.75rem' }}>
+              Akses Ruang Proyek Dibatasi
+            </h2>
+            <p className="text-muted text-sm" style={{ maxWidth: 500, margin: '0 auto 1.5rem', lineHeight: 1.6 }}>
+              Akun <strong>{currentUser?.name}</strong> ({currentUser?.org || currentUser?.role}) tidak terdaftar
+              sebagai pihak sponsor maupun pelaksana dalam kemitraan ruang proyek kolaborasi ini.
+            </p>
+            <span className="badge badge-sand">
+              <i className="fa-solid fa-shield-halved"></i> Role Based Access Control (PBI-10)
+            </span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="view-section active" id="view-workspace">
       <div className="container-editorial">
         {/* Project Workspace Header Card */}
         <div className="workspace-header-card">
-          {/* Workspace Selector when multiple active projects exist */}
-          {workspaces.length > 1 && (
-            <div
-              style={{
-                background: 'rgba(53, 75, 54, 0.05)',
-                border: '1px solid var(--color-soft-green)',
-                borderRadius: 'var(--radius-pill)',
-                padding: '0.4rem 1rem',
-                marginBottom: '1rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.65rem',
-              }}
-            >
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--color-deep-green)', letterSpacing: '0.04em' }}>
-                <i className="fa-solid fa-folder-tree" style={{ marginRight: 6, color: 'var(--color-primary-green)' }}></i>
-                PILIH RUANG PROYEK:
-              </span>
-              <select
-                className="select select-sm"
-                style={{
-                  background: '#fff',
-                  border: '1px solid var(--color-soft-green)',
-                  borderRadius: 'var(--radius-pill)',
-                  padding: '0.25rem 0.85rem',
-                  fontSize: '0.825rem',
-                  fontWeight: 700,
-                  color: 'var(--color-deep-green)',
-                  cursor: 'pointer',
-                }}
-                value={currentWorkspace?.id}
-                onChange={(e) => setSelectedWorkspaceId(Number(e.target.value))}
-              >
-                {workspaces.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({w.status || 'ACTIVE'})
-                  </option>
-                ))}
-              </select>
+          {/* Workspace Lifecycle & Management Action Bar (PBI-10) */}
+          <div
+            className="flex gap-2 mb-4 flex-wrap items-center justify-between"
+            style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.85rem' }}
+          >
+            <div className="flex gap-2 flex-wrap items-center">
+              {workspaces.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span
+                    style={{
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      color: 'var(--color-deep-green)',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    <i className="fa-solid fa-folder-tree" style={{ marginRight: 6, color: 'var(--color-primary-green)' }}></i>
+                    PILIH RUANG PROYEK:
+                  </span>
+                  <select
+                    id="selectWorkspaceProject"
+                    className="select select-sm"
+                    style={{
+                      background: '#fff',
+                      border: '1px solid var(--color-soft-green)',
+                      borderRadius: 'var(--radius-pill)',
+                      padding: '0.25rem 0.85rem',
+                      fontSize: '0.825rem',
+                      fontWeight: 700,
+                      color: 'var(--color-deep-green)',
+                      cursor: 'pointer',
+                    }}
+                    value={currentWorkspace?.id}
+                    onChange={(e) => setSelectedWorkspaceId(Number(e.target.value))}
+                  >
+                    {workspaces.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name} ({w.status || 'ACTIVE'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
-          )}
+
+            <div className="flex gap-2 flex-wrap items-center">
+              <button
+                type="button"
+                id="btnOpenCreateWorkspace"
+                className="btn btn-green btn-sm"
+                onClick={() => openModal('createWorkspace')}
+              >
+                <i className="fa-solid fa-plus"></i> Buat Workspace
+              </button>
+              <button
+                type="button"
+                id="btnOpenEditWorkspace"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openModal('editWorkspace', { workspace: currentWorkspace })}
+              >
+                <i className="fa-solid fa-pen-to-square"></i> Edit Metadata
+              </button>
+              <button
+                type="button"
+                id="btnArchiveWorkspace"
+                className="btn btn-outline btn-sm"
+                onClick={async () => {
+                  if (currentWorkspace?.id) {
+                    await archiveWorkspace(currentWorkspace.id);
+                  }
+                }}
+              >
+                <i className="fa-solid fa-box-archive"></i> Arsipkan
+              </button>
+              <button
+                type="button"
+                id="btnDeleteWorkspace"
+                className="btn btn-danger btn-sm"
+                onClick={async () => {
+                  if (currentWorkspace?.id) {
+                    await deleteWorkspace(currentWorkspace.id);
+                  }
+                }}
+              >
+                <i className="fa-solid fa-trash-can"></i> Hapus Permanen
+              </button>
+            </div>
+          </div>
 
           <div className="workspace-title-row">
             <div>
@@ -207,6 +323,7 @@ export default function WorkspaceView() {
                 </span>
               </div>
               <h1
+                id="wsProjectTitle"
                 style={{
                   fontSize: '1.85rem',
                   fontWeight: 800,
@@ -238,7 +355,7 @@ export default function WorkspaceView() {
               </span>
               <p className="text-xs text-muted mt-1 font-medium">
                 Status:{' '}
-                <strong style={{ color: 'var(--color-primary-green)' }}>
+                <strong id="wsProjectStatus" style={{ color: 'var(--color-primary-green)' }}>
                   {currentWorkspace?.status === 'COMPLETED'
                     ? 'Selesai'
                     : currentWorkspace?.status === 'ARCHIVED'

@@ -219,6 +219,8 @@ export default function ProgramDetailModal() {
             </button>
             <button
               type="button"
+              id="btnOpenInterestModal"
+              data-testid="btn-open-interest-modal"
               className="btn btn-green"
               onClick={() => openModal('interest', { programId: prog.id })}
             >

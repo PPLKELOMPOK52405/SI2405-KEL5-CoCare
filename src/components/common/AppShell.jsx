@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   AppProvider,
@@ -168,6 +168,12 @@ function RouteSecurityGuard({ children }) {
 }
 
 export default function AppShell({ children }) {
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.body.setAttribute('data-hydrated', 'true');
+    }
+  }, []);
+
   return (
     <AppProvider>
       <SvgSprite />

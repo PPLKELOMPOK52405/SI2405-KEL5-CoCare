@@ -6,12 +6,12 @@ import { useApp } from '../../context/AppContext';
 // Status badge styling helper
 function statusBadge(status) {
   const map = {
-    PENDING: { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon' },
-    'Menunggu Respon Mitra': { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon' },
+    PENDING: { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
+    'Menunggu Respon Mitra': { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
     ACCEPTED: { cls: 'badge-green', icon: 'fa-handshake', label: 'Mutual Match' },
     'Mutual Match': { cls: 'badge-green', icon: 'fa-handshake', label: 'Mutual Match' },
     REJECTED: { cls: 'badge-danger', icon: 'fa-times-circle', label: 'Ditolak' },
-    CANCELLED: { cls: 'badge-outline', icon: 'fa-ban', label: 'Dibatalkan' },
+    CANCELLED: { cls: 'badge-outline', icon: 'fa-ban', label: 'Dibatalkan Perusahaan' },
   };
   const s = map[status] || { cls: 'badge-sand', icon: 'fa-question', label: status };
   return (
@@ -303,7 +303,7 @@ export default function CompanyDashboardView() {
               </button>
             </div>
           ) : (
-            <table className="editorial-table">
+            <table className="editorial-table" id="tableRiwayatKetertarikan" data-testid="table-riwayat-ketertarikan">
               <thead>
                 <tr>
                   <th>Program CSR</th>
@@ -338,7 +338,8 @@ export default function CompanyDashboardView() {
                           {isPending && (
                             <button
                               type="button"
-                              className="btn btn-danger btn-sm"
+                              id={`btn-cancel-interest-${item.id}`}
+                              className="btn btn-danger btn-sm btn-cancel-interest"
                               disabled={cancellingId === item.id}
                               onClick={() => handleCancel(item.id)}
                             >
