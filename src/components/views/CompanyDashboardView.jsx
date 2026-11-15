@@ -37,6 +37,28 @@ export default function CompanyDashboardView() {
 
   const [cancellingId, setCancellingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [csrProfile, setCsrProfile] = useState(null);
+  const [isLoadingCsrProfile, setIsLoadingCsrProfile] = useState(true);
+
+  // Fetch profil CSR perusahaan dari backend (PBI-03)
+  useEffect(() => {
+    let isMounted = true;
+    async function loadCsrProfile() {
+      try {
+        const res = await fetch('/api/csr-profile', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (isMounted) setCsrProfile(json.data || null);
+        }
+      } catch (err) {
+        console.warn('Gagal memuat profil CSR:', err);
+      } finally {
+        if (isMounted) setIsLoadingCsrProfile(false);
+      }
+    }
+    loadCsrProfile();
+    return () => { isMounted = false; };
+  }, []);
 
   const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
   const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
@@ -76,9 +98,16 @@ export default function CompanyDashboardView() {
             <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
               {currentUser?.org || 'PT Pertiwi Nusantara Tbk'}
             </h1>
-            <p className="text-muted text-sm mt-1">
-              Prioritas CSR: <strong>SDG #13 Penanganan Perubahan Iklim &amp; SDG #6 Air Bersih</strong> • Periode 2026
-            </p>
+            {csrProfile ? (
+              <p className="text-muted text-sm mt-1">
+                Prioritas CSR:{' '}
+                <strong>
+                  {csrProfile.temaSDGsLabel || (csrProfile.pilarSdgs ? `SDG #${csrProfile.pilarSdgs}` : '')}
+                  {csrProfile.fokusCsr ? ` — ${csrProfile.fokusCsr}` : ''}
+                </strong>
+                {csrProfile.wilayahPrioritas ? ` • Wilayah: ${csrProfile.wilayahPrioritas}` : ''}
+              </p>
+            ) : null}
           </div>
           <div className="flex gap-2">
             <button
