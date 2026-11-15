@@ -1129,6 +1129,81 @@ export function AppProvider({ children }) {
     showToast("Pesan terkirim ke ruang kolaborasi!");
   }, [currentRole, showToast, syncToServer]);
 
+  // ==================== PBI-07 & PBI-08: MATCHING CRITERIA ====================
+  const [matchingCriteria, setMatchingCriteria] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('cocare_matching_criteria');
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return {
+      title: 'Kriteria Prioritas ESG Perusahaan',
+      sdgs: ['SDG 13 - Iklim', 'SDG 6 - Air Bersih & Sanitasi'],
+      locations: ['Jawa Tengah', 'DI Yogyakarta'],
+      budgetMin: 200000000,
+      budgetMax: 800000000,
+      category: 'Lingkungan',
+      notes: 'Fokus restorasi ekosistem pesisir dan penyediaan air bersih.',
+    };
+  });
+
+  const saveMatchingCriteria = useCallback(async (criteria) => {
+    try {
+      setMatchingCriteria(criteria);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cocare_matching_criteria', JSON.stringify(criteria));
+      }
+
+      // Recalculate match scores for all programs dynamically
+      setPrograms((prev) =>
+        prev.map((prog) => {
+          let score = 55; // baseline
+
+          // 1. Check SDGs overlap
+          const progSdgs = Array.isArray(prog.sdgs) ? prog.sdgs : [prog.category];
+          const hasSdgMatch = criteria.sdgs?.some((targetSdg) => {
+            const cleanTarget = targetSdg.toLowerCase().replace(/[^a-z0-9]/g, '');
+            return progSdgs.some((s) => {
+              const cleanS = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+              return cleanS.includes(cleanTarget) || cleanTarget.includes(cleanS);
+            }) || (prog.desc && prog.desc.toLowerCase().includes(targetSdg.toLowerCase()));
+          });
+          if (hasSdgMatch) score += 25;
+
+          // 2. Check Location overlap
+          const progLoc = (prog.location || '').toLowerCase();
+          const hasLocMatch = criteria.locations?.some((targetLoc) =>
+            progLoc.includes(targetLoc.toLowerCase())
+          );
+          if (hasLocMatch) score += 12;
+
+          // 3. Check Budget overlap
+          const progBudget = Number(prog.budget) || 0;
+          if (progBudget >= criteria.budgetMin && progBudget <= criteria.budgetMax) {
+            score += 10;
+          } else if (
+            progBudget >= criteria.budgetMin * 0.7 &&
+            progBudget <= criteria.budgetMax * 1.3
+          ) {
+            score += 5;
+          }
+
+          return {
+            ...prog,
+            matchScore: Math.min(score, 99),
+          };
+        })
+      );
+
+      showToast('Kriteria matching berhasil disimpan dan rekomendasi diperbarui!');
+      return { success: true };
+    } catch (err) {
+      showToast('Gagal menyimpan kriteria matching.', 'fa-circle-exclamation');
+      return { success: false, error: err };
+    }
+  }, [showToast]);
+
   // Create Program
   const createProgram = useCallback((prog) => {
     const newProg = {
@@ -1470,6 +1545,9 @@ export function AppProvider({ children }) {
     toggleTaskStatus,
     sendWorkspaceMessage,
     createProgram,
+    matchingCriteria,
+    setMatchingCriteria,
+    saveMatchingCriteria,
     submitInterest,
     fetchInterests,
     getInterest,
