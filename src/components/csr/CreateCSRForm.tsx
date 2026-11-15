@@ -568,14 +568,14 @@ export default function CreateCSRForm() {
               </select>
 
               {/* Kartu Visual / Grid Interaktif 17 SDGs yang Rapi, Bersih & Nyaman Dilihat */}
-              <div style={{ marginTop: '0.5rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.55rem' }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    Atau Klik Cepat Kartu Sasaran SDGs:
+              <div style={{ marginTop: '0.4rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-muted-gray)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Atau Klik Kartu Sasaran SDGs:
                   </span>
                   {formData.pilarSdgs && (
-                    <span style={{ fontSize: '0.72rem', color: '#166534', fontWeight: 600 }}>
-                      Terpilih: <strong>SDG {formData.pilarSdgs}</strong>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--color-deep-green)', fontWeight: 700 }}>
+                      Terpilih: SDG {formData.pilarSdgs}
                     </span>
                   )}
                 </div>
@@ -585,11 +585,11 @@ export default function CreateCSRForm() {
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
                     gap: '0.5rem',
-                    maxHeight: '260px',
+                    maxHeight: '230px',
                     overflowY: 'auto',
                     padding: '0.65rem',
-                    background: '#F8FAFC',
-                    border: '1px solid var(--border-color)',
+                    background: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-border-neutral)',
                     borderRadius: 'var(--radius-md)',
                   }}
                 >
@@ -611,14 +611,18 @@ export default function CreateCSRForm() {
                           alignItems: 'flex-start',
                           justifyContent: 'space-between',
                           textAlign: 'left',
-                          padding: '0.55rem 0.65rem',
+                          padding: '0.6rem 0.7rem',
                           borderRadius: '8px',
-                          border: isSelected ? `2px solid ${s.color}` : '1px solid #E2E8F0',
-                          background: isSelected ? '#FFFFFF' : '#FFFFFF',
-                          boxShadow: isSelected ? `0 4px 12px ${s.color}25` : '0 1px 3px rgba(0,0,0,0.02)',
+                          border: isSelected
+                            ? '1.5px solid var(--color-primary-green)'
+                            : '1px solid var(--color-border-neutral)',
+                          background: isSelected ? 'var(--color-soft-green)' : '#FFFFFF',
+                          boxShadow: isSelected
+                            ? '0 2px 8px rgba(83, 111, 80, 0.18)'
+                            : '0 1px 2px rgba(0,0,0,0.02)',
                           cursor: isDisabled ? 'not-allowed' : 'pointer',
                           transition: 'all 0.15s ease',
-                          minHeight: '74px',
+                          minHeight: '70px',
                         }}
                         title={`${s.label}: ${s.desc}`}
                       >
@@ -626,20 +630,22 @@ export default function CreateCSRForm() {
                           <span
                             style={{
                               fontSize: '0.68rem',
-                              fontWeight: 800,
-                              color: '#FFFFFF',
-                              background: s.color,
-                              padding: '0.12rem 0.4rem',
+                              fontWeight: 700,
+                              color: isSelected ? 'var(--color-deep-green)' : 'var(--color-muted-gray)',
+                              background: isSelected ? '#FFFFFF' : 'var(--color-pale-green)',
+                              border: `1px solid ${isSelected ? 'var(--color-primary-green)' : 'var(--color-border-neutral)'}`,
+                              padding: '0.12rem 0.45rem',
                               borderRadius: '4px',
+                              letterSpacing: '0.02em',
                             }}
                           >
                             SDG {s.value}
                           </span>
                           {isSelected && (
-                            <i className="fa-solid fa-circle-check" style={{ color: s.color, fontSize: '0.85rem' }}></i>
+                            <i className="fa-solid fa-circle-check" style={{ color: 'var(--color-primary-green)', fontSize: '0.85rem' }}></i>
                           )}
                         </div>
-                        <span style={{ fontSize: '0.73rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? '#0F172A' : '#334155', lineHeight: 1.25 }}>
+                        <span style={{ fontSize: '0.74rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? 'var(--color-deep-green)' : 'var(--color-charcoal)', lineHeight: 1.3 }}>
                           {s.shortName}
                         </span>
                       </button>
@@ -653,28 +659,27 @@ export default function CreateCSRForm() {
                 <div
                   style={{
                     marginTop: '0.85rem',
-                    padding: '0.9rem 1.1rem',
-                    background: '#F0FDF4',
-                    border: '1px solid #BBF7D0',
+                    padding: '0.85rem 1.1rem',
+                    background: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-soft-green)',
                     borderRadius: 'var(--radius-md)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '0.85rem',
-                    boxShadow: '0 2px 6px rgba(22, 101, 52, 0.04)',
                   }}
                 >
                   <div
                     style={{
-                      width: '34px',
-                      height: '34px',
+                      width: '32px',
+                      height: '32px',
                       borderRadius: '8px',
-                      background: ALL_17_SDG_OPTIONS.find((s) => s.value === formData.pilarSdgs)?.color || 'var(--color-primary-green)',
+                      background: 'var(--color-primary-green)',
                       color: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
-                      fontSize: '0.9rem',
+                      fontSize: '0.85rem',
                       fontWeight: 800,
                       marginTop: '2px',
                     }}
@@ -683,14 +688,14 @@ export default function CreateCSRForm() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                      <strong style={{ fontSize: '0.85rem', color: '#166534' }}>
+                      <strong style={{ fontSize: '0.84rem', color: 'var(--color-deep-green)' }}>
                         {ALL_17_SDG_OPTIONS.find((s) => s.value === formData.pilarSdgs)?.label}
                       </strong>
-                      <span style={{ fontSize: '0.68rem', background: '#DCFCE7', color: '#15803D', padding: '0.15rem 0.5rem', borderRadius: '4px', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.68rem', background: 'var(--color-soft-green)', color: 'var(--color-deep-green)', border: '1px solid var(--color-primary-green)', padding: '0.12rem 0.45rem', borderRadius: '4px', fontWeight: 700 }}>
                         <i className="fa-solid fa-check mr-1"></i> Rekomendasi Terisi Otomatis
                       </span>
                     </div>
-                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: '#14532D', lineHeight: 1.5 }}>
+                    <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: 'var(--color-charcoal)', lineHeight: 1.5 }}>
                       {ALL_17_SDG_OPTIONS.find((s) => s.value === formData.pilarSdgs)?.desc}
                     </p>
                   </div>
