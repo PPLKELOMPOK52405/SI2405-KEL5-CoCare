@@ -2455,73 +2455,6 @@ img {
   margin-bottom: 1.25rem;
 }
 
-/* Modal Scroll Lock & Compact Layout */
-body.modal-open {
-  overflow: hidden !important;
-}
-
-.modal-dialog-compact {
-  max-width: 540px !important;
-  width: min(540px, 94vw) !important;
-  max-height: calc(100vh - 2rem) !important;
-  overflow: hidden !important;
-}
-
-.modal-header-compact {
-  padding: 0.95rem 1.4rem !important;
-}
-
-.modal-body-compact {
-  padding: 1.15rem 1.4rem !important;
-  overflow: visible !important;
-}
-
-.modal-footer-compact {
-  padding: 0.85rem 1.4rem !important;
-}
-
-.form-input-sm, .form-select-sm {
-  padding: 0.48rem 0.8rem !important;
-  font-size: 0.835rem !important;
-  border-radius: var(--radius-sm) !important;
-}
-
-.member-verify-hint-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
-  margin-top: 0.5rem;
-  transition: var(--transition);
-}
-
-.member-verify-hint-bar.verified {
-  background: var(--color-pale-green);
-  border-color: var(--color-soft-green);
-  color: var(--color-deep-green);
-  font-weight: 600;
-}
-
-.member-verify-hint-bar.warning {
-  background: #FFFBEB;
-  border-color: #FDE68A;
-  color: #B45309;
-  font-weight: 600;
-}
-
-.member-verify-hint-bar.error {
-  background: #FEF2F2;
-  border-color: #FECACA;
-  color: #DC2626;
-  font-weight: 600;
-}
-
 .form-label {
   display: block;
   font-size: 0.8rem;
@@ -2850,4 +2783,160 @@ body.modal-open {
   stroke-linecap: round;
   stroke-linejoin: round;
   vertical-align: middle;
+}
+
+/* ==========================================================================
+   PBI-01: CRUD PROFIL ORGANISASI & HAK AKSES
+   ========================================================================== */
+.partner-role-banner {
+  background: var(--bg-card);
+  border: 1px solid #D8CFC4;
+  border-left: 4px solid var(--accent-green);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.partner-role-banner.banner-admin {
+  border-left-color: #B91C1C;
+  background: #FFFBFB;
+}
+
+.partner-role-banner.banner-mitra {
+  border-left-color: var(--accent-green);
+  background: #F8FAF7;
+}
+
+.partner-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.partner-tab-chip {
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.partner-tab-chip:hover {
+  border-color: var(--accent-green);
+  color: var(--text-dark);
+}
+
+.partner-tab-chip.active {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #FFFFFF;
+}
+
+.partner-badge-owner {
+  background: #EAF3E8;
+  color: #2D5A27;
+  border: 1px solid #C4DEC0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.partner-badge-admin {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.partner-badge-status-active {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #A5D6A7;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.partner-badge-status-inactive {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid #FCA5A5;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.field-error-msg {
+  color: #DC2626;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+  display: none;
+}
+
+.field-error-msg.visible {
+  display: block;
+}
+
+.form-input.is-invalid, .form-select.is-invalid, .form-textarea.is-invalid {
+  border-color: #EF4444 !important;
+  background-color: #FEF2F2 !important;
+}
+
+.relation-warning-box {
+  background: #FEF2F2;
+  border: 1px solid #F87171;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.relation-warning-box.warning-yellow {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+}
+
+.relation-item-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.9rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+}
+
+.partner-action-btn-disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+  background: #F1EAE2 !important;
+  color: #8E8880 !important;
+  border-color: #DDD6CE !important;
 }
