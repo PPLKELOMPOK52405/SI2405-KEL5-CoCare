@@ -15,7 +15,7 @@ export default function PbiDrawer() {
         { code: 'PBI-01', title: 'CRUD Profil Organisasi', view: 'mitra' },
         { code: 'PBI-02', title: 'CRUD Dokumen Legalitas Organisasi', view: 'mitra' },
         { code: 'PBI-03', title: 'CRUD Profil & Prioritas CSR Perusahaan', view: 'dash-company' },
-        { code: 'PBI-04', title: 'CRUD Profil Mitra Pelaksana Program', view: 'mitra' },
+        { code: 'PBI-04', title: 'CRUD Profil Mitra Pelaksana Program', view: 'partner-profile' },
       ],
     },
     {

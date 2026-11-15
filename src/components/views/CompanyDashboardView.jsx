@@ -21,9 +21,6 @@ export default function CompanyDashboardView() {
             <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
               PT Pertiwi Nusantara Tbk
             </h1>
-            <p className="text-muted text-sm mt-1">
-              Prioritas CSR: <strong>SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih</strong> • Periode 2026
-            </p>
           </div>
           <div className="flex gap-2">
             <button
@@ -80,7 +77,7 @@ export default function CompanyDashboardView() {
             <div className="dash-panel-header">
               <h3 className="font-bold text-base">Program CSR yang Sedang Berjalan</h3>
               <span className="badge badge-sand">
-                <span className="badge-pbi">PBI-03</span> Prioritas Aktif
+                <span className="badge-pbi">PBI-03</span>
               </span>
             </div>
 

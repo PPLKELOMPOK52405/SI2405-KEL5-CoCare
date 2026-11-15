@@ -27,13 +27,27 @@ function load() {
   if (cache) return cache;
   if (!fs.existsSync(dbFile)) {
     cache = readSeed();
+    // Pastikan field csrProfile ada sejak awal
+    if (cache.csrProfile === undefined) cache.csrProfile = null;
+    if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
     save();
   } else {
     cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    let dirty = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];
-      save();
+      dirty = true;
     }
+    // Migrasi: tambahkan field csrProfile jika belum ada di db yang sudah ada
+    if (cache.csrProfile === undefined) {
+      cache.csrProfile = null;
+      dirty = true;
+    }
+    if (!Array.isArray(cache.partnerProfiles)) {
+      cache.partnerProfiles = [];
+      dirty = true;
+    }
+    if (dirty) save();
   }
   return cache;
 }
