@@ -48,7 +48,7 @@ export const VIEW_ACCESS_RULES = {
   workspace: ['Perusahaan', 'Mitra'], // khusus Perusahaan & Mitra yang sudah login
   'dash-admin': ['Admin'], // khusus Super Admin yang sudah login
   'profile-csr': ['Perusahaan'], // PBI-03: khusus Perusahaan yang sudah login
-  'partner-profile': ['Mitra'], // PBI-04: khusus Mitra Pelaksana yang sudah login
+  'partner-profile': ['Mitra', 'Admin'], // PBI-04 & PBI-01/02: khusus Mitra & Super Admin yang sudah login
 };
 
 export function checkViewPermission(viewName, user) {
