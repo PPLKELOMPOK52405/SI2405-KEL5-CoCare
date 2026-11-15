@@ -13,59 +13,26 @@ export default function ExploreView() {
     setCategoryFilter,
     searchKeyword,
     setSearchKeyword,
-    matchingCriteria,
-    currentUser,
-    currentRole,
   } = useApp();
 
   const [locationFilter, setLocationFilter] = useState('all');
-  const [budgetRangeFilter, setBudgetRangeFilter] = useState('all');
-  const [sdgFilter, setSdgFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortOption, setSortOption] = useState('match');
 
-  // Filtered and sorted programs based on Category, SDGs, Location, and Budget Range
+  // Filtered and sorted programs
   const filteredPrograms = useMemo(() => {
     return programs
       .filter((p) => {
-        // 1. Kategori Umum
         if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
-
-        // 2. Lokasi Wilayah
         if (locationFilter !== 'all' && !p.location?.toLowerCase().includes(locationFilter.toLowerCase())) return false;
-
-        // 3. Status Kemitraan
         if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-
-        // 4. Rentang Anggaran (Budget Range)
-        if (budgetRangeFilter !== 'all') {
-          const b = Number(p.budget) || 0;
-          if (budgetRangeFilter === 'under-200' && b >= 200000000) return false;
-          if (budgetRangeFilter === '200-500' && (b < 200000000 || b > 500000000)) return false;
-          if (budgetRangeFilter === '500-1000' && (b < 500000000 || b > 1000000000)) return false;
-          if (budgetRangeFilter === 'over-1000' && b <= 1000000000) return false;
-        }
-
-        // 5. Sasaran SDGs Spesifik (17 SDGs)
-        if (sdgFilter !== 'all') {
-          const target = sdgFilter.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const progSdgs = Array.isArray(p.sdgs) ? p.sdgs : [p.category || ''];
-          const matchSdg = progSdgs.some((s) => {
-            const cleanS = s.toLowerCase().replace(/[^a-z0-9]/g, '');
-            return cleanS.includes(target) || target.includes(cleanS);
-          }) || (p.desc && p.desc.toLowerCase().includes(sdgFilter.toLowerCase()));
-          if (!matchSdg) return false;
-        }
-
-        // 6. Pencarian Kata Kunci
         if (searchKeyword) {
           const q = searchKeyword.toLowerCase();
           const matchTitle = p.title?.toLowerCase().includes(q);
           const matchPartner = p.partner?.toLowerCase().includes(q);
           const matchDesc = p.desc?.toLowerCase().includes(q);
           const matchLoc = p.location?.toLowerCase().includes(q);
-          const matchSdgs = Array.isArray(p.sdgs) && p.sdgs.some((s) => s.toLowerCase().includes(q));
-          if (!matchTitle && !matchPartner && !matchDesc && !matchLoc && !matchSdgs) return false;
+          if (!matchTitle && !matchPartner && !matchDesc && !matchLoc) return false;
         }
         return true;
       })
@@ -76,7 +43,7 @@ export default function ExploreView() {
         if (sortOption === 'beneficiaries') return (b.beneficiariesCount || 0) - (a.beneficiariesCount || 0);
         return 0;
       });
-  }, [programs, categoryFilter, locationFilter, statusFilter, budgetRangeFilter, sdgFilter, searchKeyword, sortOption]);
+  }, [programs, categoryFilter, locationFilter, statusFilter, searchKeyword, sortOption]);
 
   const popularPrograms = useMemo(() => {
     return [...programs].sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0)).slice(0, 5);
@@ -154,68 +121,6 @@ export default function ExploreView() {
           </div>
         </div>
 
-        {/* Banner Kriteria Matching CSR Perusahaan (PBI-07 & 08) */}
-        <div
-          style={{
-            padding: '1.25rem 1.5rem',
-            backgroundColor: 'var(--color-pale-green)',
-            border: '1px solid var(--color-primary-green)',
-            borderRadius: 'var(--radius-lg)',
-            marginBottom: '1.75rem',
-            boxShadow: 'var(--shadow-subtle)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '1rem',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
-                <span className="badge badge-green">
-                  <i className="fa-solid fa-sliders"></i> PBI-07 &amp; 08 Kriteria Matching Prioritas
-                </span>
-                <span style={{ fontSize: '0.8rem', color: 'var(--color-deep-green)', fontWeight: 700 }}>
-                  Profil Perusahaan: {currentUser?.org || 'PT Pertiwi Nusantara'}
-                </span>
-              </div>
-              <h3 style={{ margin: '0 0 0.4rem', fontSize: '1.1rem', color: 'var(--text-primary)', fontWeight: 800 }}>
-                {matchingCriteria?.title || 'Kriteria Prioritas ESG & Sasaran SDGs'}
-              </h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <span>
-                  <strong>SDGs:</strong> {matchingCriteria?.sdgs?.join(', ') || 'Semua SDGs'}
-                </span>
-                <span>•</span>
-                <span>
-                  <strong>Wilayah:</strong> {matchingCriteria?.locations?.join(', ') || 'Nasional'}
-                </span>
-                <span>•</span>
-                <span>
-                  <strong>Plafon Anggaran:</strong> Rp {(matchingCriteria?.budgetMin || 0).toLocaleString('id-ID')} - Rp {(matchingCriteria?.budgetMax || 0).toLocaleString('id-ID')}
-                </span>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                id="btn-open-matching-criteria"
-                data-testid="btn-open-matching-criteria"
-                className="btn btn-primary"
-                onClick={() => openModal('createMatchingCriteria')}
-                style={{ fontSize: '0.84rem' }}
-              >
-                <i className="fa-solid fa-sliders"></i> Atur Kriteria Matching CSR
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* Filter Controls Panel */}
         <div className="explore-controls-panel">
           <div className="filter-grid-row">
@@ -250,51 +155,6 @@ export default function ExploreView() {
                 <option value="Bali">Bali</option>
                 <option value="Sulawesi">Sulawesi</option>
                 <option value="NTT">Nusa Tenggara Timur</option>
-              </select>
-            </div>
-
-            <div className="filter-group">
-              <label className="filter-label">Rentang Anggaran</label>
-              <select
-                className="filter-select"
-                id="filterBudgetRange"
-                value={budgetRangeFilter}
-                onChange={(e) => setBudgetRangeFilter(e.target.value)}
-              >
-                <option value="all">Semua Anggaran</option>
-                <option value="under-200">&lt; Rp 200 Juta</option>
-                <option value="200-500">Rp 200 - 500 Juta</option>
-                <option value="500-1000">Rp 500 Jt - 1 Miliar</option>
-                <option value="over-1000">&gt; Rp 1 Miliar</option>
-              </select>
-            </div>
-
-            <div className="filter-group">
-              <label className="filter-label">Sasaran SDGs (1-17)</label>
-              <select
-                className="filter-select"
-                id="filterSdgTarget"
-                value={sdgFilter}
-                onChange={(e) => setSdgFilter(e.target.value)}
-              >
-                <option value="all">Semua Sasaran SDGs</option>
-                <option value="SDG 1">SDG 1 — Tanpa Kemiskinan</option>
-                <option value="SDG 2">SDG 2 — Tanpa Kelaparan</option>
-                <option value="SDG 3">SDG 3 — Kehidupan Sehat &amp; Sejahtera</option>
-                <option value="SDG 4">SDG 4 — Pendidikan Berkualitas</option>
-                <option value="SDG 5">SDG 5 — Kesetaraan Gender</option>
-                <option value="SDG 6">SDG 6 — Air Bersih &amp; Sanitasi</option>
-                <option value="SDG 7">SDG 7 — Energi Bersih &amp; Terjangkau</option>
-                <option value="SDG 8">SDG 8 — Pekerjaan Layak &amp; Ekonomi</option>
-                <option value="SDG 9">SDG 9 — Industri, Inovasi &amp; Infrastruktur</option>
-                <option value="SDG 10">SDG 10 — Berkurangnya Kesenjangan</option>
-                <option value="SDG 11">SDG 11 — Kota &amp; Komunitas Berkelanjutan</option>
-                <option value="SDG 12">SDG 12 — Konsumsi &amp; Produksi Bertanggung Jawab</option>
-                <option value="SDG 13">SDG 13 — Penanganan Perubahan Iklim</option>
-                <option value="SDG 14">SDG 14 — Ekosistem Lautan</option>
-                <option value="SDG 15">SDG 15 — Ekosistem Daratan</option>
-                <option value="SDG 16">SDG 16 — Perdamaian, Keadilan &amp; Kelembagaan</option>
-                <option value="SDG 17">SDG 17 — Kemitraan untuk Mencapai Tujuan</option>
               </select>
             </div>
 
@@ -342,20 +202,13 @@ export default function ExploreView() {
           <p className="text-sm text-muted" id="exploreResultCounter">
             Menampilkan <strong>{filteredPrograms.length}</strong> program CSR siap kolaborasi
           </p>
-          {(categoryFilter !== 'all' ||
-            locationFilter !== 'all' ||
-            statusFilter !== 'all' ||
-            budgetRangeFilter !== 'all' ||
-            sdgFilter !== 'all' ||
-            searchKeyword) && (
+          {(categoryFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all' || searchKeyword) && (
             <button
               className="btn btn-secondary btn-sm"
               onClick={() => {
                 setCategoryFilter('all');
                 setLocationFilter('all');
                 setStatusFilter('all');
-                setBudgetRangeFilter('all');
-                setSdgFilter('all');
                 setSearchKeyword('');
               }}
             >

@@ -15,7 +15,6 @@ export const STATE_KEYS = [
   'workspaceData',
   'adminData',
   'users',
-  'matchingCriteria',
   'shortlists',
 ];
 
@@ -47,10 +46,6 @@ function load() {
     }
     if (!Array.isArray(cache.partnerProfiles)) {
       cache.partnerProfiles = [];
-      dirty = true;
-    }
-    if (!Array.isArray(cache.matchingCriteria)) {
-      cache.matchingCriteria = readSeed().matchingCriteria || [];
       dirty = true;
     }
     if (!Array.isArray(cache.shortlists)) {

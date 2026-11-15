@@ -23,7 +23,6 @@ import CreateProgramModal from '../modals/CreateProgramModal';
 import PartnerDetailModal from '../modals/PartnerDetailModal';
 import InterestModal from '../modals/InterestModal';
 import WorkspaceModal from '../modals/WorkspaceModal';
-import CreateMatchingCriteriaModal from '../modals/CreateMatchingCriteriaModal';
 
 function RouteSecurityGuard({ children }) {
   const pathname = usePathname();
@@ -191,7 +190,6 @@ export default function AppShell({ children }) {
       <PartnerDetailModal />
       <InterestModal />
       <WorkspaceModal />
-      <CreateMatchingCriteriaModal />
 
       {/* PBI Floating Guide Drawer & Toasts */}
       <PbiDrawer />
