@@ -67,6 +67,55 @@ const requiredMark = (
   <span style={{ color: 'var(--accent-red)', marginLeft: '0.2rem' }}>*</span>
 );
 
+// ─── Preset Autofill Terkait Seluruh 28 PBI Co-Care ────────────────────────
+const PBI_PRESETS = [
+  {
+    code: 'PBI-01 - 04',
+    title: 'Tata Kelola & Kemitraan Strategis',
+    desc: 'Pengembangan kapasitas lembaga mitra & transparansi CSR',
+    fokusCsr: 'Penguatan Tata Kelola Organisasi & Kemitraan CSR Berkelanjutan',
+    pilarSdgs: '8',
+    rentangAnggaran: 'Rp 50 jt - Rp 500 jt',
+    wilayahPrioritas: 'Jawa Barat & DKI Jakarta',
+  },
+  {
+    code: 'PBI-05 - 09',
+    title: 'Pemberdayaan Masyarakat & Ekonomi',
+    desc: 'Pengembangan UMKM lokal, matching program & penerima manfaat',
+    fokusCsr: 'Pemberdayaan Ekonomi Warga & Akselerasi UMKM Berkelanjutan',
+    pilarSdgs: '8',
+    rentangAnggaran: 'Rp 100 jt - Rp 1 Miliar',
+    wilayahPrioritas: 'Yogyakarta & Jawa Tengah',
+  },
+  {
+    code: 'PBI-10 - 15',
+    title: 'Konservasi Lingkungan & Iklim Lapangan',
+    desc: 'Restorasi mangrove, mitigasi iklim & kolaborasi ruang kerja sama',
+    fokusCsr: 'Restorasi Ekosistem Pesisir & Konservasi Hutan Mangrove',
+    pilarSdgs: '13',
+    rentangAnggaran: 'Rp 200 jt - Rp 2 Miliar',
+    wilayahPrioritas: 'Demak & Pantai Utara Jawa',
+  },
+  {
+    code: 'PBI-16 - 22',
+    title: 'Pendidikan Vokasi & Transformasi Digital',
+    desc: 'Pelatihan teknologi, beasiswa pelajar & pencapaian metrik ESG',
+    fokusCsr: 'Pendidikan Vokasi Digital & Literasi Teknologi Daerah 3T',
+    pilarSdgs: '4',
+    rentangAnggaran: 'Rp 75 jt - Rp 750 jt',
+    wilayahPrioritas: 'Nusa Tenggara Timur & Maluku',
+  },
+  {
+    code: 'PBI-23 - 28',
+    title: 'Audit & Akuntabilitas Tata Kelola ESG',
+    desc: 'Kepatuhan standar audit, verifikasi dampak & transparansi dana',
+    fokusCsr: 'Audit Berkelanjutan & Program Ketahanan Komunitas Binaan',
+    pilarSdgs: '13',
+    rentangAnggaran: 'Rp 150 jt - Rp 1.5 Miliar',
+    wilayahPrioritas: 'Nasional (Multi Wilayah)',
+  },
+];
+
 // ─── Komponen utama ────────────────────────────────────────────────────────
 export default function CreateCSRForm() {
   const router       = useRouter();
@@ -291,6 +340,77 @@ export default function CreateCSRForm() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
+
+            {/* ── Shortcut Autofill Berdasarkan 28 PBI ── */}
+            <div style={{
+              marginBottom: '1.75rem',
+              padding: '1.1rem 1.25rem',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 'var(--radius-md)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-primary-green)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <i className="fa-solid fa-wand-magic-sparkles" />
+                  Pilih Preset Autofill (Cakupan 28 PBI Co-Care)
+                </span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+                  Klik salah satu opsi untuk mengisi formulir otomatis
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.65rem' }}>
+                {PBI_PRESETS.map((preset) => {
+                  const isSelected = formData.fokusCsr === preset.fokusCsr;
+                  return (
+                    <button
+                      key={preset.code}
+                      type="button"
+                      disabled={isDisabled}
+                      onClick={() => {
+                        setFormData({
+                          fokusCsr: preset.fokusCsr,
+                          pilarSdgs: preset.pilarSdgs,
+                          rentangAnggaran: preset.rentangAnggaran,
+                          wilayahPrioritas: preset.wilayahPrioritas,
+                        });
+                        setSubmitStatus('idle');
+                        setStatusMessage('');
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.75rem 0.85rem',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: isSelected ? 'var(--color-pale-green)' : 'var(--bg-card)',
+                        border: isSelected ? '1.5px solid var(--color-primary-green)' : '1px solid var(--border-color)',
+                        cursor: isDisabled ? 'not-allowed' : 'pointer',
+                        transition: 'all 0.18s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
+                        <span style={{
+                          fontSize: '0.68rem', fontWeight: 800,
+                          color: isSelected ? 'var(--color-deep-green)' : 'var(--color-primary-green)',
+                          background: isSelected ? '#FFFFFF' : 'var(--color-pale-green)',
+                          padding: '0.1rem 0.4rem', borderRadius: '4px',
+                        }}>
+                          {preset.code}
+                        </span>
+                        {isSelected && (
+                          <i className="fa-solid fa-check" style={{ fontSize: '0.75rem', color: 'var(--color-deep-green)' }} />
+                        )}
+                      </div>
+                      <strong style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-primary)', marginBottom: '0.15rem' }}>
+                        {preset.title}
+                      </strong>
+                      <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+                        {preset.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Fokus CSR */}
             <div style={{ marginBottom: '1.5rem' }}>
