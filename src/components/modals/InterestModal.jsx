@@ -16,7 +16,8 @@ export default function InterestModal() {
 
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    const currentNote = note.trim() || (typeof document !== 'undefined' ? document.getElementById('interestNote')?.value?.trim() : '') || '';
+    const domVal = typeof document !== 'undefined' ? (document.getElementById('interestNote')?.value || '') : '';
+    const currentNote = (note || domVal).trim();
     if (!isCompany) {
       showToast('Akses ditolak: Hanya akun Perusahaan yang dapat mengajukan ketertarikan resmi.', 'fa-circle-exclamation');
       return;

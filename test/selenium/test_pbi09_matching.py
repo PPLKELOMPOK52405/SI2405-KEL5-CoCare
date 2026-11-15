@@ -290,12 +290,8 @@ def test_tc_pbi09_001_001_kirim_ketertarikan(driver, base_url):
     wait.until(EC.visibility_of_element_located((By.ID, "interestModal")))
     time.sleep(0.5)
     note_textarea = wait.until(EC.visibility_of_element_located((By.ID, "interestNote")))
-
     test_note = "PT Pertiwi Nusantara berkomitmen mendanai proyek mikrohidro sebesar Rp 300.000.000 termin 1."
-
-    # Clear dan set value dengan React-compatible method
-    note_textarea.clear()
-    note_textarea.send_keys(test_note)
+    set_input_value(driver, note_textarea, test_note)
     time.sleep(0.3)
 
     # Submit pengajuan ketertarikan
@@ -399,8 +395,7 @@ def test_tc_pbi09_003_dan_006_keputusan_mitra_state_transition(
     wait.until(EC.visibility_of_element_located((By.ID, "responseModal")))
     time.sleep(0.3)
     reason_textarea = wait.until(EC.visibility_of_element_located((By.ID, "responseReasonInput")))
-    reason_textarea.clear()
-    reason_textarea.send_keys(reason_text)
+    set_input_value(driver, reason_textarea, reason_text)
     time.sleep(0.3)
 
     # Submit keputusan
@@ -494,8 +489,7 @@ def test_tc_pbi09_005_dan_007_negative_duplicate_and_decision_table(driver, base
     wait.until(EC.visibility_of_element_located((By.ID, "interestModal")))
     time.sleep(0.5)
     note_box = wait.until(EC.visibility_of_element_located((By.ID, "interestNote")))
-    note_box.clear()
-    note_box.send_keys("Percobaan pengajuan duplikat untuk menguji validasi sistem.")
+    set_input_value(driver, note_box, "Percobaan pengajuan duplikat untuk menguji validasi sistem.")
     time.sleep(0.3)
 
     submit_btn = wait.until(EC.element_to_be_clickable((By.ID, "btnSubmitInterest")))

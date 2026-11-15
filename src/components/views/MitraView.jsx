@@ -96,7 +96,8 @@ export default function MitraView() {
     if (e && e.preventDefault) e.preventDefault();
     if (!responseModal) return;
 
-    const currentReason = reason.trim() || (typeof document !== 'undefined' ? document.getElementById('responseReasonInput')?.value?.trim() : '') || '';
+    const domVal = typeof document !== 'undefined' ? (document.getElementById('responseReasonInput')?.value || '') : '';
+    const currentReason = (reason || domVal).trim();
 
     if (responseModal.action === 'REJECTED' && !currentReason) {
       showToast('Harap berikan alasan penolakan.', 'fa-circle-exclamation');
@@ -556,7 +557,6 @@ export default function MitraView() {
                   data-testid="btn-submit-response"
                   className={`btn ${responseModal.action === 'ACCEPTED' ? 'btn-green' : 'btn-danger'}`}
                   disabled={processing}
-                  onClick={handleResponseSubmit}
                 >
                   {processing
                     ? 'Memproses...'
