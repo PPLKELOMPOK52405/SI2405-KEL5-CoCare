@@ -128,6 +128,8 @@ export default function WorkspaceView() {
   const [editDocCategory, setEditDocCategory] = useState('');
   const [editDocVersion, setEditDocVersion] = useState('v2.0');
   const [editDocNotes, setEditDocNotes] = useState('');
+  const [editSelectedFileName, setEditSelectedFileName] = useState('');
+  const [editDocFileError, setEditDocFileError] = useState('');
   const [isUpdatingDoc, setIsUpdatingDoc] = useState(false);
 
   // Pencabutan Dokumen dengan Jejak Audit (AC-4)
@@ -2550,6 +2552,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                                         const currentNum = parseFloat((doc.version || 'v1.0').replace(/[^\d.]/g, '')) || 1.0;
                                         setEditDocVersion(`v${(currentNum + 0.1).toFixed(1)}`);
                                         setEditDocNotes('');
+                                        setEditSelectedFileName('');
+                                        setEditDocFileError('');
                                       }}
                                       title="Ganti Versi Dokumen / Upload Revisi"
                                       disabled={isRevoked}
@@ -3136,7 +3140,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '1rem',
+                    padding: '1.25rem',
+                    overflowY: 'auto',
                   }}
                   onClick={() => !isUpdatingDoc && setEditingDoc(null)}
                 >
@@ -3145,16 +3150,28 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   style={{
                     background: '#FFFFFF',
                     borderRadius: '20px',
-                    maxWidth: '540px',
+                    maxWidth: '560px',
                     width: '100%',
-                    padding: '1.75rem',
+                    maxHeight: 'calc(100vh - 2.5rem)',
+                    display: 'flex',
+                    flexDirection: 'column',
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+                    margin: 'auto',
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Header */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1px solid #F1F5F9' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      padding: '1.25rem 1.5rem 1rem',
+                      borderBottom: '1px solid #F1F5F9',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
                       <div
                         style={{
                           width: '42px',
@@ -3167,18 +3184,33 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                           justifyContent: 'center',
                           fontSize: '1.15rem',
                           flexShrink: 0,
+                          marginTop: '2px',
                         }}
                       >
                         <i className="fa-solid fa-code-compare"></i>
                       </div>
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span className="badge badge-sand" style={{ fontSize: '0.68rem', fontWeight: 600 }}>Revisi Berkas</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.04em',
+                              color: '#B45309',
+                              background: '#FEF3C7',
+                              padding: '0.15rem 0.5rem',
+                              borderRadius: '6px',
+                              display: 'inline-block',
+                            }}
+                          >
+                            Revisi Berkas
+                          </span>
                           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
                             Perbarui Versi & Metadata Dokumen
                           </h4>
                         </div>
-                        <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)' }}>
+                        <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'var(--color-muted-gray)', lineHeight: 1.4 }}>
                           Unggah pembaruan versi revisi atau addendum dokumen kerja sama.
                         </p>
                       </div>
@@ -3201,6 +3233,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                         color: '#64748B',
                         cursor: 'pointer',
                         lineHeight: 1,
+                        flexShrink: 0,
+                        marginLeft: '0.75rem',
                       }}
                       aria-label="Tutup"
                     >
@@ -3208,119 +3242,245 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     </button>
                   </div>
 
-                  {/* Active Document Reference Box */}
-                  <div
-                    style={{
-                      background: '#F8FAFC',
-                      padding: '0.85rem 1rem',
-                      borderRadius: '12px',
-                      border: '1px solid #E2E8F0',
-                      marginBottom: '1.15rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                    }}
-                  >
+                  {/* Modal Scrollable Body */}
+                  <div style={{ padding: '1.25rem 1.5rem', overflowY: 'auto', flex: 1 }}>
+                    {/* Active Document Reference Box */}
                     <div
                       style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '8px',
-                        background: editingDoc.name?.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
-                        border: `1px solid ${editingDoc.name?.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                        background: '#F8FAFC',
+                        padding: '0.85rem 1rem',
+                        borderRadius: '12px',
+                        border: '1px solid #E2E8F0',
+                        marginBottom: '1rem',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '1.1rem',
-                        color: editingDoc.name?.endsWith('.docx') ? '#2563EB' : '#DC2626',
-                        flexShrink: 0,
+                        gap: '0.85rem',
                       }}
                     >
-                      <i className={`fa-solid ${editingDoc.name?.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
-                    </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)', fontWeight: 600 }}>Dokumen Saat Ini:</span>
-                        <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--color-deep-green)', background: 'var(--color-pale-green)', border: '1px solid var(--color-soft-green)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
-                          Versi Aktif: {editingDoc.version || 'v1.0'}
-                        </span>
-                      </div>
-                      <strong style={{ fontSize: '0.84rem', color: 'var(--color-charcoal)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {editingDoc.name}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      setIsUpdatingDoc(true);
-                      const res = await updateWorkspaceDocument(editingDoc.id, {
-                        name: editDocName.trim() || editingDoc.name,
-                        type: editDocCategory || editingDoc.type,
-                        category: editDocCategory || editingDoc.category,
-                        version: editDocVersion.trim() || 'v2.0',
-                        changeNotes: editDocNotes.trim() || `Pembaruan versi dokumen ke ${editDocVersion.trim() || 'v2.0'}`,
-                      });
-                      setIsUpdatingDoc(false);
-                      if (res.success) {
-                        setEditingDoc(null);
-                      }
-                    }}
-                  >
-                    <div className="form-group mb-3">
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNameInput">
-                        Nama Dokumen Baru
-                      </label>
-                      <input
-                        type="text"
-                        id="editDocNameInput"
-                        className="input-text w-full"
+                      <div
                         style={{
+                          width: '38px',
+                          height: '38px',
                           borderRadius: '10px',
-                          border: '1px solid #CBD5E1',
-                          padding: '0.55rem 0.85rem',
-                          fontSize: '0.82rem',
-                          color: 'var(--color-charcoal)',
-                          background: '#FFFFFF',
+                          background: editingDoc.name?.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
+                          border: `1px solid ${editingDoc.name?.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.15rem',
+                          color: editingDoc.name?.endsWith('.docx') ? '#2563EB' : '#DC2626',
+                          flexShrink: 0,
                         }}
-                        value={editDocName}
-                        onChange={(e) => setEditDocName(e.target.value)}
-                        required
-                      />
+                      >
+                        <i className={`fa-solid ${editingDoc.name?.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--color-muted-gray)', fontWeight: 600 }}>Dokumen Saat Ini:</span>
+                          <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--color-deep-green)', background: 'var(--color-pale-green)', border: '1px solid var(--color-soft-green)', padding: '0.12rem 0.45rem', borderRadius: '4px' }}>
+                            Versi Aktif: {editingDoc.version || 'v1.0'}
+                          </span>
+                        </div>
+                        <strong style={{ fontSize: '0.82rem', color: 'var(--color-charcoal)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {editingDoc.name}
+                        </strong>
+                      </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
-                      <div className="form-group mb-0">
-                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocVersionInput">
-                          Nomor Versi Baru <span style={{ color: '#DC2626' }}>*</span>
+                    <form
+                      id="editDocForm"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (editDocFileError) return;
+                        setIsUpdatingDoc(true);
+                        const res = await updateWorkspaceDocument(editingDoc.id, {
+                          name: editDocName.trim() || editingDoc.name,
+                          type: editDocCategory || editingDoc.type,
+                          category: editDocCategory || editingDoc.category,
+                          version: editDocVersion.trim() || 'v2.0',
+                          changeNotes: editDocNotes.trim() || `Pembaruan versi dokumen ke ${editDocVersion.trim() || 'v2.0'}`,
+                        });
+                        setIsUpdatingDoc(false);
+                        if (res.success) {
+                          setEditingDoc(null);
+                        }
+                      }}
+                    >
+                      {/* Unggah Ulang Berkas Dokumen Versi Baru (Opsional) */}
+                      <div style={{ marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+                          <label style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', margin: 0 }}>
+                            Unggah Berkas Revisi Baru <span style={{ fontSize: '0.7rem', fontWeight: 500, color: 'var(--color-muted-gray)' }}>(Opsional)</span>
+                          </label>
+                          <span style={{ fontSize: '0.69rem', color: 'var(--color-muted-gray)' }}>
+                            Bisa ganti file fisik atau pakai file lama
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            position: 'relative',
+                            border: editDocFileError ? '2px dashed #FCA5A5' : editSelectedFileName ? '2px solid var(--color-primary-green)' : '2px dashed #CBD5E1',
+                            borderRadius: '12px',
+                            background: editSelectedFileName ? '#F0FDF4' : '#F8FAFC',
+                            padding: editSelectedFileName ? '0.75rem 1rem' : '1rem',
+                            textAlign: 'center',
+                            transition: 'all 0.2s ease',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <input
+                            type="file"
+                            id="editDocFileInput"
+                            accept=".pdf,.docx"
+                            style={{
+                              position: 'absolute',
+                              inset: 0,
+                              width: '100%',
+                              height: '100%',
+                              opacity: 0,
+                              cursor: 'pointer',
+                              zIndex: 10,
+                            }}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+
+                              setEditSelectedFileName(file.name);
+                              setEditDocName(file.name);
+
+                              const ext = file.name.split('.').pop()?.toLowerCase();
+                              if (ext !== 'pdf' && ext !== 'docx') {
+                                setEditDocFileError('Format file tidak diizinkan! Hanya dokumen resmi .pdf dan .docx yang diterima.');
+                                return;
+                              }
+
+                              const maxBytes = 10 * 1024 * 1024;
+                              if (file.size > maxBytes) {
+                                setEditDocFileError('Ukuran file melebihi batas alokasi penyimpanan dokumen server (maks. 10MB).');
+                                return;
+                              }
+
+                              setEditDocFileError('');
+                            }}
+                          />
+
+                          {!editSelectedFileName ? (
+                            <div style={{ pointerEvents: 'none' }}>
+                              <div
+                                style={{
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '50%',
+                                  background: 'var(--color-pale-green)',
+                                  color: 'var(--color-primary-green)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '1rem',
+                                  margin: '0 auto 0.35rem',
+                                }}
+                              >
+                                <i className="fa-solid fa-cloud-arrow-up"></i>
+                              </div>
+                              <p style={{ margin: '0 0 0.2rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                                Pilih file revisi baru (.pdf / .docx)
+                              </p>
+                              <p style={{ margin: 0, fontSize: '0.7rem', color: 'var(--color-muted-gray)' }}>
+                                Klik di sini jika ingin mengganti file fisik dokumen versi ini (Maks. 10MB)
+                              </p>
+                            </div>
+                          ) : (
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', position: 'relative', zIndex: 1 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                                <div
+                                  style={{
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '8px',
+                                    background: editSelectedFileName.endsWith('.docx') ? '#DBEAFE' : '#FEE2E2',
+                                    border: `1px solid ${editSelectedFileName.endsWith('.docx') ? '#BFDBFE' : '#FECACA'}`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '1rem',
+                                    color: editSelectedFileName.endsWith('.docx') ? '#2563EB' : '#DC2626',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <i className={`fa-solid ${editSelectedFileName.endsWith('.docx') ? 'fa-file-word' : 'fa-file-pdf'}`}></i>
+                                </div>
+                                <div style={{ textAlign: 'left', minWidth: 0 }}>
+                                  <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--color-charcoal)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {editSelectedFileName}
+                                  </strong>
+                                  <span style={{ fontSize: '0.67rem', fontWeight: 600, color: '#166534', background: '#DCFCE7', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>
+                                    <i className="fa-solid fa-check mr-1"></i> File revisi siap diunggah
+                                  </span>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditSelectedFileName('');
+                                  setEditDocFileError('');
+                                  const input = document.getElementById('editDocFileInput');
+                                  if (input) input.value = '';
+                                  if (editingDoc) setEditDocName(editingDoc.name);
+                                }}
+                                style={{
+                                  position: 'relative',
+                                  zIndex: 20,
+                                  background: '#FFFFFF',
+                                  border: '1px solid #E2E8F0',
+                                  borderRadius: '8px',
+                                  padding: '0.28rem 0.55rem',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 600,
+                                  color: '#64748B',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                                title="Batal Ganti File"
+                              >
+                                <i className="fa-solid fa-arrow-rotate-left mr-1"></i> Batal
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {editDocFileError && (
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              padding: '0.6rem 0.85rem',
+                              background: '#FEF2F2',
+                              border: '1px solid #FECACA',
+                              borderRadius: '10px',
+                              color: '#DC2626',
+                              fontSize: '0.75rem',
+                              fontWeight: 500,
+                              marginTop: '0.5rem',
+                            }}
+                          >
+                            <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '0.85rem', flexShrink: 0 }}></i>
+                            <span>{editDocFileError}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="form-group mb-3">
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNameInput">
+                          Nama Dokumen Baru
                         </label>
                         <input
                           type="text"
-                          id="editDocVersionInput"
+                          id="editDocNameInput"
                           className="input-text w-full"
-                          style={{
-                            borderRadius: '10px',
-                            border: '1px solid #CBD5E1',
-                            padding: '0.55rem 0.85rem',
-                            fontSize: '0.8rem',
-                            fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
-                            color: 'var(--color-charcoal)',
-                            background: '#FFFFFF',
-                          }}
-                          placeholder="v2.0 atau v2.1_Addendum"
-                          value={editDocVersion}
-                          onChange={(e) => setEditDocVersion(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="form-group mb-0">
-                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocCategorySelect">
-                          Kategori
-                        </label>
-                        <select
-                          id="editDocCategorySelect"
-                          className="input-select w-full"
                           style={{
                             borderRadius: '10px',
                             border: '1px solid #CBD5E1',
@@ -3329,94 +3489,157 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                             color: 'var(--color-charcoal)',
                             background: '#FFFFFF',
                           }}
-                          value={editDocCategory}
-                          onChange={(e) => setEditDocCategory(e.target.value)}
-                        >
-                          <option value="MoU Bersama">MoU Bersama</option>
-                          <option value="SPK Legal">SPK Legal</option>
-                          <option value="KAK Lapangan">KAK Lapangan</option>
-                          <option value="Laporan Legalitas">Laporan Legalitas</option>
-                        </select>
+                          value={editDocName}
+                          onChange={(e) => setEditDocName(e.target.value)}
+                          required
+                        />
                       </div>
-                    </div>
 
-                    <div className="form-group mb-3">
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNotesInput">
-                        Catatan Perubahan / Revisi (Changelog) <span style={{ color: '#DC2626' }}>*</span>
-                      </label>
-                      <textarea
-                        id="editDocNotesInput"
-                        className="input-text w-full"
-                        rows={3}
-                        style={{
-                          borderRadius: '10px',
-                          border: '1px solid #CBD5E1',
-                          padding: '0.55rem 0.85rem',
-                          fontSize: '0.82rem',
-                          color: 'var(--color-charcoal)',
-                          background: '#FFFFFF',
-                          resize: 'vertical',
-                        }}
-                        placeholder="Contoh: Addendum pasal 4 alokasi anggaran termin kedua telah disetujui..."
-                        value={editDocNotes}
-                        onChange={(e) => setEditDocNotes(e.target.value)}
-                        required
-                      ></textarea>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '0.35rem', fontSize: '0.71rem', color: 'var(--color-muted-gray)' }}>
-                        <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--color-primary-green)' }}></i>
-                        <span>Versi lama dokumen akan diarsipkan secara otomatis ke dalam riwayat penelusuran.</span>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                        <div className="form-group mb-0">
+                          <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocVersionInput">
+                            Nomor Versi Baru <span style={{ color: '#DC2626' }}>*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="editDocVersionInput"
+                            className="input-text w-full"
+                            style={{
+                              borderRadius: '10px',
+                              border: '1px solid #CBD5E1',
+                              padding: '0.55rem 0.85rem',
+                              fontSize: '0.8rem',
+                              fontFamily: 'SFMono-Regular, Consolas, Menlo, monospace',
+                              color: 'var(--color-charcoal)',
+                              background: '#FFFFFF',
+                            }}
+                            placeholder="v2.0 atau v2.1_Addendum"
+                            value={editDocVersion}
+                            onChange={(e) => setEditDocVersion(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="form-group mb-0">
+                          <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocCategorySelect">
+                            Kategori
+                          </label>
+                          <select
+                            id="editDocCategorySelect"
+                            className="input-select w-full"
+                            style={{
+                              borderRadius: '10px',
+                              border: '1px solid #CBD5E1',
+                              padding: '0.55rem 0.85rem',
+                              fontSize: '0.82rem',
+                              color: 'var(--color-charcoal)',
+                              background: '#FFFFFF',
+                            }}
+                            value={editDocCategory}
+                            onChange={(e) => setEditDocCategory(e.target.value)}
+                          >
+                            <option value="MoU Bersama">MoU Bersama</option>
+                            <option value="SPK Legal">SPK Legal</option>
+                            <option value="KAK Lapangan">KAK Lapangan</option>
+                            <option value="Laporan Legalitas">Laporan Legalitas</option>
+                          </select>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Footer Buttons */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '1.25rem', paddingTop: '0.85rem', borderTop: '1px solid #F1F5F9' }}>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{
-                          padding: '0.45rem 1rem',
-                          borderRadius: '9999px',
-                          fontSize: '0.78rem',
-                          fontWeight: 600,
-                          background: '#F1F5F9',
-                          border: '1px solid #E2E8F0',
-                          color: '#475569',
-                          cursor: 'pointer',
-                        }}
-                        disabled={isUpdatingDoc}
-                        onClick={() => setEditingDoc(null)}
-                      >
-                        Batal
-                      </button>
-                      <button
-                        type="submit"
-                        id="btnSubmitEditDoc"
-                        className="btn btn-primary btn-sm"
-                        style={{
-                          padding: '0.45rem 1.25rem',
-                          borderRadius: '9999px',
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          background: 'var(--color-primary-green)',
-                          border: 'none',
-                          color: '#FFFFFF',
-                          boxShadow: '0 2px 8px rgba(45, 90, 39, 0.25)',
-                          cursor: 'pointer',
-                        }}
-                        disabled={isUpdatingDoc || !editDocVersion.trim()}
-                      >
-                        {isUpdatingDoc ? (
-                          <>
-                            <i className="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...
-                          </>
-                        ) : (
-                          <>
-                            <i className="fa-solid fa-check mr-1"></i> Simpan Versi Baru
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
+                      <div className="form-group mb-2">
+                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-charcoal)', marginBottom: '0.35rem' }} htmlFor="editDocNotesInput">
+                          Catatan Perubahan / Revisi (Changelog) <span style={{ color: '#DC2626' }}>*</span>
+                        </label>
+                        <textarea
+                          id="editDocNotesInput"
+                          className="input-text w-full"
+                          rows={3}
+                          style={{
+                            borderRadius: '10px',
+                            border: '1px solid #CBD5E1',
+                            padding: '0.55rem 0.85rem',
+                            fontSize: '0.82rem',
+                            color: 'var(--color-charcoal)',
+                            background: '#FFFFFF',
+                            resize: 'vertical',
+                          }}
+                          placeholder="Contoh: Addendum pasal 4 alokasi anggaran termin kedua telah disetujui..."
+                          value={editDocNotes}
+                          onChange={(e) => setEditDocNotes(e.target.value)}
+                          required
+                        ></textarea>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '0.35rem', fontSize: '0.71rem', color: 'var(--color-muted-gray)' }}>
+                          <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--color-primary-green)' }}></i>
+                          <span>Versi lama dokumen akan diarsipkan secara otomatis ke dalam riwayat penelusuran.</span>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+
+                  {/* Footer Buttons Modal */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      gap: '0.65rem',
+                      padding: '0.85rem 1.5rem 1.15rem',
+                      borderTop: '1px solid #F1F5F9',
+                      background: '#FAFAFA',
+                      borderBottomLeftRadius: '20px',
+                      borderBottomRightRadius: '20px',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{
+                        padding: '0.45rem 1rem',
+                        borderRadius: '9999px',
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        background: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
+                        color: '#475569',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => setEditingDoc(null)}
+                      disabled={isUpdatingDoc}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      form="editDocForm"
+                      id="btnSubmitEditDoc"
+                      className="btn btn-primary btn-sm"
+                      style={{
+                        padding: '0.45rem 1.15rem',
+                        borderRadius: '9999px',
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        background: 'var(--color-primary-green)',
+                        borderColor: 'var(--color-primary-green)',
+                        color: '#FFFFFF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        boxShadow: '0 2px 8px rgba(45, 90, 39, 0.25)',
+                        cursor: 'pointer',
+                      }}
+                      disabled={isUpdatingDoc || !editDocVersion.trim() || !!editDocFileError}
+                    >
+                      {isUpdatingDoc ? (
+                        <>
+                          <i className="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fa-solid fa-check mr-1"></i> Simpan Versi Baru
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </PortalModal>
