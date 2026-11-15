@@ -1,4 +1,6 @@
-const VALID_SDG_PILLARS = new Set(['4', '8', '13']);
+const VALID_SDG_PILLARS = new Set(
+  Array.from({ length: 17 }, (_, i) => String(i + 1))
+);
 const MIN_BUDGET = 10_000_000;
 const MAX_BUDGET = 100_000_000_000;
 
