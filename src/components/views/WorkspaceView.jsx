@@ -115,16 +115,47 @@ export default function WorkspaceView() {
     if (fetchWorkspaces) fetchWorkspaces();
   }, [fetchWorkspaces]);
 
+  // Combine workspaces and any accepted mutual match so all workspaces appear in selector
+  const allWorkspaces = useMemo(() => {
+    const list = [...(workspaces || [])];
+    (interests || [])
+      .filter((i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match')
+      .forEach((match) => {
+        const exists = list.some(
+          (w) => String(w.matchId) === String(match.id) || (match.programId && w.programId === match.programId)
+        );
+        if (!exists) {
+          const prog = (programs || []).find((p) => p.id === match.programId);
+          list.push({
+            id: match.id === 102 ? 2 : `match-${match.id}`,
+            matchId: match.id,
+            companyId: match.companyId,
+            partnerId: match.partnerId,
+            name: prog?.title || match.note || 'Ruang Kolaborasi',
+            description: match.note || prog?.desc || '',
+            status: 'ACTIVE',
+            hasDocuments: false,
+            hasBudgets: false,
+            hasReports: false,
+          });
+        }
+      });
+    return list;
+  }, [workspaces, interests, programs]);
+
   // Resolve current active workspace dynamically
   const currentWorkspace =
-    (workspaces && workspaces.find((w) => String(w.id) === String(selectedWorkspaceId))) ||
-    (workspaces && workspaces[0]) ||
+    (allWorkspaces && allWorkspaces.find((w) => String(w.id) === String(selectedWorkspaceId))) ||
+    (allWorkspaces && allWorkspaces[0]) ||
     { id: 1, name: workspaceData.projectName, status: 'ACTIVE' };
 
+  const isInitialWorkspace =
+    String(currentWorkspace?.id) === '1' || String(currentWorkspace?.matchId) === '101';
+
   const currentMatch = interests ? interests.find((i) => String(i.id) === String(currentWorkspace?.matchId)) : null;
-  const currentProgram = programs ? programs.find((p) => p.id === currentMatch?.programId) : null;
+  const currentProgram = programs ? programs.find((p) => p.id === currentMatch?.programId || p.title === currentWorkspace?.name) : null;
   const currentPartner = partners
-    ? partners.find((p) => String(p.id) === String(currentWorkspace?.partnerId || currentMatch?.partnerId))
+    ? partners.find((p) => String(p.id) === String(currentWorkspace?.partnerId || currentMatch?.partnerId || currentProgram?.partnerId))
     : null;
 
   const projectName = currentWorkspace?.name || currentProgram?.title || workspaceData.projectName;
@@ -247,49 +278,105 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     }
   }, [activeTab, fetchWorkspaceMembers]);
 
+  const [extraWorkspaceState, setExtraWorkspaceState] = useState({});
+  const currentWsKey = `ws_${currentWorkspace?.id || 'new'}`;
+  const customWsData = extraWorkspaceState[currentWsKey] || {};
+
   const handleSendMessage = () => {
     if (!chatInput.trim()) return;
-    sendWorkspaceMessage(chatInput.trim());
+    if (isInitialWorkspace) {
+      sendWorkspaceMessage(chatInput.trim());
+    } else {
+      const newMsg = {
+        id: Date.now(),
+        sender: currentUser?.name || 'Saya',
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+        text: chatInput.trim(),
+        mine: true,
+      };
+      setExtraWorkspaceState((prev) => ({
+        ...prev,
+        [currentWsKey]: {
+          ...prev[currentWsKey],
+          messages: [...(prev[currentWsKey]?.messages || []), newMsg],
+        },
+      }));
+      showToast('Pesan terkirim ke ruang kolaborasi!');
+    }
     setChatInput('');
   };
 
-  const members = workspaceData.members || [];
-  const tasks = workspaceData.tasks || [];
-  const disbursements = workspaceData.disbursements || [];
-  const messages = workspaceData.messages || [];
+  const handleToggleTask = (taskId) => {
+    if (isInitialWorkspace) {
+      toggleTaskStatus(taskId);
+    } else {
+      setExtraWorkspaceState((prev) => {
+        const currentTasks = prev[currentWsKey]?.tasks || [];
+        const updated = currentTasks.map((t) =>
+          t.id === taskId ? { ...t, completed: !t.completed } : t
+        );
+        return {
+          ...prev,
+          [currentWsKey]: {
+            ...prev[currentWsKey],
+            tasks: updated,
+          },
+        };
+      });
+      showToast('Status tugas diperbarui');
+    }
+  };
 
-  // PBI-11 Safety Guards (AC-3, AC-4)
-  const primaryLeads = useMemo(() => {
-    return members.filter(
-      (m) => m.role === 'Project Sponsor' || m.role === 'Field Project Lead'
-    );
-  }, [members]);
+  const members = useMemo(() => {
+    if (isInitialWorkspace) return workspaceData.members || [];
+    if (customWsData.members) return customWsData.members;
+    return [
+      {
+        id: 1,
+        name: currentUser?.name || 'Bambang Sudiro',
+        role: 'Project Sponsor',
+        org: companyName,
+        email: currentUser?.email || 'bambang@pertiwi.co.id',
+      },
+      {
+        id: 2,
+        name: currentPartner?.pic || 'PIC Mitra Pelaksana',
+        role: 'Field Project Lead',
+        org: partnerName,
+        email: currentPartner?.email || 'mitra@cocare.id',
+      },
+    ];
+  }, [isInitialWorkspace, workspaceData.members, customWsData.members, currentUser, companyName, currentPartner, partnerName]);
 
-  const isEditingLastLead = useMemo(() => {
-    if (!editingMember) return false;
-    const isCurrentLead = ['Project Sponsor', 'Field Project Lead'].includes(editingMember.role);
-    if (!isCurrentLead) return false;
-    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(editingMember.id));
-    return remainingLeads.length === 0;
-  }, [editingMember, primaryLeads]);
+  const tasks = useMemo(() => {
+    if (isInitialWorkspace) return workspaceData.tasks || [];
+    return customWsData.tasks || [];
+  }, [isInitialWorkspace, workspaceData.tasks, customWsData.tasks]);
 
-  const isSelectedRoleInvalidForLastLead =
-    isEditingLastLead && !['Project Sponsor', 'Field Project Lead'].includes(newRoleInput);
+  const disbursements = useMemo(() => {
+    if (isInitialWorkspace) return workspaceData.disbursements || [];
+    return customWsData.disbursements || [];
+  }, [isInitialWorkspace, workspaceData.disbursements, customWsData.disbursements]);
 
-  const isRemovingLastLead = useMemo(() => {
-    if (!confirmRemoveMember) return false;
-    const isTargetLead = ['Project Sponsor', 'Field Project Lead'].includes(confirmRemoveMember.role);
-    if (!isTargetLead) return false;
-    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(confirmRemoveMember.id));
-    return remainingLeads.length === 0;
-  }, [confirmRemoveMember, primaryLeads]);
+  const messages = useMemo(() => {
+    if (isInitialWorkspace) return workspaceData.messages || [];
+    return customWsData.messages || [];
+  }, [isInitialWorkspace, workspaceData.messages, customWsData.messages]);
 
-  const isOnlyOneMemberTotal = members.length <= 1;
+  const documents = useMemo(() => {
+    if (isInitialWorkspace) return workspaceData.documents || [];
+    return customWsData.documents || [];
+  }, [isInitialWorkspace, workspaceData.documents, customWsData.documents]);
 
   const completedTasks = tasks.filter((t) => t.completed).length;
 
-  // PBI-12 Filtered Documents
-  const documents = workspaceData.documents || [];
+  const progressPercent = isInitialWorkspace
+    ? workspaceData.progressPercent || 68
+    : tasks.length > 0
+    ? Math.round((completedTasks / tasks.length) * 100)
+    : 0;
+
+  const statusText = isInitialWorkspace ? 'Sedang Berjalan' : 'Persiapan Kolaborasi';
   const filteredDocuments = useMemo(() => {
     let list = documents;
     if (docSearchQuery.trim()) {
@@ -416,7 +503,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
             style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.85rem' }}
           >
             <div className="flex gap-2 flex-wrap items-center">
-              {workspaces && workspaces.length > 0 && (
+              {allWorkspaces && allWorkspaces.length > 0 && (
                 <div className="flex items-center gap-2">
                   <span
                     style={{
@@ -446,9 +533,12 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       cursor: 'pointer',
                     }}
                     value={currentWorkspace?.id}
-                    onChange={(e) => setSelectedWorkspaceId(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
+                      setSelectedWorkspaceId(val);
+                    }}
                   >
-                    {workspaces.map((w) => (
+                    {allWorkspaces.map((w) => (
                       <option key={w.id} value={w.id}>
                         {w.name} ({w.status || 'ACTIVE'})
                       </option>
@@ -541,12 +631,12 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 id="wsProgressText"
                 style={{ fontSize: '0.85rem', padding: '0.35rem 0.85rem' }}
               >
-                {workspaceData.progressPercent}% Selesai
+                {progressPercent}% Selesai
               </span>
               <p className="text-xs text-muted mt-1 font-medium">
                 Status:{' '}
                 <strong style={{ color: 'var(--color-primary-green)' }}>
-                  Sedang Berjalan
+                  {statusText}
                 </strong>
               </p>
             </div>
@@ -565,7 +655,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               className="dash-stat-bar"
               id="wsProgressBar"
               style={{
-                width: `${workspaceData.progressPercent}%`,
+                width: `${progressPercent}%`,
                 background:
                   'linear-gradient(90deg, var(--color-primary-green), var(--color-deep-green))',
               }}
@@ -592,16 +682,33 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               <div>
                 <div className="ws-stat-label">Realisasi Dana</div>
                 <div className="ws-stat-value" style={{ color: 'var(--color-deep-green)' }}>
-                  Rp 600 Juta{' '}
-                  <span
-                    style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 'normal',
-                      color: 'var(--color-muted-gray)',
-                    }}
-                  >
-                    / 750 Jt
-                  </span>
+                  {isInitialWorkspace ? (
+                    <>
+                      Rp 600 Juta{' '}
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 'normal',
+                          color: 'var(--color-muted-gray)',
+                        }}
+                      >
+                        / 750 Jt
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Rp 0{' '}
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 'normal',
+                          color: 'var(--color-muted-gray)',
+                        }}
+                      >
+                        / {currentProgram?.budgetFormatted || 'Rp 520 Jt'}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -611,7 +718,9 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               </div>
               <div>
                 <div className="ws-stat-label">Jadwal Terdekat</div>
-                <div className="ws-stat-value">18 Okt 2026</div>
+                <div className="ws-stat-value">
+                  {isInitialWorkspace ? '18 Okt 2026' : '-'}
+                </div>
               </div>
             </div>
             <div className="ws-stat-item">
@@ -621,7 +730,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               <div>
                 <div className="ws-stat-label">Capaian Dampak</div>
                 <div className="ws-stat-value" style={{ color: 'var(--color-primary-green)' }}>
-                  10.000 Pohon (67%)
+                  {isInitialWorkspace ? '10.000 Pohon (67%)' : '0% (Belum Dimulai)'}
                 </div>
               </div>
             </div>
@@ -776,32 +885,39 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                       {completedTasks} dari {tasks.length} Selesai
                     </span>
                   </div>
-                  {tasks.map((t) => (
-                    <div
-                      key={t.id}
-                      className={`task-item-row ${t.completed ? 'completed' : ''}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`custom-checkbox ${t.completed ? 'checked' : ''}`}
-                          onClick={() => toggleTaskStatus(t.id)}
-                          role="button"
-                          tabIndex={0}
-                        >
-                          {t.completed && <i className="fa-solid fa-check text-xs"></i>}
-                        </div>
-                        <div>
-                          <p className="task-text text-sm font-semibold">{t.text}</p>
-                          <span className="text-xs text-muted">{t.milestone}</span>
-                        </div>
-                      </div>
-                      <span
-                        className={`badge ${t.completed ? 'badge-green' : 'badge-sand'} text-xs`}
-                      >
-                        {t.completed ? 'Selesai' : 'Belum Selesai'}
-                      </span>
+                  {tasks.length === 0 ? (
+                    <div className="text-center py-6 text-muted">
+                      <i className="fa-solid fa-list-check text-2xl mb-2" style={{ color: '#8C9A8E' }}></i>
+                      <p className="text-xs">Belum ada tugas prioritas lapangan yang ditambahkan.</p>
                     </div>
-                  ))}
+                  ) : (
+                    tasks.map((t) => (
+                      <div
+                        key={t.id}
+                        className={`task-item-row ${t.completed ? 'completed' : ''}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`custom-checkbox ${t.completed ? 'checked' : ''}`}
+                            onClick={() => handleToggleTask(t.id)}
+                            role="button"
+                            tabIndex={0}
+                          >
+                            {t.completed && <i className="fa-solid fa-check text-xs"></i>}
+                          </div>
+                          <div>
+                            <p className="task-text text-sm font-semibold">{t.text}</p>
+                            <span className="text-xs text-muted">{t.milestone}</span>
+                          </div>
+                        </div>
+                        <span
+                          className={`badge ${t.completed ? 'badge-green' : 'badge-sand'} text-xs`}
+                        >
+                          {t.completed ? 'Selesai' : 'Belum Selesai'}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
 
                 <div
@@ -841,65 +957,72 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     </button>
                   </div>
 
-                  <div className="flex flex-col gap-3">
-                    <div
-                      style={{
-                        background: 'var(--color-pale-green)',
-                        padding: '1rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--color-soft-green)',
-                        borderLeft: '4px solid var(--color-primary-green)',
-                      }}
-                    >
-                      <div className="flex justify-between items-start">
-                        <p
-                          className="font-bold text-sm"
-                          style={{ color: 'var(--color-charcoal)' }}
-                        >
-                          Kick-off Meeting Koordinasi Lapangan Tahap II
+                  {isInitialWorkspace ? (
+                    <div className="flex flex-col gap-3">
+                      <div
+                        style={{
+                          background: 'var(--color-pale-green)',
+                          padding: '1rem',
+                          borderRadius: 'var(--radius-md)',
+                          border: '1px solid var(--color-soft-green)',
+                          borderLeft: '4px solid var(--color-primary-green)',
+                        }}
+                      >
+                        <div className="flex justify-between items-start">
+                          <p
+                            className="font-bold text-sm"
+                            style={{ color: 'var(--color-charcoal)' }}
+                          >
+                            Kick-off Meeting Koordinasi Lapangan Tahap II
+                          </p>
+                          <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
+                            Wajib Hadir
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted mt-1">
+                          <i
+                            className="fa-regular fa-clock"
+                            style={{ color: 'var(--color-primary-green)' }}
+                          ></i>{' '}
+                          18 Okt 2026, 14:00 WIB • Google Meet
                         </p>
-                        <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                          Wajib Hadir
-                        </span>
+                        <p className="text-xs text-muted">Host: Siti Rahmawati (Yayasan Hutan Lestari)</p>
+                        <div className="mt-3">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() =>
+                              showToast(
+                                'Membuka tautan Google Meet: meet.google.com/cocare-csr-demak'
+                              )
+                            }
+                          >
+                            <i className="fa-solid fa-video"></i> Gabung Pertemuan
+                          </button>
+                        </div>
                       </div>
-                      <p className="text-xs text-muted mt-1">
-                        <i
-                          className="fa-regular fa-clock"
-                          style={{ color: 'var(--color-primary-green)' }}
-                        ></i>{' '}
-                        18 Okt 2026, 14:00 WIB • Google Meet
-                      </p>
-                      <p className="text-xs text-muted">Host: Siti Rahmawati (Yayasan Hutan Lestari)</p>
-                      <div className="mt-3">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() =>
-                            showToast(
-                              'Membuka tautan Google Meet: meet.google.com/cocare-csr-demak'
-                            )
-                          }
-                        >
-                          <i className="fa-solid fa-video"></i> Gabung Pertemuan
-                        </button>
-                      </div>
-                    </div>
 
-                    <div
-                      style={{
-                        background: 'var(--bg-surface)',
-                        padding: '1rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--border-color)',
-                      }}
-                    >
-                      <p className="font-bold text-sm">Review Progres Triwulan II & Audit Anggaran</p>
-                      <p className="text-xs text-muted mt-1">
-                        <i className="fa-regular fa-clock"></i> 25 Okt 2026, 10:00 WIB
-                      </p>
-                      <p className="text-xs text-muted">Host: Bambang Sudiro (PT Pertiwi Nusantara)</p>
+                      <div
+                        style={{
+                          background: 'var(--bg-surface)',
+                          padding: '1rem',
+                          borderRadius: 'var(--radius-md)',
+                          border: '1px solid var(--border-color)',
+                        }}
+                      >
+                        <p className="font-bold text-sm">Review Progres Triwulan II & Audit Anggaran</p>
+                        <p className="text-xs text-muted mt-1">
+                          <i className="fa-regular fa-clock"></i> 25 Okt 2026, 10:00 WIB
+                        </p>
+                        <p className="text-xs text-muted">Host: Bambang Sudiro (PT Pertiwi Nusantara)</p>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="text-center py-6 text-muted">
+                      <i className="fa-regular fa-calendar-xmark text-2xl mb-2" style={{ color: '#8C9A8E' }}></i>
+                      <p className="text-xs">Belum ada jadwal koordinasi terdekat untuk proyek ini.</p>
+                    </div>
+                  )}
                 </div>
 
                 <div
@@ -915,16 +1038,29 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   >
                     <i className="fa-solid fa-file-contract"></i> Status Legalitas & Termin
                   </h4>
-                  <p className="text-xs text-muted mb-3">
-                    MoU Kerja Sama:{' '}
-                    <strong style={{ color: 'var(--color-deep-green)' }}>
-                      <i className="fa-solid fa-check text-green"></i> E-Signed Sah
-                    </strong>{' '}
-                    • Termin Aktif:{' '}
-                    <strong style={{ color: 'var(--color-deep-green)' }}>
-                      Termin 2 (Sedang Berjalan)
-                    </strong>
-                  </p>
+                  {isInitialWorkspace ? (
+                    <p className="text-xs text-muted mb-3">
+                      MoU Kerja Sama:{' '}
+                      <strong style={{ color: 'var(--color-deep-green)' }}>
+                        <i className="fa-solid fa-check text-green"></i> E-Signed Sah
+                      </strong>{' '}
+                      • Termin Aktif:{' '}
+                      <strong style={{ color: 'var(--color-deep-green)' }}>
+                        Termin 2 (Sedang Berjalan)
+                      </strong>
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted mb-3">
+                      MoU Kerja Sama:{' '}
+                      <strong style={{ color: 'var(--color-deep-green)' }}>
+                        Belum Diunggah
+                      </strong>{' '}
+                      • Termin Aktif:{' '}
+                      <strong style={{ color: 'var(--color-deep-green)' }}>
+                        Menunggu Kesepakatan Awal
+                      </strong>
+                    </p>
+                  )}
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -4647,49 +4783,64 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <i className="fa-solid fa-calendar-plus"></i> Buat Jadwal Pertemuan
                 </button>
               </div>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Agenda Pertemuan</th>
-                    <th>Waktu Pelaksanaan</th>
-                    <th>Penyelenggara</th>
-                    <th>Tautan Virtual</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
-                    <td>18 Okt 2026, 14:00 WIB</td>
-                    <td>Siti Rahmawati (Mitra)</td>
-                    <td>meet.google.com/cocare-csr-demak</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-green btn-sm"
-                        onClick={() => showToast('Membuka video call...')}
-                      >
-                        Gabung
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
-                    <td>25 Okt 2026, 10:00 WIB</td>
-                    <td>Bambang Sudiro (Perusahaan)</td>
-                    <td>meet.google.com/cocare-csr-review</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Kirim pengingat email kalender')}
-                      >
-                        Ingatkan
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              {isInitialWorkspace ? (
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>Agenda Pertemuan</th>
+                      <th>Waktu Pelaksanaan</th>
+                      <th>Penyelenggara</th>
+                      <th>Tautan Virtual</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
+                      <td>18 Okt 2026, 14:00 WIB</td>
+                      <td>Siti Rahmawati (Mitra)</td>
+                      <td>meet.google.com/cocare-csr-demak</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-green btn-sm"
+                          onClick={() => showToast('Membuka video call...')}
+                        >
+                          Gabung
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
+                      <td>25 Okt 2026, 10:00 WIB</td>
+                      <td>Bambang Sudiro (Perusahaan)</td>
+                      <td>meet.google.com/cocare-csr-review</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => showToast('Kirim pengingat email kalender')}
+                        >
+                          Ingatkan
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              ) : (
+                <div className="text-center py-10" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
+                  <i className="fa-regular fa-calendar-plus text-3xl mb-2" style={{ color: '#8C9A8E' }}></i>
+                  <h4 className="font-bold text-sm mb-1">Belum Ada Jadwal Koordinasi</h4>
+                  <p className="text-xs text-muted mb-3">Belum ada agenda rapat atau pertemuan lapangan yang dijadwalkan.</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => showToast('Modal buat jadwal meeting baru dibuka!')}
+                  >
+                    <i className="fa-solid fa-plus"></i> Buat Jadwal Rapat
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -4699,18 +4850,26 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           <div className="ws-tab-content active" id="ws-pesan">
             <div className="chat-container">
               <div className="chat-messages" id="wsChatMessages">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`chat-bubble ${msg.senderRole === 'perusahaan' ? 'me' : 'them'}`}
-                  >
-                    <div className="chat-bubble-sender">
-                      {msg.senderName} ({msg.senderOrg})
-                    </div>
-                    <div>{msg.text}</div>
-                    <div className="chat-bubble-time">{msg.time}</div>
+                {messages.length === 0 ? (
+                  <div className="text-center py-12 text-muted">
+                    <i className="fa-regular fa-comments text-4xl mb-2" style={{ color: '#8C9A8E' }}></i>
+                    <p className="text-sm font-semibold">Belum Ada Pesan di Ruang Kolaborasi Ini</p>
+                    <p className="text-xs">Kirim pesan pertama kepada tim mitra untuk memulai koordinasi proyek.</p>
                   </div>
-                ))}
+                ) : (
+                  messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`chat-bubble ${msg.senderRole === 'perusahaan' || msg.mine ? 'me' : 'them'}`}
+                    >
+                      <div className="chat-bubble-sender">
+                        {msg.senderName || msg.sender} {msg.senderOrg ? `(${msg.senderOrg})` : ''}
+                      </div>
+                      <div>{msg.text}</div>
+                      <div className="chat-bubble-time">{msg.time}</div>
+                    </div>
+                  ))
+                )}
               </div>
               <div className="chat-input-bar">
                 <button
@@ -4754,65 +4913,80 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   <i className="fa-solid fa-plus"></i> Tambah Milestone
                 </button>
               </div>
-              <div className="flex flex-col gap-3">
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)
-                    </h4>
-                    <span className="badge badge-green">100% Selesai</span>
+              {isInitialWorkspace ? (
+                <div className="flex flex-col gap-3">
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      padding: '1.25rem',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '4px solid var(--accent-green)',
+                    }}
+                  >
+                    <div className="flex justify-between items-center">
+                      <h4 className="font-bold text-sm">
+                        Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)
+                      </h4>
+                      <span className="badge badge-green">100% Selesai</span>
+                    </div>
+                    <p className="text-xs text-muted mt-1">
+                      Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil
+                      diselesaikan.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted mt-1">
-                    Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil
-                    diselesaikan.
-                  </p>
-                </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)
-                    </h4>
-                    <span className="badge badge-green">50% Sedang Berjalan</span>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      padding: '1.25rem',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '4px solid var(--accent-green)',
+                    }}
+                  >
+                    <div className="flex justify-between items-center">
+                      <h4 className="font-bold text-sm">
+                        Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)
+                      </h4>
+                      <span className="badge badge-green">50% Sedang Berjalan</span>
+                    </div>
+                    <p className="text-xs text-muted mt-1">
+                      Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter
+                      kedua.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted mt-1">
-                    Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter
-                    kedua.
-                  </p>
-                </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--border-color)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)
-                    </h4>
-                    <span className="badge badge-sand">Belum Dimulai</span>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      padding: '1.25rem',
+                      borderRadius: 'var(--radius-md)',
+                      borderLeft: '4px solid var(--border-color)',
+                    }}
+                  >
+                    <div className="flex justify-between items-center">
+                      <h4 className="font-bold text-sm">
+                        Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)
+                      </h4>
+                      <span className="badge badge-sand">Belum Dimulai</span>
+                    </div>
+                    <p className="text-xs text-muted mt-1">
+                      Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak
+                      ESG.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted mt-1">
-                    Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak
-                    ESG.
-                  </p>
                 </div>
-              </div>
+              ) : (
+                <div className="text-center py-10" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
+                  <i className="fa-solid fa-flag-checkered text-3xl mb-2" style={{ color: '#8C9A8E' }}></i>
+                  <h4 className="font-bold text-sm mb-1">Belum Ada Milestone Aktif</h4>
+                  <p className="text-xs text-muted mb-3">Milestone akan muncul setelah disepakati bersama dalam Kerangka Acuan Kerja (KAK).</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => showToast('Modal tambah milestone dibuka!')}
+                  >
+                    <i className="fa-solid fa-plus"></i> Tambah Milestone Pertama
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -4832,30 +5006,40 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
-                    <td>Rp 300.000.000</td>
-                    <td className="font-bold text-green">Rp 300.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pemecah Ombak Bambu & Logistik</td>
-                    <td>Rp 200.000.000</td>
-                    <td className="font-bold text-green">Rp 200.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pelatihan Nelayan & Bibit Kepiting</td>
-                    <td>Rp 150.000.000</td>
-                    <td className="font-bold text-green">Rp 75.000.000</td>
-                    <td><span className="badge badge-sand">50% Berjalan</span></td>
-                  </tr>
-                  <tr>
-                    <td>Monitoring Ilmiah & Laporan ESG</td>
-                    <td>Rp 100.000.000</td>
-                    <td className="font-bold text-green">Rp 25.000.000</td>
-                    <td><span className="badge badge-sand">25% Berjalan</span></td>
-                  </tr>
+                  {isInitialWorkspace ? (
+                    <>
+                      <tr>
+                        <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
+                        <td>Rp 300.000.000</td>
+                        <td className="font-bold text-green">Rp 300.000.000</td>
+                        <td><span className="badge badge-green">100% Selesai</span></td>
+                      </tr>
+                      <tr>
+                        <td>Pemecah Ombak Bambu & Logistik</td>
+                        <td>Rp 200.000.000</td>
+                        <td className="font-bold text-green">Rp 200.000.000</td>
+                        <td><span className="badge badge-green">100% Selesai</span></td>
+                      </tr>
+                      <tr>
+                        <td>Pelatihan Nelayan & Bibit Kepiting</td>
+                        <td>Rp 150.000.000</td>
+                        <td className="font-bold text-green">Rp 75.000.000</td>
+                        <td><span className="badge badge-sand">50% Berjalan</span></td>
+                      </tr>
+                      <tr>
+                        <td>Monitoring Ilmiah & Laporan ESG</td>
+                        <td>Rp 100.000.000</td>
+                        <td className="font-bold text-green">Rp 25.000.000</td>
+                        <td><span className="badge badge-sand">25% Berjalan</span></td>
+                      </tr>
+                    </>
+                  ) : (
+                    <tr>
+                      <td colSpan="4" className="text-center py-8 text-muted">
+                        Rencana alokasi anggaran belum dirinci untuk proyek kolaborasi ini.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -4878,29 +5062,37 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </tr>
                 </thead>
                 <tbody id="wsDisbursementList">
-                  {disbursements.map((d) => (
-                    <tr key={d.id}>
-                      <td><strong>{d.termin}</strong></td>
-                      <td className="font-bold text-green">{d.amount}</td>
-                      <td>{d.date}</td>
-                      <td>
-                        <span
-                          className={`badge ${d.status === 'Dicairkan' ? 'badge-green' : 'badge-sand'}`}
-                        >
-                          {d.status}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
-                        >
-                          Lihat Bukti
-                        </button>
+                  {disbursements.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="text-center py-8 text-muted">
+                        Belum ada termin pencairan dana yang diajukan atau disepakati.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    disbursements.map((d) => (
+                      <tr key={d.id}>
+                        <td><strong>{d.termin}</strong></td>
+                        <td className="font-bold text-green">{d.amount}</td>
+                        <td>{d.date}</td>
+                        <td>
+                          <span
+                            className={`badge ${d.status === 'Dicairkan' ? 'badge-green' : 'badge-sand'}`}
+                          >
+                            {d.status}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
+                          >
+                            Lihat Bukti
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -4932,51 +5124,61 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>Nota Pembelian Bibit Mangrove CV Tani Bahari</td>
-                    <td className="font-bold">Rp 180.000.000</td>
-                    <td>22 Jan 2026</td>
-                    <td className="text-xs text-muted">Invoice_Bibit_1.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh nota invoice...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Kwitansi Upah Padat Karya Tanam Nelayan Sayung</td>
-                    <td className="font-bold">Rp 65.000.000</td>
-                    <td>10 Feb 2026</td>
-                    <td className="text-xs text-muted">Kwitansi_Padat_Karya.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh kwitansi...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Nota Bambu Pemecah Ombak & Pasak Pantai</td>
-                    <td className="font-bold">Rp 95.000.000</td>
-                    <td>28 Feb 2026</td>
-                    <td className="text-xs text-muted">Nota_Bambu_Pemecah.pdf</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh nota...')}
-                      >
-                        Lihat Nota
-                      </button>
-                    </td>
-                  </tr>
+                  {isInitialWorkspace ? (
+                    <>
+                      <tr>
+                        <td>Nota Pembelian Bibit Mangrove CV Tani Bahari</td>
+                        <td className="font-bold">Rp 180.000.000</td>
+                        <td>22 Jan 2026</td>
+                        <td className="text-xs text-muted">Invoice_Bibit_1.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh nota invoice...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Kwitansi Upah Padat Karya Tanam Nelayan Sayung</td>
+                        <td className="font-bold">Rp 65.000.000</td>
+                        <td>10 Feb 2026</td>
+                        <td className="text-xs text-muted">Kwitansi_Padat_Karya.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh kwitansi...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Nota Bambu Pemecah Ombak & Pasak Pantai</td>
+                        <td className="font-bold">Rp 95.000.000</td>
+                        <td>28 Feb 2026</td>
+                        <td className="text-xs text-muted">Nota_Bambu_Pemecah.pdf</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh nota...')}
+                          >
+                            Lihat Nota
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  ) : (
+                    <tr>
+                      <td colSpan="5" className="text-center py-8 text-muted">
+                        Belum ada bukti nota atau kwitansi pengeluaran yang diunggah.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -5008,36 +5210,46 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
-                    <td>05 Apr 2026</td>
-                    <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                    <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh laporan...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
-                    <td>10 Jul 2026</td>
-                    <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                    <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Mengunduh laporan...')}
-                      >
-                        Unduh
-                      </button>
-                    </td>
-                  </tr>
+                  {isInitialWorkspace ? (
+                    <>
+                      <tr>
+                        <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
+                        <td>05 Apr 2026</td>
+                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
+                        <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh laporan...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
+                        <td>10 Jul 2026</td>
+                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
+                        <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast('Mengunduh laporan...')}
+                          >
+                            Unduh
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  ) : (
+                    <tr>
+                      <td colSpan="5" className="text-center py-8 text-muted">
+                        Belum ada laporan kemajuan program yang diunggah.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -5064,61 +5276,71 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
-                  <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
-                  <span className="badge badge-green text-xs mt-2">
-                    66.7% Tercapai (Survival Rate 89%)
-                  </span>
-                </div>
+              {isInitialWorkspace ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
+                    <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
+                    <span className="badge badge-green text-xs mt-2">
+                      66.7% Tercapai (Survival Rate 89%)
+                    </span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
-                  <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
-                  <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
-                </div>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
+                    <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
+                    <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
-                  <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
-                  <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
-                </div>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
+                    <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
+                    <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
+                  </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '1.25rem',
-                  }}
-                >
-                  <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
-                  <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
-                  <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
+                  <div
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '1.25rem',
+                    }}
+                  >
+                    <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
+                    <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
+                    <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="text-center py-12" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
+                  <i className="fa-solid fa-chart-line text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
+                  <h4 className="font-bold text-base mb-1">Pengukuran Dampak Belum Dimulai</h4>
+                  <p className="text-xs text-muted max-w-md mx-auto">
+                    Metrik capaian dampak sosial & lingkungan (ESG) akan tercatat dan dihitung secara otomatis seiring dengan pelaksanaan aktivitas lapangan dan verifikasi berkala.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}

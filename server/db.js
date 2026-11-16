@@ -4,8 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const seedFile = path.join(serverDir, 'data', 'seed.json');
+const isTestEnv =
+  process.env.NODE_ENV === 'test' ||
+  process.argv.some((arg) => arg.includes('--test') || arg.includes('test/') || arg.includes('test\\'));
 // Kept outside server/ so `node --watch-path=server` doesn't restart on every write.
-const dbFile = process.env.DB_FILE || path.join(serverDir, '..', 'data', 'db.json');
+const dbFile =
+  process.env.DB_FILE ||
+  (isTestEnv
+    ? path.join(serverDir, '..', 'data', 'test-db.json')
+    : path.join(serverDir, '..', 'data', 'db.json'));
 
 export const STATE_KEYS = [
   'programs',

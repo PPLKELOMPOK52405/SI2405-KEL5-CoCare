@@ -394,6 +394,22 @@ const defaultWorkspaces = [
     hasReports: true,
     createdAt: "2026-01-15T08:00:00.000Z",
     updatedAt: "2026-01-15T08:00:00.000Z"
+  },
+  {
+    id: 2,
+    matchId: 102,
+    companyId: 1,
+    partnerId: 2,
+    name: "Akses Air Bersih & Filtrasi Tenaga Surya Desa Kering",
+    description: "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun.",
+    status: "ACTIVE",
+    startDate: "2026-11-16",
+    endDate: "",
+    hasDocuments: false,
+    hasBudgets: false,
+    hasReports: false,
+    createdAt: "2026-11-16T02:39:15.242Z",
+    updatedAt: "2026-11-16T02:39:15.242Z"
   }
 ];
 
