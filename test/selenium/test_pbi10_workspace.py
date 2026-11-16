@@ -49,11 +49,11 @@ USER_MITRA = {
 }
 
 USER_PIHAK_KETIGA = {
-    "email": "pending@mitra.org",
+    "email": "tirta@mandiri.org",
     "password": "password123",
     "role": "Mitra",
-    "name": "Hendra Wijaya",
-    "org": "Yayasan Samudera Biru",
+    "name": "Dr. Tirta Wijaya",
+    "org": "Yayasan Tirta Mandiri Nusantara",
 }
 
 
@@ -478,7 +478,7 @@ def test_tc_pbi10_003_001_lihat_workspace_sesuai_hak_akses(driver, base_url):
     page_text_mitra = driver.find_element(By.ID, "view-workspace").text
     assert "Yayasan Hutan Lestari" in page_text_mitra, "Nama mitra pelaksana tidak tercantum pada workspace"
 
-    # ── Skenario 3: Pihak ketiga yang tidak terlibat dalam match (pending@mitra.org) ──
+    # ── Skenario 3: Pihak ketiga yang tidak terlibat dalam match (tirta@mandiri.org) ──
     login_as(driver, USER_PIHAK_KETIGA["email"], USER_PIHAK_KETIGA["password"], role="Mitra")
     driver.get(f"{base_url}/workspace")
     wait_for_ready(driver)

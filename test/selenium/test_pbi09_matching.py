@@ -224,7 +224,14 @@ def login_as(driver, email, password, role="Perusahaan"):
     Fungsi pembantu autentikasi otomatis yang mengarah ke /login.
     Membersihkan sesi lama (localStorage), mengisi form, dan memverifikasi login berhasil.
     """
-    driver.get(f"{BASE_URL}/login")
+    for attempt in range(3):
+        try:
+            driver.get(f"{BASE_URL}/login")
+            break
+        except Exception:
+            time.sleep(1)
+            if attempt == 2:
+                raise
     wait = WebDriverWait(driver, 15)
 
     # 1. Bersihkan session lama jika ada

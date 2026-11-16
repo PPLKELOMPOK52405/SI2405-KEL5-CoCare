@@ -338,27 +338,6 @@ export default function ExploreView() {
                 }}
                 onClick={() => setViewMode('table')}
               >
-                <i className="fa-solid fa-table-list"></i> Tabel Kelola
-              </button>
-            </div>
-          </div>
-        </div>
-                }}
-                onClick={() => setViewMode('grid')}
-              >
-                <i className="fa-solid fa-grip"></i> Kartu Katalog
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${viewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{
-                  borderRadius: 'var(--radius-pill)',
-                  border: 'none',
-                  padding: '0.35rem 0.85rem',
-                  fontSize: '0.8rem',
-                }}
-                onClick={() => setViewMode('table')}
-              >
                 <i className="fa-solid fa-table-list"></i> Tabel Manajemen (PBI-05)
               </button>
             </div>
@@ -396,6 +375,12 @@ export default function ExploreView() {
                       </span>
                       <span className="badge badge-sand text-xs font-bold">{p.category}</span>
                     </div>
+
+                    {p.location && (
+                      <p className="text-xs text-muted mb-2 flex items-center gap-1">
+                        <i className="fa-solid fa-location-dot text-green"></i> {p.location}
+                      </p>
+                    )}
 
                     <h3 className="program-card-title">{p.title}</h3>
                     <p className="program-card-desc">{p.objectives || p.desc}</p>

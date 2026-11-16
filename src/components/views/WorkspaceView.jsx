@@ -368,6 +368,34 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     return customWsData.documents || [];
   }, [isInitialWorkspace, workspaceData.documents, customWsData.documents]);
 
+  // PBI-11 Safety Guards (AC-3, AC-4)
+  const primaryLeads = useMemo(() => {
+    return members.filter(
+      (m) => m.role === 'Project Sponsor' || m.role === 'Field Project Lead'
+    );
+  }, [members]);
+
+  const isEditingLastLead = useMemo(() => {
+    if (!editingMember) return false;
+    const isCurrentLead = ['Project Sponsor', 'Field Project Lead'].includes(editingMember.role);
+    if (!isCurrentLead) return false;
+    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(editingMember.id));
+    return remainingLeads.length === 0;
+  }, [editingMember, primaryLeads]);
+
+  const isSelectedRoleInvalidForLastLead =
+    isEditingLastLead && !['Project Sponsor', 'Field Project Lead'].includes(newRoleInput);
+
+  const isRemovingLastLead = useMemo(() => {
+    if (!confirmRemoveMember) return false;
+    const isTargetLead = ['Project Sponsor', 'Field Project Lead'].includes(confirmRemoveMember.role);
+    if (!isTargetLead) return false;
+    const remainingLeads = primaryLeads.filter((m) => String(m.id) !== String(confirmRemoveMember.id));
+    return remainingLeads.length === 0;
+  }, [confirmRemoveMember, primaryLeads]);
+
+  const isOnlyOneMemberTotal = members.length <= 1;
+
   const completedTasks = tasks.filter((t) => t.completed).length;
 
   const progressPercent = isInitialWorkspace
@@ -376,7 +404,12 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     ? Math.round((completedTasks / tasks.length) * 100)
     : 0;
 
-  const statusText = isInitialWorkspace ? 'Sedang Berjalan' : 'Persiapan Kolaborasi';
+  const statusText =
+    currentWorkspace?.status === 'COMPLETED'
+      ? 'Selesai'
+      : currentWorkspace?.status === 'ARCHIVED'
+      ? 'Diarsipkan'
+      : 'Sedang Berjalan (Aktif)';
   const filteredDocuments = useMemo(() => {
     let list = documents;
     if (docSearchQuery.trim()) {

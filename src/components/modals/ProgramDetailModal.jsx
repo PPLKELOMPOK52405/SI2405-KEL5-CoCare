@@ -191,12 +191,12 @@ export default function ProgramDetailModal() {
         closeModal();
       }
     }
->>>>>>> origin/Rizki_Branch
   };
 
   return (
-    <div
-      className="modal-backdrop open"
+    <>
+      <div
+        className="modal-backdrop open"
       id="programDetailModal"
       onClick={(e) => {
         if (e.target.id === 'programDetailModal') handleClose();
@@ -889,11 +889,8 @@ export default function ProgramDetailModal() {
             </button>
           </div>
         </div>
-              <i className="fa-solid fa-handshake"></i> Ajukan Kolaborasi CSR (PBI-09)
-            </button>
-          </div>
-        </div>
       </div>
+    </div>
 
       {/* Review / Pratinjau Dokumen Modal (PBI-05) */}
       {isReviewOpen && (
@@ -1457,5 +1454,6 @@ export default function ProgramDetailModal() {
           </div>
         </div>
       )}
+    </>
   );
 }
