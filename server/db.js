@@ -36,7 +36,11 @@ function load() {
     if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
     save();
   } else {
-    cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    try {
+      cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    } catch {
+      cache = readSeed();
+    }
     let dirty = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];

@@ -545,8 +545,12 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               </span>
               <p className="text-xs text-muted mt-1 font-medium">
                 Status:{' '}
-                <strong style={{ color: 'var(--color-primary-green)' }}>
-                  Sedang Berjalan
+                <strong id="wsProjectStatus" style={{ color: 'var(--color-primary-green)' }}>
+                  {currentWorkspace?.status === 'COMPLETED'
+                    ? 'Selesai'
+                    : currentWorkspace?.status === 'ARCHIVED'
+                    ? 'Diarsipkan'
+                    : 'Sedang Berjalan (Aktif)'}
                 </strong>
               </p>
             </div>
