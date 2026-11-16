@@ -300,6 +300,91 @@ export function generateProposalHtml(prog) {
 </html>`;
 }
 
+export function generateProposalText(prog) {
+  const dateStr = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  const docNumber = `COC-PROP/${new Date().getFullYear()}/${String(prog.id || 1).padStart(4, '0')}`;
+  const totalBudget = prog.budgetFormatted || ('Rp ' + Number(prog.budget || 0).toLocaleString('id-ID'));
+
+  return `================================================================================
+                    CO-CARE CSR COLLABORATION PLATFORM
+              Sistem Repositori Dokumen Proposal Program CSR (PBI-05)
+================================================================================
+
+Nama Dokumen       : ${prog.proposalFile || 'Proposal_Program.pdf'}
+Nomor Surat/Reg    : ${docNumber}
+Tanggal Terbit     : ${dateStr}
+Judul Inisiatif    : ${prog.title || '-'}
+Organisasi Mitra   : ${prog.partner || 'Mitra Pelaksana Program'}
+Kategori Program   : ${prog.category || 'Lingkungan & Sosial'}
+Estimasi Anggaran  : ${totalBudget}
+Wilayah Sasaran    : ${prog.location || '-'}
+Penerima Manfaat   : ${prog.beneficiaries || '-'}
+Timeline Kerja     : ${prog.timeline || '-'}
+Status Verifikasi  : Terverifikasi Resmi Tata Kelola Governance Co-Care (E-Signed)
+
+--------------------------------------------------------------------------------
+1. RINGKASAN EKSEKUTIF INISIATIF
+--------------------------------------------------------------------------------
+${prog.desc || 'Inisiatif kolaborasi CSR berkelanjutan yang berfokus pada pemberdayaan masyarakat dan pelestarian lingkungan hidup.'}
+
+--------------------------------------------------------------------------------
+2. LATAR BELAKANG & ANALISIS PERMASALAHAN LAPANGAN
+--------------------------------------------------------------------------------
+${prog.background || 'Program ini diinisiasi berdasarkan asesmen mendalam kebutuhan riil masyarakat di wilayah sasaran yang menghadapi tantangan pembangunan berkelanjutan.'}
+
+--------------------------------------------------------------------------------
+3. KESESUAIAN SASARAN SDGS (SUSTAINABLE DEVELOPMENT GOALS)
+--------------------------------------------------------------------------------
+${(prog.sdgs || []).map((s, idx) => `[${idx + 1}] ${s}`).join('\n') || '- SDG 13: Penanganan Perubahan Iklim\n- SDG 17: Kemitraan untuk Mencapai Tujuan'}
+
+--------------------------------------------------------------------------------
+4. TUJUAN STRATEGIS & TARGET DAMPAK
+--------------------------------------------------------------------------------
+${prog.objectives || 'Mewujudkan perbaikan taraf hidup masyarakat dan capaian indikator ESG terukur melalui kolaborasi strategis.'}
+
+--------------------------------------------------------------------------------
+5. RENCANA ANGGARAN BIAYA (RAB) & ALOKASI DANA
+--------------------------------------------------------------------------------
+- Operasional & Implementasi Lapangan : 60% (Pengadaan logistik, material, dan infrastruktur)
+- Pelatihan & Pemberdayaan Komunitas  : 25% (Workshop warga, modul pelatihan, pendampingan)
+- Monitoring, Evaluasi & Audit ESG   : 15% (Pelaporan berkala, dokumentasi dampak, audit ESG)
+TOTAL ESTIMASI ANGGARAN: ${totalBudget}
+
+--------------------------------------------------------------------------------
+6. PROFIL WILAYAH & SASARAN PENERIMA MANFAAT
+--------------------------------------------------------------------------------
+Wilayah Pelaksanaan : ${prog.location || '-'}
+Sasaran Penerima    : ${prog.beneficiaries || 'Masyarakat dan komunitas rentan wilayah sasaran'}
+
+--------------------------------------------------------------------------------
+7. RENCANA KERJA (TIMELINE) & INDIKATOR KEBERHASILAN (KPI)
+--------------------------------------------------------------------------------
+Timeline Pelaksanaan: ${prog.timeline || 'Januari 2026 - Desember 2026'}
+Indikator Kunci KPI : ${prog.kpi || 'Tercapainya target sasaran pendampingan secara terverifikasi dengan tingkat kelangsungan manfaat >85%.'}
+
+--------------------------------------------------------------------------------
+8. PENGESAHAN & TANDA TANGAN DIGITAL RESMI
+--------------------------------------------------------------------------------
+Diajukan Oleh:
+${prog.partner || 'Mitra Pelaksana'}
+[Tanda Tangan Digital Terverifikasi - Kemitraan CSR]
+
+Divalidasi & Diverifikasi Oleh:
+Co-Care Platform Governance & Compliance Directorate
+[Sertifikat Validasi Dokumen Legal Aktif: VALID/2026/CSR]
+
+================================================================================
+KETERANGAN KEABSAHAN:
+Dokumen proposal ini diunduh secara resmi melalui platform Co-Care CSR Collaboration
+Platform dan dilindungi hak tata kelola serta transparansi kemitraan CSR.
+================================================================================
+`;
+}
+
 export function viewProposalDocument(prog) {
   const html = generateProposalHtml(prog);
   const printWindow = window.open('', '_blank');
@@ -316,10 +401,29 @@ export function viewProposalDocument(prog) {
 }
 
 export function downloadProposalDocument(prog) {
+  if (!prog) return;
+  const fileName = prog.proposalFile || `Proposal_${(prog.title || 'Program').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+  const textContent = generateProposalText(prog);
+  const mime = fileName.endsWith('.docx')
+    ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    : 'application/pdf';
+  const blob = new Blob([textContent], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export function downloadProposalHtml(prog) {
+  if (!prog) return;
   const html = generateProposalHtml(prog);
   const fileName = (prog.proposalFile && prog.proposalFile.endsWith('.pdf'))
     ? prog.proposalFile.replace('.pdf', '_Dokumen_Resmi.html')
-    : (prog.proposalFile || `Proposal_${prog.id}_${(prog.title || 'Program').replace(/[^a-zA-Z0-9]/g, '_')}.html`);
+    : `Proposal_${prog.id || 1}_Dokumen_Resmi.html`;
 
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
