@@ -1,4 +1,6 @@
-const VALID_SDG_PILLARS = new Set(['4', '8', '13']);
+import { CSR_SDG_OPTIONS } from './csrSdgs.js';
+
+const VALID_SDG_PILLARS = new Set(CSR_SDG_OPTIONS.map(({ value }) => value));
 const MIN_BUDGET = 10_000_000;
 const MAX_BUDGET = 100_000_000_000;
 
@@ -111,7 +113,7 @@ export function validateCsrProfile(input) {
   if (!VALID_SDG_PILLARS.has(data.pilarSdgs)) {
     return {
       valid: false,
-      errors: ['Pilar SDGs tidak valid. Pilihan yang tersedia: SDG 4, SDG 8, atau SDG 13.'],
+      errors: ['Pilar SDGs tidak valid. Pilih salah satu dari SDG 1 sampai SDG 17.'],
     };
   }
   if (data.fokusCsr.length > 200) {

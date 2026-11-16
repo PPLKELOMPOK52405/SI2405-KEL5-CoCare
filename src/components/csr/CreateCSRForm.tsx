@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import DeleteCSRConfirmDialog from './DeleteCSRConfirmDialog';
 import type { CSRProfile } from './CSRProfileCard';
 import { validateCsrProfile } from '../../../shared/csrProfileValidation.js';
+import { CSR_SDG_OPTIONS } from '../../../shared/csrSdgs.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 type FormData = {
@@ -28,13 +29,6 @@ type SubmitStatus = 'idle' | 'loading' | 'success' | 'error';
 type PageMode     = 'create' | 'edit';
 
 // ─── Konstanta ──────────────────────────────────────────────────────────────
-const SDG_OPTIONS = [
-  { value: '',   label: '-- Pilih Target SDGs Utama --' },
-  { value: '4',  label: 'SDG 4 — Pendidikan Bermutu' },
-  { value: '8',  label: 'SDG 8 — Pekerjaan Layak & Pertumbuhan Ekonomi' },
-  { value: '13', label: 'SDG 13 — Penanganan Perubahan Iklim' },
-];
-
 const EMPTY_FORM: FormData = {
   fokusCsr: '', pilarSdgs: '', rentangAnggaran: '', wilayahPrioritas: '',
 };
@@ -323,7 +317,8 @@ export default function CreateCSRForm() {
                 required disabled={isDisabled}
                 style={{ ...inputStyle, ...getFocusStyle('pilarSdgs'), appearance: 'auto', cursor: isDisabled ? 'not-allowed' : 'pointer' }}
               >
-                {SDG_OPTIONS.map((opt) => (
+                <option value="">-- Pilih Target SDGs Utama --</option>
+                {CSR_SDG_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
