@@ -400,14 +400,81 @@ export function viewProposalDocument(prog) {
   }
 }
 
+export function buildStandardPdf(title, textBody) {
+  const cleanTitle = (title || 'DOKUMEN RESMI CO-CARE').replace(/[^\x20-\x7E]/g, ' ');
+  const rawLines = (textBody || '').split('\n');
+
+  let content = 'BT /F1 13 Tf 40 790 Td (' + cleanTitle.replace(/[()\\\\]/g, '\\\\$&') + ') Tj ET\n';
+  content += '0.5 w 40 782 m 555 782 l S\n';
+
+  let y = 765;
+  for (let line of rawLines) {
+    if (y < 45) break;
+    const chunks = [];
+    while (line.length > 85) {
+      let cut = line.lastIndexOf(' ', 85);
+      if (cut === -1) cut = 85;
+      chunks.push(line.substring(0, cut));
+      line = '  ' + line.substring(cut).trim();
+    }
+    chunks.push(line);
+
+    for (const chunk of chunks) {
+      if (y < 45) break;
+      const clean = chunk.replace(/[^\x20-\x7E]/g, ' ').replace(/[()\\\\]/g, '\\\\$&');
+      content += 'BT /F1 9 Tf 40 ' + y + ' Td (' + clean + ') Tj ET\n';
+      y -= 12;
+    }
+  }
+
+  // Calculate byte length in UTF-8
+  const encoder = new TextEncoder();
+  const streamBytes = encoder.encode(content);
+  const streamLen = streamBytes.length;
+
+  let out = '%PDF-1.4\n';
+  const offsets = [];
+
+  offsets.push(encoder.encode(out).length);
+  out += '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+
+  offsets.push(encoder.encode(out).length);
+  out += '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+
+  offsets.push(encoder.encode(out).length);
+  out += '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+
+  offsets.push(encoder.encode(out).length);
+  out += '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
+
+  offsets.push(encoder.encode(out).length);
+  out += '5 0 obj\n<< /Length ' + streamLen + ' >>\nstream\n' + content + '\nendstream\nendobj\n';
+
+  const startxref = encoder.encode(out).length;
+  out += 'xref\n0 6\n0000000000 65535 f \n';
+  for (const o of offsets) {
+    out += String(o).padStart(10, '0') + ' 00000 n \n';
+  }
+  out += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + startxref + '\n%%EOF\n';
+
+  return encoder.encode(out);
+}
+
 export function downloadProposalDocument(prog) {
   if (!prog) return;
   const fileName = prog.proposalFile || `Proposal_${(prog.title || 'Program').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
   const textContent = generateProposalText(prog);
-  const mime = fileName.endsWith('.docx')
-    ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    : 'application/pdf';
-  const blob = new Blob([textContent], { type: `${mime};charset=utf-8` });
+
+  let blob;
+  if (fileName.endsWith('.pdf')) {
+    const pdfBytes = buildStandardPdf(`PROPOSAL: ${prog.title || 'PROGRAM CSR'}`, textContent);
+    blob = new Blob([pdfBytes], { type: 'application/pdf' });
+  } else if (fileName.endsWith('.docx')) {
+    blob = new Blob([textContent], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;charset=utf-8' });
+  } else {
+    blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+  }
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

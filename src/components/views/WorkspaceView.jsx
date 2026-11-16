@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
+import { buildStandardPdf } from '../../utils/proposalGenerator';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -255,10 +256,15 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 ================================================================================
 `;
 
-    const mime = docName.endsWith('.docx')
-      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      : 'application/pdf';
-    const blob = new Blob([fileContent], { type: `${mime};charset=utf-8` });
+    let blob;
+    if (docName.endsWith('.pdf')) {
+      const pdfBytes = buildStandardPdf(docName, fileContent);
+      blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    } else if (docName.endsWith('.docx')) {
+      blob = new Blob([fileContent], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;charset=utf-8' });
+    } else {
+      blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
+    }
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = downloadUrl;
