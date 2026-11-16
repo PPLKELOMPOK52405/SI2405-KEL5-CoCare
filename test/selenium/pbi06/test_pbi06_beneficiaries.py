@@ -16,13 +16,29 @@ API_BASE = "http://localhost:3000/api"
 @pytest.fixture(scope="module")
 def driver(request):
     browser_name = request.config.getoption("--browser", default="chrome").lower()
+    is_headed = False
+    try:
+        is_headed = request.config.getoption("--headed")
+    except Exception:
+        pass
+
     if browser_name == "edge":
         options = webdriver.EdgeOptions()
-        options.add_argument("--window-size=1366,768")
+        if not is_headed:
+            options.add_argument("--headless=new")
+        options.add_argument("--window-size=1920,1080")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
         drv = webdriver.Edge(options=options)
     else:
         options = webdriver.ChromeOptions()
-        options.add_argument("--window-size=1366,768")
+        if not is_headed:
+            options.add_argument("--headless=new")
+        options.add_argument("--window-size=1920,1080")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
         drv = webdriver.Chrome(options=options)
     yield drv
     drv.quit()
