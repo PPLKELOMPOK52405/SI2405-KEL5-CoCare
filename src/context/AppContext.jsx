@@ -1318,24 +1318,148 @@ export function AppProvider({ children }) {
     showToast("Pesan terkirim ke ruang kolaborasi!");
   }, [currentRole, showToast, syncToServer]);
 
-  // Create Program
-  const createProgram = useCallback((prog) => {
-    const newProg = {
-      id: Date.now(),
-      ...prog,
-      partner: "Yayasan Mitra Kolaborasi",
-      partnerId: 99,
-      matchScore: 90,
-      verified: true
-    };
-    setPrograms((prev) => {
-      const updated = [newProg, ...prev];
-      syncToServer({ programs: updated });
-      return updated;
-    });
-    closeModal();
-    showToast("Program CSR baru berhasil diterbitkan!");
-  }, [closeModal, showToast, syncToServer]);
+  // PBI-05: Create Program (connected to Express.js / MySQL API)
+  const createProgram = useCallback(async (prog) => {
+    try {
+      const res = await fetch(`${API_BASE}/programs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(prog),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menerbitkan program CSR.');
+      }
+
+      // Refresh data program
+      try {
+        const refreshRes = await fetch(`${API_BASE}/programs`);
+        if (refreshRes.ok) {
+          const refreshed = await refreshRes.json();
+          setPrograms(refreshed);
+        }
+      } catch (e) {}
+
+      closeModal();
+      showToast(data.message || 'Program CSR baru berhasil diterbitkan!');
+      return { success: true, programId: data.programId };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [closeModal, showToast]);
+
+  // PBI-05: Update Program (connected to Express.js / MySQL API)
+  const updateProgram = useCallback(async (id, prog) => {
+    try {
+      const res = await fetch(`${API_BASE}/programs/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(prog),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal memperbarui program CSR.');
+      }
+
+      try {
+        const refreshRes = await fetch(`${API_BASE}/programs`);
+        if (refreshRes.ok) {
+          const refreshed = await refreshRes.json();
+          setPrograms(refreshed);
+        }
+      } catch (e) {}
+
+      closeModal();
+      showToast(data.message || 'Program CSR berhasil diperbarui!');
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [closeModal, showToast]);
+
+  // PBI-05: Delete Program (connected to Express.js / MySQL API)
+  const deleteProgram = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/programs/${id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menghapus program CSR.');
+      }
+
+      setPrograms((prev) => prev.filter((p) => p.id !== Number(id)));
+      showToast(data.message || 'Program CSR berhasil dihapus!');
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [showToast]);
+
+  // PBI-06: Beneficiary Targets API Operations
+  const fetchBeneficiaries = useCallback(async (programId) => {
+    try {
+      const res = await fetch(`${API_BASE}/programs/${programId}/beneficiaries`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data.targets || [];
+    } catch (err) {
+      console.error('fetchBeneficiaries error:', err);
+      return [];
+    }
+  }, []);
+
+  const addBeneficiary = useCallback(async (programId, targetData) => {
+    try {
+      const res = await fetch(`${API_BASE}/programs/${programId}/beneficiaries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(targetData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menambahkan target penerima manfaat.');
+      showToast(data.message || 'Target penerima manfaat berhasil ditambahkan!');
+      return { success: true, beneficiary: data.beneficiary || data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [showToast]);
+
+  const updateBeneficiary = useCallback(async (id, targetData) => {
+    try {
+      const res = await fetch(`${API_BASE}/beneficiaries/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(targetData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui target penerima manfaat.');
+      showToast(data.message || 'Target penerima manfaat berhasil diperbarui!');
+      return { success: true, beneficiary: data.beneficiary || data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [showToast]);
+
+  const deleteBeneficiary = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/beneficiaries/${id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus target penerima manfaat.');
+      showToast(data.message || 'Target penerima manfaat berhasil dihapus!');
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [showToast]);
 
   // ==================== PBI-09: INTEREST & MUTUAL MATCH CRUD ====================
 
@@ -1671,6 +1795,12 @@ export function AppProvider({ children }) {
     toggleTaskStatus,
     sendWorkspaceMessage,
     createProgram,
+    updateProgram,
+    deleteProgram,
+    fetchBeneficiaries,
+    addBeneficiary,
+    updateBeneficiary,
+    deleteBeneficiary,
     submitInterest,
     fetchInterests,
     getInterest,

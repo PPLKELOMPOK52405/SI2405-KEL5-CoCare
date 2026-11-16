@@ -5,11 +5,10 @@ out/
 npm-debug.log*
 .DS_Store
 /data
-test/
-
 # Local Python & Selenium functional tests (PBI-03)
 test_zhawa/
 test_profile_csr.py
 .venv/
 __pycache__/
 .pytest_cache/
+.env
