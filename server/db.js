@@ -19,6 +19,7 @@ export const STATE_KEYS = [
   'shortlists',
   'csrProfile',
   'partnerProfiles',
+  'programBeneficiaries',
 ];
 
 let cache = null;
@@ -63,12 +64,21 @@ function load() {
       cache.shortlists = readSeed().shortlists || [];
       dirty = true;
     }
+    if (!Array.isArray(cache.programBeneficiaries)) {
+      cache.programBeneficiaries = readSeed().programBeneficiaries || [
+        { id: 1, program_id: 1, category: 'Keluarga Nelayan & Petani Tambak', target_count: 1200, unit: 'KK', description: 'Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau', is_reported: true },
+        { id: 2, program_id: 1, category: 'Kelompok Usaha Ibu Pesisir', target_count: 60, unit: 'Kelompok', description: 'Pelatihan pengolahan produk mangrove bernilai tambah', is_reported: false },
+        { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
+        { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
+      ];
+      dirty = true;
+    }
     if (dirty) save();
   }
   return cache;
 }
 
-// Write to a temp file then rename, so a crash mid-write never leaves a half-written db.json.
+// Write safely; on Windows renameSync can hit EPERM if file handle is momentarily held
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
   const tmp = `${dbFile}.${process.pid}.${Date.now()}.tmp`;

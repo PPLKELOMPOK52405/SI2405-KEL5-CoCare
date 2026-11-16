@@ -3,6 +3,7 @@ import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
 import { createWorkspaceRouter } from './workspaces.js';
+import { createProgramsMysqlRouter } from './programs-mysql.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -1325,7 +1326,11 @@ export function createApiRouter() {
     res.json({ reset: true });
   });
 
-  // --- PBI-05/06/07: programs ---
+  // --- PBI-05 & PBI-06: Program CSR & Target Penerima Manfaat (MySQL) ---
+  api.use(createProgramsMysqlRouter());
+  api.use('/mysql', createProgramsMysqlRouter());
+
+  // --- PBI-05/06/07: programs (In-memory Fallback for static mock dev/test) ---
   api.use('/programs', collectionRouter((d) => d.programs, { filter: filterPrograms }));
 
   // --- PBI-01/02/04: partner organisations ---
