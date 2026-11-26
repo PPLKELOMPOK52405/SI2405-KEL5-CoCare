@@ -10,5 +10,11 @@ test_zhawa/
 test_profile_csr.py
 .venv/
 __pycache__/
+*.pyc
 .pytest_cache/
 .env
+node.log
+node.err
+tsconfig.tsbuildinfo
+test_output.log
+test_error.log
