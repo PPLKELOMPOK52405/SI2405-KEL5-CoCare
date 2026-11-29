@@ -35,6 +35,126 @@ function readSeed() {
   return JSON.parse(fs.readFileSync(seedFile, 'utf8'));
 }
 
+function migrateTrustSafetyState(data) {
+  let dirty = false;
+  const legacyReports = Array.isArray(data.adminData?.abuseReports)
+    ? data.adminData.abuseReports
+    : [];
+
+  if (!Array.isArray(data.trustSafetyReports)) {
+    data.trustSafetyReports = legacyReports.map((legacy, index) => {
+      const id = Number(legacy.id) || index + 1;
+      const createdAt = '2026-10-08T08:00:00.000Z';
+      return {
+        id,
+        reportNumber: `RPT-2026-${String(id).padStart(4, '0')}`,
+        reporterId: null,
+        reporterSnapshot: {
+          name: legacy.reporter || 'Pelapor Legacy',
+          email: '',
+          role: 'Legacy',
+          organization: legacy.reporter || '',
+        },
+        targetType: 'PROGRAM',
+        targetId: null,
+        targetLabelSnapshot: legacy.reportedName || 'Objek laporan legacy',
+        category: String(legacy.reason || '').toLowerCase().includes('duplikasi')
+          ? 'DUPLICATE_CONTENT'
+          : 'OTHER',
+        description: legacy.reason || 'Laporan yang dimigrasikan dari format lama.',
+        status: legacy.status === 'Penyelidikan' ? 'IN_REVIEW' : 'SUBMITTED',
+        evidence: [],
+        additions: [],
+        moderationCaseId: legacy.status === 'Penyelidikan' ? id : null,
+        withdrawalReason: '',
+        history: [
+          {
+            id: `legacy-report-${id}`,
+            action: 'LEGACY_REPORT_IMPORTED',
+            actor: {
+              id: null,
+              name: 'Migrasi Sistem Co-Care',
+              email: '',
+              role: 'System',
+            },
+            details: {
+              previousStatus: legacy.status || '',
+              previousAction: legacy.action || '',
+            },
+            visibility: 'REPORTER',
+            createdAt,
+          },
+        ],
+        createdAt,
+        updatedAt: createdAt,
+        legacyImported: true,
+      };
+    });
+    dirty = true;
+  }
+
+  if (!Array.isArray(data.moderationCases)) {
+    data.moderationCases = data.trustSafetyReports
+      .filter((report) => report.moderationCaseId)
+      .map((report) => ({
+        id: report.moderationCaseId,
+        caseNumber: `MOD-2026-${String(report.moderationCaseId).padStart(4, '0')}`,
+        reportIds: [report.id],
+        status: 'IN_REVIEW',
+        priority: 'MEDIUM',
+        assignedAdminId: 11,
+        followUps: [],
+        decision: '',
+        decisionReason: '',
+        resolutionType: '',
+        mergedIntoCaseId: null,
+        history: [
+          {
+            id: `legacy-case-${report.moderationCaseId}`,
+            action: 'LEGACY_CASE_IMPORTED',
+            actor: {
+              id: null,
+              name: 'Migrasi Sistem Co-Care',
+              email: '',
+              role: 'System',
+            },
+            details: { reportId: report.id },
+            visibility: 'REPORTER',
+            createdAt: report.createdAt,
+          },
+        ],
+        createdBy: {
+          id: null,
+          name: 'Migrasi Sistem Co-Care',
+          email: '',
+          role: 'System',
+        },
+        createdAt: report.createdAt,
+        updatedAt: report.updatedAt,
+        closedAt: null,
+        legacyImported: true,
+      }));
+    dirty = true;
+  }
+
+  if (!Array.isArray(data.authSessions)) {
+    data.authSessions = [];
+    dirty = true;
+  }
+
+  if (data.adminData?.abuseReports !== undefined) {
+    delete data.adminData.abuseReports;
+    dirty = true;
+  }
+
+  if (data.schemaVersion !== 2) {
+    data.schemaVersion = 2;
+    dirty = true;
+  }
+
+  return dirty;
+}
+
 function load() {
   if (cache) return cache;
   if (!fs.existsSync(dbFile)) {
@@ -42,6 +162,7 @@ function load() {
     // Pastikan field csrProfile ada sejak awal
     if (cache.csrProfile === undefined) cache.csrProfile = null;
     if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
+    migrateTrustSafetyState(cache);
     save();
   } else {
     try {
@@ -80,6 +201,7 @@ function load() {
       ];
       dirty = true;
     }
+    if (migrateTrustSafetyState(cache)) dirty = true;
     if (dirty) save();
   }
   return cache;
@@ -92,7 +214,7 @@ function save() {
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
   try {
     fs.renameSync(tmp, dbFile);
-  } catch (err) {
+  } catch {
     // Windows renameSync can fail with EPERM/EBUSY if file handle is briefly held
     try {
       fs.copyFileSync(tmp, dbFile);
@@ -118,6 +240,7 @@ export const db = {
 
   reset() {
     cache = readSeed();
+    migrateTrustSafetyState(cache);
     save();
     return cache;
   },

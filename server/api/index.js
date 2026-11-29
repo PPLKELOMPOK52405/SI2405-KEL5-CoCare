@@ -4,6 +4,16 @@ import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
+import { createTrustSafetyReportsRouter } from './trustSafetyReports.js';
+import { createModerationCasesRouter } from './moderationCases.js';
+import {
+  authenticateRequest,
+  issueSession,
+  publicUser,
+  requireAuth,
+  requireRoles,
+  revokeSession,
+} from '../lib/auth.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -19,7 +29,6 @@ const WORKSPACE_COLLECTIONS = [
 
 const ADMIN_COLLECTIONS = [
   'verifications', // PBI-26
-  'abuseReports', // PBI-23, PBI-24
   'auditLogs', // PBI-27
 ];
 
@@ -134,19 +143,13 @@ function createAuthRouter() {
       throw new HttpError(401, 'Password yang Anda masukkan salah.');
     }
 
-    const token = `cocare_token_${user.id}_${Date.now()}`;
+    const session = issueSession(user.id);
     res.json({
       success: true,
       message: `Login berhasil. Selamat datang, ${user.name}!`,
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        org: user.org,
-        status: user.status,
-      },
+      token: session.token,
+      expiresAt: session.expiresAt,
+      user: publicUser(user),
     });
   });
 
@@ -199,58 +202,23 @@ function createAuthRouter() {
       return created;
     });
 
-    const token = `cocare_token_${newUser.id}_${Date.now()}`;
+    const session = issueSession(newUser.id);
     res.status(201).json({
       success: true,
       message: `Pendaftaran berhasil! Selamat datang di platform Co-Care, ${newUser.name}.`,
-      token,
-      user: {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        org: newUser.org,
-        status: newUser.status,
-      },
+      token: session.token,
+      expiresAt: session.expiresAt,
+      user: publicUser(newUser),
     });
   });
 
   router.get('/me', (req, res) => {
-    const authHeader = req.headers.authorization;
-    const emailHeader = req.headers['x-user-email'];
-
-    if (!authHeader && !emailHeader) {
-      return res.status(401).json({ error: 'Sesi belum terautentikasi' });
-    }
-
-    const users = db.data.users || [];
-    let user = null;
-
-    if (emailHeader) {
-      user = users.find((u) => u.email.toLowerCase() === emailHeader.toLowerCase());
-    } else if (authHeader && authHeader.startsWith('Bearer cocare_token_')) {
-      const parts = authHeader.replace('Bearer ', '').split('_');
-      const userId = parts[2];
-      user = users.find((u) => String(u.id) === String(userId));
-    }
-
-    if (!user) {
-      return res.status(401).json({ error: 'Sesi tidak valid atau telah berakhir.' });
-    }
-
-    res.json({
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        org: user.org,
-        status: user.status,
-      },
-    });
+    const user = authenticateRequest(req);
+    res.json({ user: publicUser(user) });
   });
 
   router.post('/logout', (req, res) => {
+    revokeSession(req);
     res.json({ success: true, message: 'Logout berhasil. Sesi telah diakhiri.' });
   });
 
@@ -1308,12 +1276,27 @@ export function createApiRouter() {
   // --- Full state snapshot: the static UI hydrates from here and syncs back ---
   api.get('/state', (req, res) => {
     const data = db.data;
-    res.json(Object.fromEntries(STATE_KEYS.map((k) => [k, data[k]])));
+    const authUser = authenticateRequest(req, { optional: true });
+    const safeState = Object.fromEntries(
+      STATE_KEYS
+        .filter((key) => key !== 'adminData')
+        .map((key) => [
+          key,
+          key === 'users'
+            ? (data.users || []).map((user) => publicUser(user))
+            : data[key],
+        ]),
+    );
+    if (authUser?.role === 'Admin') {
+      safeState.adminData = data.adminData;
+    }
+    res.json(safeState);
   });
 
   api.put('/state', (req, res) => {
     const incoming = req.body ?? {};
-    const keys = STATE_KEYS.filter((k) => k in incoming);
+    const protectedKeys = new Set(['users', 'adminData']);
+    const keys = STATE_KEYS.filter((k) => k in incoming && !protectedKeys.has(k));
     if (keys.length === 0) throw new HttpError(400, 'Tidak ada data state yang valid');
     db.update((data) => {
       for (const k of keys) data[k] = incoming[k];
@@ -1376,10 +1359,15 @@ export function createApiRouter() {
   // --- Authentication System ---
   api.use('/auth', createAuthRouter());
 
+  // --- PBI-23: Trust & Safety Reports ---
+  api.use('/trust-safety', createTrustSafetyReportsRouter());
+
   // --- Registered Users Collection ---
   api.use('/users', collectionRouter((d) => d.users));
 
   // --- PBI-21..28: admin ---
+  api.use('/admin/moderation-cases', createModerationCasesRouter());
+  api.use('/admin', requireAuth, requireRoles('Admin'));
   for (const name of ADMIN_COLLECTIONS) {
     api.use(`/admin/${name}`, collectionRouter((d) => d.adminData[name]));
   }
@@ -1398,11 +1386,15 @@ export function createApiRouter() {
     res.status(404).json({ error: `Endpoint ${req.method} ${req.originalUrl} tidak ada` });
   });
 
-  // eslint-disable-next-line no-unused-vars
   api.use((err, req, res, next) => {
+    void next;
     const status = err.status || err.statusCode || 500;
     if (status >= 500) console.error(err);
-    res.status(status).json({ error: err.message || 'Terjadi kesalahan server' });
+    res.status(status).json({
+      error: err.message || 'Terjadi kesalahan server',
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.fields ? { fields: err.fields } : {}),
+    });
   });
 
   return api;
