@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import ModerationPanel from '../moderation/ModerationPanel';
+import UserAdministrationPanel from '../admin/UserAdministrationPanel';
 
 export default function AdminView() {
-  const { adminData, showToast, adminTab, setAdminTab } = useApp();
+  const { adminData, setAdminData, users, showToast, adminTab, setAdminTab, getAuthHeaders } = useApp();
   const activeTab = adminTab;
   const setActiveTab = setAdminTab;
   const [verifications, setVerifications] = useState(adminData.verifications || []);
@@ -18,6 +19,53 @@ export default function AdminView() {
   const handleModerationStats = useCallback((stats) => {
     setModerationStats(stats);
   }, []);
+
+  const [configForm, setConfigForm] = useState({
+    maxUploadMb: adminData.systemConfig?.maxUploadMb ?? 25,
+    autoMatchingThreshold: adminData.systemConfig?.autoMatchingThreshold ?? 85,
+    allowManualAccountCreation: adminData.systemConfig?.allowManualAccountCreation !== false,
+    selfRegistrationEnabled: adminData.systemConfig?.selfRegistrationEnabled !== false,
+  });
+  const [savingConfig, setSavingConfig] = useState(false);
+
+  useEffect(() => {
+    if (adminData?.systemConfig) {
+      setConfigForm({
+        maxUploadMb: adminData.systemConfig.maxUploadMb ?? 25,
+        autoMatchingThreshold: adminData.systemConfig.autoMatchingThreshold ?? 85,
+        allowManualAccountCreation: adminData.systemConfig.allowManualAccountCreation !== false,
+        selfRegistrationEnabled: adminData.systemConfig.selfRegistrationEnabled !== false,
+      });
+    }
+  }, [adminData?.systemConfig]);
+
+  const handleSaveConfig = async () => {
+    setSavingConfig(true);
+    try {
+      const res = await fetch('/api/admin/config', {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          maxUploadMb: Number(configForm.maxUploadMb),
+          autoMatchingThreshold: Number(configForm.autoMatchingThreshold),
+          allowManualAccountCreation: Boolean(configForm.allowManualAccountCreation),
+          selfRegistrationEnabled: Boolean(configForm.selfRegistrationEnabled),
+        }),
+      });
+      const updated = await res.json();
+      if (!res.ok) throw new Error(updated.error || 'Gagal menyimpan konfigurasi.');
+      setAdminData((prev) => ({ ...prev, systemConfig: updated }));
+      showToast('Konfigurasi operasional berhasil disimpan!', 'fa-circle-check');
+    } catch (err) {
+      showToast(err.message || 'Gagal menyimpan konfigurasi.', 'fa-circle-exclamation');
+    } finally {
+      setSavingConfig(false);
+    }
+  };
+
+  const companyCount = (users || []).filter((u) => u.role === 'Perusahaan' && u.status === 'Aktif').length;
+  const partnerCount = (users || []).filter((u) => u.role === 'Mitra' && u.status === 'Aktif').length;
+  const pendingUserCount = (users || []).filter((u) => u.status === 'Menunggu Review').length;
 
   const handleApprove = (id) => {
     setVerifications((prev) =>
@@ -73,18 +121,18 @@ export default function AdminView() {
         <div className="dash-metrics-grid mb-6">
           <div className="dash-stat-card">
             <span className="dash-stat-title">Akun Perusahaan</span>
-            <div className="dash-stat-value">48</div>
+            <div className="dash-stat-value">{companyCount}</div>
             <span className="text-xs text-muted">Aktif & terverifikasi</span>
           </div>
           <div className="dash-stat-card">
             <span className="dash-stat-title">Mitra Terdaftar</span>
-            <div className="dash-stat-value">124</div>
+            <div className="dash-stat-value">{partnerCount}</div>
             <span className="text-xs text-muted">Yayasan & NGO aktif</span>
           </div>
           <div className="dash-stat-card">
-            <span className="dash-stat-title">Permohonan Verifikasi</span>
-            <div className="dash-stat-value text-green">2</div>
-            <span className="text-xs text-muted">Menunggu review dokumen</span>
+            <span className="dash-stat-title">Akun Menunggu Review</span>
+            <div className="dash-stat-value text-green">{pendingUserCount}</div>
+            <span className="text-xs text-muted">Menunggu aktivasi admin</span>
           </div>
           <div className="dash-stat-card">
             <span className="dash-stat-title">Laporan Pengaduan</span>
@@ -208,70 +256,10 @@ export default function AdminView() {
           </div>
         )}
 
-        {/* TAB 2: AKUN PENGGUNA */}
+        {/* TAB 2: AKUN PENGGUNA (PBI-25) */}
         {activeTab === 'adm-akun' && (
           <div className="admin-tab-content active" id="adm-akun">
-            <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">Manajemen Akun dan Hak Akses</h3>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Email Pengguna</th>
-                    <th>Role</th>
-                    <th>Organisasi</th>
-                    <th>Status Akun</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>bambang@pertiwi.co.id</strong></td>
-                    <td>Perusahaan CSR</td>
-                    <td>PT Pertiwi Nusantara</td>
-                    <td><span className="badge badge-green">Aktif</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Status akun diperbarui.')}
-                      >
-                        Kelola
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>siti@hutanlestari.org</strong></td>
-                    <td>Mitra Pelaksana</td>
-                    <td>Yayasan Hutan Lestari</td>
-                    <td><span className="badge badge-green">Aktif</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Status akun diperbarui.')}
-                      >
-                        Kelola
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>pending@mitra.org</strong></td>
-                    <td>Mitra Pelaksana</td>
-                    <td>Yayasan Samudera Biru</td>
-                    <td><span className="badge badge-sand">Menunggu Review</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Verifikasi akun disetujui.')}
-                      >
-                        Aktivasi
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <UserAdministrationPanel />
           </div>
         )}
 
@@ -375,28 +363,58 @@ export default function AdminView() {
               <div className="flex flex-col gap-4 max-w-md">
                 <div>
                   <label className="form-label">Batas Maksimal Ukuran Lampiran (MB)</label>
-                  <input type="number" className="form-input" defaultValue={25} />
+                  <input
+                    type="number"
+                    className="form-input"
+                    value={configForm.maxUploadMb}
+                    onChange={(e) => setConfigForm({ ...configForm, maxUploadMb: e.target.value })}
+                  />
                 </div>
                 <div>
                   <label className="form-label">Threshold Kecocokan AI Matching Engine (%)</label>
-                  <input type="number" className="form-input" defaultValue={85} />
+                  <input
+                    type="number"
+                    className="form-input"
+                    value={configForm.autoMatchingThreshold}
+                    onChange={(e) =>
+                      setConfigForm({ ...configForm, autoMatchingThreshold: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="cfgAllowManualAccountCreation"
+                    type="checkbox"
+                    checked={configForm.allowManualAccountCreation}
+                    onChange={(e) =>
+                      setConfigForm({
+                        ...configForm,
+                        allowManualAccountCreation: e.target.checked,
+                      })
+                    }
+                  />
+                  <label htmlFor="cfgAllowManualAccountCreation" className="text-sm font-medium">
+                    Izinkan Admin membuat akun manual (PBI-25)
+                  </label>
                 </div>
                 <div>
                   <label className="form-label">Jadwal Auto-Backup Cadangan Data</label>
                   <input
                     type="text"
                     className="form-input"
-                    value="Setiap Hari, 04:00 WIB"
+                    value={adminData.systemConfig?.backupLastRun || 'Setiap Hari, 04:00 WIB'}
                     readOnly
                   />
                 </div>
                 <div className="pt-2">
                   <button
                     type="button"
+                    id="btnSaveAdminConfig"
                     className="btn btn-primary"
-                    onClick={() => showToast('Konfigurasi operasional berhasil disimpan!')}
+                    disabled={savingConfig}
+                    onClick={handleSaveConfig}
                   >
-                    Simpan Perubahan Konfigurasi
+                    {savingConfig ? 'Menyimpan...' : 'Simpan Perubahan Konfigurasi'}
                   </button>
                 </div>
               </div>

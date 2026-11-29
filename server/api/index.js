@@ -6,6 +6,7 @@ import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
 import { createTrustSafetyReportsRouter } from './trustSafetyReports.js';
 import { createModerationCasesRouter } from './moderationCases.js';
+import { createAdminUsersRouter, sanitizeUser } from './adminUsers.js';
 import {
   authenticateRequest,
   issueSession,
@@ -1362,8 +1363,25 @@ export function createApiRouter() {
   // --- PBI-23: Trust & Safety Reports ---
   api.use('/trust-safety', createTrustSafetyReportsRouter());
 
-  // --- Registered Users Collection ---
-  api.use('/users', collectionRouter((d) => d.users));
+  // --- Registered Users Collection (sanitized read-only for internal lookups) ---
+  api.get('/users', (req, res) => {
+    const users = (db.data.users || []).map((u) => sanitizeUser(u));
+    res.json(users);
+  });
+  api.get('/users/:id', (req, res) => {
+    const user = (db.data.users || []).find((u) => String(u.id) === String(req.params.id));
+    if (!user) throw new HttpError(404, 'Akun pengguna tidak ditemukan.');
+    res.json(sanitizeUser(user));
+  });
+
+  // --- PBI-25: Admin User Administration (Protected RBAC) ---
+  api.use('/admin/users', createAdminUsersRouter({ resolveAuthUser: (req) => {
+    const sessionUser = authenticateRequest(req, { optional: true });
+    if (sessionUser) {
+      return { user: sessionUser, role: sessionUser.role, email: sessionUser.email, userId: sessionUser.id };
+    }
+    return resolveAuthUser(req);
+  } }));
 
   // --- PBI-21..28: admin ---
   api.use('/admin/moderation-cases', createModerationCasesRouter());

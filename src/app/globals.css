@@ -6,9 +6,31 @@ html, body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+html:has(.modal-backdrop.open),
+html:has(body.modal-open),
+body:has(.modal-backdrop.open),
 body.modal-open {
   overflow: hidden !important;
+  overscroll-behavior: none !important;
   touch-action: none;
+}
+
+.modal-backdrop.open {
+  overscroll-behavior: contain;
+}
+
+/* Sembunyikan scrollbar di dalam seluruh pop-up / modal secara visual */
+.modal-dialog,
+.modal-dialog * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.modal-dialog::-webkit-scrollbar,
+.modal-dialog *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 * {

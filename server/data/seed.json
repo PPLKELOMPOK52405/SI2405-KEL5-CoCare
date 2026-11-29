@@ -948,7 +948,9 @@
       "maintenanceMode": false,
       "maxUploadMb": 25,
       "autoMatchingThreshold": 85,
-      "backupLastRun": "11 Okt 2026, 04:00 WIB"
+      "backupLastRun": "11 Okt 2026, 04:00 WIB",
+      "allowManualAccountCreation": true,
+      "selfRegistrationEnabled": true
     }
   },
   "users": [
