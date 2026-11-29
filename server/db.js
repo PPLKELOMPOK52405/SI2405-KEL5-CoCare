@@ -4,17 +4,29 @@ import { fileURLToPath } from 'node:url';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const seedFile = path.join(serverDir, 'data', 'seed.json');
+const isTestEnv =
+  process.env.NODE_ENV === 'test' ||
+  process.argv.some((arg) => arg.includes('--test') || arg.includes('test/') || arg.includes('test\\'));
 // Kept outside server/ so `node --watch-path=server` doesn't restart on every write.
-const dbFile = process.env.DB_FILE || path.join(serverDir, '..', 'data', 'db.json');
+const dbFile =
+  process.env.DB_FILE ||
+  (isTestEnv
+    ? path.join(serverDir, '..', 'data', 'test-db.json')
+    : path.join(serverDir, '..', 'data', 'db.json'));
 
 export const STATE_KEYS = [
   'programs',
   'partners',
   'savedProgramIds',
   'interests',
+  'workspaces',
   'workspaceData',
   'adminData',
   'users',
+  'shortlists',
+  'csrProfile',
+  'partnerProfiles',
+  'programBeneficiaries',
 ];
 
 let cache = null;
@@ -32,7 +44,11 @@ function load() {
     if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
     save();
   } else {
-    cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    try {
+      cache = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    } catch {
+      cache = readSeed();
+    }
     let dirty = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];
@@ -47,17 +63,45 @@ function load() {
       cache.partnerProfiles = [];
       dirty = true;
     }
+    if (!Array.isArray(cache.workspaces)) {
+      cache.workspaces = readSeed().workspaces || [];
+      dirty = true;
+    }
+    if (!Array.isArray(cache.shortlists)) {
+      cache.shortlists = readSeed().shortlists || [];
+      dirty = true;
+    }
+    if (!Array.isArray(cache.programBeneficiaries)) {
+      cache.programBeneficiaries = readSeed().programBeneficiaries || [
+        { id: 1, program_id: 1, category: 'Keluarga Nelayan & Petani Tambak', target_count: 1200, unit: 'KK', description: 'Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau', is_reported: true },
+        { id: 2, program_id: 1, category: 'Kelompok Usaha Ibu Pesisir', target_count: 60, unit: 'Kelompok', description: 'Pelatihan pengolahan produk mangrove bernilai tambah', is_reported: false },
+        { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
+        { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
+      ];
+      dirty = true;
+    }
     if (dirty) save();
   }
   return cache;
 }
 
-// Write to a temp file then rename, so a crash mid-write never leaves a half-written db.json.
+// Write safely; on Windows renameSync can hit EPERM if file handle is momentarily held
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.tmp`;
+  const tmp = `${dbFile}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
-  fs.renameSync(tmp, dbFile);
+  try {
+    fs.renameSync(tmp, dbFile);
+  } catch (err) {
+    // Windows renameSync can fail with EPERM/EBUSY if file handle is briefly held
+    try {
+      fs.copyFileSync(tmp, dbFile);
+      try { fs.unlinkSync(tmp); } catch {}
+    } catch {
+      fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
+      try { fs.unlinkSync(tmp); } catch {}
+    }
+  }
 }
 
 export const db = {

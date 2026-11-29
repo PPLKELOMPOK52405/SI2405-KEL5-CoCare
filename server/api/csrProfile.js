@@ -10,9 +10,25 @@ import { CSR_SDG_OPTIONS } from '../../shared/csrSdgs.js';
 
 const router = express.Router();
 
-const SDG_LABELS = Object.fromEntries(
-  CSR_SDG_OPTIONS.map(({ value, label }) => [value, label]),
-);
+const SDG_LABELS = {
+  '1': 'SDG 1 — Tanpa Kemiskinan',
+  '2': 'SDG 2 — Tanpa Kelaparan',
+  '3': 'SDG 3 — Kehidupan Sehat & Sejahtera',
+  '4': 'SDG 4 — Pendidikan Bermutu',
+  '5': 'SDG 5 — Kesetaraan Gender',
+  '6': 'SDG 6 — Air Bersih & Sanitasi Layak',
+  '7': 'SDG 7 — Energi Bersih & Terjangkau',
+  '8': 'SDG 8 — Pekerjaan Layak & Pertumbuhan Ekonomi',
+  '9': 'SDG 9 — Industri, Inovasi & Infrastruktur',
+  '10': 'SDG 10 — Berkurangnya Kesenjangan',
+  '11': 'SDG 11 — Kota & Pemukiman Berkelanjutan',
+  '12': 'SDG 12 — Konsumsi & Produksi Bertanggung Jawab',
+  '13': 'SDG 13 — Penanganan Perubahan Iklim',
+  '14': 'SDG 14 — Ekosistem Lautan',
+  '15': 'SDG 15 — Ekosistem Daratan',
+  '16': 'SDG 16 — Perdamaian, Keadilan & Kelembagaan',
+  '17': 'SDG 17 — Kemitraan untuk Mencapai Tujuan',
+};
 const DEFAULT_ORGANIZATION = {
   organizationId: 'ORG-001',
   organizationName: 'PT Pertiwi Nusantara Tbk',

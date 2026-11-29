@@ -75,6 +75,50 @@ router.get('/me', (req, res) => {
   }
 });
 
+router.get('/:id', (req, res) => {
+  try {
+    const profile = db.data.partnerProfiles.find(
+      (item) => String(item.id) === String(req.params.id),
+    );
+    if (!profile) {
+      return res.status(404).json({ message: 'Profil mitra tidak ditemukan.' });
+    }
+    return res.status(200).json({ data: profile });
+  } catch (error) {
+    return sendError(error, res);
+  }
+});
+
+router.patch('/:id/status', (req, res) => {
+  try {
+    const email = String(req.get('x-user-email') || '').trim().toLowerCase();
+    const user = (db.data.users || []).find((u) => u.email?.toLowerCase() === email);
+    if (!user || user.role !== 'Admin') {
+      return res.status(403).json({ message: 'Hanya Admin yang berwenang mengubah status verifikasi mitra.' });
+    }
+    const { verificationStatus } = req.body;
+    if (!['Pending', 'Verified', 'Rejected'].includes(verificationStatus)) {
+      return res.status(400).json({ message: 'Status verifikasi harus Pending, Verified, atau Rejected.' });
+    }
+    const profile = db.update((data) => {
+      const target = data.partnerProfiles.find((item) => String(item.id) === String(req.params.id));
+      if (!target) return null;
+      target.verificationStatus = verificationStatus;
+      target.updatedAt = new Date().toISOString();
+      return target;
+    });
+    if (!profile) {
+      return res.status(404).json({ message: 'Profil mitra tidak ditemukan.' });
+    }
+    return res.status(200).json({
+      message: `Status verifikasi mitra berhasil diperbarui menjadi ${verificationStatus}.`,
+      data: profile,
+    });
+  } catch (error) {
+    return sendError(error, res);
+  }
+});
+
 router.post('/', (req, res) => {
   try {
     const user = getMitraAccount(req);

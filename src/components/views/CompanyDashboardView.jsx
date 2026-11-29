@@ -1,13 +1,90 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 
+// Status badge styling helper
+function statusBadge(status) {
+  const map = {
+    PENDING: { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
+    'Menunggu Respon Mitra': { cls: 'badge-sand', icon: 'fa-clock', label: 'Menunggu Respon Mitra' },
+    ACCEPTED: { cls: 'badge-green', icon: 'fa-handshake', label: 'Mutual Match' },
+    'Mutual Match': { cls: 'badge-green', icon: 'fa-handshake', label: 'Mutual Match' },
+    REJECTED: { cls: 'badge-danger', icon: 'fa-times-circle', label: 'Ditolak' },
+    CANCELLED: { cls: 'badge-outline', icon: 'fa-ban', label: 'Dibatalkan Perusahaan' },
+  };
+  const s = map[status] || { cls: 'badge-sand', icon: 'fa-question', label: status };
+  return (
+    <span className={`badge ${s.cls}`}>
+      <i className={`fa-solid ${s.icon}`} style={{ marginRight: 4 }}></i>
+      {s.label}
+    </span>
+  );
+}
+
 export default function CompanyDashboardView() {
-  const { programs, switchView, openModal, showToast } = useApp();
+  const {
+    programs,
+    interests,
+    switchView,
+    openModal,
+    showToast,
+    currentUser,
+    fetchInterests,
+    updateInterestStatus,
+    deleteInterestData,
+  } = useApp();
+
+  const [cancellingId, setCancellingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [csrProfile, setCsrProfile] = useState(null);
+  const [isLoadingCsrProfile, setIsLoadingCsrProfile] = useState(true);
+
+  // Fetch profil CSR perusahaan dari backend (PBI-03)
+  useEffect(() => {
+    let isMounted = true;
+    async function loadCsrProfile() {
+      try {
+        const res = await fetch('/api/csr-profile', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (isMounted) setCsrProfile(json.data || null);
+        }
+      } catch (err) {
+        console.warn('Gagal memuat profil CSR:', err);
+      } finally {
+        if (isMounted) setIsLoadingCsrProfile(false);
+      }
+    }
+    loadCsrProfile();
+    return () => { isMounted = false; };
+  }, []);
 
   const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
   const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
+
+  // Fetch interests for this company on mount
+  useEffect(() => {
+    if (currentUser?.id) {
+      fetchInterests({ companyId: currentUser.id });
+    }
+  }, [currentUser?.id, fetchInterests]);
+
+  // Derived stats
+  const pendingCount = interests.filter((i) => i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra').length;
+  const matchCount = interests.filter((i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match').length;
+
+  const handleCancel = async (interestId) => {
+    setCancellingId(interestId);
+    await updateInterestStatus(interestId, 'CANCELLED');
+    setCancellingId(null);
+  };
+
+  const handleDelete = async (interestId) => {
+    setDeletingId(interestId);
+    await deleteInterestData(interestId);
+    setDeletingId(null);
+  };
 
   return (
     <main className="view-section active" id="view-dash-company">
@@ -19,8 +96,18 @@ export default function CompanyDashboardView() {
               <i className="fa-solid fa-building"></i> Dashboard Perusahaan
             </span>
             <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              PT Pertiwi Nusantara Tbk
+              {currentUser?.org || 'PT Pertiwi Nusantara Tbk'}
             </h1>
+            {csrProfile ? (
+              <p className="text-muted text-sm mt-1">
+                Prioritas CSR:{' '}
+                <strong>
+                  {csrProfile.temaSDGsLabel || (csrProfile.pilarSdgs ? `SDG #${csrProfile.pilarSdgs}` : '')}
+                  {csrProfile.fokusCsr ? ` — ${csrProfile.fokusCsr}` : ''}
+                </strong>
+                {csrProfile.wilayahPrioritas ? ` • Wilayah: ${csrProfile.wilayahPrioritas}` : ''}
+              </p>
+            ) : null}
           </div>
           <div className="flex gap-2">
             <button
@@ -57,9 +144,11 @@ export default function CompanyDashboardView() {
             </div>
           </div>
           <div className="dash-stat-card">
-            <span className="dash-stat-title">Realisasi Anggaran</span>
-            <div className="dash-stat-value text-green">Rp 2.95 Miliar</div>
-            <span className="text-xs text-muted">65.5% anggaran terserap tertib</span>
+            <span className="dash-stat-title">Ketertarikan Terkirim</span>
+            <div className="dash-stat-value">{interests.length} Pengajuan</div>
+            <span className="text-xs text-muted">
+              {pendingCount} menunggu, {matchCount} mutual match
+            </span>
           </div>
           <div className="dash-stat-card">
             <span className="dash-stat-title">Penerima Manfaat</span>
@@ -77,7 +166,7 @@ export default function CompanyDashboardView() {
             <div className="dash-panel-header">
               <h3 className="font-bold text-base">Program CSR yang Sedang Berjalan</h3>
               <span className="badge badge-sand">
-                <span className="badge-pbi">PBI-03</span>
+                <span className="badge-pbi">PBI-03</span> Prioritas Aktif
               </span>
             </div>
 
@@ -144,7 +233,7 @@ export default function CompanyDashboardView() {
           {/* Right: Proposal Masuk & Rekomendasi */}
           <div className="dash-panel">
             <div className="dash-panel-header">
-              <h3 className="font-bold text-base">Proposal Masuk & Rekomendasi</h3>
+              <h3 className="font-bold text-base">Proposal Masuk &amp; Rekomendasi</h3>
               <span className="badge badge-sand">
                 <span className="badge-pbi">PBI-08</span> Rekomendasi
               </span>
@@ -219,8 +308,111 @@ export default function CompanyDashboardView() {
             </div>
           </div>
         </div>
+
+        {/* ──────── PBI-09: Daftar Ketertarikan Terkirim ──────── */}
+        <div className="dash-panel mt-6">
+          <div className="dash-panel-header">
+            <h3 className="font-bold text-base">Riwayat Ketertarikan Terkirim</h3>
+            <span className="badge badge-sand">
+              <span className="badge-pbi">PBI-09</span> Interest &amp; Match
+            </span>
+          </div>
+
+          {interests.length === 0 ? (
+            <div style={{ padding: '2rem', textAlign: 'center' }}>
+              <p className="text-muted text-sm">
+                Belum ada ketertarikan yang diajukan. Jelajahi program dan kirim minat Anda!
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm mt-3"
+                onClick={() => switchView('explore')}
+              >
+                <i className="fa-solid fa-search"></i> Jelajahi Program
+              </button>
+            </div>
+          ) : (
+            <table className="editorial-table" id="tableRiwayatKetertarikan" data-testid="table-riwayat-ketertarikan">
+              <thead>
+                <tr>
+                  <th>Program CSR</th>
+                  <th>Tanggal</th>
+                  <th>Status</th>
+                  <th>Catatan Anda</th>
+                  <th>Alasan Mitra</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {interests.map((item) => {
+                  const prog = programs.find((p) => p.id === item.programId) || {};
+                  const isPending = item.status === 'PENDING' || item.status === 'Menunggu Respon Mitra';
+                  const isAccepted = item.status === 'ACCEPTED' || item.status === 'Mutual Match';
+                  const isTerminal = ['REJECTED', 'CANCELLED'].includes(item.status);
+                  return (
+                    <tr key={item.id}>
+                      <td>
+                        <strong>{prog.title || `Program #${item.programId}`}</strong>
+                        <br />
+                        <span className="text-xs text-muted">{prog.partner || '-'}</span>
+                      </td>
+                      <td className="text-sm">{item.date || '-'}</td>
+                      <td>{statusBadge(item.status)}</td>
+                      <td className="text-xs text-muted" style={{ maxWidth: 200 }}>{item.note || '-'}</td>
+                      <td className="text-xs text-muted" style={{ maxWidth: 200 }}>
+                        {item.reason || '-'}
+                      </td>
+                      <td>
+                        <div className="flex gap-1 flex-wrap">
+                          {isPending && (
+                            <button
+                              type="button"
+                              id={`btn-cancel-interest-${item.id}`}
+                              className="btn btn-danger btn-sm btn-cancel-interest"
+                              disabled={cancellingId === item.id}
+                              onClick={() => handleCancel(item.id)}
+                            >
+                              <i className="fa-solid fa-ban text-xs"></i>{' '}
+                              {cancellingId === item.id ? '...' : 'Batalkan'}
+                            </button>
+                          )}
+                          {isTerminal && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              disabled={deletingId === item.id}
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              <i className="fa-solid fa-trash-can text-xs"></i>{' '}
+                              {deletingId === item.id ? '...' : 'Hapus'}
+                            </button>
+                          )}
+                          {isAccepted && (
+                            <button
+                              type="button"
+                              className="btn btn-green btn-sm"
+                              onClick={() => switchView('workspace')}
+                            >
+                              <i className="fa-solid fa-arrow-right-to-bracket text-xs"></i> Workspace
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => openModal('programDetail', { programId: item.programId })}
+                          >
+                            Detail
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
     </main>
   );
 }
-

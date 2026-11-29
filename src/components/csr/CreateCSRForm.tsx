@@ -28,7 +28,210 @@ type FormData = {
 type SubmitStatus = 'idle' | 'loading' | 'success' | 'error';
 type PageMode     = 'create' | 'edit';
 
-// ─── Konstanta ──────────────────────────────────────────────────────────────
+// ─── 17 Sasaran SDGs Lengkap & Rekomendasi Autofill ────────────────────────
+export const ALL_17_SDG_OPTIONS = [
+  {
+    value: '',
+    label: '-- Pilih Target SDGs Utama --',
+    shortName: 'Pilih Target SDGs',
+    desc: 'Pilih salah satu sasaran SDGs untuk melihat deskripsi dan opsi autofill.',
+    color: '#94A3B8',
+    category: 'Semua',
+    fokusSample: '',
+    anggaranSample: '',
+    wilayahSample: '',
+  },
+  {
+    value: '1',
+    label: 'SDG 1 — Tanpa Kemiskinan',
+    shortName: 'Tanpa Kemiskinan',
+    desc: 'Pengentasan segala bentuk kemiskinan dan perlindungan sosial bagi kelompok rentan.',
+    color: '#E5243B',
+    category: 'Sosial',
+    fokusSample: 'Pemberdayaan Ekonomi Keluarga Rentan & Bantuan Modal Usaha Mikro',
+    anggaranSample: 'Rp 50 jt - Rp 250 jt',
+    wilayahSample: 'Gunungkidul, DI Yogyakarta',
+  },
+  {
+    value: '2',
+    label: 'SDG 2 — Tanpa Kelaparan',
+    shortName: 'Tanpa Kelaparan',
+    desc: 'Menghilangkan kelaparan, ketahanan pangan keluarga, dan perbaikan gizi komunitas.',
+    color: '#DDA63A',
+    category: 'Sosial',
+    fokusSample: 'Ketahanan Pangan Komunitas, Pertanian Organik & Nutrisi Anak Balita',
+    anggaranSample: 'Rp 75 jt - Rp 300 jt',
+    wilayahSample: 'Timor Tengah Selatan, NTT',
+  },
+  {
+    value: '3',
+    label: 'SDG 3 — Kehidupan Sehat & Sejahtera',
+    shortName: 'Kesehatan & Kesejahteraan',
+    desc: 'Menjamin kehidupan sehat, layanan sanitasi dasar, dan kesejahteraan lintas generasi.',
+    color: '#4C9F38',
+    category: 'Sosial',
+    fokusSample: 'Pencegahan Stunting, Layanan Posyandu Mandiri & Sanitasi Lingkungan Sehat',
+    anggaranSample: 'Rp 100 jt - Rp 400 jt',
+    wilayahSample: 'Sukabumi, Jawa Barat',
+  },
+  {
+    value: '4',
+    label: 'SDG 4 — Pendidikan Bermutu',
+    shortName: 'Pendidikan Berkualitas',
+    desc: 'Menjamin pendidikan inklusif, literasi digital siswa, dan pelatihan keterampilan pemuda.',
+    color: '#C5192D',
+    category: 'Sosial',
+    fokusSample: 'Pelatihan Literasi Digital Pelajar & Beasiswa Keterampilan Vokasi',
+    anggaranSample: 'Rp 50 jt - Rp 200 jt',
+    wilayahSample: 'Banyumas, Jawa Tengah',
+  },
+  {
+    value: '5',
+    label: 'SDG 5 — Kesetaraan Gender',
+    shortName: 'Kesetaraan Gender',
+    desc: 'Mencapai kesetaraan gender, kepemimpinan perempuan, dan kemandirian usaha mikro ibu.',
+    color: '#FF3A21',
+    category: 'Sosial',
+    fokusSample: 'Pemberdayaan Kelompok Usaha Perempuan & Sentra Kriya Rumah Tangga',
+    anggaranSample: 'Rp 40 jt - Rp 150 jt',
+    wilayahSample: 'Sleman, DI Yogyakarta',
+  },
+  {
+    value: '6',
+    label: 'SDG 6 — Air Bersih & Sanitasi Layak',
+    shortName: 'Air Bersih & Sanitasi',
+    desc: 'Menjamin ketersediaan, pipanisasi air bersih, dan fasilitas sanitasi warga pedesaan.',
+    color: '#26BDE2',
+    category: 'Lingkungan',
+    fokusSample: 'Pipanisasi Air Bersih Desa Kekeringan & Sumur Resapan Komunal',
+    anggaranSample: 'Rp 100 jt - Rp 500 jt',
+    wilayahSample: 'Gunungkidul, DI Yogyakarta',
+  },
+  {
+    value: '7',
+    label: 'SDG 7 — Energi Bersih & Terjangkau',
+    shortName: 'Energi Bersih Terbarukan',
+    desc: 'Penyediaan energi terbarukan, solar cell desa, dan teknologi tepat guna ramah lingkungan.',
+    color: '#FCC30B',
+    category: 'Lingkungan',
+    fokusSample: 'Elektrifikasi Pembangkit Surya Nelayan & Lampu Tenaga Surya Komunal',
+    anggaranSample: 'Rp 150 jt - Rp 600 jt',
+    wilayahSample: 'Enrekang, Sulawesi Selatan',
+  },
+  {
+    value: '8',
+    label: 'SDG 8 — Pekerjaan Layak & Pertumbuhan Ekonomi',
+    shortName: 'Pekerjaan Layak & UMKM',
+    desc: 'Mendorong penciptaan lapangan kerja produktif, inkubasi wirausaha, dan digitalisasi UMKM.',
+    color: '#A21942',
+    category: 'Ekonomi',
+    fokusSample: 'Inkubasi Wirausaha Hijau & Digitalisasi Produk Kerajinan Lokal',
+    anggaranSample: 'Rp 80 jt - Rp 350 jt',
+    wilayahSample: 'Malang, Jawa Timur',
+  },
+  {
+    value: '9',
+    label: 'SDG 9 — Industri, Inovasi & Infrastruktur',
+    shortName: 'Inovasi & Infrastruktur',
+    desc: 'Pembangunan infrastruktur ramah lingkungan, sentra produksi tani, dan inovasi desa.',
+    color: '#FD6925',
+    category: 'Ekonomi',
+    fokusSample: 'Pengembangan Sentra Pengolahan Komoditas Tani Berkelanjutan',
+    anggaranSample: 'Rp 200 jt - Rp 800 jt',
+    wilayahSample: 'Garut, Jawa Barat',
+  },
+  {
+    value: '10',
+    label: 'SDG 10 — Berkurangnya Kesenjangan',
+    shortName: 'Kurangi Kesenjangan',
+    desc: 'Mengurangi kesenjangan sosial, akses inklusif disabilitas, dan pembinaan daerah 3T.',
+    color: '#DD1367',
+    category: 'Sosial',
+    fokusSample: 'Sentra Pelatihan Kerja Inklusif Disabilitas & Aksesibilitas Publik',
+    anggaranSample: 'Rp 60 jt - Rp 250 jt',
+    wilayahSample: 'Solo, Jawa Tengah',
+  },
+  {
+    value: '11',
+    label: 'SDG 11 — Kota & Pemukiman Berkelanjutan',
+    shortName: 'Kota & Komunitas Berkelanjutan',
+    desc: 'Mewujudkan lingkungan pemukiman tangguh bencana, ruang terbuka hijau, dan bank sampah.',
+    color: '#FD9D24',
+    category: 'Lingkungan',
+    fokusSample: 'Revitalisasi Ruang Terbuka Hijau Kampung & Pengelolaan Bank Sampah Warga',
+    anggaranSample: 'Rp 100 jt - Rp 400 jt',
+    wilayahSample: 'Semarang, Jawa Tengah',
+  },
+  {
+    value: '12',
+    label: 'SDG 12 — Konsumsi & Produksi Bertanggung Jawab',
+    shortName: 'Konsumsi & Sirkularitas',
+    desc: 'Penerapan ekonomi sirkular, pengelolaan daur ulang limbah industri, dan pengurangan sampah plastik.',
+    color: '#BF8B2E',
+    category: 'Lingkungan',
+    fokusSample: 'Inisiatif Sirkular Daur Ulang Sampah Plastik & Kompos Organik Terpadu',
+    anggaranSample: 'Rp 70 jt - Rp 300 jt',
+    wilayahSample: 'Denpasar, Bali',
+  },
+  {
+    value: '13',
+    label: 'SDG 13 — Penanganan Perubahan Iklim',
+    shortName: 'Aksi Perubahan Iklim',
+    desc: 'Aksi adaptasi dan mitigasi iklim, penanaman pohon pelindung, dan edukasi karbon netral.',
+    color: '#3F7E44',
+    category: 'Lingkungan',
+    fokusSample: 'Restorasi Mangrove Pesisir & Pengurangan Emisi Berbasis Komunitas',
+    anggaranSample: 'Rp 150 jt - Rp 750 jt',
+    wilayahSample: 'Demak, Jawa Tengah',
+  },
+  {
+    value: '14',
+    label: 'SDG 14 — Ekosistem Lautan',
+    shortName: 'Ekosistem Laut & Pesisir',
+    desc: 'Pelestarian terumbu karang, konservasi pesisir pantai, dan perlindungan keanekaragaman hayati laut.',
+    color: '#0A97D9',
+    category: 'Lingkungan',
+    fokusSample: 'Transplantasi Terumbu Karang & Kawasan Konservasi Laut Nelayan Tradisional',
+    anggaranSample: 'Rp 120 jt - Rp 500 jt',
+    wilayahSample: 'Kepulauan Seribu, DKI Jakarta',
+  },
+  {
+    value: '15',
+    label: 'SDG 15 — Ekosistem Daratan',
+    shortName: 'Ekosistem Daratan & Hutan',
+    desc: 'Rehabilitasi hutan kritis, konservasi flora fauna endemik, dan pencegahan erosi tanah.',
+    color: '#56C02B',
+    category: 'Lingkungan',
+    fokusSample: 'Rehabilitasi DAS Hulu Sungai & Agroforestri Bersama Petani Hutan',
+    anggaranSample: 'Rp 100 jt - Rp 450 jt',
+    wilayahSample: 'Bogor, Jawa Barat',
+  },
+  {
+    value: '16',
+    label: 'SDG 16 — Perdamaian, Keadilan & Kelembagaan',
+    shortName: 'Perdamaian & Keadilan',
+    desc: 'Pemberdayaan lembaga adat/komunitas, literasi hukum masyarakat, dan transparansi publik.',
+    color: '#00689D',
+    category: 'Sosial',
+    fokusSample: 'Pemberdayaan Kelembagaan Adat Desa & Advokasi Hak Lingkungan',
+    anggaranSample: 'Rp 50 jt - Rp 200 jt',
+    wilayahSample: 'Lombok Utara, NTB',
+  },
+  {
+    value: '17',
+    label: 'SDG 17 — Kemitraan untuk Mencapai Tujuan',
+    shortName: 'Kemitraan Multipihak',
+    desc: 'Penguatan kolaborasi multi-pihak antara swasta, pemerintah daerah, kampus, dan lembaga swadaya.',
+    color: '#19486A',
+    category: 'Ekonomi',
+    fokusSample: 'Konsorsium Multi-Pihak untuk Pemberdayaan Kawasan Pedesaan Terpadu',
+    anggaranSample: 'Rp 100 jt - Rp 500 jt',
+    wilayahSample: 'Yogyakarta, DI Yogyakarta',
+  },
+];
+
+const SDG_OPTIONS = ALL_17_SDG_OPTIONS;
+
 const EMPTY_FORM: FormData = {
   fokusCsr: '', pilarSdgs: '', rentangAnggaran: '', wilayahPrioritas: '',
 };
@@ -38,7 +241,9 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   backgroundColor: 'var(--bg-surface)',
-  border: '1px solid var(--border-color)',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'var(--border-color)',
   borderRadius: 'var(--radius-md)',
   padding: '0.85rem 1rem',
   fontSize: '0.92rem',
@@ -127,12 +332,39 @@ export default function CreateCSRForm() {
 
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    
+    // Autofill cerdas saat memilih Pilar SDGs
+    if (name === 'pilarSdgs') {
+      const selectedOption = ALL_17_SDG_OPTIONS.find((opt) => opt.value === value);
+      if (selectedOption && value !== '') {
+        setFormData((prev) => ({
+          ...prev,
+          pilarSdgs: value,
+          // Autofill jika field masih kosong atau saat pengguna berpindah pilihan SDGs
+          fokusCsr: prev.fokusCsr && prev.fokusCsr !== prevSDGFokus ? prev.fokusCsr : selectedOption.fokusSample,
+          rentangAnggaran: prev.rentangAnggaran && prev.rentangAnggaran !== prevSDGAnggaran ? prev.rentangAnggaran : selectedOption.anggaranSample,
+          wilayahPrioritas: prev.wilayahPrioritas && prev.wilayahPrioritas !== prevSDGWilayah ? prev.wilayahPrioritas : selectedOption.wilayahSample,
+        }));
+        setPrevSDGFokus(selectedOption.fokusSample);
+        setPrevSDGAnggaran(selectedOption.anggaranSample);
+        setPrevSDGWilayah(selectedOption.wilayahSample);
+      } else {
+        setFormData((prev) => ({ ...prev, pilarSdgs: value }));
+      }
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
+
     if (submitStatus !== 'idle') {
       setSubmitStatus('idle');
       setStatusMessage('');
     }
   };
+
+  const [prevSDGFokus, setPrevSDGFokus] = useState('');
+  const [prevSDGAnggaran, setPrevSDGAnggaran] = useState('');
+  const [prevSDGWilayah, setPrevSDGWilayah] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -304,10 +536,17 @@ export default function CreateCSRForm() {
             </div>
 
             {/* Pilar SDGs */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label htmlFor="pilar-sdgs" style={labelStyle}>
-                Pilar SDGs Utama {requiredMark}
-              </label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                <label htmlFor="pilar-sdgs" style={{ ...labelStyle, marginBottom: 0 }}>
+                  Pilar SDGs Utama {requiredMark}
+                </label>
+                <span style={{ fontSize: '0.72rem', color: 'var(--color-primary-green)', fontWeight: 600 }}>
+                  <i className="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto-fill Cerdas Aktif
+                </span>
+              </div>
+
+              {/* Native select untuk kompatibilitas testcase & form submission */}
               <select
                 id="pilar-sdgs" data-testid="select-pilar-sdgs" name="pilarSdgs"
                 value={formData.pilarSdgs}
@@ -315,13 +554,157 @@ export default function CreateCSRForm() {
                 onFocus={() => setFocusedField('pilarSdgs')}
                 onBlur={() => setFocusedField(null)}
                 required disabled={isDisabled}
-                style={{ ...inputStyle, ...getFocusStyle('pilarSdgs'), appearance: 'auto', cursor: isDisabled ? 'not-allowed' : 'pointer' }}
+                style={{
+                  ...inputStyle,
+                  ...getFocusStyle('pilarSdgs'),
+                  appearance: 'auto',
+                  cursor: isDisabled ? 'not-allowed' : 'pointer',
+                  fontWeight: formData.pilarSdgs ? 600 : 400,
+                  color: formData.pilarSdgs ? 'var(--color-deep-green)' : 'var(--text-secondary)',
+                  backgroundColor: formData.pilarSdgs ? '#F8FAF7' : 'var(--bg-surface)',
+                  marginBottom: '0.75rem',
+                }}
               >
                 <option value="">-- Pilih Target SDGs Utama --</option>
                 {CSR_SDG_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
+
+              {/* Kartu Visual / Grid Interaktif 17 SDGs yang Rapi, Bersih & Nyaman Dilihat */}
+              <div style={{ marginTop: '0.4rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-muted-gray)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Atau Klik Kartu Sasaran SDGs:
+                  </span>
+                  {formData.pilarSdgs && (
+                    <span style={{ fontSize: '0.72rem', color: 'var(--color-deep-green)', fontWeight: 700 }}>
+                      Terpilih: SDG {formData.pilarSdgs}
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
+                    gap: '0.5rem',
+                    maxHeight: '230px',
+                    overflowY: 'auto',
+                    padding: '0.65rem',
+                    background: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-border-neutral)',
+                    borderRadius: 'var(--radius-md)',
+                  }}
+                >
+                  {ALL_17_SDG_OPTIONS.filter((s) => s.value !== '').map((s) => {
+                    const isSelected = formData.pilarSdgs === s.value;
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        onClick={() => {
+                          if (isDisabled) return;
+                          handleChange({
+                            target: { name: 'pilarSdgs', value: s.value },
+                          } as React.ChangeEvent<HTMLSelectElement>);
+                        }}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          textAlign: 'left',
+                          padding: '0.6rem 0.7rem',
+                          borderRadius: '8px',
+                          border: isSelected
+                            ? '1.5px solid var(--color-primary-green)'
+                            : '1px solid var(--color-border-neutral)',
+                          background: isSelected ? 'var(--color-soft-green)' : '#FFFFFF',
+                          boxShadow: isSelected
+                            ? '0 2px 8px rgba(83, 111, 80, 0.18)'
+                            : '0 1px 2px rgba(0,0,0,0.02)',
+                          cursor: isDisabled ? 'not-allowed' : 'pointer',
+                          transition: 'all 0.15s ease',
+                          minHeight: '70px',
+                        }}
+                        title={`${s.label}: ${s.desc}`}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '4px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              color: isSelected ? 'var(--color-deep-green)' : 'var(--color-muted-gray)',
+                              background: isSelected ? '#FFFFFF' : 'var(--color-pale-green)',
+                              border: `1px solid ${isSelected ? 'var(--color-primary-green)' : 'var(--color-border-neutral)'}`,
+                              padding: '0.12rem 0.45rem',
+                              borderRadius: '4px',
+                              letterSpacing: '0.02em',
+                            }}
+                          >
+                            SDG {s.value}
+                          </span>
+                          {isSelected && (
+                            <i className="fa-solid fa-circle-check" style={{ color: 'var(--color-primary-green)', fontSize: '0.85rem' }}></i>
+                          )}
+                        </div>
+                        <span style={{ fontSize: '0.74rem', fontWeight: isSelected ? 700 : 600, color: isSelected ? 'var(--color-deep-green)' : 'var(--color-charcoal)', lineHeight: 1.3 }}>
+                          {s.shortName}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Box deskripsi singkat SDG yang dipilih & status autofill */}
+              {formData.pilarSdgs && (
+                <div
+                  style={{
+                    marginTop: '0.85rem',
+                    padding: '0.85rem 1.1rem',
+                    background: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-soft-green)',
+                    borderRadius: 'var(--radius-md)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.85rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      background: 'var(--color-primary-green)',
+                      color: '#FFFFFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      fontSize: '0.85rem',
+                      fontWeight: 800,
+                      marginTop: '2px',
+                    }}
+                  >
+                    {formData.pilarSdgs}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                      <strong style={{ fontSize: '0.84rem', color: 'var(--color-deep-green)' }}>
+                        {ALL_17_SDG_OPTIONS.find((s) => s.value === formData.pilarSdgs)?.label}
+                      </strong>
+                      <span style={{ fontSize: '0.68rem', background: 'var(--color-soft-green)', color: 'var(--color-deep-green)', border: '1px solid var(--color-primary-green)', padding: '0.12rem 0.45rem', borderRadius: '4px', fontWeight: 700 }}>
+                        <i className="fa-solid fa-check mr-1"></i> Rekomendasi Terisi Otomatis
+                      </span>
+                    </div>
+                    <p style={{ margin: '0.3rem 0 0', fontSize: '0.78rem', color: 'var(--color-charcoal)', lineHeight: 1.5 }}>
+                      {ALL_17_SDG_OPTIONS.find((s) => s.value === formData.pilarSdgs)?.desc}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Grid 2-kolom: Anggaran + Wilayah */}
