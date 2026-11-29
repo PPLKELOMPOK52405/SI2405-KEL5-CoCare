@@ -18,6 +18,7 @@ export const VIEW_TO_PATH = {
   register: '/register',
   'profile-csr': '/profile-csr', // PBI-03
   'partner-profile': '/partner-profile', // PBI-04
+  reports: '/reports', // PBI-23
 };
 
 export const PATH_TO_VIEW = {
@@ -33,6 +34,7 @@ export const PATH_TO_VIEW = {
   '/register': 'register',
   '/profile-csr': 'profile-csr', // PBI-03
   '/partner-profile': 'partner-profile', // PBI-04
+  '/reports': 'reports', // PBI-23
 };
 
 // Aturan keamanan akses halaman berdasarkan Role akun yang sedang login
@@ -49,6 +51,7 @@ export const VIEW_ACCESS_RULES = {
   'dash-admin': ['Admin'], // khusus Super Admin yang sudah login
   'profile-csr': ['Perusahaan'], // PBI-03: khusus Perusahaan yang sudah login
   'partner-profile': ['Mitra', 'Admin'], // PBI-04 & PBI-01/02: khusus Mitra & Super Admin yang sudah login
+  reports: ['Perusahaan', 'Mitra'], // PBI-23: laporan penyalahgunaan milik pengguna
 };
 
 export function checkViewPermission(viewName, user) {
@@ -480,9 +483,6 @@ const defaultAdminData = {
     { id: 1, orgName: "Yayasan Sahabat Samudera Biru", type: "Mitra Pelaksana", date: "10 Okt 2026", docs: "NPWP, NIB, Akta Kemenkumham", status: "Menunggu Verifikasi" },
     { id: 2, orgName: "PT Energi Nusantara Hijau", type: "Perusahaan CSR", date: "09 Okt 2026", docs: "NIB, NPWP Perusahaan", status: "Menunggu Verifikasi" }
   ],
-  abuseReports: [
-    { id: 1, reportedName: "Program Bantuan Ternak Fiktif", reporter: "PT Mitra Sejati", reason: "Indikasi proposal duplikasi dari platform lain", date: "08 Okt 2026", status: "Penyelidikan", action: "Menunggu Tindak Lanjut" }
-  ],
   auditLogs: [
     { id: 1, user: "admin@co-care.id", action: "Verifikasi Organisasi Yayasan Hutan Lestari disetujui", time: "11 Okt 2026 10:12 WIB", ip: "103.24.12.5" },
     { id: 2, user: "pertiwi@csr.co.id", action: "Mengajukan Ketertarikan ke Program Restorasi Mangrove", time: "11 Okt 2026 09:40 WIB", ip: "182.1.20.88" },
@@ -511,28 +511,45 @@ export function AppProvider({ children }) {
   const [adminTab, setAdminTab] = useState('adm-verifikasi');
   const [isPbiDrawerOpen, setIsPbiDrawerOpen] = useState(false);
   const lastGuardToastRef = useRef({ path: '', time: 0 });
+  const pendingAuthRedirectRef = useRef('');
 
-  // Restore authentication session immediately on mount before route check
+  // Restore and verify the server-side authentication session before route checks.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    let cancelled = false;
+    async function restoreSession() {
+      if (typeof window === 'undefined') return;
       const savedUserStr = localStorage.getItem('cocare_user');
-      if (savedUserStr) {
+      const token = localStorage.getItem('cocare_token');
+      if (savedUserStr && token) {
         try {
-          const savedUser = JSON.parse(savedUserStr);
-          if (savedUser && savedUser.role && savedUser.role !== 'Pengunjung') {
-            setCurrentUser(savedUser);
-            setCurrentRole(savedUser.role);
-          } else {
-            localStorage.removeItem('cocare_user');
-            localStorage.removeItem('cocare_token');
+          JSON.parse(savedUserStr);
+          const response = await fetch(`${API_BASE}/auth/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+          if (!response.ok) throw new Error('Sesi tidak valid.');
+          const data = await response.json();
+          if (!cancelled && data.user && data.user.role !== 'Pengunjung') {
+            setCurrentUser(data.user);
+            setCurrentRole(data.user.role);
+            localStorage.setItem('cocare_user', JSON.stringify(data.user));
+          } else if (!data.user || data.user.role === 'Pengunjung') {
+            throw new Error('Sesi pengguna tidak tersedia.');
           }
-        } catch (e) {
+        } catch {
           localStorage.removeItem('cocare_user');
           localStorage.removeItem('cocare_token');
         }
+      } else if (savedUserStr || token) {
+        localStorage.removeItem('cocare_user');
+        localStorage.removeItem('cocare_token');
       }
-      setIsAuthChecked(true);
+      if (!cancelled) setIsAuthChecked(true);
     }
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const togglePbiDrawer = useCallback(() => {
@@ -564,7 +581,12 @@ export function AppProvider({ children }) {
   useEffect(() => {
     async function hydrate() {
       try {
-        const res = await fetch(`${API_BASE}/state`, { cache: 'no-store' });
+        const token =
+          typeof window !== 'undefined' ? localStorage.getItem('cocare_token') : null;
+        const res = await fetch(`${API_BASE}/state`, {
+          cache: 'no-store',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.programs) setPrograms(data.programs);
@@ -601,9 +623,9 @@ export function AppProvider({ children }) {
   }, []);
 
   // Toast Helper
-  const showToast = useCallback((message, icon = "fa-check-circle") => {
+  const showToast = useCallback((message, icon = "fa-check-circle", variant = 'success') => {
     const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev, { id, message, icon }]);
+    setToasts((prev) => [...prev, { id, message, icon, variant }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
@@ -612,6 +634,13 @@ export function AppProvider({ children }) {
   // Route & Role Security Guard: blocks unauthorized URL access & back-button navigation after logout
   useEffect(() => {
     if (!isAuthChecked) return;
+    if (pendingAuthRedirectRef.current) {
+      if (pathname === pendingAuthRedirectRef.current) {
+        pendingAuthRedirectRef.current = '';
+      } else {
+        return;
+      }
+    }
     const mappedView = PATH_TO_VIEW[pathname] || 'landing';
     const permission = checkViewPermission(mappedView, currentUser);
 
@@ -793,8 +822,12 @@ export function AppProvider({ children }) {
   // Logout System
   const logoutUser = useCallback(async (customRedirectView = null) => {
     try {
-      await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
-    } catch (e) {}
+      const token = typeof window !== 'undefined' ? localStorage.getItem('cocare_token') : null;
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+    } catch {}
 
     setCurrentUser(null);
     setCurrentRole('Pengunjung');
@@ -809,6 +842,7 @@ export function AppProvider({ children }) {
         : 'landing';
     const targetPath = VIEW_TO_PATH[targetView] || '/';
 
+    pendingAuthRedirectRef.current = targetPath;
     setCurrentView(targetView);
     router.replace(targetPath);
     showToast('Anda telah keluar dari akun. Akses ke halaman role telah dikunci kembali.', 'fa-lock');
@@ -1338,7 +1372,7 @@ export function AppProvider({ children }) {
           const refreshed = await refreshRes.json();
           setPrograms(refreshed);
         }
-      } catch (e) {}
+      } catch {}
 
       closeModal();
       showToast(data.message || 'Program CSR baru berhasil diterbitkan!');
@@ -1368,7 +1402,7 @@ export function AppProvider({ children }) {
           const refreshed = await refreshRes.json();
           setPrograms(refreshed);
         }
-      } catch (e) {}
+      } catch {}
 
       closeModal();
       showToast(data.message || 'Program CSR berhasil diperbarui!');

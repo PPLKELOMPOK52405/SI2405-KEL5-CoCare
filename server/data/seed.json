@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 2,
   "programs": [
     {
       "id": 1,
@@ -721,6 +722,186 @@
       "updatedAt": "2026-01-15T08:00:00.000Z"
     }
   ],
+  "trustSafetyReports": [
+    {
+      "id": 1,
+      "reportNumber": "RPT-2026-0001",
+      "reporterId": 1,
+      "reporterSnapshot": {
+        "name": "Bambang Sudiro",
+        "email": "bambang@pertiwi.co.id",
+        "role": "Perusahaan",
+        "organization": "PT Pertiwi Nusantara"
+      },
+      "targetType": "PROGRAM",
+      "targetId": 3,
+      "targetLabelSnapshot": "Digitalisasi & Beasiswa Coding Pelajar Pelosok Kalimantan",
+      "category": "DUPLICATE_CONTENT",
+      "description": "Proposal program memiliki bagian anggaran dan narasi dampak yang identik dengan dokumen program lain yang pernah kami tinjau.",
+      "status": "IN_REVIEW",
+      "evidence": [],
+      "additions": [],
+      "moderationCaseId": 1,
+      "withdrawalReason": "",
+      "history": [
+        {
+          "id": "seed-report-1-created",
+          "action": "REPORT_SUBMITTED",
+          "actor": {
+            "id": 1,
+            "name": "Bambang Sudiro",
+            "email": "bambang@pertiwi.co.id",
+            "role": "Perusahaan"
+          },
+          "details": {
+            "status": "SUBMITTED",
+            "evidenceCount": 0
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T03:30:00.000Z"
+        },
+        {
+          "id": "seed-report-1-case",
+          "action": "MODERATION_CASE_CREATED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "caseId": 1,
+            "caseNumber": "MOD-2026-0001",
+            "fromStatus": "SUBMITTED",
+            "toStatus": "IN_REVIEW"
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:00:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-08T03:30:00.000Z",
+      "updatedAt": "2026-10-08T05:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "reportNumber": "RPT-2026-0002",
+      "reporterId": 2,
+      "reporterSnapshot": {
+        "name": "Siti Rahmawati, S.Hut",
+        "email": "siti@hutanlestari.org",
+        "role": "Mitra",
+        "organization": "Yayasan Hutan Lestari"
+      },
+      "targetType": "ACCOUNT",
+      "targetId": 3,
+      "targetLabelSnapshot": "Arif Wicaksono — Independen Konsultan",
+      "category": "ACCOUNT_MISUSE",
+      "description": "Akun mengirimkan permintaan akses dokumen proyek berulang kali di luar ruang lingkup penugasannya.",
+      "status": "SUBMITTED",
+      "evidence": [],
+      "additions": [],
+      "moderationCaseId": null,
+      "withdrawalReason": "",
+      "history": [
+        {
+          "id": "seed-report-2-created",
+          "action": "REPORT_SUBMITTED",
+          "actor": {
+            "id": 2,
+            "name": "Siti Rahmawati, S.Hut",
+            "email": "siti@hutanlestari.org",
+            "role": "Mitra"
+          },
+          "details": {
+            "status": "SUBMITTED",
+            "evidenceCount": 0
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-10T02:15:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-10T02:15:00.000Z",
+      "updatedAt": "2026-10-10T02:15:00.000Z"
+    }
+  ],
+  "moderationCases": [
+    {
+      "id": 1,
+      "caseNumber": "MOD-2026-0001",
+      "reportIds": [1],
+      "status": "IN_REVIEW",
+      "priority": "HIGH",
+      "assignedAdminId": 11,
+      "followUps": [
+        {
+          "id": 1,
+          "actionType": "INVESTIGATION",
+          "note": "Tim moderasi sedang membandingkan dokumen proposal dan metadata unggahan terkait.",
+          "decision": "",
+          "visibility": "REPORTER",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "createdAt": "2026-10-08T05:15:00.000Z"
+        }
+      ],
+      "decision": "",
+      "decisionReason": "",
+      "resolutionType": "",
+      "mergedIntoCaseId": null,
+      "history": [
+        {
+          "id": "seed-case-1-created",
+          "action": "CASE_CREATED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "reportId": 1,
+            "reportNumber": "RPT-2026-0001",
+            "priority": "HIGH"
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:00:00.000Z"
+        },
+        {
+          "id": "seed-case-1-follow-up",
+          "action": "FOLLOW_UP_ADDED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "followUpId": 1,
+            "actionType": "INVESTIGATION",
+            "fromStatus": "OPEN",
+            "toStatus": "IN_REVIEW",
+            "note": "Tim moderasi sedang membandingkan dokumen proposal dan metadata unggahan terkait."
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:15:00.000Z"
+        }
+      ],
+      "createdBy": {
+        "id": 11,
+        "name": "Super Admin Co-Care",
+        "email": "admin@cocare.id",
+        "role": "Admin"
+      },
+      "createdAt": "2026-10-08T05:00:00.000Z",
+      "updatedAt": "2026-10-08T05:15:00.000Z",
+      "closedAt": null
+    }
+  ],
+  "authSessions": [],
   "adminData": {
     "verifications": [
       {
@@ -738,17 +919,6 @@
         "date": "09 Okt 2026",
         "docs": "NIB, NPWP Perusahaan",
         "status": "Menunggu Verifikasi"
-      }
-    ],
-    "abuseReports": [
-      {
-        "id": 1,
-        "reportedName": "Program Bantuan Ternak Fiktif",
-        "reporter": "PT Mitra Sejati",
-        "reason": "Indikasi proposal duplikasi dari platform lain",
-        "date": "08 Okt 2026",
-        "status": "Penyelidikan",
-        "action": "Menunggu Tindak Lanjut"
       }
     ],
     "auditLogs": [

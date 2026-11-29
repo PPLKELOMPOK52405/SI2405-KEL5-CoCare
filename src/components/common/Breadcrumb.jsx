@@ -18,6 +18,7 @@ export default function Breadcrumb() {
       case 'workspace': return 'Ruang Kolaborasi Proyek';
       case 'dash-admin': return 'Portal Tata Kelola & Admin';
       case 'partner-profile': return 'Profil Mitra Pelaksana';
+      case 'reports': return 'Laporan Penyalahgunaan Saya';
       case 'login': return 'Masuk Akun Pengguna';
       case 'login-admin': return 'Portal Super Admin';
       case 'register': return 'Daftar Akun Baru';

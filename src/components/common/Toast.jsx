@@ -11,8 +11,12 @@ export default function Toast() {
   return (
     <div className="toast-container" id="toastContainer">
       {toasts.map((t) => (
-        <div key={t.id} className="toast">
-          <i className={`fa-solid ${t.icon} text-green`}></i>
+        <div key={t.id} className={`toast toast-${t.variant || 'success'}`} role="status">
+          <i
+            className={`fa-solid ${t.icon} ${
+              t.variant === 'error' ? 'text-red' : 'text-green'
+            }`}
+          ></i>
           <span>{t.message}</span>
         </div>
       ))}

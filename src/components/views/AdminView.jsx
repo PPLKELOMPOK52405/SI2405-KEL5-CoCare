@@ -1,12 +1,23 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import ModerationPanel from '../moderation/ModerationPanel';
 
 export default function AdminView() {
-  const { adminData, showToast } = useApp();
-  const [activeTab, setActiveTab] = useState('adm-verifikasi');
+  const { adminData, showToast, adminTab, setAdminTab } = useApp();
+  const activeTab = adminTab;
+  const setActiveTab = setAdminTab;
   const [verifications, setVerifications] = useState(adminData.verifications || []);
+  const [moderationStats, setModerationStats] = useState({
+    reports: null,
+    unassigned: null,
+    activeCases: null,
+  });
+
+  const handleModerationStats = useCallback((stats) => {
+    setModerationStats(stats);
+  }, []);
 
   const handleApprove = (id) => {
     setVerifications((prev) =>
@@ -77,8 +88,13 @@ export default function AdminView() {
           </div>
           <div className="dash-stat-card">
             <span className="dash-stat-title">Laporan Pengaduan</span>
-            <div className="dash-stat-value text-red">1</div>
-            <span className="text-xs text-muted">Perlu tindakan moderasi</span>
+            <div className="dash-stat-value text-red">
+              {moderationStats.reports ?? '—'}
+            </div>
+            <span className="text-xs text-muted">
+              {moderationStats.unassigned ?? '—'} belum dibuat kasus •{' '}
+              {moderationStats.activeCases ?? '—'} kasus aktif
+            </span>
           </div>
         </div>
 
@@ -316,47 +332,7 @@ export default function AdminView() {
         {/* TAB 4: MODERASI & PELAPORAN */}
         {activeTab === 'adm-moderasi' && (
           <div className="admin-tab-content active" id="adm-moderasi">
-            <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">
-                Laporan Penyalahgunaan & Moderasi Platform
-              </h3>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Pihak / Konten Terlapor</th>
-                    <th>Pelapor</th>
-                    <th>Alasan Laporan</th>
-                    <th>Waktu Kejadian</th>
-                    <th>Status Kasus</th>
-                    <th>Tindakan</th>
-                  </tr>
-                </thead>
-                <tbody id="adminAbuseTableBody">
-                  {(adminData.abuseReports || []).map((rep) => (
-                    <tr key={rep.id}>
-                      <td><strong>{rep.reportedName}</strong></td>
-                      <td>{rep.reporter}</td>
-                      <td className="text-xs">{rep.reason}</td>
-                      <td>{rep.date}</td>
-                      <td><span className="badge badge-sand">{rep.status}</span></td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() =>
-                            showToast(
-                              'Tindakan moderasi: Peringatan resmi dikirimkan kepada pihak terlapor.'
-                            )
-                          }
-                        >
-                          Tindak Lanjut
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ModerationPanel onStatsChange={handleModerationStats} />
           </div>
         )}
 

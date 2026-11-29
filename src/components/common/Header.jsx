@@ -10,9 +10,9 @@ export default function Header() {
     currentView,
     switchView,
     savedProgramIds,
-    openModal,
     currentUser,
     logoutUser,
+    setAdminTab,
   } = useApp();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -144,6 +144,13 @@ export default function Header() {
                 >
                   <i className="fa-solid fa-chart-pie"></i> Dashboard Saya
                 </Link>
+                <Link
+                  href="/reports"
+                  className={`nav-link ${currentView === 'reports' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('reports'); }}
+                >
+                  <i className="fa-solid fa-shield-heart"></i> Laporan Saya
+                </Link>
               </div>
             </>
           )}
@@ -180,6 +187,13 @@ export default function Header() {
                   onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
+                </Link>
+                <Link
+                  href="/reports"
+                  className={`nav-link ${currentView === 'reports' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('reports'); }}
+                >
+                  <i className="fa-solid fa-shield-heart"></i> Laporan Saya
                 </Link>
               </div>
             </>
@@ -223,6 +237,7 @@ export default function Header() {
             <div className="flex items-center gap-2">
               <div className="relative" ref={dropdownRef} style={{ position: 'relative' }}>
                 <div
+                  className="account-trigger"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   style={{
                     display: 'flex',
@@ -265,7 +280,7 @@ export default function Header() {
                   >
                     {getInitials(currentUser.name)}
                   </div>
-                  <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
+                  <div className="account-trigger-copy" style={{ textAlign: 'left', lineHeight: 1.1 }}>
                     <span
                       style={{
                         display: 'block',
@@ -347,30 +362,44 @@ export default function Header() {
                     </div>
 
                     <div style={{ padding: '0.4rem 0' }}>
+                      {['Perusahaan', 'Mitra'].includes(currentUser.role) && (
+                        <button
+                          type="button"
+                          className="account-menu-action"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            switchView('reports');
+                          }}
+                        >
+                          <i className="fa-solid fa-shield-heart"></i>
+                          <span>Laporan Penyalahgunaan Saya</span>
+                        </button>
+                      )}
+
+                      {currentUser.role === 'Admin' && (
+                        <button
+                          type="button"
+                          className="account-menu-action"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            setAdminTab('adm-moderasi');
+                            switchView('dash-admin');
+                          }}
+                        >
+                          <i className="fa-solid fa-scale-balanced"></i>
+                          <span>Moderasi &amp; Laporan</span>
+                        </button>
+                      )}
+
                       <button
                         type="button"
+                        className="account-menu-action"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           logoutUser('login');
                         }}
                         style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          padding: '0.55rem 1rem',
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.8rem',
-                          color: 'var(--text-primary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem',
-                          cursor: 'pointer',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-surface)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
+                          borderTop: '1px solid var(--border-subtle)',
                         }}
                       >
                         <i className="fa-solid fa-users-gear text-muted" style={{ width: '16px' }}></i>
@@ -379,31 +408,14 @@ export default function Header() {
 
                       <button
                         type="button"
+                        className="account-menu-action account-menu-action-danger"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           logoutUser('landing');
                         }}
                         style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          padding: '0.55rem 1rem',
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.8rem',
-                          color: '#DC2626',
-                          fontWeight: 600,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem',
-                          cursor: 'pointer',
                           borderTop: '1px solid var(--border-subtle)',
                           marginTop: '0.2rem',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = '#FEF2F2';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
                         }}
                       >
                         <i className="fa-solid fa-arrow-right-from-bracket" style={{ width: '16px' }}></i>
@@ -416,7 +428,7 @@ export default function Header() {
 
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary btn-sm header-logout-button"
                 onClick={() => logoutUser('landing')}
                 title="Keluar dari akun role saat ini"
                 style={{

@@ -818,7 +818,7 @@ export default function SavedView() {
                       </div>
                       <h3 style={{ color: '#191C1D', fontWeight: 800 }}>Pilih Minimal 2 Kandidat untuk Perbandingan</h3>
                       <p className="text-sm mt-1" style={{ color: '#4B5563' }}>
-                        Centang kotak <strong>"Pilih Bandingkan"</strong> pada 2 atau lebih program dari tab Shortlist atau Rekomendasi untuk melihat perbandingan matriks komparatif secara berdampingan.
+                        Centang kotak <strong>&ldquo;Pilih Bandingkan&rdquo;</strong> pada 2 atau lebih program dari tab Shortlist atau Rekomendasi untuk melihat perbandingan matriks komparatif secara berdampingan.
                       </p>
                       {shortlistItems.length >= 2 && (
                         <button

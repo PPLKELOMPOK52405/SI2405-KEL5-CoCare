@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import {
   viewProposalDocument,
@@ -8,6 +9,7 @@ import {
 } from '../../utils/proposalGenerator';
 
 export default function ProgramDetailModal() {
+  const router = useRouter();
   const {
     activeModal,
     closeModal,
@@ -21,6 +23,7 @@ export default function ProgramDetailModal() {
     updateBeneficiary,
     deleteBeneficiary,
     deleteProgram,
+    currentRole,
   } = useApp();
 
   const [innerTab, setInnerTab] = useState('overview');
@@ -862,15 +865,29 @@ export default function ProgramDetailModal() {
         </div>
 
         {/* Modal Footer */}
-        <div className="modal-footer flex justify-between items-center">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => toggleBookmark(prog.id)}
-          >
-            <i className={isSaved ? 'fa-solid fa-bookmark text-green' : 'fa-regular fa-bookmark'}></i>{' '}
-            {isSaved ? 'Tersimpan di Shortlist' : 'Simpan ke Shortlist'}
-          </button>
+        <div className="modal-footer flex justify-between items-center program-detail-footer">
+          <div className="flex gap-2 flex-wrap">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => toggleBookmark(prog.id)}
+            >
+              <i className={isSaved ? 'fa-solid fa-bookmark text-green' : 'fa-regular fa-bookmark'}></i>{' '}
+              {isSaved ? 'Tersimpan di Shortlist' : 'Simpan ke Shortlist'}
+            </button>
+            {['Perusahaan', 'Mitra'].includes(currentRole) && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm text-red"
+                onClick={() => {
+                  closeModal();
+                  router.push(`/reports?targetType=PROGRAM&targetId=${prog.id}`);
+                }}
+              >
+                <i className="fa-regular fa-flag"></i> Laporkan Program
+              </button>
+            )}
+          </div>
           <div className="flex gap-2">
             <button type="button" className="btn btn-secondary" onClick={handleClose}>
               Tutup
