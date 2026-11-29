@@ -1,7 +1,8 @@
-import express, { Router } from 'express';
+﻿import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
+import { createWorkspaceDisbursementsRouter } from './disbursements.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
 
@@ -11,7 +12,7 @@ const WORKSPACE_COLLECTIONS = [
   'messages', // PBI-14
   'tasks', // PBI-15
   'budgetItems', // PBI-16
-  'disbursements', // PBI-17
+  // 'disbursements' - handled by custom router (PBI-17)
   'proofs', // PBI-18
   'progressReports', // PBI-19
   'impactMetrics', // PBI-20
@@ -1369,6 +1370,10 @@ export function createApiRouter() {
   // --- PBI-12: Workspace Documents & MoU ---
   api.use('/workspace/documents', createWorkspaceDocumentsRouter());
 
+
+  // --- PBI-17: Workspace Disbursements (Custom Router) ---
+  api.use('/workspace/disbursements', createWorkspaceDisbursementsRouter());
+
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
   }
@@ -1407,3 +1412,7 @@ export function createApiRouter() {
 
   return api;
 }
+
+
+
+

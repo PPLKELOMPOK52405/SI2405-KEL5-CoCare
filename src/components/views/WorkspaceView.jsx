@@ -364,6 +364,19 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     return customWsData.disbursements || [];
   }, [isInitialWorkspace, workspaceData.disbursements, customWsData.disbursements]);
 
+  const [terminForm, setTerminForm] = useState({ termin: '', amount: '', plannedDate: '', note: '', status: 'Draft', project: '' });
+  const [editingTerminId, setEditingTerminId] = useState(null);
+  const [terminError, setTerminError] = useState('');
+  const [terminFilterStatus, setTerminFilterStatus] = useState('Semua');
+  const [terminFilterProject, setTerminFilterProject] = useState('Semua');
+  const [showTerminForm, setShowTerminForm] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [correctReason, setCorrectReason] = useState('');
+  const [correctAmount, setCorrectAmount] = useState('');
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [showAudit, setShowAudit] = useState(false);
+  const [activeTerminId, setActiveTerminId] = useState(null);
+
   const messages = useMemo(() => {
     if (isInitialWorkspace) return workspaceData.messages || [];
     return customWsData.messages || [];
@@ -5090,53 +5103,118 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           <div className="ws-tab-content active" id="ws-termin">
             <div className="dash-panel">
               <h3 className="font-bold text-base mb-4">Termin Pencairan Dana Program</h3>
-              <table className="editorial-table">
+
+              {/* Summary cards */}
+              <div className="disbursement-summary-grid">
+                <div className="disbursement-summary-card" data-testid="summary-approved-budget">
+                  <div className="text-muted text-sm">Total Anggaran Disetujui</div>
+                  <div className="font-bold">Rp {(isInitialWorkspace ? (workspaceData.budgetItems||[]) : (customWsData.budgetItems||[])).reduce((s,b)=>s+(Number(b.plan)||0),0).toLocaleString('id-ID')}</div>
+                </div>
+                <div className="disbursement-summary-card" data-testid="summary-allocated">
+                  <div className="text-muted text-sm">Total Termin Dialokasikan</div>
+                  <div className="font-bold">Rp {disbursements.filter(d=>d.status!=='Dibatalkan').reduce((s,d)=>s+(Number(d.amountNum ?? d.nominal ?? String(d.amount||'').replace(/[^0-9]/g,''))||0),0).toLocaleString('id-ID')}</div>
+                </div>
+                <div className="disbursement-summary-card" data-testid="summary-remaining">
+                  <div className="text-muted text-sm">Sisa Anggaran Tersedia</div>
+                  <div className="font-bold">Rp {((isInitialWorkspace ? (workspaceData.budgetItems||[]) : (customWsData.budgetItems||[])).reduce((s,b)=>s+(Number(b.plan)||0),0) - disbursements.filter(d=>d.status!=='Dibatalkan').reduce((s,d)=>s+(Number(d.amountNum ?? d.nominal ?? String(d.amount||'').replace(/[^0-9]/g,''))||0),0)).toLocaleString('id-ID')}</div>
+                </div>
+              </div>
+
+              <button type="button" className="btn btn-primary btn-sm mb-3" data-testid="termin-add-button" onClick={()=>{setShowTerminForm(!showTerminForm); setTerminError('');}}>
+                <i className="fa-solid fa-plus"></i> Tambah Termin
+              </button>
+
+              {terminError && <div data-testid="error-message" className="text-red mb-3">{terminError}</div>}
+
+              {showTerminForm && (
+                <div className="mb-4">
+                  <input data-testid="termin-name-input" placeholder="Nama/Tahap Termin" value={terminForm.termin} onChange={e=>setTerminForm({...terminForm,termin:e.target.value})} />
+                  <input data-testid="termin-amount-input" type="number" placeholder="Nominal" value={terminForm.amount} onChange={e=>setTerminForm({...terminForm,amount:e.target.value})} />
+                  <input data-testid="termin-date-input" type="date" value={terminForm.plannedDate} onChange={e=>setTerminForm({...terminForm,plannedDate:e.target.value})} />
+                  <input data-testid="termin-note-input" placeholder="Keterangan" value={terminForm.note} onChange={e=>setTerminForm({...terminForm,note:e.target.value})} />
+                  <select data-testid="termin-status-select" value={terminForm.status} onChange={e=>setTerminForm({...terminForm,status:e.target.value})}>
+                    {['Draft','Diajukan','Disetujui','Dicairkan'].map(s=><option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <button type="button" data-testid="termin-save-button" className="btn btn-primary btn-sm" onClick={async ()=>{
+                    try {
+                      setTerminError('');
+                      const payload = { termin: terminForm.termin, amount: Number(terminForm.amount), plannedDate: terminForm.plannedDate, note: terminForm.note, status: terminForm.status };
+                      const url = editingTerminId ? `/api/workspace/disbursements/${editingTerminId}` : '/api/workspace/disbursements';
+                      const method = editingTerminId ? 'PUT' : 'POST';
+                      const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
+                      setShowTerminForm(false);
+                      setEditingTerminId(null);
+                      setTerminForm({ termin:'', amount:'', plannedDate:'', note:'', status:'Draft', project:'' });
+                      window.location.reload();
+                    } catch (e) { setTerminError(e.message); }
+                  }}>Simpan</button>
+                </div>
+              )}
+
+              {/* Filters */}
+              <div className="mb-3">
+                <select data-testid="filter-status" value={terminFilterStatus} onChange={e=>setTerminFilterStatus(e.target.value)}>
+                  <option value="Semua">Semua Status</option>
+                  {['Draft','Diajukan','Disetujui','Dicairkan','Dibatalkan'].map(s=><option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+
+              <table className="editorial-table" data-testid="termin-table">
                 <thead>
                   <tr>
-                    <th>Tahap Termin</th>
-                    <th>Nominal Dana</th>
-                    <th>Tanggal Cair</th>
-                    <th>Status Termin</th>
-                    <th>Bukti Transfer</th>
+                    <th>Proyek Terkait</th>
+                    <th>Tahap/Nama Termin</th>
+                    <th>Nominal</th>
+                    <th>Tanggal Rencana</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="wsDisbursementList">
-                  {disbursements.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="text-center py-8 text-muted">
-                        Belum ada termin pencairan dana yang diajukan atau disepakati.
-                      </td>
-                    </tr>
+                <tbody>
+                  {disbursements.filter(d=>terminFilterStatus==='Semua'||d.status===terminFilterStatus).length === 0 ? (
+                    <tr><td colSpan="6" className="text-center py-8 text-muted">Belum ada termin.</td></tr>
                   ) : (
-                    disbursements.map((d) => (
+                    disbursements.filter(d=>terminFilterStatus==='Semua'||d.status===terminFilterStatus).map((d)=>(
                       <tr key={d.id}>
+                        <td>{d.project || (isInitialWorkspace ? workspaceData.projectName : customWsData.projectName) || '-'}</td>
                         <td><strong>{d.termin}</strong></td>
-                        <td className="font-bold text-green">{d.amount}</td>
-                        <td>{d.date}</td>
+                        <td className="font-bold text-green">{d.amountText || d.amount}</td>
+                        <td>{d.plannedDate || d.date}</td>
+                        <td><span className={`badge ${d.status==='Dicairkan'?'badge-green':'badge-sand'}`}>{d.status}</span></td>
                         <td>
-                          <span
-                            className={`badge ${d.status === 'Dicairkan' ? 'badge-green' : 'badge-sand'}`}
-                          >
-                            {d.status}
-                          </span>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
-                          >
-                            Lihat Bukti
-                          </button>
+                          {d.status==='Draft' && (
+                            <>
+                              <button type="button" data-testid={`termin-edit-${d.id}`} className="btn btn-secondary btn-sm" onClick={()=>{setEditingTerminId(d.id); setTerminForm({termin:d.termin,amount:d.amountNum||d.amount,plannedDate:d.plannedDate||d.date,note:d.note||d.keterangan||'',status:d.status,project:d.project||''}); setShowTerminForm(true);}}>Edit</button>
+                              <button type="button" data-testid={`termin-delete-${d.id}`} className="btn btn-danger btn-sm" onClick={async()=>{ if(!confirm('Hapus permanen?'))return; await fetch(`/api/workspace/disbursements/${d.id}?permanent=true`,{method:'DELETE'}); window.location.reload(); }}>Hapus</button>
+                            </>
+                          )}
+                          {(d.status==='Disetujui'||d.status==='Dicairkan') && (
+                            <>
+                              <button type="button" data-testid={`termin-cancel-${d.id}`} className="btn btn-secondary btn-sm" onClick={async()=>{ const r=prompt('Alasan pembatalan:'); if(!r)return; await fetch(`/api/workspace/disbursements/${d.id}`,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:r})}); window.location.reload(); }}>Batalkan</button>
+                              <button type="button" data-testid={`termin-correct-${d.id}`} className="btn btn-secondary btn-sm" onClick={async()=>{ const r=prompt('Alasan koreksi:'); const a=prompt('Nominal baru:'); if(!r||!a)return; await fetch(`/api/workspace/disbursements/${d.id}/correct`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:r,newAmount:Number(a)})}); window.location.reload(); }}>Koreksi</button>
+                              <button type="button" data-testid={`termin-audit-${d.id}`} className="btn btn-secondary btn-sm" onClick={async()=>{ const res=await fetch(`/api/workspace/disbursements/${d.id}/audit`); setAuditLogs(await res.json()); setActiveTerminId(d.id); setShowAudit(true); }}>Riwayat Audit</button>
+                            </>
+                          )}
                         </td>
                       </tr>
                     ))
                   )}
                 </tbody>
               </table>
+
+              {showAudit && (
+                <div className="modal">
+                  <h4>Riwayat Audit Termin {activeTerminId}</h4>
+                  <pre>{JSON.stringify(auditLogs,null,2)}</pre>
+                  <button type="button" onClick={()=>setShowAudit(false)}>Tutup</button>
+                </div>
+              )}
             </div>
           </div>
         )}
+
 
         {/* TAB 9: BUKTI PENGELUARAN (PBI-18) */}
         {activeTab === 'ws-bukti' && (

@@ -3028,3 +3028,5 @@ img {
   color: #8E8880 !important;
   border-color: #DDD6CE !important;
 }
+.disbursement-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.disbursement-summary-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; }
