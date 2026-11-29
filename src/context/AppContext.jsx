@@ -509,6 +509,19 @@ export function AppProvider({ children }) {
     hydrate();
   }, []);
 
+  // Refresh partners & adminData from server
+  const refreshPartners = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/partners`, { cache: 'no-store' });
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list)) setPartners(list);
+      }
+    } catch (err) {
+      console.warn('[Co-Care] Gagal memuat ulang data mitra:', err);
+    }
+  }, []);
+
   // Sync to backend batch timer
   const syncTimerRef = useRef(null);
   const syncToServer = useCallback((patch) => {
@@ -885,6 +898,8 @@ export function AppProvider({ children }) {
     setAdminTab,
     programs,
     partners,
+    setPartners,
+    refreshPartners,
     savedProgramIds,
     interests,
     workspaceData,

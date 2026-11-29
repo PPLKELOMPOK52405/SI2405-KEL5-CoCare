@@ -436,7 +436,8 @@ export function createPartnersRouter() {
     const { isOwner, isAdmin } = checkPartnerAccess(partner, role, userId, userEmail);
 
     // Filter or allow view: Owners & Admins see full details; others see verified public summary
-    const docs = partner.legalDocuments || [];
+    const allDocs = partner.legalDocuments || [];
+    const docs = isOwner || isAdmin ? allDocs : allDocs.filter((d) => d.status === 'verified');
     const verification = checkVerificationReadiness(partner);
 
     res.json({
@@ -457,6 +458,14 @@ export function createPartnersRouter() {
 
     const doc = (partner.legalDocuments || []).find((d) => d.id === docId);
     if (!doc) throw new HttpError(404, `Dokumen legalitas dengan id ${docId} tidak ditemukan`);
+
+    const { role, userId, userEmail } = getCallerInfo(req);
+    const { isOwner, isAdmin } = checkPartnerAccess(partner, role, userId, userEmail);
+    if (doc.status !== 'verified' && !isOwner && !isAdmin) {
+      return res.status(403).json({
+        error: 'Akses ditolak: Anda tidak memiliki izin untuk melihat atau mengunduh dokumen yang belum terverifikasi.',
+      });
+    }
 
     res.json(doc);
   });
@@ -485,6 +494,7 @@ export function createPartnersRouter() {
       fileSize,
       fileType,
       fileUrl,
+      fileData,
       docNumber,
       expiryDate,
       notes,
@@ -548,6 +558,7 @@ export function createPartnersRouter() {
         fileSize: size || 1024 * 1024,
         fileType: mime || `application/${ext === 'pdf' ? 'pdf' : 'image'}`,
         fileUrl: fileUrl || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        fileData: fileData || null,
         docNumber: docNumber ? String(docNumber).trim() : '',
         expiryDate: expiryDate ? String(expiryDate).trim() : null,
         notes: notes ? String(notes).trim() : '',
@@ -606,6 +617,7 @@ export function createPartnersRouter() {
       fileSize,
       fileType,
       fileUrl,
+      fileData,
       docNumber,
       expiryDate,
       notes,
@@ -655,6 +667,7 @@ export function createPartnersRouter() {
       if (fileSize) targetDoc.fileSize = Number(fileSize);
       if (fileType) targetDoc.fileType = String(fileType).trim();
       if (fileUrl) targetDoc.fileUrl = String(fileUrl).trim();
+      if (fileData !== undefined) targetDoc.fileData = fileData;
       if (docNumber !== undefined) targetDoc.docNumber = String(docNumber).trim();
       if (expiryDate !== undefined) targetDoc.expiryDate = expiryDate;
       if (notes !== undefined) targetDoc.notes = String(notes).trim();
@@ -803,6 +816,60 @@ export function createPartnersRouter() {
     });
 
     res.json(updated);
+  });
+
+  // 7. VERIFIKASI ORGANISASI FINAL (PBI-26): POST /api/partners/:id/verify
+  // Organisasi tidak dapat dinyatakan Verified jika dokumen wajib (akta, kemenkumham, npwp, nib) belum lengkap & valid
+  router.post('/:id/verify', (req, res) => {
+    const partnerId = Number(req.params.id);
+    const partner = db.data.partners.find((p) => p.id === partnerId);
+    if (!partner) throw new HttpError(404, `Organisasi dengan id ${partnerId} tidak ditemukan`);
+
+    const { role, userEmail } = getCallerInfo(req);
+    if (role !== 'Admin') {
+      return res.status(403).json({
+        error: 'Akses ditolak: Hanya Admin Verifikator yang berwenang memverifikasi organisasi.',
+      });
+    }
+
+    const { action = 'approve', notes } = req.body ?? {};
+    const compliance = checkVerificationReadiness(partner);
+
+    if (action === 'approve' && !compliance.canBeVerified) {
+      return res.status(409).json({
+        error: `Organisasi tidak dapat dinyatakan Verified (PBI-26): ${compliance.readinessText}. Pastikan seluruh 4 dokumen wajib (Akta, SK Kemenkumham, NPWP, NIB) sudah diunggah dan disetujui.`,
+        code: 'INCOMPLETE_OR_UNVERIFIED_DOCS',
+        compliance,
+      });
+    }
+
+    const updatedPartner = db.update((data) => {
+      const p = data.partners.find((x) => x.id === partnerId);
+      if (action === 'approve') {
+        p.verifiedBadge = 'Gold Verified';
+        p.legalStatus = 'Terverifikasi Kemenkumham & NIB Lengkap';
+        p.isVerified = true;
+        p.verifiedAt = new Date().toISOString();
+      } else {
+        p.verifiedBadge = 'Verifikasi Ditolak';
+        p.legalStatus = notes ? `Ditolak: ${String(notes).trim()}` : 'Verifikasi Ditolak oleh Admin';
+        p.isVerified = false;
+      }
+
+      if (data.adminData && Array.isArray(data.adminData.auditLogs)) {
+        data.adminData.auditLogs.unshift({
+          id: nextId(data.adminData.auditLogs),
+          user: userEmail || 'admin@co-care.id',
+          action: `${action === 'approve' ? 'Menyetujui' : 'Menolak'} verifikasi final organisasi ${p.name} (PBI-26)`,
+          time: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+          ip: req.ip || '127.0.0.1',
+        });
+      }
+
+      return { ...p, _verification: checkVerificationReadiness(p) };
+    });
+
+    res.json(updatedPartner);
   });
 
   return router;
