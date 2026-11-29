@@ -14,6 +14,7 @@ import pytest
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.edge.options import Options as EdgeOptions
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait, Select
@@ -48,11 +49,11 @@ USER_MITRA = {
 }
 
 USER_PIHAK_KETIGA = {
-    "email": "pending@mitra.org",
+    "email": "tirta@mandiri.org",
     "password": "password123",
     "role": "Mitra",
-    "name": "Hendra Wijaya",
-    "org": "Yayasan Samudera Biru",
+    "name": "Dr. Tirta Wijaya",
+    "org": "Yayasan Tirta Mandiri Nusantara",
 }
 
 
@@ -68,26 +69,51 @@ def base_url():
 @pytest.fixture
 def driver(request):
     """
-    Fixture Selenium WebDriver dengan Chrome.
-    Mendukung opsi --headed dari CLI, isolasi window size, serta mengambil screenshot
+    Fixture Selenium WebDriver dengan dukungan Chrome dan Microsoft Edge.
+    Mendukung opsi --headed dan --browser dari CLI, isolasi window size, serta mengambil screenshot
     otomatis (bukti_<nama_fungsi_test>.png) pada saat teardown sebagai bukti pengujian.
     """
-    chrome_options = Options()
     is_headed = False
+    browser_pref = "chrome"
     try:
         is_headed = request.config.getoption("--headed")
     except Exception:
         pass
+    try:
+        browser_pref = (request.config.getoption("--browser") or "chrome").lower()
+    except Exception:
+        pass
 
-    if HEADLESS_MODE and not is_headed:
-        chrome_options.add_argument("--headless=new")
-    chrome_options.add_argument("--disable-gpu")
-    chrome_options.add_argument("--no-sandbox")
-    chrome_options.add_argument("--disable-dev-shm-usage")
-    chrome_options.add_argument("--window-size=1920,1080")
-    chrome_options.add_argument("--log-level=3")
-
-    _driver = webdriver.Chrome(options=chrome_options)
+    if browser_pref == "edge":
+        edge_options = EdgeOptions()
+        if HEADLESS_MODE and not is_headed:
+            edge_options.add_argument("--headless=new")
+        edge_options.add_argument("--disable-gpu")
+        edge_options.add_argument("--no-sandbox")
+        edge_options.add_argument("--disable-dev-shm-usage")
+        edge_options.add_argument("--window-size=1920,1080")
+        edge_options.add_argument("--log-level=3")
+        _driver = webdriver.Edge(options=edge_options)
+    else:
+        chrome_options = Options()
+        if HEADLESS_MODE and not is_headed:
+            chrome_options.add_argument("--headless=new")
+        chrome_options.add_argument("--disable-gpu")
+        chrome_options.add_argument("--no-sandbox")
+        chrome_options.add_argument("--disable-dev-shm-usage")
+        chrome_options.add_argument("--window-size=1920,1080")
+        chrome_options.add_argument("--log-level=3")
+        try:
+            _driver = webdriver.Chrome(options=chrome_options)
+        except Exception:
+            edge_options = EdgeOptions()
+            if HEADLESS_MODE and not is_headed:
+                edge_options.add_argument("--headless=new")
+            edge_options.add_argument("--disable-gpu")
+            edge_options.add_argument("--no-sandbox")
+            edge_options.add_argument("--disable-dev-shm-usage")
+            edge_options.add_argument("--window-size=1920,1080")
+            _driver = webdriver.Edge(options=edge_options)
     _driver.implicitly_wait(3)
 
     # Bersihkan state database ke kondisi awal (seed)
@@ -452,7 +478,7 @@ def test_tc_pbi10_003_001_lihat_workspace_sesuai_hak_akses(driver, base_url):
     page_text_mitra = driver.find_element(By.ID, "view-workspace").text
     assert "Yayasan Hutan Lestari" in page_text_mitra, "Nama mitra pelaksana tidak tercantum pada workspace"
 
-    # ── Skenario 3: Pihak ketiga yang tidak terlibat dalam match (pending@mitra.org) ──
+    # ── Skenario 3: Pihak ketiga yang tidak terlibat dalam match (tirta@mandiri.org) ──
     login_as(driver, USER_PIHAK_KETIGA["email"], USER_PIHAK_KETIGA["password"], role="Mitra")
     driver.get(f"{base_url}/workspace")
     wait_for_ready(driver)
