@@ -123,6 +123,7 @@ export default function AdminView() {
           </button>
           <button
             type="button"
+            id="adminModerationTab"
             className={`admin-tab-btn ${activeTab === 'adm-moderasi' ? 'active' : ''}`}
             onClick={() => setActiveTab('adm-moderasi')}
           >

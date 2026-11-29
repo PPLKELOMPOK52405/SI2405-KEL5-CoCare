@@ -117,7 +117,7 @@ function priorityBadge(priority) {
   return <span className={`badge ${cls}`}>{PRIORITY_LABELS[priority] || priority}</span>;
 }
 
-function AdminModal({ children, onClose, wide = false, labelledBy }) {
+function AdminModal({ children, onClose, wide = false, labelledBy, dialogId }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -135,6 +135,7 @@ function AdminModal({ children, onClose, wide = false, labelledBy }) {
   return createPortal(
     <div className="modal-backdrop open trust-modal-backdrop" onMouseDown={onClose}>
       <section
+        id={dialogId}
         className={`modal-dialog trust-modal-dialog ${wide ? 'trust-modal-wide' : ''}`}
         role="dialog"
         aria-modal="true"
@@ -419,7 +420,7 @@ export default function ModerationPanel({ onStatsChange }) {
   );
 
   return (
-    <div className="moderation-panel">
+    <div className="moderation-panel" id="moderationPanel">
       <div className="moderation-heading">
         <div>
           <span className="badge badge-sand">
@@ -472,6 +473,7 @@ export default function ModerationPanel({ onStatsChange }) {
       <div className="moderation-subnav" role="tablist" aria-label="Navigasi moderasi">
         <button
           type="button"
+          id="moderationReportsTab"
           className={activeView === 'reports' ? 'active' : ''}
           onClick={() => { setActiveView('reports'); setStatusFilter(''); }}
         >
@@ -480,6 +482,7 @@ export default function ModerationPanel({ onStatsChange }) {
         </button>
         <button
           type="button"
+          id="moderationCasesTab"
           className={activeView === 'cases' ? 'active' : ''}
           onClick={() => { setActiveView('cases'); setStatusFilter(''); }}
         >
@@ -488,6 +491,7 @@ export default function ModerationPanel({ onStatsChange }) {
         </button>
         <button
           type="button"
+          id="moderationArchiveTab"
           className={activeView === 'archive' ? 'active' : ''}
           onClick={() => { setActiveView('archive'); setStatusFilter(''); }}
         >
@@ -500,6 +504,7 @@ export default function ModerationPanel({ onStatsChange }) {
         <label className="trust-search-field">
           <i className="fa-solid fa-magnifying-glass"></i>
           <input
+            id="moderationSearchInput"
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -507,6 +512,7 @@ export default function ModerationPanel({ onStatsChange }) {
           />
         </label>
         <select
+          id="moderationStatusFilter"
           className="form-input trust-filter-select"
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
@@ -542,9 +548,9 @@ export default function ModerationPanel({ onStatsChange }) {
                   <th>Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="moderationReportsTableBody">
                 {filteredReports.map((report) => (
-                  <tr key={report.id}>
+                  <tr key={report.id} id={`moderationReportRow_${report.id}`}>
                     <td>
                       <strong>{report.reportNumber}</strong>
                       <span className="trust-cell-meta">{formatDate(report.createdAt)}</span>
@@ -566,7 +572,12 @@ export default function ModerationPanel({ onStatsChange }) {
                       )}
                     </td>
                     <td>
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => openReportDetail(report.id)}>
+                      <button
+                        type="button"
+                        id={`btnReviewModerationReport_${report.id}`}
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => openReportDetail(report.id)}
+                      >
                         Tinjau
                       </button>
                     </td>
@@ -598,9 +609,9 @@ export default function ModerationPanel({ onStatsChange }) {
                   <th>Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="moderationCasesTableBody">
                 {visibleCases.map((item) => (
-                  <tr key={item.id}>
+                  <tr key={item.id} id={`moderationCaseRow_${item.id}`}>
                     <td>
                       <strong>{item.caseNumber}</strong>
                       <span className="trust-cell-meta">{item.reportCount} laporan terkait</span>
@@ -611,7 +622,12 @@ export default function ModerationPanel({ onStatsChange }) {
                     <td>{caseStatusBadge(item.status)}</td>
                     <td>{formatDate(item.updatedAt)}</td>
                     <td>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => openCaseDetail(item.id)}>
+                      <button
+                        type="button"
+                        id={`btnOpenModerationCase_${item.id}`}
+                        className="btn btn-primary btn-sm"
+                        onClick={() => openCaseDetail(item.id)}
+                      >
                         Buka Kasus
                       </button>
                     </td>
@@ -624,7 +640,12 @@ export default function ModerationPanel({ onStatsChange }) {
       )}
 
       {selectedReport && (
-        <AdminModal onClose={() => setSelectedReport(null)} wide labelledBy="admin-report-title">
+        <AdminModal
+          onClose={() => setSelectedReport(null)}
+          wide
+          labelledBy="admin-report-title"
+          dialogId="adminReportDetailDialog"
+        >
           <header className="modal-header trust-modal-header">
             <div>
               <span className="badge badge-sand">Laporan Masuk</span>
@@ -713,6 +734,7 @@ export default function ModerationPanel({ onStatsChange }) {
                 {selectedReport.moderationCaseId && (
                   <button
                     type="button"
+                    id="btnOpenLinkedModerationCase"
                     className="btn btn-secondary"
                     onClick={() => openCaseDetail(selectedReport.moderationCaseId)}
                   >
@@ -720,7 +742,12 @@ export default function ModerationPanel({ onStatsChange }) {
                   </button>
                 )}
                 {canCreateCase && (
-                  <button type="button" className="btn btn-primary" onClick={() => setCreateCaseOpen(true)}>
+                  <button
+                    type="button"
+                    id="btnOpenCreateModerationCase"
+                    className="btn btn-primary"
+                    onClick={() => setCreateCaseOpen(true)}
+                  >
                     <i className="fa-solid fa-plus"></i> Buat Kasus Moderasi
                   </button>
                 )}
@@ -731,7 +758,12 @@ export default function ModerationPanel({ onStatsChange }) {
       )}
 
       {selectedCase && (
-        <AdminModal onClose={() => setSelectedCase(null)} wide labelledBy="admin-case-title">
+        <AdminModal
+          onClose={() => setSelectedCase(null)}
+          wide
+          labelledBy="admin-case-title"
+          dialogId="adminCaseDetailDialog"
+        >
           <header className="modal-header trust-modal-header moderation-case-header">
             <div>
               <span className="badge badge-sand">Kasus Moderasi</span>
@@ -789,7 +821,7 @@ export default function ModerationPanel({ onStatsChange }) {
                     {!selectedCase.followUps?.length ? (
                       <p className="trust-muted-empty">Belum ada tindak lanjut yang dicatat.</p>
                     ) : (
-                      <div className="moderation-followups">
+                      <div className="moderation-followups" id="moderationFollowUpList">
                         {[...selectedCase.followUps].reverse().map((followUp) => (
                           <article key={followUp.id}>
                             <div>
@@ -821,7 +853,7 @@ export default function ModerationPanel({ onStatsChange }) {
                 <aside>
                   <section className="trust-timeline-card">
                     <h3><i className="fa-solid fa-clock-rotate-left"></i> Riwayat Kasus</h3>
-                    <div className="trust-timeline">
+                    <div className="trust-timeline" id="moderationCaseHistory">
                       {[...(selectedCase.history || [])].reverse().map((entry) => (
                         <article key={entry.id}>
                           <span className="trust-timeline-dot"></span>
@@ -854,12 +886,22 @@ export default function ModerationPanel({ onStatsChange }) {
               </span>
               <div className="flex gap-2 flex-wrap">
                 {!['CLOSED', 'MERGED'].includes(selectedCase.status) && mergeTargets.length > 0 && (
-                  <button type="button" className="btn btn-secondary" onClick={() => setMergeOpen(true)}>
+                  <button
+                    type="button"
+                    id="btnOpenMergeModerationCase"
+                    className="btn btn-secondary"
+                    onClick={() => setMergeOpen(true)}
+                  >
                     <i className="fa-solid fa-code-merge"></i> Gabungkan
                   </button>
                 )}
                 {selectedCase.status !== 'MERGED' && (
-                  <button type="button" className="btn btn-primary" onClick={openActionDialog}>
+                  <button
+                    type="button"
+                    id="btnOpenModerationFollowUp"
+                    className="btn btn-primary"
+                    onClick={openActionDialog}
+                  >
                     <i className="fa-solid fa-plus"></i> Tambah Tindak Lanjut
                   </button>
                 )}
@@ -870,8 +912,12 @@ export default function ModerationPanel({ onStatsChange }) {
       )}
 
       {createCaseOpen && selectedReport && (
-        <AdminModal onClose={() => !creatingCase && setCreateCaseOpen(false)} labelledBy="create-case-title">
-          <form onSubmit={submitCreateCase}>
+        <AdminModal
+          onClose={() => !creatingCase && setCreateCaseOpen(false)}
+          labelledBy="create-case-title"
+          dialogId="createModerationCaseDialog"
+        >
+          <form id="createModerationCaseForm" onSubmit={submitCreateCase}>
             <header className="modal-header trust-modal-header">
               <div>
                 <span className="badge badge-green">{selectedReport.reportNumber}</span>
@@ -908,7 +954,12 @@ export default function ModerationPanel({ onStatsChange }) {
             </div>
             <footer className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setCreateCaseOpen(false)} disabled={creatingCase}>Batal</button>
-              <button type="submit" className="btn btn-primary" disabled={creatingCase}>
+              <button
+                type="submit"
+                id="btnSubmitCreateModerationCase"
+                className="btn btn-primary"
+                disabled={creatingCase}
+              >
                 {creatingCase ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Membuat...</> : 'Buat Kasus'}
               </button>
             </footer>
@@ -917,8 +968,12 @@ export default function ModerationPanel({ onStatsChange }) {
       )}
 
       {actionOpen && selectedCase && (
-        <AdminModal onClose={() => !savingAction && setActionOpen(false)} labelledBy="case-action-title">
-          <form onSubmit={submitAction}>
+        <AdminModal
+          onClose={() => !savingAction && setActionOpen(false)}
+          labelledBy="case-action-title"
+          dialogId="moderationFollowUpDialog"
+        >
+          <form id="moderationFollowUpForm" onSubmit={submitAction}>
             <header className="modal-header trust-modal-header">
               <div>
                 <span className="badge badge-green">{selectedCase.caseNumber}</span>
@@ -994,7 +1049,12 @@ export default function ModerationPanel({ onStatsChange }) {
             </div>
             <footer className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setActionOpen(false)} disabled={savingAction}>Batal</button>
-              <button type="submit" className="btn btn-primary" disabled={savingAction}>
+              <button
+                type="submit"
+                id="btnSubmitModerationFollowUp"
+                className="btn btn-primary"
+                disabled={savingAction}
+              >
                 {savingAction ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...</> : 'Simpan Tindak Lanjut'}
               </button>
             </footer>
@@ -1003,8 +1063,12 @@ export default function ModerationPanel({ onStatsChange }) {
       )}
 
       {mergeOpen && selectedCase && (
-        <AdminModal onClose={() => !merging && setMergeOpen(false)} labelledBy="merge-case-title">
-          <form onSubmit={submitMerge}>
+        <AdminModal
+          onClose={() => !merging && setMergeOpen(false)}
+          labelledBy="merge-case-title"
+          dialogId="mergeModerationCaseDialog"
+        >
+          <form id="mergeModerationCaseForm" onSubmit={submitMerge}>
             <header className="modal-header trust-modal-header trust-danger-header">
               <div>
                 <span className="badge badge-sand">{selectedCase.caseNumber}</span>
@@ -1041,7 +1105,12 @@ export default function ModerationPanel({ onStatsChange }) {
             </div>
             <footer className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setMergeOpen(false)} disabled={merging}>Kembali</button>
-              <button type="submit" className="btn btn-danger" disabled={merging}>
+              <button
+                type="submit"
+                id="btnSubmitMergeModerationCase"
+                className="btn btn-danger"
+                disabled={merging}
+              >
                 {merging ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Menggabungkan...</> : 'Gabungkan Kasus'}
               </button>
             </footer>
