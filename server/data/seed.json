@@ -24,7 +24,10 @@
       "timeline": "Januari 2026 - Desember 2026 (12 Bulan)",
       "kpi": "15.000 bibit mangrove tertanam dengan kelangsungan hidup >85%, kenaikan pendapatan kelompok nelayan 30%.",
       "proposalFile": "Proposal_Restorasi_Mangrove_Demak_2026.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 1,
+      "has_active_project": true,
+      "is_deleted": false
     },
     {
       "id": 2,
@@ -50,7 +53,10 @@
       "timeline": "Maret 2026 - Agustus 2026 (6 Bulan)",
       "kpi": "3 instalasi sumur bertenaga surya aktif, 850 keluarga terbebas dari krisis air bersih kemarau.",
       "proposalFile": "Proposal_Air_Bersih_Gunungkidul_Tirta.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 2,
+      "has_active_project": false,
+      "is_deleted": false
     },
     {
       "id": 3,
@@ -76,7 +82,10 @@
       "timeline": "Februari 2026 - November 2026 (10 Bulan)",
       "kpi": "100% siswa lulus sertifikasi kompetensi BNSP, 3 laboratorium komputer mandiri beroperasi.",
       "proposalFile": "Proposal_Coding_Pelajar_Kaltim.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 3,
+      "has_active_project": true,
+      "is_deleted": false
     },
     {
       "id": 4,
@@ -102,7 +111,10 @@
       "timeline": "April 2026 - Oktober 2026 (7 Bulan)",
       "kpi": "15 ton plastik terdaur ulang per bulan, pendapatan pengrajin meningkat 2.5 kali lipat dari UMR.",
       "proposalFile": "Proposal_Circular_Plastik_Bali.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 4,
+      "has_active_project": false,
+      "is_deleted": false
     },
     {
       "id": 5,
@@ -128,7 +140,10 @@
       "timeline": "Mei 2026 - Januari 2027 (9 Bulan)",
       "kpi": "Turbin 45 kW beroperasi stabil, reduksi emisi 180 ton CO2 eq/tahun, efisiensi biaya panen kopi 60%.",
       "proposalFile": "Proposal_Mikrohidro_Enrekang.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 5,
+      "has_active_project": false,
+      "is_deleted": false
     },
     {
       "id": 6,
@@ -154,7 +169,10 @@
       "timeline": "Januari 2026 - Desember 2026 (12 Bulan)",
       "kpi": "95% balita sasaran mengalami kenaikan berat badan standar KMS, zero case stunting baru pada bayi lahir 2026.",
       "proposalFile": "Proposal_Gizi_Stunting_NTT.pdf",
-      "verified": true
+      "verified": true,
+      "partner_id": 6,
+      "has_active_project": true,
+      "is_deleted": false
     }
   ],
   "partners": [
@@ -171,7 +189,9 @@
       "desc": "Organisasi nirlaba yang berfokus pada restorasi bentang alam, rehabilitasi ekosistem mangrove di pesisir utara Jawa, serta pemberdayaan masyarakat tambak ramah lingkungan.",
       "npwp": "02.891.432.1-511.000",
       "kemenkumham": "AHU-0014298.AH.01.04.Tahun 2018",
-      "reputationScore": 98
+      "reputationScore": 98,
+      "verification_status": "Verified",
+      "verified": true
     },
     {
       "id": 2,
@@ -186,7 +206,9 @@
       "desc": "Pelopor solusi teknologi tepat guna air bersih desa kering berbasis solar pumping system di kawasan karst dan kepulauan terpencil Indonesia.",
       "npwp": "31.420.912.4-542.000",
       "kemenkumham": "AHU-0038102.AH.01.04.Tahun 2020",
-      "reputationScore": 96
+      "reputationScore": 96,
+      "verification_status": "Verified",
+      "verified": true
     },
     {
       "id": 3,
@@ -201,7 +223,9 @@
       "desc": "Mitra pelaksana CSR pendidikan teknologi yang telah menghubungkan 50+ SMK pelosok dengan industri teknologi nasional.",
       "npwp": "71.902.113.8-721.000",
       "kemenkumham": "AHU-0049201.AH.01.04.Tahun 2021",
-      "reputationScore": 92
+      "reputationScore": 92,
+      "verification_status": "Verified",
+      "verified": true
     },
     {
       "id": 4,
@@ -216,7 +240,9 @@
       "desc": "Mendorong transformasi limbah laut menjadi produk kerajinan bernilai tambah bagi ibu rumah tangga dan nelayan pulau.",
       "npwp": "82.102.990.1-901.000",
       "kemenkumham": "AHU-0051120.AH.01.04.Tahun 2022",
-      "reputationScore": 90
+      "reputationScore": 90,
+      "verification_status": "Verified",
+      "verified": true
     },
     {
       "id": 5,
@@ -231,7 +257,9 @@
       "desc": "Spesialis implementasi energi mikrohidro dan agroforestri kopi di wilayah perbukitan Sulawesi dan Maluku.",
       "npwp": "04.551.982.3-801.000",
       "kemenkumham": "AHU-0022981.AH.01.04.Tahun 2019",
-      "reputationScore": 94
+      "reputationScore": 94,
+      "verification_status": "Verified",
+      "verified": true
     },
     {
       "id": 6,
@@ -246,7 +274,22 @@
       "desc": "Fokus pada intervensi stunting dan ketahanan gizi keluarga rentan melalui bahan pangan lokal dan pos edukasi mandiri.",
       "npwp": "01.229.817.4-922.000",
       "kemenkumham": "AHU-0010923.AH.01.04.Tahun 2017",
-      "reputationScore": 97
+      "reputationScore": 97,
+      "verification_status": "Verified",
+      "verified": true
+    },
+    {
+      "id": 7,
+      "name": "Yayasan Mandiri Sejahtera Baru (Pending)",
+      "focus": "Pendidikan",
+      "location": "Bandung, Jawa Barat",
+      "experienceYears": 1,
+      "programsCount": 0,
+      "verifiedBadge": "Pending Review",
+      "legalStatus": "Menunggu Verifikasi Dokumen",
+      "verification_status": "Pending",
+      "verified": false,
+      "desc": "Mitra baru yang masih dalam tahap verifikasi kelayakan dokumen legalitas."
     }
   ],
   "savedProgramIds": [
@@ -695,6 +738,44 @@
       "role": "Pengunjung",
       "org": "Masyarakat Umum",
       "status": "Aktif"
+    }
+  ],
+  "programBeneficiaries": [
+    {
+      "id": 1,
+      "program_id": 1,
+      "category": "Keluarga Nelayan & Petani Tambak",
+      "target_count": 1200,
+      "unit": "KK",
+      "description": "Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau",
+      "is_reported": true
+    },
+    {
+      "id": 2,
+      "program_id": 1,
+      "category": "Kelompok Usaha Ibu Pesisir",
+      "target_count": 60,
+      "unit": "Kelompok",
+      "description": "Pelatihan pengolahan produk mangrove bernilai tambah",
+      "is_reported": false
+    },
+    {
+      "id": 3,
+      "program_id": 2,
+      "category": "Keluarga Desa Rawan Kekeringan",
+      "target_count": 850,
+      "unit": "Keluarga",
+      "description": "Menerima sambungan pipa air bersih langsung ke tandon rumah tangga",
+      "is_reported": false
+    },
+    {
+      "id": 4,
+      "program_id": 3,
+      "category": "Siswa Sekolah Dasar Pesisir",
+      "target_count": 320,
+      "unit": "Siswa",
+      "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah",
+      "is_reported": false
     }
   ]
 }

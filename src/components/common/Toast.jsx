@@ -11,9 +11,9 @@ export default function Toast() {
   return (
     <div className="toast-container" id="toastContainer">
       {toasts.map((t) => (
-        <div key={t.id} className="toast">
+        <div key={t.id} className="toast" data-testid="toast-success">
           <i className={`fa-solid ${t.icon} text-green`}></i>
-          <span>{t.message}</span>
+          <span data-testid="toast-message">{t.message}</span>
         </div>
       ))}
     </div>

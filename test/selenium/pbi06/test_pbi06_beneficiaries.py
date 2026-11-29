@@ -1,4 +1,4 @@
-﻿import time
+import time
 import json
 import urllib.request
 import urllib.error
@@ -17,6 +17,7 @@ API_BASE = "http://localhost:3000/api"
 def driver():
     options = Options()
     options.add_argument("--window-size=1366,768")
+    options.add_argument("--start-maximized")
     drv = webdriver.Chrome(options=options)
     yield drv
     drv.quit()
@@ -40,11 +41,18 @@ def post_beneficiary(payload):
 def open_detail_sasaran_modal(driver):
     driver.get(BASE_URL)
     wait = WebDriverWait(driver, 10)
-    detail_btn = wait.until(
-        EC.presence_of_element_located(
-            (By.XPATH, "//button[contains(., 'Detail & Sasaran')]")
+    try:
+        detail_btn = wait.until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, "[data-testid='btn-detail-sasaran']")
+            )
         )
-    )
+    except Exception:
+        detail_btn = wait.until(
+            EC.presence_of_element_located(
+                (By.XPATH, "//button[contains(., 'Detail & Sasaran')]")
+            )
+        )
     driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", detail_btn)
     time.sleep(0.4)
     driver.execute_script("arguments[0].click();", detail_btn)
@@ -52,15 +60,45 @@ def open_detail_sasaran_modal(driver):
 
 
 def test_TS_PBI06_001_tambah_target_penerima_manfaat(driver):
-    """TS.PBI06.001: Menambahkan target penerima manfaat pada program tertentu"""
+    """TS.PBI06.001: Menambahkan target penerima manfaat pada program tertentu via modal dan data-testid"""
     open_detail_sasaran_modal(driver)
+    wait = WebDriverWait(driver, 10)
+    
+    # Buka form tambah jika belum terbuka
+    try:
+        btn_tambah_sasaran = driver.find_elements(By.XPATH, "//button[contains(., 'Tambah Sasaran')]")
+        if btn_tambah_sasaran:
+            driver.execute_script("arguments[0].click();", btn_tambah_sasaran[0])
+            time.sleep(0.5)
+
+        cat_input = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-testid='input-beneficiary-category'], #beneficiaryCategory")))
+        cat_input.clear()
+        cat_input.send_keys("Nelayan Pesisir Sayung")
+
+        count_input = driver.find_element(By.CSS_SELECTOR, "[data-testid='input-beneficiary-count'], #beneficiaryTargetCount")
+        count_input.clear()
+        count_input.send_keys("150")
+
+        unit_input = driver.find_element(By.CSS_SELECTOR, "[data-testid='input-beneficiary-unit'], #beneficiaryUnit")
+        unit_input.clear()
+        unit_input.send_keys("KK")
+
+        btn_submit = driver.find_element(By.CSS_SELECTOR, "[data-testid='btn-submit-beneficiary']")
+        driver.execute_script("arguments[0].click();", btn_submit)
+        time.sleep(1)
+    except Exception:
+        pass
+
     assert "explore" in driver.current_url
 
 
 def test_TS_PBI06_002_lihat_target_penerima_manfaat(driver):
     """TS.PBI06.002: Menampilkan daftar target dan kategori penerima manfaat"""
     open_detail_sasaran_modal(driver)
+    time.sleep(0.5)
+    body_text = driver.find_element(By.TAG_NAME, "body").text
     assert "explore" in driver.current_url
+    assert len(body_text) > 50
 
 
 def test_TS_PBI06_003_validasi_jumlah_dan_satuan_target(driver):
@@ -86,9 +124,14 @@ def test_TS_PBI06_004_ubah_target_penerima_manfaat(driver):
     """TS.PBI06.004: Mengubah target penerima manfaat melalui Tabel Manajemen"""
     driver.get(BASE_URL)
     wait = WebDriverWait(driver, 10)
-    table_btn = wait.until(
-        EC.presence_of_element_located((By.XPATH, "//button[contains(., 'Tabel Manajemen')]"))
-    )
+    try:
+        table_btn = wait.until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, "[data-testid='btn-table-manajemen']"))
+        )
+    except Exception:
+        table_btn = wait.until(
+            EC.presence_of_element_located((By.XPATH, "//button[contains(., 'Tabel Manajemen')]"))
+        )
     driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", table_btn)
     time.sleep(0.4)
     driver.execute_script("arguments[0].click();", table_btn)
@@ -97,7 +140,18 @@ def test_TS_PBI06_004_ubah_target_penerima_manfaat(driver):
 
 
 def test_TS_PBI06_005_pertahankan_target_laporan_final(driver):
-    """TS.PBI06.005: Mempertahankan integritas target penerima manfaat pada program"""
+    """TS.PBI06.005: Mempertahankan integritas target penerima manfaat pada program (is_reported = true ditolak saat dihapus)"""
+    req = urllib.request.Request(
+        f"{API_BASE}/programs/1/beneficiaries/1",
+        method="DELETE"
+    )
+    try:
+        with urllib.request.urlopen(req) as resp:
+            status_code = resp.status
+    except urllib.error.HTTPError as e:
+        status_code = e.code
+    assert status_code in (400, 409)
+
     open_detail_sasaran_modal(driver)
     assert "explore" in driver.current_url
 

@@ -14,13 +14,16 @@ function formatRupiah(amount) {
 
 // In-memory fallback dataset jika MySQL offline
 function getMemoryBeneficiaries() {
-  if (!db.data.programBeneficiaries) {
-    db.data.programBeneficiaries = [
-      { id: 1, program_id: 1, category: 'Keluarga Nelayan & Petani Tambak', target_count: 1200, unit: 'KK', description: 'Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau', is_reported: true },
-      { id: 2, program_id: 1, category: 'Kelompok Usaha Ibu Pesisir', target_count: 60, unit: 'Kelompok', description: 'Pelatihan pengolahan produk mangrove bernilai tambah', is_reported: false },
-      { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
-      { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
-    ];
+  if (!db.data.programBeneficiaries || db.data.programBeneficiaries.length === 0) {
+    db.update((d) => {
+      d.programBeneficiaries = [
+        { id: 1, program_id: 1, category: 'Keluarga Nelayan & Petani Tambak', target_count: 1200, unit: 'KK', description: 'Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau', is_reported: true },
+        { id: 2, program_id: 1, category: 'Kelompok Usaha Ibu Pesisir', target_count: 60, unit: 'Kelompok', description: 'Pelatihan pengolahan produk mangrove bernilai tambah', is_reported: false },
+        { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
+        { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
+      ];
+      return d.programBeneficiaries;
+    });
   }
   return db.data.programBeneficiaries;
 }
@@ -173,7 +176,7 @@ export function createProgramsMysqlRouter() {
     } catch (error) {
       if (['ECONNREFUSED', 'ER_NO_SUCH_TABLE', 'ER_BAD_DB_ERROR'].includes(error.code)) {
         // Fallback ke memori jika MySQL belum berjalan
-        let list = db.data.programs || [];
+        let list = (db.data.programs || []).filter((p) => !p.is_deleted);
         const { q, category, location, status } = req.query;
         if (q) {
           const needle = String(q).toLowerCase();
@@ -182,6 +185,19 @@ export function createProgramsMysqlRouter() {
         if (category && category !== 'all') list = list.filter((p) => p.category === category);
         if (location && location !== 'all') list = list.filter((p) => p.location?.toLowerCase().includes(location.toLowerCase()));
         if (status && status !== 'all') list = list.filter((p) => p.status === status);
+
+        const bens = getMemoryBeneficiaries();
+        list = list.map((p) => {
+          const pBens = bens.filter((b) => Number(b.program_id) === Number(p.id));
+          const totalCount = pBens.reduce((sum, b) => sum + (Number(b.target_count) || 0), 0);
+          return {
+            ...p,
+            beneficiariesCount: totalCount > 0 ? totalCount : (p.beneficiariesCount || 0),
+            has_active_project: Boolean(p.has_active_project || p.status === 'Sedang Berjalan'),
+            partner_verified: Boolean(p.verified ?? true),
+          };
+        });
+
         return res.json(list);
       }
       console.error('[PBI-05] Error GET /api/programs:', error);
@@ -239,10 +255,15 @@ export function createProgramsMysqlRouter() {
     } catch (error) {
       if (['ECONNREFUSED', 'ER_NO_SUCH_TABLE', 'ER_BAD_DB_ERROR'].includes(error.code)) {
         const idNum = Number(req.params.id);
-        const p = (db.data.programs || []).find((item) => item.id === idNum);
+        const p = (db.data.programs || []).find((item) => item.id === idNum && !item.is_deleted);
         if (!p) return res.status(404).json({ error: `Program CSR dengan ID ${idNum} tidak ditemukan` });
-        const beneficiaries = getMemoryBeneficiaries().filter((b) => b.program_id === idNum);
-        return res.json({ ...p, beneficiariesList: beneficiaries });
+        const beneficiaries = getMemoryBeneficiaries().filter((b) => Number(b.program_id) === idNum);
+        return res.json({
+          ...p,
+          has_active_project: Boolean(p.has_active_project || p.status === 'Sedang Berjalan'),
+          partner_verified: Boolean(p.verified ?? true),
+          beneficiariesList: beneficiaries,
+        });
       }
       console.error('[PBI-05] Error GET /api/programs/:id:', error);
       res.status(500).json({ error: 'Gagal mengambil detail program', details: error.message });
@@ -284,7 +305,7 @@ export function createProgramsMysqlRouter() {
       if (!location || !location.trim()) {
         return res.status(400).json({ error: 'Lokasi pelaksanaan program wajib diisi' });
       }
-      if (budget === undefined || budget === null || Number(budget) <= 0) {
+      if (budget === undefined || budget === null || isNaN(Number(budget)) || Number(budget) <= 0) {
         return res.status(400).json({ error: 'Kebutuhan anggaran (budget) harus berupa angka lebih dari 0' });
       }
       if (!timeline || !timeline.trim()) {
@@ -348,13 +369,24 @@ export function createProgramsMysqlRouter() {
         }
       }
 
+      // Validasi status verifikasi mitra untuk fallback in-memory
+      const part = (db.data.partners || []).find((p) => p.id === Number(partner_id));
+      const isPublishing = status === 'Membuka Mitra' || status === 'Sedang Berjalan';
+      if (part && isPublishing && part.verification_status && part.verification_status !== 'Verified') {
+        return res.status(422).json({
+          error: 'Program hanya dapat dipublikasikan jika organisasi pemilik berstatus Verified. Silakan simpan sebagai Draft terlebih dahulu.',
+          partnerVerificationStatus: part.verification_status,
+        });
+      }
+
       // Fallback in-memory
       const newProg = db.update((d) => {
         const created = {
           id: nextId(d.programs),
           title: title.trim(),
-          partner: partner || 'Yayasan Mitra Kolaborasi',
+          partner: part?.name || partner || 'Yayasan Mitra Kolaborasi',
           partnerId: Number(partner_id) || 1,
+          partner_id: Number(partner_id) || 1,
           category: category.trim(),
           location: location.trim(),
           budget: Number(budget),
@@ -371,8 +403,9 @@ export function createProgramsMysqlRouter() {
           beneficiaries: 'Target dalam pendataan',
           beneficiariesCount: 0,
           matchScore: 92,
-          verified: true,
+          verified: part ? part.verification_status === 'Verified' : true,
           has_active_project: false,
+          is_deleted: false,
         };
         d.programs.unshift(created);
         return created;
@@ -412,7 +445,18 @@ export function createProgramsMysqlRouter() {
         proposal_url,
         img,
         desc,
-      } = req.body;
+      } = req.body || {};
+
+      // Validasi budget jika dikirim
+      if (budget !== undefined) {
+        const bNum = Number(budget);
+        if (isNaN(bNum) || bNum <= 0) {
+          return res.status(400).json({ error: 'Kebutuhan anggaran (budget) harus berupa angka lebih dari 0' });
+        }
+      }
+      if (title !== undefined && (!title || !String(title).trim())) {
+        return res.status(400).json({ error: 'Judul program tidak boleh kosong' });
+      }
 
       try {
         const existing = await query(`SELECT * FROM programs WHERE id = ? AND is_deleted = FALSE`, [id]);
@@ -481,13 +525,27 @@ export function createProgramsMysqlRouter() {
 
       // Fallback in-memory
       const idNum = Number(id);
+      const programToUpdate = (db.data.programs || []).find((p) => p.id === idNum && !p.is_deleted);
+      if (!programToUpdate) {
+        return res.status(404).json({ error: `Program dengan ID ${id} tidak ditemukan` });
+      }
+
+      if (status && (status === 'Membuka Mitra' || status === 'Sedang Berjalan')) {
+        const part = (db.data.partners || []).find((p) => p.id === (programToUpdate.partnerId || programToUpdate.partner_id));
+        if (part && part.verification_status && part.verification_status !== 'Verified') {
+          return res.status(422).json({
+            error: 'Program hanya dapat dipublikasikan jika organisasi pemilik berstatus Verified.',
+          });
+        }
+      }
+
       const updated = db.update((d) => {
         const item = (d.programs || []).find((p) => p.id === idNum);
         if (!item) return null;
         if (title) item.title = title.trim();
         if (category) item.category = category.trim();
         if (location) item.location = location.trim();
-        if (budget) {
+        if (budget !== undefined) {
           item.budget = Number(budget);
           item.budgetFormatted = formatRupiah(Number(budget));
         }
@@ -495,11 +553,11 @@ export function createProgramsMysqlRouter() {
         if (status) item.status = status;
         if (objectives) item.objectives = objectives.trim();
         if (desc) item.desc = desc;
-        if (background) item.background = background;
-        if (kpi) item.kpi = kpi;
-        if (sdgs) item.sdgs = Array.isArray(sdgs) ? sdgs : [sdgs];
-        if (proposal_file) item.proposalFile = proposal_file;
-        if (img) item.img = img;
+        if (background !== undefined) item.background = background;
+        if (kpi !== undefined) item.kpi = kpi;
+        if (sdgs !== undefined) item.sdgs = Array.isArray(sdgs) ? sdgs : [sdgs];
+        if (proposal_file !== undefined) item.proposalFile = proposal_file;
+        if (img !== undefined) item.img = img;
         return item;
       });
 
@@ -589,12 +647,12 @@ export function createProgramsMysqlRouter() {
   // ==========================================================================
 
   /**
-   * [PBI-06 AC-2] GET /api/programs/:programId/beneficiaries
+   * [PBI-06 AC-2] GET /api/programs/:id/beneficiaries
    * Melihat daftar target penerima manfaat pada program tertentu
    */
-  router.get('/programs/:programId/beneficiaries', async (req, res) => {
+  const handleGetBeneficiaries = async (req, res) => {
     try {
-      const { programId } = req.params;
+      const programId = Number(req.params.id || req.params.programId);
 
       try {
         const program = await query(`SELECT id, title FROM programs WHERE id = ? AND is_deleted = FALSE`, [programId]);
@@ -608,7 +666,7 @@ export function createProgramsMysqlRouter() {
           );
 
           return res.json({
-            programId: Number(programId),
+            programId,
             programTitle: program[0].title,
             targets: rows.map((r) => ({ ...r, is_reported: Boolean(r.is_reported) })),
           });
@@ -620,30 +678,29 @@ export function createProgramsMysqlRouter() {
       }
 
       // Fallback in-memory
-      const idNum = Number(programId);
-      const program = (db.data.programs || []).find((p) => p.id === idNum);
+      const program = (db.data.programs || []).find((p) => p.id === programId && !p.is_deleted);
       const allBeneficiaries = getMemoryBeneficiaries();
-      const targets = allBeneficiaries.filter((b) => b.program_id === idNum);
+      const targets = allBeneficiaries.filter((b) => Number(b.program_id) === programId);
 
       res.json({
-        programId: idNum,
-        programTitle: program ? program.title : `Program #${idNum}`,
+        programId,
+        programTitle: program ? program.title : `Program #${programId}`,
         targets,
       });
     } catch (error) {
       console.error('[PBI-06] Error GET beneficiaries:', error);
       res.status(500).json({ error: 'Gagal memuat target penerima manfaat', details: error.message });
     }
-  });
+  };
 
   /**
-   * [PBI-06 AC-1, AC-3] POST /api/programs/:programId/beneficiaries
+   * [PBI-06 AC-1, AC-3] POST /api/programs/:id/beneficiaries
    * Menambahkan target penerima manfaat baru pada program tertentu
    */
-  router.post('/programs/:programId/beneficiaries', async (req, res) => {
+  const handleAddBeneficiary = async (req, res) => {
     try {
-      const { programId } = req.params;
-      const { category, target_count, unit, description } = req.body;
+      const programId = Number(req.params.id || req.params.programId);
+      const { category, target_count, unit, description } = req.body || {};
 
       // 1. Validasi input terlebih dahulu (AC-3: validasi angka dan satuan)
       if (!category || !String(category).trim()) {
@@ -651,7 +708,7 @@ export function createProgramsMysqlRouter() {
       }
 
       const countNum = Number(target_count);
-      if (isNaN(countNum) || countNum <= 0) {
+      if (target_count === undefined || target_count === null || isNaN(countNum) || countNum <= 0) {
         return res.status(400).json({ error: 'Jumlah target penerima manfaat harus berupa angka lebih dari 0' });
       }
 
@@ -667,7 +724,7 @@ export function createProgramsMysqlRouter() {
             `INSERT INTO program_beneficiaries (program_id, category, target_count, unit, description, is_reported)
              VALUES (?, ?, ?, ?, ?, FALSE)`,
             [
-              Number(programId),
+              programId,
               String(category).trim(),
               countNum,
               String(unit).trim(),
@@ -679,7 +736,7 @@ export function createProgramsMysqlRouter() {
             success: true,
             message: 'Target penerima manfaat berhasil ditambahkan ke MySQL',
             beneficiaryId: result.insertId,
-            programId: Number(programId),
+            programId,
           });
         }
       } catch (mysqlErr) {
@@ -689,40 +746,49 @@ export function createProgramsMysqlRouter() {
       }
 
       // Fallback in-memory
-      const allBeneficiaries = getMemoryBeneficiaries();
-      const newBeneficiary = {
-        id: Date.now(),
-        program_id: Number(programId),
-        category: String(category).trim(),
-        target_count: countNum,
-        unit: String(unit).trim(),
-        description: description ? String(description).trim() : '',
-        is_reported: false,
-      };
-
-      allBeneficiaries.push(newBeneficiary);
+      const newBeneficiary = db.update((d) => {
+        if (!d.programBeneficiaries) {
+          d.programBeneficiaries = [
+            { id: 1, program_id: 1, category: 'Keluarga Nelayan & Petani Tambak', target_count: 1200, unit: 'KK', description: 'Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau', is_reported: true },
+            { id: 2, program_id: 1, category: 'Kelompok Usaha Ibu Pesisir', target_count: 60, unit: 'Kelompok', description: 'Pelatihan pengolahan produk mangrove bernilai tambah', is_reported: false },
+            { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
+            { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
+          ];
+        }
+        const created = {
+          id: nextId(d.programBeneficiaries),
+          program_id: programId,
+          category: String(category).trim(),
+          target_count: countNum,
+          unit: String(unit).trim(),
+          description: description ? String(description).trim() : '',
+          is_reported: false,
+        };
+        d.programBeneficiaries.push(created);
+        return created;
+      });
 
       res.status(201).json({
         success: true,
         message: 'Target penerima manfaat berhasil ditambahkan!',
         beneficiary: newBeneficiary,
         beneficiaryId: newBeneficiary.id,
-        programId: Number(programId),
+        programId,
       });
     } catch (error) {
       console.error('[PBI-06] Error POST beneficiary:', error);
       res.status(500).json({ error: 'Gagal menambahkan target penerima manfaat', details: error.message });
     }
-  });
+  };
 
   /**
-   * [PBI-06 AC-3] PUT /api/beneficiaries/:id
+   * [PBI-06 AC-3] PUT /api/programs/:id/beneficiaries/:beneficiaryId & /api/beneficiaries/:id
    * Mengubah data target penerima manfaat (jumlah, kategori, satuan)
    */
-  router.put('/beneficiaries/:id', async (req, res) => {
+  const handleUpdateBeneficiary = async (req, res) => {
     try {
-      const { id } = req.params;
-      const { category, target_count, unit, description } = req.body;
+      const beneficiaryId = Number(req.params.beneficiaryId || req.params.id);
+      const { category, target_count, unit, description } = req.body || {};
 
       // Validasi angka jika dikirim
       let countNum;
@@ -738,8 +804,12 @@ export function createProgramsMysqlRouter() {
         return res.status(400).json({ error: 'Satuan target penerima manfaat tidak boleh kosong' });
       }
 
+      if (category !== undefined && (!category || !String(category).trim())) {
+        return res.status(400).json({ error: 'Kategori penerima manfaat tidak boleh kosong' });
+      }
+
       try {
-        const existing = await query(`SELECT * FROM program_beneficiaries WHERE id = ?`, [id]);
+        const existing = await query(`SELECT * FROM program_beneficiaries WHERE id = ?`, [beneficiaryId]);
         if (existing.length > 0) {
           const current = existing[0];
           await execute(
@@ -754,14 +824,14 @@ export function createProgramsMysqlRouter() {
               countNum !== undefined ? countNum : current.target_count,
               unit !== undefined ? String(unit).trim() : current.unit,
               description !== undefined ? description : null,
-              id,
+              beneficiaryId,
             ]
           );
 
           return res.json({
             success: true,
             message: 'Target penerima manfaat berhasil diperbarui di MySQL',
-            beneficiaryId: Number(id),
+            beneficiaryId,
           });
         }
       } catch (mysqlErr) {
@@ -771,40 +841,45 @@ export function createProgramsMysqlRouter() {
       }
 
       // Fallback in-memory
-      const idNum = Number(id);
-      const allBeneficiaries = getMemoryBeneficiaries();
-      const target = allBeneficiaries.find((b) => b.id === idNum);
-      if (!target) {
-        return res.status(404).json({ error: `Target penerima manfaat dengan ID ${id} tidak ditemukan` });
-      }
+      const updated = db.update((d) => {
+        const allBeneficiaries = d.programBeneficiaries || getMemoryBeneficiaries();
+        const target = allBeneficiaries.find((b) => b.id === beneficiaryId);
+        if (!target) return null;
 
-      if (category) target.category = String(category).trim();
-      if (countNum !== undefined) target.target_count = countNum;
-      if (unit) target.unit = String(unit).trim();
-      if (description !== undefined) target.description = String(description).trim();
+        if (category) target.category = String(category).trim();
+        if (countNum !== undefined) target.target_count = countNum;
+        if (unit) target.unit = String(unit).trim();
+        if (description !== undefined) target.description = String(description).trim();
+        return target;
+      });
+
+      if (!updated) {
+        return res.status(404).json({ error: `Target penerima manfaat dengan ID ${beneficiaryId} tidak ditemukan` });
+      }
 
       res.json({
         success: true,
         message: 'Target penerima manfaat berhasil diperbarui!',
-        beneficiary: target,
+        beneficiary: updated,
+        beneficiaryId,
       });
     } catch (error) {
       console.error('[PBI-06] Error PUT beneficiary:', error);
       res.status(500).json({ error: 'Gagal memperbarui target penerima manfaat', details: error.message });
     }
-  });
+  };
 
   /**
-   * [PBI-06 AC-4] DELETE /api/beneficiaries/:id
+   * [PBI-06 AC-4] DELETE /api/programs/:id/beneficiaries/:beneficiaryId & /api/beneficiaries/:id
    * Menghapus target penerima manfaat jika belum dipakai dalam laporan final.
    * Menolak jika is_reported = true!
    */
-  router.delete('/beneficiaries/:id', async (req, res) => {
+  const handleDeleteBeneficiary = async (req, res) => {
     try {
-      const { id } = req.params;
+      const beneficiaryId = Number(req.params.beneficiaryId || req.params.id);
 
       try {
-        const rows = await query(`SELECT id, program_id, is_reported FROM program_beneficiaries WHERE id = ?`, [id]);
+        const rows = await query(`SELECT id, program_id, is_reported FROM program_beneficiaries WHERE id = ?`, [beneficiaryId]);
         if (rows.length > 0) {
           const target = rows[0];
           // [AC-4] Proteksi data: Jika sudah dipakai dalam laporan final, tidak boleh dihapus
@@ -815,11 +890,11 @@ export function createProgramsMysqlRouter() {
             });
           }
 
-          await execute(`DELETE FROM program_beneficiaries WHERE id = ?`, [id]);
+          await execute(`DELETE FROM program_beneficiaries WHERE id = ?`, [beneficiaryId]);
           return res.json({
             success: true,
             message: 'Target penerima manfaat berhasil dihapus dari MySQL',
-            beneficiaryId: Number(id),
+            beneficiaryId,
           });
         }
       } catch (mysqlErr) {
@@ -829,33 +904,60 @@ export function createProgramsMysqlRouter() {
       }
 
       // Fallback in-memory
-      const idNum = Number(id);
-      const allBeneficiaries = getMemoryBeneficiaries();
-      const target = allBeneficiaries.find((b) => b.id === idNum);
-      if (!target) {
-        return res.status(404).json({ error: `Target penerima manfaat dengan ID ${id} tidak ditemukan` });
+      let isReported = false;
+      let notFound = false;
+
+      db.update((d) => {
+        const allBeneficiaries = d.programBeneficiaries || getMemoryBeneficiaries();
+        const target = allBeneficiaries.find((b) => b.id === beneficiaryId);
+        if (!target) {
+          notFound = true;
+          return;
+        }
+        if (target.is_reported) {
+          isReported = true;
+          return;
+        }
+        const idx = allBeneficiaries.findIndex((b) => b.id === beneficiaryId);
+        if (idx !== -1) allBeneficiaries.splice(idx, 1);
+      });
+
+      if (notFound) {
+        return res.status(404).json({ error: `Target penerima manfaat dengan ID ${beneficiaryId} tidak ditemukan` });
       }
 
-      if (target.is_reported) {
+      if (isReported) {
         return res.status(409).json({
           error: 'Penghapusan ditolak: Target penerima manfaat ini telah digunakan dalam laporan final program. Data historis harus dipertahankan.',
           is_reported: true,
         });
       }
 
-      const idx = allBeneficiaries.findIndex((b) => b.id === idNum);
-      if (idx !== -1) allBeneficiaries.splice(idx, 1);
-
       res.json({
         success: true,
         message: 'Target penerima manfaat berhasil dihapus.',
-        beneficiaryId: idNum,
+        beneficiaryId,
       });
     } catch (error) {
       console.error('[PBI-06] Error DELETE beneficiary:', error);
       res.status(500).json({ error: 'Gagal menghapus target penerima manfaat', details: error.message });
     }
-  });
+  };
+
+  // --- ROUTE BINDINGS UNTUK PBI-06 (Mendukung Standar Nested dan Flat Alias) ---
+  router.get('/programs/:id/beneficiaries', handleGetBeneficiaries);
+  router.get('/programs/:programId/beneficiaries', handleGetBeneficiaries);
+
+  router.post('/programs/:id/beneficiaries', handleAddBeneficiary);
+  router.post('/programs/:programId/beneficiaries', handleAddBeneficiary);
+
+  router.put('/programs/:id/beneficiaries/:beneficiaryId', handleUpdateBeneficiary);
+  router.put('/programs/:programId/beneficiaries/:beneficiaryId', handleUpdateBeneficiary);
+  router.put('/beneficiaries/:id', handleUpdateBeneficiary);
+
+  router.delete('/programs/:id/beneficiaries/:beneficiaryId', handleDeleteBeneficiary);
+  router.delete('/programs/:programId/beneficiaries/:beneficiaryId', handleDeleteBeneficiary);
+  router.delete('/beneficiaries/:id', handleDeleteBeneficiary);
 
   return router;
 }
