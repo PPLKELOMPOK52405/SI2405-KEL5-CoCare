@@ -3028,5 +3028,207 @@ img {
   color: #8E8880 !important;
   border-color: #DDD6CE !important;
 }
-.disbursement-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
-.disbursement-summary-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; }
+.dash-panel > .disbursement-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.dash-panel .disbursement-summary-card {
+  min-width: 0;
+  min-height: 112px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-subtle);
+}
+
+.disbursement-summary-value {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dash-panel .disbursement-summary-remaining.is-available {
+  background: #f0f8f1;
+  border-color: #b7d8bb;
+}
+
+.disbursement-summary-remaining.is-available .disbursement-summary-value {
+  color: #267343;
+}
+
+.disbursement-summary-remaining.is-empty {
+  background: #f7f6f4;
+  border-color: #dedbd6;
+}
+
+.disbursement-summary-remaining.is-overdrawn {
+  background: #fff5f4;
+  border-color: #efb4ad;
+}
+
+.disbursement-summary-remaining.is-overdrawn .disbursement-summary-value {
+  color: #b42318;
+}
+
+.disbursement-availability-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d6d3ce;
+  border-radius: 999px;
+  background: #efede9;
+  color: #615d56;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.is-available .disbursement-availability-badge {
+  background: #e2f2e5;
+  border-color: #b7d8bb;
+  color: #267343;
+}
+
+.is-overdrawn .disbursement-availability-badge {
+  background: #fee4e2;
+  border-color: #efb4ad;
+  color: #b42318;
+}
+
+.disbursement-budget-input {
+  width: min(100%, 190px);
+  min-width: 130px;
+}
+
+.disbursement-form {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.disbursement-form-title {
+  margin: 0 0 1rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.disbursement-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.disbursement-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.disbursement-field input,
+.disbursement-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.disbursement-field textarea {
+  resize: vertical;
+}
+
+.disbursement-field input:focus,
+.disbursement-field textarea:focus,
+.disbursement-budget-input:focus {
+  outline: 2px solid rgba(45, 90, 39, 0.2);
+  border-color: var(--accent-green);
+}
+
+.disbursement-field small {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.disbursement-form-hint {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #f1f5f0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.disbursement-form-hint strong {
+  color: var(--text-primary);
+}
+
+.disbursement-form-actions,
+.disbursement-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.disbursement-form-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.disbursement-modal-backdrop {
+  z-index: 1200;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-dialog.disbursement-dialog {
+  width: min(680px, 95vw);
+  transform: translateY(0);
+}
+
+.modal-dialog.disbursement-audit-dialog {
+  width: min(1120px, 96vw);
+}
+
+.disbursement-audit-table-wrap {
+  overflow-x: auto;
+}
+
+.disbursement-audit-table {
+  min-width: 760px;
+}
+
+.disbursement-audit-table small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 540px) {
+  .disbursement-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .disbursement-form {
+    padding: 1rem;
+  }
+}

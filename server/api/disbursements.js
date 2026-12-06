@@ -3,11 +3,14 @@ import { db, nextId } from '../db.js'
 import { HttpError } from '../lib/crud.js'
 
 const VALID_DISBURSEMENT_STATUSES = ['Draft', 'Diajukan', 'Disetujui', 'Dicairkan', 'Dibatalkan'];
-const NON_EDITABLE_AMOUNT_STATUSES = ['Dicairkan', 'Dibatalkan'];
+
+function parseAmount(value) {
+  const n = Number(typeof value === 'string' ? value.replace(/[^\d-]/g, '') : value);
+  return Number.isFinite(n) ? n : 0;
+}
 
 function toAmount(item) {
-  const n = Number(item?.amountNum ?? item?.amount ?? 0);
-  return Number.isFinite(n) ? n : 0;
+  return parseAmount(item?.amountNum ?? item?.amount ?? 0);
 }
 
 function formatRupiah(n) {
@@ -16,7 +19,7 @@ function formatRupiah(n) {
 
 function getApprovedBudget(data) {
   const items = data.workspaceData?.budgetItems || [];
-  return items.reduce((sum, b) => sum + (Number(b.plan) || 0), 0);
+  return items.reduce((sum, b) => sum + parseAmount(b.plan), 0);
 }
 
 function getAllocatedAmount(data, excludeId = null) {
@@ -28,6 +31,10 @@ function getAllocatedAmount(data, excludeId = null) {
 
 function resolveRole(req) {
   return req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+}
+
+function resolveActorName(req) {
+  return req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
 }
 
 function assertNotVisitor(req) {
@@ -111,7 +118,8 @@ export function createWorkspaceDisbursementsRouter() {
       }
 
       const now = new Date().toISOString();
-      const actor = req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
+      const actor = resolveActorName(req);
+      const actorRole = resolveRole(req) || 'Pengelola Proyek';
 
       const item = {
         id: nextId(list),
@@ -137,6 +145,7 @@ export function createWorkspaceDisbursementsRouter() {
         newValues: { amount: numAmount, plannedDate: item.plannedDate, status: finalStatus },
         reason: item.note || 'Pembuatan termin pencairan baru',
         actorName: actor,
+        actorRole,
         timestamp: now,
       });
 
@@ -156,9 +165,16 @@ export function createWorkspaceDisbursementsRouter() {
       const list = data.workspaceData.disbursements;
       const item = list.find((d) => String(d.id) === String(req.params.id));
       if (!item) throw new HttpError(404, `Termin dengan id ${req.params.id} tidak ditemukan`);
+      if (item.status !== 'Draft') {
+        throw new HttpError(
+          400,
+          `Termin berstatus '${item.status}' tidak dapat diedit langsung. Gunakan aksi Batalkan atau Koreksi jika tersedia.`
+        );
+      }
 
       const now = new Date().toISOString();
-      const actor = req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
+      const actor = resolveActorName(req);
+      const actorRole = resolveRole(req) || 'Pengelola Proyek';
       const oldValues = { amount: toAmount(item), plannedDate: item.plannedDate, status: item.status };
       let dataChanged = false;
 
@@ -166,12 +182,6 @@ export function createWorkspaceDisbursementsRouter() {
         const numAmount = Number(amount);
         if (!Number.isFinite(numAmount) || numAmount <= 0) {
           throw new HttpError(400, 'Nominal pencairan (amount) wajib lebih dari 0.');
-        }
-        if (NON_EDITABLE_AMOUNT_STATUSES.includes(item.status) && numAmount !== toAmount(item)) {
-          throw new HttpError(
-            400,
-            `Nominal termin berstatus '${item.status}' tidak dapat diubah langsung. Gunakan aksi Koreksi dengan alasan.`
-          );
         }
         const approved = getApprovedBudget(data);
         const allocated = getAllocatedAmount(data, item.id);
@@ -205,30 +215,25 @@ export function createWorkspaceDisbursementsRouter() {
           throw new HttpError(400, `Status tidak valid. Pilih dari: ${VALID_DISBURSEMENT_STATUSES.join(', ')}`);
         }
         if (status !== item.status) {
+          if (status === 'Dibatalkan') {
+            throw new HttpError(400, 'Gunakan aksi Batalkan dengan alasan untuk membatalkan termin.');
+          }
           item.status = status;
-          item.updatedAt = now;
-          pushAudit(item, {
-            action: 'STATUS_CHANGE',
-            terminId: item.id,
-            projectId: data.workspaceData.projectId || null,
-            oldValues,
-            newValues: { amount: toAmount(item), plannedDate: item.plannedDate, status },
-            reason: note || 'Perubahan status termin',
-            actorName: actor,
-            timestamp: now,
-          });
+          dataChanged = true;
         }
       }
 
       if (dataChanged) {
+        const statusChanged = oldValues.status !== item.status;
         pushAudit(item, {
-          action: 'UPDATE',
+          action: statusChanged ? 'STATUS_CHANGE' : 'UPDATE',
           terminId: item.id,
           projectId: data.workspaceData.projectId || null,
           oldValues,
           newValues: { amount: toAmount(item), plannedDate: item.plannedDate, status: item.status },
-          reason: note || 'Pembaruan data termin',
+          reason: note || (statusChanged ? 'Perubahan status termin' : 'Pembaruan data termin'),
           actorName: actor,
+          actorRole,
           timestamp: now,
         });
       }
@@ -258,6 +263,9 @@ export function createWorkspaceDisbursementsRouter() {
       const list = data.workspaceData.disbursements;
       const item = list.find((d) => String(d.id) === String(req.params.id));
       if (!item) throw new HttpError(404, `Termin dengan id ${req.params.id} tidak ditemukan`);
+      if (!['Disetujui', 'Dicairkan'].includes(item.status)) {
+        throw new HttpError(400, `Termin berstatus '${item.status}' tidak dapat dikoreksi.`);
+      }
 
       const approved = getApprovedBudget(data);
       const allocated = getAllocatedAmount(data, item.id);
@@ -269,7 +277,8 @@ export function createWorkspaceDisbursementsRouter() {
       }
 
       const now = new Date().toISOString();
-      const actor = req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
+      const actor = resolveActorName(req);
+      const actorRole = resolveRole(req) || 'Pengelola Proyek';
       const oldAmount = toAmount(item);
       item.amount = numAmount;
       item.amountNum = numAmount;
@@ -284,6 +293,7 @@ export function createWorkspaceDisbursementsRouter() {
         newValues: { amount: numAmount, plannedDate: item.plannedDate, status: item.status },
         reason: String(reason).trim(),
         actorName: actor,
+        actorRole,
         timestamp: now,
       });
 
@@ -306,7 +316,8 @@ export function createWorkspaceDisbursementsRouter() {
 
       const item = list[idx];
       const now = new Date().toISOString();
-      const actor = req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
+      const actor = resolveActorName(req);
+      const actorRole = resolveRole(req) || 'Pengelola Proyek';
 
       if (permanent) {
         if (item.status !== 'Draft') {
@@ -321,6 +332,9 @@ export function createWorkspaceDisbursementsRouter() {
 
       if (!reason || !String(reason).trim()) {
         throw new HttpError(400, 'Alasan pembatalan wajib diisi untuk jejak audit.');
+      }
+      if (!['Disetujui', 'Dicairkan'].includes(item.status)) {
+        throw new HttpError(400, `Termin berstatus '${item.status}' tidak dapat dibatalkan.`);
       }
 
       const oldValues = { amount: toAmount(item), plannedDate: item.plannedDate, status: item.status };
@@ -338,6 +352,7 @@ export function createWorkspaceDisbursementsRouter() {
         newValues: { amount: toAmount(item), plannedDate: item.plannedDate, status: 'Dibatalkan' },
         reason: String(reason).trim(),
         actorName: actor,
+        actorRole,
         timestamp: now,
       });
 
