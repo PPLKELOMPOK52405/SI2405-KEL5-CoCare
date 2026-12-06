@@ -7,6 +7,7 @@ import { createProgramsMysqlRouter } from './programs-mysql.js';
 import { createTrustSafetyReportsRouter } from './trustSafetyReports.js';
 import { createModerationCasesRouter } from './moderationCases.js';
 import { createAdminUsersRouter, sanitizeUser } from './adminUsers.js';
+import { createOrganizationVerificationsRouter } from './organizationVerifications.js';
 import {
   authenticateRequest,
   issueSession,
@@ -29,7 +30,6 @@ const WORKSPACE_COLLECTIONS = [
 ];
 
 const ADMIN_COLLECTIONS = [
-  'verifications', // PBI-26
   'auditLogs', // PBI-27
 ];
 
@@ -1385,6 +1385,7 @@ export function createApiRouter() {
 
   // --- PBI-21..28: admin ---
   api.use('/admin/moderation-cases', createModerationCasesRouter());
+  api.use('/admin/verifications', createOrganizationVerificationsRouter());
   api.use('/admin', requireAuth, requireRoles('Admin'));
   for (const name of ADMIN_COLLECTIONS) {
     api.use(`/admin/${name}`, collectionRouter((d) => d.adminData[name]));

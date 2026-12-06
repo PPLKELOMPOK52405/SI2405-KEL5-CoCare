@@ -4,12 +4,12 @@ import React, { useCallback, useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import ModerationPanel from '../moderation/ModerationPanel';
 import UserAdministrationPanel from '../admin/UserAdministrationPanel';
+import OrganizationVerificationPanel from '../admin/OrganizationVerificationPanel';
 
 export default function AdminView() {
   const { adminData, setAdminData, users, showToast, adminTab, setAdminTab, getAuthHeaders } = useApp();
   const activeTab = adminTab;
   const setActiveTab = setAdminTab;
-  const [verifications, setVerifications] = useState(adminData.verifications || []);
   const [moderationStats, setModerationStats] = useState({
     reports: null,
     unassigned: null,
@@ -66,20 +66,6 @@ export default function AdminView() {
   const companyCount = (users || []).filter((u) => u.role === 'Perusahaan' && u.status === 'Aktif').length;
   const partnerCount = (users || []).filter((u) => u.role === 'Mitra' && u.status === 'Aktif').length;
   const pendingUserCount = (users || []).filter((u) => u.status === 'Menunggu Review').length;
-
-  const handleApprove = (id) => {
-    setVerifications((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, status: 'Terverifikasi' } : v))
-    );
-    showToast('Organisasi berhasil diverifikasi!');
-  };
-
-  const handleReject = (id) => {
-    setVerifications((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, status: 'Ditolak' } : v))
-    );
-    showToast('Permohonan verifikasi telah ditolak.');
-  };
 
   const exportBackup = () => {
     const dataStr =
@@ -195,64 +181,7 @@ export default function AdminView() {
         {/* TAB 1: VERIFIKASI ORGANISASI */}
         {activeTab === 'adm-verifikasi' && (
           <div className="admin-tab-content active" id="adm-verifikasi">
-            <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">
-                Daftar Pengajuan Verifikasi Legalitas Organisasi
-              </h3>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Nama Organisasi</th>
-                    <th>Tipe Entitas</th>
-                    <th>Tanggal Pengajuan</th>
-                    <th>Dokumen Dilampirkan</th>
-                    <th>Status</th>
-                    <th>Tindakan Verifikator</th>
-                  </tr>
-                </thead>
-                <tbody id="adminVerificationTableBody">
-                  {verifications.map((item) => (
-                    <tr key={item.id}>
-                      <td><strong>{item.orgName}</strong></td>
-                      <td><span className="badge badge-sand">{item.type}</span></td>
-                      <td>{item.date}</td>
-                      <td className="text-xs">{item.docs}</td>
-                      <td>
-                        <span
-                          className={`badge ${
-                            item.status === 'Terverifikasi' ? 'badge-green' : 'badge-sand'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </td>
-                      <td>
-                        {item.status === 'Menunggu Verifikasi' ? (
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-green btn-sm"
-                              onClick={() => handleApprove(item.id)}
-                            >
-                              Setujui
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => handleReject(item.id)}
-                            >
-                              Tolak
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted">Selesai</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <OrganizationVerificationPanel showToast={showToast} />
           </div>
         )}
 

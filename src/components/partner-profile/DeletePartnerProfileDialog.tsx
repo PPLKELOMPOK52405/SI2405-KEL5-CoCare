@@ -10,14 +10,12 @@ type PartnerProfile = {
 
 type Props = {
   profile: PartnerProfile;
-  userEmail: string;
   onCancel: () => void;
   onDeleted: () => void;
 };
 
 export default function DeletePartnerProfileDialog({
   profile,
-  userEmail,
   onCancel,
   onDeleted,
 }: Props) {
@@ -38,9 +36,10 @@ export default function DeletePartnerProfileDialog({
     setIsDeleting(true);
     setErrorMessage('');
     try {
+      const token = localStorage.getItem('cocare_token');
       const response = await fetch(`/api/partner-profiles/${profile.id}`, {
         method: 'DELETE',
-        headers: { 'x-user-email': userEmail },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       const result = await response.json();
       if (!response.ok) {

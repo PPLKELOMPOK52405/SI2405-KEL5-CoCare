@@ -47,3 +47,121 @@ body.modal-open {
 .modal-body-compact {
   overflow: hidden !important;
 }
+
+.admin-verification-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.verification-org-list,
+.verification-record-list,
+.verification-doc-list,
+.verification-history {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verification-org-row,
+.verification-record,
+.verification-doc-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--border-color, #e3ddd5);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.85rem 1rem;
+}
+
+.verification-org-row > div,
+.verification-record > span:first-child,
+.verification-doc-list li > span:first-child {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.verification-record {
+  width: 100%;
+  color: inherit;
+  background: var(--bg-surface, #fff);
+  text-align: left;
+  cursor: pointer;
+}
+
+.verification-record.is-selected {
+  border-color: var(--color-primary-green, #536f50);
+}
+
+.verification-record small,
+.verification-doc-list small,
+.verification-history small {
+  color: var(--text-secondary, #686b68);
+  font-size: 0.78rem;
+}
+
+.verification-detail {
+  min-width: 0;
+}
+
+.verification-reason,
+.verification-error {
+  border-left: 3px solid var(--color-primary-green, #536f50);
+  padding: 0.65rem 0.8rem;
+  background: var(--bg-secondary, #f5f0e9);
+}
+
+.verification-error {
+  border-color: #b84235;
+  color: #8d2e24;
+}
+
+.verification-history li {
+  display: grid;
+  gap: 0.2rem;
+  border-left: 2px solid var(--border-color, #e3ddd5);
+  padding: 0.1rem 0 0.5rem 0.8rem;
+}
+
+.verification-decision {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.verification-decision select,
+.verification-decision textarea {
+  width: 100%;
+  border: 1px solid var(--border-color, #e3ddd5);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.7rem 0.8rem;
+  color: var(--text-primary, #292b29);
+  background: var(--bg-surface, #fff);
+  font: inherit;
+}
+
+.verification-decision :focus-visible,
+.verification-record:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-green, #536f50) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.verification-empty {
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.verification-empty p {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary, #686b68);
+}
+
+@media (max-width: 640px) {
+  .verification-org-row,
+  .verification-doc-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

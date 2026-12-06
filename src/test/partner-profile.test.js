@@ -8,9 +8,12 @@ import path from 'node:path';
 
 const databaseDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'cocare-partner-profile-'));
 const databaseFile = path.join(databaseDirectory, 'db.json');
+const legalDocumentDirectory = path.join(databaseDirectory, 'legal-documents');
 process.env.DB_FILE = databaseFile;
+process.env.LEGAL_DOCUMENT_UPLOAD_DIR = legalDocumentDirectory;
 
 const { db } = await import('../../server/db.js');
+const { issueSession } = await import('../../server/lib/auth.js');
 const { default: partnerProfilesRouter } = await import('../../server/api/partnerProfiles.js');
 
 const mitraEmail = 'siti@hutanlestari.org';
@@ -28,10 +31,12 @@ let server;
 let baseUrl;
 
 async function request(pathname, { method = 'GET', body, email = mitraEmail } = {}) {
+  const user = db.data.users.find((account) => account.email === email);
+  const token = issueSession(user.id).token;
   return fetch(`${baseUrl}${pathname}`, {
     method,
     headers: {
-      'x-user-email': email,
+      Authorization: `Bearer ${token}`,
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -98,7 +103,7 @@ describe('Partner profile API', () => {
     assert.equal(updatedResponse.status, 200);
     const updated = (await updatedResponse.json()).data;
     assert.equal(updated.visi, 'Membangun masyarakat mandiri dengan lingkungan yang lestari.');
-    assert.equal(updated.verificationStatus, 'Verified');
+    assert.equal(updated.verificationStatus, 'Pending');
     assert.equal(updated.organizationId, created.organizationId);
     assert.equal(updated.userId, created.userId);
     assert.equal(updated.hasActiveProject, true);
@@ -119,13 +124,18 @@ describe('Partner profile API', () => {
     );
     assert.equal(rejectedResponse.status, 201);
 
+    db.update((data) => {
+      data.partnerProfiles[1].verificationStatus = 'Verified';
+      data.partnerProfiles[2].verificationStatus = 'Rejected';
+    });
+
     const publicResponse = await request('/?verifiedOnly=true');
     assert.equal(publicResponse.status, 200);
     const publicProfiles = (await publicResponse.json()).data;
     assert.equal(publicProfiles.length, 1);
     assert.equal(publicProfiles[0].verificationStatus, 'Verified');
 
-    const allResponse = await request('/');
+    const allResponse = await request('/', { email: 'admin@cocare.id' });
     const allProfiles = (await allResponse.json()).data;
     assert.equal(allProfiles.length, 3);
     assert.deepEqual(
@@ -200,5 +210,39 @@ describe('Partner profile API', () => {
       email: 'bambang@pertiwi.co.id',
     });
     assert.equal(companyResponse.status, 403);
+  });
+
+  test('stores real legal files and requires a session to view them', async () => {
+    const created = (await (await createProfile()).json()).data;
+    const token = issueSession(db.data.users.find((user) => user.email === mitraEmail).id).token;
+    const form = new FormData();
+    form.append('name', 'Akta Yayasan');
+    form.append('type', 'Akta');
+    form.append('documentNumber', 'AHU-001');
+    form.append('file', new Blob(['berkas legal asli']), 'akta.pdf');
+
+    const uploaded = await fetch(`${baseUrl}/${created.id}/documents`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form,
+    });
+    assert.equal(uploaded.status, 201);
+    const document = (await uploaded.json()).data;
+    assert.ok(document.storedName);
+
+    const noSession = await fetch(`${baseUrl}/${created.id}/documents/${document.id}/file`, {
+      headers: { 'x-user-email': mitraEmail },
+    });
+    assert.equal(noSession.status, 401);
+
+    const downloaded = await fetch(`${baseUrl}/${created.id}/documents/${document.id}/file`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(downloaded.status, 200);
+    assert.equal(await downloaded.text(), 'berkas legal asli');
+
+    const changedStatus = await request(`/${created.id}`, {
+      method: 'PUT', body: { ...validProfile, verificationStatus: 'Verified' },
+    });
+    assert.equal(changedStatus.status, 200);
+    assert.equal((await changedStatus.json()).data.verificationStatus, 'Pending');
   });
 });
