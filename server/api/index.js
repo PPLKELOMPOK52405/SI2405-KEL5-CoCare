@@ -1,6 +1,9 @@
 import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
+import { createInterestRouter } from './interests.js';
+import { createWorkspaceRouter } from './workspaces.js';
+import { createProgramsMysqlRouter } from './programs-mysql.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -147,6 +150,71 @@ function createAuthRouter() {
     });
   });
 
+  router.post('/register', (req, res) => {
+    const { name, email, password, role, org, phone } = req.body ?? {};
+
+    if (!name || !String(name).trim()) {
+      throw new HttpError(400, 'Nama lengkap penanggung jawab wajib diisi.');
+    }
+    if (!email || !String(email).trim()) {
+      throw new HttpError(400, 'Email resmi wajib diisi.');
+    }
+    if (!password || String(password).trim().length < 6) {
+      throw new HttpError(400, 'Password wajib diisi minimal 6 karakter.');
+    }
+    const cleanRole = String(role || 'Perusahaan').trim();
+    if (!['Perusahaan', 'Mitra'].includes(cleanRole)) {
+      throw new HttpError(400, 'Role registrasi hanya diperbolehkan untuk Perusahaan atau Mitra.');
+    }
+    if (!org || !String(org).trim()) {
+      throw new HttpError(400, 'Nama perusahaan atau organisasi pelaksana wajib diisi.');
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      throw new HttpError(400, 'Format email tidak valid.');
+    }
+
+    const users = db.data.users || [];
+    const existing = users.find((u) => u.email && u.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      throw new HttpError(409, `Email '${cleanEmail}' sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.`);
+    }
+
+    const newUser = db.update((d) => {
+      const list = d.users;
+      const created = {
+        id: nextId(list),
+        name: String(name).trim(),
+        email: cleanEmail,
+        password: String(password).trim(),
+        role: cleanRole,
+        org: String(org).trim(),
+        phone: phone ? String(phone).trim() : '',
+        status: 'Aktif',
+        createdAt: new Date().toISOString(),
+      };
+      list.push(created);
+      return created;
+    });
+
+    const token = `cocare_token_${newUser.id}_${Date.now()}`;
+    res.status(201).json({
+      success: true,
+      message: `Pendaftaran berhasil! Selamat datang di platform Co-Care, ${newUser.name}.`,
+      token,
+      user: {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        org: newUser.org,
+        status: newUser.status,
+      },
+    });
+  });
+
   router.get('/me', (req, res) => {
     const authHeader = req.headers.authorization;
     const emailHeader = req.headers['x-user-email'];
@@ -263,27 +331,335 @@ function createWorkspaceMembersRouter() {
     res.status(201).json(created);
   });
 
-  const patch = (req, res) => {
+  // PUT/PATCH /api/workspace/members/:id (PBI-11 AC-3: Update member role based on permission matrix)
+  const updateMember = (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengubah peran anggota.');
+    }
+
+    const { role } = req.body ?? {};
+    if (!role || !String(role).trim()) {
+      throw new HttpError(400, 'Peran (role) baru wajib ditentukan.');
+    }
+
+    const VALID_ROLES = [
+      'Project Sponsor',
+      'Field Project Lead',
+      'CSR Finance PIC',
+      'M&E Specialist',
+      'Project Coordinator',
+      'Field Officer',
+      'ESG Reporting Specialist',
+    ];
+    if (!VALID_ROLES.includes(String(role).trim())) {
+      throw new HttpError(400, `Peran "${role}" tidak valid. Pilih dari matriks peran yang tersedia.`);
+    }
+
     const updated = db.update((d) => {
       const list = d.workspaceData.members;
       const item = list.find((m) => String(m.id) === String(req.params.id));
       if (!item) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
-      Object.assign(item, req.body, { id: item.id });
+
+      // Business rule: If target is the last primary project lead/sponsor, prevent changing them into a non-lead role if needed
+      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
+      if (primaryLeadRoles.includes(item.role) && !primaryLeadRoles.includes(String(role).trim())) {
+        const remainingLeads = list.filter(
+          (m) => String(m.id) !== String(item.id) && primaryLeadRoles.includes(m.role)
+        );
+        if (remainingLeads.length === 0) {
+          throw new HttpError(
+            400,
+            `Tidak dapat mengubah peran "${item.name}". Proyek wajib memiliki minimal satu pengelola utama (${primaryLeadRoles.join(' / ')}).`
+          );
+        }
+      }
+
+      item.role = String(role).trim();
+      if (req.body.org) item.org = String(req.body.org).trim();
       return item;
     });
+
     res.json(updated);
   };
-  router.put('/:id', patch);
-  router.patch('/:id', patch);
+  router.put('/:id', updateMember);
+  router.patch('/:id', updateMember);
 
+  // DELETE /api/workspace/members/:id (PBI-11 AC-4: Remove member & prevent deleting last project lead)
   router.delete('/:id', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.query?.role;
+    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
+
+    if (requesterRole && !allowedRoles.includes(requesterRole)) {
+      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengeluarkan anggota.');
+    }
+
     db.update((d) => {
       const list = d.workspaceData.members;
       const idx = list.findIndex((m) => String(m.id) === String(req.params.id));
       if (idx === -1) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
+
+      const targetMember = list[idx];
+
+      // Rule AC-4: Prevent deleting the last primary manager/lead who is required to manage the project
+      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
+      if (primaryLeadRoles.includes(targetMember.role)) {
+        const remainingLeads = list.filter(
+          (m) => String(m.id) !== String(targetMember.id) && primaryLeadRoles.includes(m.role)
+        );
+        if (remainingLeads.length === 0) {
+          throw new HttpError(
+            400,
+            `Sistem mencegah pengeluaran anggota: "${targetMember.name}" adalah satu-satunya pengelola proyek tersisa (${targetMember.role}). Workspace wajib memiliki minimal satu pengelola proyek aktif.`
+          );
+        }
+      }
+
+      // Also prevent deleting if total active members is 1
+      if (list.length <= 1) {
+        throw new HttpError(400, 'Sistem mencegah pengeluaran anggota: Proyek wajib memiliki minimal satu anggota aktif.');
+      }
+
       list.splice(idx, 1);
     });
-    res.status(204).end();
+
+    res.status(200).json({ success: true, message: 'Anggota berhasil dikeluarkan dari proyek.' });
+  });
+
+  return router;
+}
+
+// --- PBI-12: Dedicated Workspace Documents & MoU Router (AC-1, AC-2, AC-3, AC-4) ---
+function createWorkspaceDocumentsRouter() {
+  const router = Router();
+
+  // GET /api/workspace/documents - Read documents with optional filter/search (AC-2)
+  router.get('/', (req, res) => {
+    const { q, category, status } = req.query ?? {};
+    let list = db.data.workspaceData.documents || [];
+
+    if (q) {
+      const needle = String(q).toLowerCase();
+      list = list.filter((d) =>
+        [d.name, d.type, d.category, d.docNumber, d.uploadedBy].some((f) =>
+          f?.toLowerCase().includes(needle)
+        )
+      );
+    }
+    if (category && category !== 'Semua') {
+      list = list.filter((d) => d.type === category || d.category === category);
+    }
+    if (status && status !== 'Semua') {
+      list = list.filter((d) => d.status === status);
+    }
+
+    res.json(list);
+  });
+
+  // GET /api/workspace/documents/:id - Read detail of single document
+  router.get('/:id', (req, res) => {
+    const list = db.data.workspaceData.documents || [];
+    const doc = list.find((d) => String(d.id) === String(req.params.id));
+    if (!doc) throw new HttpError(404, `Dokumen dengan id ${req.params.id} tidak ditemukan`);
+    res.json(doc);
+  });
+
+  // GET /api/workspace/documents/:id/versions - Trace version history & audit trail (AC-3, AC-4)
+  router.get('/:id/versions', (req, res) => {
+    const list = db.data.workspaceData.documents || [];
+    const doc = list.find((d) => String(d.id) === String(req.params.id));
+    if (!doc) throw new HttpError(404, `Dokumen dengan id ${req.params.id} tidak ditemukan`);
+    res.json({
+      id: doc.id,
+      name: doc.name,
+      currentVersion: doc.version || 'v1.0',
+      status: doc.status,
+      history: doc.versionHistory || [],
+      auditTrail: doc.auditTrail || [],
+    });
+  });
+
+  // POST /api/workspace/documents - Upload document (AC-1)
+  router.post('/', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+    if (requesterRole === 'Pengunjung') {
+      throw new HttpError(403, 'Akses ditolak: Hanya anggota proyek berwenang (Perusahaan/Mitra) atau Admin yang dapat mengunggah dokumen.');
+    }
+
+    const { name, type, category, docNumber, size, sizeBytes, uploadedBy, description } = req.body ?? {};
+
+    if (!name || !String(name).trim()) {
+      throw new HttpError(400, 'Nama dokumen kerja sama/MoU wajib diisi.');
+    }
+
+    const cleanName = String(name).trim();
+
+    // Validasi format file (hanya .pdf dan .docx diizinkan)
+    const ext = cleanName.split('.').pop()?.toLowerCase();
+    const allowedExts = ['pdf', 'docx', 'doc'];
+    if (ext && !allowedExts.includes(ext)) {
+      throw new HttpError(400, 'Format file tidak diizinkan! Hanya file dokumen (.pdf, .docx) yang diterima.');
+    }
+
+    // Validasi ukuran batas maksimum 10MB (BVA test)
+    const maxBytes = 10 * 1024 * 1024;
+    if (sizeBytes && Number(sizeBytes) > maxBytes) {
+      throw new HttpError(400, 'Ukuran file melebihi batas maksimum 10MB!');
+    }
+
+    const created = db.update((d) => {
+      const list = d.workspaceData.documents;
+      const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const docCat = category || type || 'MoU Bersama';
+      const uploader = uploadedBy || req.headers['x-user-name'] || 'Bambang Sudiro (PT Pertiwi Nusantara)';
+      const docNum = docNumber || `MOU/COCARE/${Date.now().toString().slice(-4)}`;
+      const fileName = cleanName.includes('.') ? cleanName : `${cleanName}.pdf`;
+
+      const newDoc = {
+        id: nextId(list),
+        name: fileName,
+        type: docCat,
+        category: docCat,
+        docNumber: docNum,
+        date: today,
+        version: 'v1.0',
+        status: 'Aktif (E-Signed)',
+        uploadedBy: uploader,
+        size: size || '2.4 MB',
+        description: description || 'Dokumen kerja sama resmi proyek yang diunggah ke workspace.',
+        versionHistory: [
+          {
+            version: 'v1.0',
+            date: today,
+            uploadedBy: uploader,
+            notes: 'Versi awal dokumen kerja sama resmi disetujui dan diunggah.',
+            fileName: fileName,
+          },
+        ],
+        auditTrail: [
+          {
+            action: 'UNGGAH_DOKUMEN',
+            actionBy: uploader,
+            timestamp: new Date().toISOString(),
+            reason: 'Pengunggahan dokumen legalitas/MoU awal proyek ke ruang kolaborasi.',
+          },
+        ],
+      };
+
+      list.push(newDoc);
+      return newDoc;
+    });
+
+    res.status(201).json(created);
+  });
+
+  // PATCH /api/workspace/documents/:id - Update version & metadata (AC-3)
+  router.patch('/:id', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+    if (requesterRole === 'Pengunjung') {
+      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek berwenang yang dapat mengganti versi atau metadata dokumen.');
+    }
+
+    const { name, type, category, version, notes, changeNotes, updatedBy, docNumber } = req.body ?? {};
+
+    const updated = db.update((d) => {
+      const list = d.workspaceData.documents;
+      const item = list.find((doc) => String(doc.id) === String(req.params.id));
+      if (!item) throw new HttpError(404, `Dokumen dengan id ${req.params.id} tidak ditemukan`);
+
+      const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const actor = updatedBy || req.headers['x-user-name'] || 'Pengelola Proyek';
+      const newVersion = version ? String(version).trim() : null;
+
+      item.versionHistory = item.versionHistory || [];
+      item.auditTrail = item.auditTrail || [];
+
+      // Jika versi diubah, arsipkan versi sebelumnya ke versionHistory
+      if (newVersion && newVersion !== item.version) {
+        item.versionHistory.unshift({
+          version: item.version || 'v1.0',
+          date: item.date || today,
+          uploadedBy: item.uploadedBy || actor,
+          notes: item.lastChangeNotes || 'Versi sebelumnya yang telah diarsipkan.',
+          fileName: item.name,
+        });
+
+        item.auditTrail.push({
+          action: 'PERBARUI_VERSI',
+          actionBy: actor,
+          timestamp: new Date().toISOString(),
+          reason: changeNotes || notes || `Pembaruan versi dokumen dari ${item.version || 'v1.0'} ke ${newVersion}`,
+        });
+
+        item.version = newVersion;
+        item.lastChangeNotes = changeNotes || notes || `Pembaruan versi ${newVersion}`;
+      }
+
+      if (name && String(name).trim()) item.name = String(name).trim();
+      if (type || category) {
+        item.type = type || category;
+        item.category = type || category;
+      }
+      if (docNumber) item.docNumber = docNumber;
+      item.date = today;
+
+      return item;
+    });
+
+    res.json(updated);
+  });
+
+  // DELETE /api/workspace/documents/:id - Revoke or delete with mandatory audit reason (AC-4)
+  router.delete('/:id', (req, res) => {
+    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+    if (requesterRole === 'Pengunjung') {
+      throw new HttpError(403, 'Akses ditolak: Hanya pihak berwenang yang dapat menghapus atau mencabut dokumen.');
+    }
+
+    const reason = req.body?.reason || req.query?.reason;
+    if (!reason || !String(reason).trim()) {
+      throw new HttpError(400, 'Alasan pencabutan atau penandaan tidak berlaku wajib diisi untuk jejak audit.');
+    }
+
+    const isPermanent = req.query?.permanent === 'true' || req.body?.permanent === true;
+    const actor = req.body?.revokedBy || req.headers['x-user-name'] || 'Pengelola Proyek';
+
+    let resultDoc = null;
+
+    db.update((d) => {
+      const list = d.workspaceData.documents;
+      const idx = list.findIndex((doc) => String(doc.id) === String(req.params.id));
+      if (idx === -1) throw new HttpError(404, `Dokumen dengan id ${req.params.id} tidak ditemukan`);
+
+      const target = list[idx];
+      target.auditTrail = target.auditTrail || [];
+
+      target.auditTrail.push({
+        action: 'PENCABUTAN_DOKUMEN',
+        actionBy: actor,
+        timestamp: new Date().toISOString(),
+        reason: String(reason).trim(),
+      });
+
+      if (isPermanent) {
+        list.splice(idx, 1);
+        resultDoc = { deleted: true, id: req.params.id };
+      } else {
+        target.status = 'Tidak Berlaku (Dicabut)';
+        target.revokedReason = String(reason).trim();
+        target.revokedAt = new Date().toISOString();
+        target.revokedBy = actor;
+        resultDoc = target;
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Dokumen berhasil dicabut dan dicatat ke dalam audit trail legalitas proyek.',
+      document: resultDoc,
+    });
   });
 
   return router;
@@ -332,11 +708,23 @@ function calculateProgramMatch(program, criteriaList = [], partner = null) {
     reasons.push('Program sedang aktif berjalan dengan dampak terukur di lapangan.');
   }
 
-  if (Array.isArray(criteriaList) && criteriaList.length > 0) {
-    let bestCriterion = criteriaList[0];
+  // Inter-PBI Integration: Use CSR Profile (PBI-03) if explicit criteriaList is not provided
+  let activeCriteria = Array.isArray(criteriaList) && criteriaList.length > 0 ? criteriaList : [];
+  if (activeCriteria.length === 0 && db.data.csrProfile) {
+    const cp = db.data.csrProfile;
+    const sdgStr = String(cp.pilarSdgs || cp.temaSDGs || '');
+    const locStr = String(cp.wilayahPrioritas || '');
+    activeCriteria = [{
+      sdgs: sdgStr ? [sdgStr] : [],
+      locations: locStr ? locStr.split(',').map((s) => s.trim()).filter(Boolean) : [],
+    }];
+  }
+
+  if (Array.isArray(activeCriteria) && activeCriteria.length > 0) {
+    let bestCriterion = activeCriteria[0];
     let maxOverlap = -1;
 
-    for (const c of criteriaList) {
+    for (const c of activeCriteria) {
       let overlap = 0;
       if (Array.isArray(c.sdgs) && Array.isArray(program.sdgs)) {
         const matchingSdgs = program.sdgs.filter((ps) =>
@@ -1089,7 +1477,11 @@ export function createApiRouter() {
     res.json({ reset: true });
   });
 
-  // --- PBI-05/06/07: programs ---
+  // --- PBI-05 & PBI-06: Program CSR & Target Penerima Manfaat (MySQL) ---
+  api.use(createProgramsMysqlRouter());
+  api.use('/mysql', createProgramsMysqlRouter());
+
+  // --- PBI-05/06/07: programs (In-memory Fallback for static mock dev/test) ---
   api.use('/programs', collectionRouter((d) => d.programs, { filter: filterPrograms }));
 
   // --- PBI-01/02/04: partner organisations ---
@@ -1098,8 +1490,11 @@ export function createApiRouter() {
   // --- PBI-08: shortlist & recommendations ---
   api.use('/shortlist', createShortlistRouter());
 
-  // --- PBI-09: interests & mutual match ---
-  api.use('/interests', collectionRouter((d) => d.interests));
+  // --- PBI-09: interests & mutual match (custom router with duplicate validation) ---
+  api.use('/interests', createInterestRouter());
+
+  // --- PBI: CRUD Ruang Proyek Kolaborasi (Workspaces) ---
+  api.use('/workspaces', createWorkspaceRouter());
 
   // --- PBI-10..20: collaboration workspace ---
   api.get('/workspace', (req, res) => res.json(db.data.workspaceData));
@@ -1121,6 +1516,9 @@ export function createApiRouter() {
 
   // --- PBI-11: Workspace Members & Roles ---
   api.use('/workspace/members', createWorkspaceMembersRouter());
+
+  // --- PBI-12: Workspace Documents & MoU ---
+  api.use('/workspace/documents', createWorkspaceDocumentsRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));

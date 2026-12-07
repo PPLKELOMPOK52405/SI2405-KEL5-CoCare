@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   AppProvider,
@@ -23,6 +23,7 @@ import CreateProgramModal from '../modals/CreateProgramModal';
 import PartnerDetailModal from '../modals/PartnerDetailModal';
 import InterestModal from '../modals/InterestModal';
 import CreateMatchingCriteriaModal from '../modals/CreateMatchingCriteriaModal';
+import WorkspaceModal from '../modals/WorkspaceModal';
 
 function RouteSecurityGuard({ children }) {
   const pathname = usePathname();
@@ -168,6 +169,12 @@ function RouteSecurityGuard({ children }) {
 }
 
 export default function AppShell({ children }) {
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.body.setAttribute('data-hydrated', 'true');
+    }
+  }, []);
+
   return (
     <AppProvider>
       <SvgSprite />
@@ -184,6 +191,7 @@ export default function AppShell({ children }) {
       <PartnerDetailModal />
       <InterestModal />
       <CreateMatchingCriteriaModal />
+      <WorkspaceModal />
 
       {/* PBI Floating Guide Drawer & Toasts */}
       <PbiDrawer />

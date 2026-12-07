@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function SavedView() {
@@ -14,6 +14,11 @@ export default function SavedView() {
     removeFromShortlist,
     reorderShortlist,
     interests,
+    workspaces,
+    setSelectedWorkspaceId,
+    createWorkspace,
+    fetchInterests,
+    fetchWorkspaces,
     workspaceData,
     switchView,
     openModal,
@@ -24,6 +29,80 @@ export default function SavedView() {
   const [editingNotesId, setEditingNotesId] = useState(null);
   const [notesDraft, setNotesDraft] = useState('');
   const [expandedReasonsId, setExpandedReasonsId] = useState(null);
+
+  useEffect(() => {
+    if (fetchInterests) fetchInterests();
+    if (fetchWorkspaces) fetchWorkspaces();
+  }, [fetchInterests, fetchWorkspaces]);
+
+  // Derived mutual matches (ACCEPTED interests)
+  const mutualMatches = useMemo(() => {
+    return (interests || [])
+      .filter((item) => {
+        const s = String(item?.status || '').toUpperCase();
+        return s === 'ACCEPTED' || s === 'MUTUAL MATCH';
+      })
+      .map((item) => {
+        const prog = (programs || []).find((p) => p.id === item.programId) || {};
+        return {
+          ...item,
+          program: prog,
+        };
+      });
+  }, [interests, programs]);
+
+  // Derived active workspaces ensuring all accepted mutual matches have an active workspace
+  const activeWorkspaces = useMemo(() => {
+    const list = [...(workspaces || [])];
+    (mutualMatches || []).forEach((match) => {
+      const exists = list.some(
+        (w) => String(w.matchId) === String(match.id) || (match.program?.title && w.name === match.program?.title)
+      );
+      if (!exists) {
+        list.push({
+          id: match.id === 102 ? 2 : `match-${match.id}`,
+          matchId: match.id,
+          companyId: match.companyId,
+          partnerId: match.partnerId,
+          name: match.program?.title || match.note || 'Ruang Kolaborasi',
+          description: match.note || match.program?.desc || '',
+          status: 'ACTIVE',
+          hasDocuments: false,
+          hasBudgets: false,
+          hasReports: false,
+        });
+      }
+    });
+    return list;
+  }, [workspaces, mutualMatches]);
+
+  const handleEnterWorkspace = async (match, prog) => {
+    const existingWs = (activeWorkspaces || []).find(
+      (w) => String(w.matchId) === String(match.id) || (prog?.title && w.name === prog?.title)
+    );
+    if (existingWs) {
+      if (setSelectedWorkspaceId) setSelectedWorkspaceId(existingWs.id);
+      switchView('workspace');
+      return;
+    }
+
+    if (createWorkspace) {
+      try {
+        const newWs = await createWorkspace({
+          matchId: match.id,
+          name: prog?.title || match.note || 'Ruang Kolaborasi',
+          description: match.note || prog?.desc || 'Kolaborasi proyek CSR.',
+          startDate: new Date().toISOString().slice(0, 10),
+        });
+        if (newWs && setSelectedWorkspaceId) {
+          setSelectedWorkspaceId(newWs.id);
+        }
+      } catch (err) {
+        console.warn('Gagal membuat workspace otomatis:', err);
+      }
+    }
+    switchView('workspace');
+  };
 
   // Fallback enriched shortlist data
   const shortlistItems = useMemo(() => {
@@ -259,7 +338,7 @@ export default function SavedView() {
                   color: subTab === 'mutual' ? '#FFFFFF' : '#166534',
                 }}
               >
-                1
+                {mutualMatches.length}
               </span>
             </button>
             <button
@@ -282,7 +361,7 @@ export default function SavedView() {
                   color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B',
                 }}
               >
-                1
+                {activeWorkspaces.length}
               </span>
             </button>
           </div>
@@ -1100,80 +1179,151 @@ export default function SavedView() {
 
               {/* SUBTAB 5: MUTUAL MATCH */}
               {subTab === 'mutual' && (
-                <div className="saved-items-grid">
+                mutualMatches.length === 0 ? (
                   <div
-                    className="dark-program-card"
+                    className="cream-empty-state text-center p-8"
                     style={{
                       background: '#FFFFFF',
-                      border: '2px solid #536F50',
+                      border: '1px dashed #DDD5CB',
                       borderRadius: '16px',
-                      boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
+                      padding: '3rem 2rem',
                     }}
                   >
-                    <div className="dark-card-media">
-                      <img src={programs[0]?.img} alt="Mutual Match" />
-                      <span className="badge badge-green card-badge-floating">
-                        <i className="fa-solid fa-handshake"></i> Mutual Match 98%
-                      </span>
-                    </div>
-                    <div className="dark-card-body">
-                      <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.05rem', marginBottom: '0.35rem' }}>
-                        {programs[0]?.title}
-                      </h4>
-                      <p style={{ color: '#5A6258', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
-                        {programs[0]?.partner}
-                      </p>
-                      <p className="text-sm mb-3" style={{ color: '#374151', lineHeight: 1.5 }}>
-                        Kedua belah pihak telah menyetujui kriteria kolaborasi. Ruang kerja bersama
-                        siap digunakan.
-                      </p>
-                      <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9' }}>
-                        <button
-                          type="button"
-                          className="btn btn-green w-full font-bold"
-                          onClick={() => switchView('workspace')}
-                        >
-                          <i className="fa-solid fa-arrow-right-to-bracket mr-1"></i> Masuk Ruang Kolaborasi
-                        </button>
-                      </div>
-                    </div>
+                    <i className="fa-solid fa-handshake text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
+                    <h4 className="font-bold mb-1" style={{ color: '#191C1D', fontSize: '1.1rem' }}>
+                      Belum Ada Mutual Match
+                    </h4>
+                    <p className="text-sm" style={{ color: '#5A6258', maxWidth: '460px', margin: '0 auto' }}>
+                      Pengajuan ketertarikan yang telah disetujui (ACCEPTED) oleh mitra akan otomatis muncul di sini dan siap untuk kolaborasi.
+                    </p>
                   </div>
-                </div>
+                ) : (
+                  <div className="saved-items-grid">
+                    {mutualMatches.map((match) => {
+                      const prog = match.program || {};
+                      const progImg = prog.img || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80';
+                      const progTitle = prog.title || match.note || 'Program Kolaborasi';
+                      const progPartner = prog.partner || match.companyName || 'Mitra Co-Care';
+                      const matchScore = prog.matchScore || match.matchScore || 98;
+
+                      return (
+                        <div
+                          key={match.id}
+                          className="dark-program-card"
+                          style={{
+                            background: '#FFFFFF',
+                            border: '2px solid #536F50',
+                            borderRadius: '16px',
+                            boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                          }}
+                        >
+                          <div className="dark-card-media">
+                            <img src={progImg} alt={progTitle} />
+                            <span className="badge badge-green card-badge-floating">
+                              <i className="fa-solid fa-handshake"></i> Mutual Match {matchScore}%
+                            </span>
+                          </div>
+                          <div className="dark-card-body" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                            <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.05rem', marginBottom: '0.35rem' }}>
+                              {progTitle}
+                            </h4>
+                            <p style={{ color: '#5A6258', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                              {progPartner}
+                            </p>
+                            <p className="text-sm mb-3" style={{ color: '#374151', lineHeight: 1.5, flexGrow: 1 }}>
+                              {match.reason
+                                ? match.reason
+                                : 'Kedua belah pihak telah menyetujui kriteria kolaborasi. Ruang kerja bersama siap digunakan.'}
+                            </p>
+                            <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9', marginTop: 'auto', paddingTop: '1rem' }}>
+                              <button
+                                type="button"
+                                className="btn btn-green w-full font-bold"
+                                onClick={() => handleEnterWorkspace(match, prog)}
+                              >
+                                <i className="fa-solid fa-arrow-right-to-bracket mr-1"></i> Masuk Ruang Kolaborasi
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
 
               {/* SUBTAB 6: KOLABORASI AKTIF */}
               {subTab === 'collabs' && (
-                <div
-                  className="dash-panel"
-                  style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #DDD5CB',
-                    borderRadius: '16px',
-                    padding: '1.5rem',
-                    boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
-                  }}
-                >
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.1rem' }}>
-                        {workspaceData.projectName}
-                      </h4>
-                      <p className="text-xs mt-1" style={{ color: '#5A6258' }}>
-                        Kemitraan: {workspaceData.company} & {workspaceData.partner}
-                      </p>
-                    </div>
-                    <span className="badge badge-green font-bold">
-                      Progress: {workspaceData.progressPercent}% Selesai
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-green btn-sm font-semibold"
-                    onClick={() => switchView('workspace')}
+                (!activeWorkspaces || activeWorkspaces.length === 0) ? (
+                  <div
+                    className="cream-empty-state text-center p-8"
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px dashed #DDD5CB',
+                      borderRadius: '16px',
+                      padding: '3rem 2rem',
+                    }}
                   >
-                    <i className="fa-solid fa-arrow-right mr-1"></i> Buka Workspace Proyek
-                  </button>
-                </div>
+                    <i className="fa-solid fa-spinner text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
+                    <h4 className="font-bold mb-1" style={{ color: '#191C1D', fontSize: '1.1rem' }}>
+                      Belum Ada Proyek Kolaborasi Aktif
+                    </h4>
+                    <p className="text-sm" style={{ color: '#5A6258' }}>
+                      Masuk ke tab Mutual Match dan buka Ruang Kolaborasi untuk memulai proyek.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-4">
+                    {activeWorkspaces.map((ws) => {
+                      const match = (interests || []).find((i) => String(i.id) === String(ws.matchId));
+                      const prog = (programs || []).find((p) => p.id === match?.programId || p.title === ws.name);
+                      const partnerName = prog?.partner || ws.partnerName || workspaceData.partner;
+                      const companyName = match?.companyName || workspaceData.company;
+                      const isMangrove = String(ws.id) === '1' || String(ws.matchId) === '101';
+                      const progressStatus = isMangrove ? '68% Selesai • Sedang Berjalan' : '0% Selesai • Persiapan Kolaborasi';
+
+                      return (
+                        <div
+                          key={ws.id}
+                          className="dash-panel"
+                          style={{
+                            background: '#FFFFFF',
+                            border: '1px solid #DDD5CB',
+                            borderRadius: '16px',
+                            padding: '1.5rem',
+                            boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
+                          }}
+                        >
+                          <div className="flex justify-between items-center mb-4">
+                            <div>
+                              <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.1rem' }}>
+                                {ws.name || prog?.title || workspaceData.projectName}
+                              </h4>
+                              <p className="text-xs mt-1" style={{ color: '#5A6258' }}>
+                                Kemitraan: {companyName} & {partnerName}
+                              </p>
+                            </div>
+                            <span className="badge badge-green font-bold">
+                              {progressStatus}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-green btn-sm font-semibold"
+                            onClick={() => {
+                              if (setSelectedWorkspaceId) setSelectedWorkspaceId(ws.id);
+                              switchView('workspace');
+                            }}
+                          >
+                            <i className="fa-solid fa-arrow-right mr-1"></i> Buka Workspace Proyek
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
             </div>
           </div>
