@@ -347,7 +347,7 @@ const defaultWorkspaceData = {
   projectName: "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
   company: "PT Pertiwi Nusantara",
   partner: "Yayasan Hutan Lestari Indonesia",
-  progressPercent: 68,
+  progressPercent: 60,
   status: "Sedang Berjalan",
   currentTab: 'ws-ringkasan',
   members: [
@@ -371,31 +371,31 @@ const defaultWorkspaceData = {
     { id: 3, sender: "Siti Rahmawati", time: "10:15 WIB", text: "Siap Pak Bambang, form laporan termin ke-2 sudah kami unggah di tab Laporan Progres beserta bukti nota.", mine: false }
   ],
   tasks: [
-    { id: 1, text: "Penanaman 5.000 bibit mangrove kloter pertama", completed: true, milestone: "Tahap 1 - Penanaman Awal" },
-    { id: 2, text: "Pemasangan pemecah ombak bambu sepanjang 400 meter", completed: true, milestone: "Tahap 1 - Proteksi Fisik" },
-    { id: 3, text: "Pelatihan pengolahan kepiting silvofishery kelompok nelayan", completed: true, milestone: "Tahap 2 - Pemberdayaan" },
-    { id: 4, text: "Penanaman 10.000 bibit mangrove kloter kedua", completed: false, milestone: "Tahap 2 - Penanaman Lanjutan" },
-    { id: 5, text: "Audit kelangsungan hidup bibit (survival rate audit) ke-3", completed: false, milestone: "Tahap 3 - Evaluasi Akhir" }
+    { id: 1, type: "task", title: "Penanaman 5.000 bibit mangrove kloter pertama", text: "Penanaman 5.000 bibit mangrove kloter pertama", milestone: "Tahap 1 - Penanaman Awal", description: "Penanaman bibit Rhizophora Mucronata di zona pesisir Sayung sektor utara.", dueDate: "2026-03-31", status: "Selesai", completed: true, picId: 2, picName: "Siti Rahmawati, S.Hut", picEmail: "siti@hutanlestari.org", archived: false },
+    { id: 2, type: "milestone", title: "Pemasangan pemecah ombak bambu sepanjang 400 meter", text: "Pemasangan pemecah ombak bambu sepanjang 400 meter", milestone: "Tahap 1 - Proteksi Fisik", description: "Konstruksi APO bambu penahan abrasi sebelum gelombang pasang.", dueDate: "2026-03-15", status: "Selesai", completed: true, picId: 2, picName: "Siti Rahmawati, S.Hut", picEmail: "siti@hutanlestari.org", archived: false },
+    { id: 3, type: "task", title: "Pelatihan pengolahan kepiting silvofishery kelompok nelayan", text: "Pelatihan pengolahan kepiting silvofishery kelompok nelayan", milestone: "Tahap 2 - Pemberdayaan", description: "Pendampingan 4 kelompok nelayan binaan untuk budidaya kepiting bakau.", dueDate: "2026-06-30", status: "Selesai", completed: true, picId: 3, picName: "Arif Wicaksono", picEmail: "arif.mne@gmail.com", archived: false },
+    { id: 4, type: "milestone", title: "Penanaman 10.000 bibit mangrove kloter kedua", text: "Penanaman 10.000 bibit mangrove kloter kedua", milestone: "Tahap 2 - Penanaman Lanjutan", description: "Penanaman lanjutan di sektor tengah dan selatan bersama relawan desa.", dueDate: "2026-10-30", status: "Sedang Berjalan", completed: false, picId: 2, picName: "Siti Rahmawati, S.Hut", picEmail: "siti@hutanlestari.org", archived: false },
+    { id: 5, type: "task", title: "Audit kelangsungan hidup bibit (survival rate audit) ke-3", text: "Audit kelangsungan hidup bibit (survival rate audit) ke-3", milestone: "Tahap 3 - Evaluasi Akhir", description: "Pengukuran tingkat kelangsungan hidup bibit dan penyusunan laporan ESG akhir.", dueDate: "2026-12-15", status: "Belum Dimulai", completed: false, picId: 3, picName: "Arif Wicaksono", picEmail: "arif.mne@gmail.com", archived: false }
   ],
   budgetItems: [
-    { pos: "Pengadaan Bibit Rhizophora (15.000 pohon)", plan: 300000000, realized: 300000000, status: "Selesai 100%" },
-    { pos: "Pemecah Ombak Bambu & Logistik Lapangan", plan: 200000000, realized: 200000000, status: "Selesai 100%" },
-    { pos: "Pelatihan Nelayan & Bibit Kepiting Bakau", plan: 150000000, realized: 75000000, status: "Berjalan 50%" },
-    { pos: "Monitoring Ilmiah & Laporan ESG", plan: 100000000, realized: 25000000, status: "Berjalan 25%" }
+    { id: 1, pos: "Pengadaan Bibit Rhizophora (15.000 pohon)", category: "Pembibitan & Penanaman", period: "Jan - Jun 2026", plan: 300000000, realized: 300000000, status: "Selesai 100%", approvalStatus: "Disetujui", history: [] },
+    { id: 2, pos: "Pemecah Ombak Bambu & Logistik Lapangan", category: "Proteksi Fisik & Logistik", period: "Jan - Apr 2026", plan: 200000000, realized: 200000000, status: "Selesai 100%", approvalStatus: "Disetujui", history: [] },
+    { id: 3, pos: "Pelatihan Nelayan & Bibit Kepiting Bakau", category: "Pemberdayaan Masyarakat", period: "Apr - Okt 2026", plan: 150000000, realized: 75000000, status: "Berjalan 50%", approvalStatus: "Disetujui", history: [] },
+    { id: 4, pos: "Monitoring Ilmiah & Laporan ESG", category: "Monitoring & Pelaporan ESG", period: "Jul - Des 2026", plan: 100000000, realized: 25000000, status: "Berjalan 25%", approvalStatus: "Disetujui", history: [] }
   ],
   disbursements: [
-    { termin: "Termin 1 (Uang Muka 40%)", amount: "Rp 300.000.000", date: "20 Jan 2026", status: "Dicairkan", proof: "Bukti_Transfer_Termin1.pdf" },
-    { termin: "Termin 2 (Progress 50% - 40%)", amount: "Rp 300.000.000", date: "15 Apr 2026", status: "Dicairkan", proof: "Bukti_Transfer_Termin2.pdf" },
-    { termin: "Termin 3 (Pelunasan Akhir 20%)", amount: "Rp 150.000.000", date: "Menunggu Laporan Akhir", status: "Menunggu Verifikasi", proof: "-" }
+    { id: 1, termin: "Termin 1 (Uang Muka 40%)", amount: "Rp 300.000.000", date: "20 Jan 2026", status: "Dicairkan", proof: "Bukti_Transfer_Termin1.pdf" },
+    { id: 2, termin: "Termin 2 (Progress 50% - 40%)", amount: "Rp 300.000.000", date: "15 Apr 2026", status: "Dicairkan", proof: "Bukti_Transfer_Termin2.pdf" },
+    { id: 3, termin: "Termin 3 (Pelunasan Akhir 20%)", amount: "Rp 150.000.000", date: "Menunggu Laporan Akhir", status: "Menunggu Verifikasi", proof: "-" }
   ],
   proofs: [
-    { id: 1, title: "Nota Pembelian Bibit Mangrove CV Tani Bahari", amount: "Rp 180.000.000", date: "22 Jan 2026", file: "Invoice_Bibit_1.pdf" },
-    { id: 2, title: "Kwitansi Upah Tenaga Kerja Tanam Warga Sayung", amount: "Rp 65.000.000", date: "10 Feb 2026", file: "Kwitansi_Padat_Karya.pdf" },
-    { id: 3, title: "Nota Bambu Pemecah Ombak & Pasak", amount: "Rp 95.000.000", date: "28 Feb 2026", file: "Nota_Bambu_Pemecah.pdf" }
+    { id: 1, title: "Nota Pembelian Bibit Mangrove CV Tani Bahari", amount: "Rp 180.000.000", date: "22 Jan 2026", file: "Invoice_Bibit_1.pdf", budgetItemId: 1 },
+    { id: 2, title: "Kwitansi Upah Tenaga Kerja Tanam Warga Sayung", amount: "Rp 65.000.000", date: "10 Feb 2026", file: "Kwitansi_Padat_Karya.pdf", budgetItemId: 1 },
+    { id: 3, title: "Nota Bambu Pemecah Ombak & Pasak", amount: "Rp 95.000.000", date: "28 Feb 2026", file: "Nota_Bambu_Pemecah.pdf", budgetItemId: 2 }
   ],
   progressReports: [
-    { id: 1, title: "Laporan Kemajuan Triwulan I (Jan - Mar 2026)", submitDate: "05 Apr 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_1_Mangrove.pdf", notes: "Target penanaman kloter 1 terpenuhi dengan baik." },
-    { id: 2, title: "Laporan Kemajuan Triwulan II (Apr - Jun 2026)", submitDate: "10 Jul 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_2_Mangrove.pdf", notes: "Pelatihan silvofishery berjalan sesuai jadwal." }
+    { id: 1, title: "Laporan Kemajuan Triwulan I (Jan - Mar 2026)", submitDate: "05 Apr 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_1_Mangrove.pdf", notes: "Target penanaman kloter 1 terpenuhi dengan baik.", referencedTaskIds: [1, 2] },
+    { id: 2, title: "Laporan Kemajuan Triwulan II (Apr - Jun 2026)", submitDate: "10 Jul 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_2_Mangrove.pdf", notes: "Pelatihan silvofishery berjalan sesuai jadwal.", referencedTaskIds: [3] }
   ],
   impactMetrics: [
     { metric: "Bibit Mangrove Tertanam", val: "10.000 dari 15.000 Pohon", status: "66.7% Tercapai" },
@@ -807,18 +807,364 @@ export function AppProvider({ children }) {
     }
   }, [currentRole, showToast, closeModal, syncToServer]);
 
+  // PBI-15: Tasks & Milestones Operations
+  const computeProgressPercent = useCallback((tasksList) => {
+    const active = (tasksList || []).filter(
+      (t) => !t.archived && t.status !== 'Diarsipkan' && t.status !== 'Dibatalkan'
+    );
+    if (active.length === 0) return 0;
+    const done = active.filter((t) => t.status === 'Selesai' || t.completed).length;
+    return Math.round((done / active.length) * 100);
+  }, []);
+
+  const createWorkspaceTask = useCallback(async (payload) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya anggota berwenang (Perusahaan/Mitra) atau Admin yang dapat membuat milestone atau tugas.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/tasks`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+        },
+        body: JSON.stringify({ ...payload, requesterRole: currentRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat milestone/tugas.');
+
+      setWorkspaceData((prev) => {
+        const nextTasks = [...(prev.tasks || []), data];
+        return {
+          ...prev,
+          tasks: nextTasks,
+          progressPercent: computeProgressPercent(nextTasks),
+        };
+      });
+
+      closeModal();
+      showToast(`${data.type === 'milestone' ? 'Milestone' : 'Tugas'} "${data.title}" berhasil dibuat!`);
+      return { success: true, task: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, computeProgressPercent, closeModal, showToast]);
+
+  const updateWorkspaceTask = useCallback(async (taskId, payload, { closeOnSuccess = false } = {}) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengubah tugas.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/tasks/${taskId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+        },
+        body: JSON.stringify({ ...payload, requesterRole: currentRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui tugas/milestone.');
+
+      setWorkspaceData((prev) => {
+        const nextTasks = (prev.tasks || []).map((t) => (t.id === taskId ? data : t));
+        return {
+          ...prev,
+          tasks: nextTasks,
+          progressPercent: computeProgressPercent(nextTasks),
+        };
+      });
+
+      if (closeOnSuccess) closeModal();
+      showToast(`"${data.title || data.text}" berhasil diperbarui.`);
+      return { success: true, task: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, computeProgressPercent, closeModal, showToast]);
+
+  const cancelWorkspaceTask = useCallback(async (taskId) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pihak berwenang yang dapat membatalkan tugas/milestone.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/tasks/${taskId}/cancel`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+        },
+        body: JSON.stringify({ requesterRole: currentRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membatalkan tugas/milestone.');
+
+      setWorkspaceData((prev) => {
+        const nextTasks = (prev.tasks || []).map((t) => (t.id === taskId ? data : t));
+        return {
+          ...prev,
+          tasks: nextTasks,
+          progressPercent: computeProgressPercent(nextTasks),
+        };
+      });
+
+      showToast(`"${data.title || data.text}" telah dibatalkan.`);
+      return { success: true, task: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, computeProgressPercent, showToast]);
+
+  const deleteOrArchiveWorkspaceTask = useCallback(async (taskId) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pihak berwenang yang dapat menghapus atau mengarsipkan item.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/tasks/${taskId}`, {
+        method: 'DELETE',
+        headers: {
+          'x-user-role': currentRole,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus/mengarsipkan item.');
+
+      setWorkspaceData((prev) => {
+        let nextTasks;
+        if (data.action === 'archived' && data.item) {
+          nextTasks = (prev.tasks || []).map((t) => (t.id === taskId ? data.item : t));
+        } else {
+          nextTasks = (prev.tasks || []).filter((t) => t.id !== taskId);
+        }
+        return {
+          ...prev,
+          tasks: nextTasks,
+          progressPercent:
+            typeof data.progressPercent === 'number'
+              ? data.progressPercent
+              : computeProgressPercent(nextTasks),
+        };
+      });
+
+      showToast(data.message || 'Item berhasil diproses.');
+      return { success: true, ...data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, computeProgressPercent, showToast]);
+
   // Task Toggle
-  const toggleTaskStatus = useCallback((taskId) => {
-    setWorkspaceData((prev) => {
-      const tasks = prev.tasks.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t));
-      const done = tasks.filter((t) => t.completed).length;
-      const progressPercent = Math.round((done / tasks.length) * 100);
-      const updated = { ...prev, tasks, progressPercent };
-      syncToServer({ workspaceData: updated });
-      return updated;
-    });
-    showToast("Status tugas diperbarui");
-  }, [showToast, syncToServer]);
+  const toggleTaskStatus = useCallback(async (taskId) => {
+    const existing = (workspaceData.tasks || []).find((t) => t.id === taskId);
+    if (!existing) return;
+    if (existing.archived || existing.status === 'Diarsipkan') {
+      showToast('Item yang sudah diarsipkan tidak dapat diubah statusnya.', 'fa-circle-exclamation');
+      return;
+    }
+    const nextStatus = existing.completed || existing.status === 'Selesai' ? 'Sedang Berjalan' : 'Selesai';
+    await updateWorkspaceTask(taskId, { status: nextStatus });
+  }, [workspaceData.tasks, updateWorkspaceTask, showToast]);
+
+  // PBI-16: Budget Plan & Realization
+  const createWorkspaceBudgetItem = useCallback(async (payload) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menetapkan anggaran.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/budgetItems`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          ...payload,
+          requesterRole: currentRole,
+          requesterName: currentUser?.name || currentRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menetapkan pos anggaran.');
+
+      setWorkspaceData((prev) => ({
+        ...prev,
+        budgetItems: [...(prev.budgetItems || []), data],
+      }));
+
+      closeModal();
+      showToast(`Pos anggaran "${data.pos}" (${data.approvalStatus}) berhasil disimpan!`);
+      return { success: true, item: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, currentUser, closeModal, showToast]);
+
+  const updateWorkspaceBudgetItem = useCallback(async (budgetId, payload, { closeOnSuccess = true } = {}) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek berwenang yang dapat mengubah anggaran/realisasi.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/budgetItems/${budgetId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          ...payload,
+          requesterRole: currentRole,
+          requesterName: currentUser?.name || currentRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui anggaran.');
+
+      setWorkspaceData((prev) => ({
+        ...prev,
+        budgetItems: (prev.budgetItems || []).map((b) => (b.id === budgetId ? data : b)),
+      }));
+
+      if (closeOnSuccess) closeModal();
+      showToast(`Anggaran "${data.pos}" berhasil diperbarui!`);
+      return { success: true, item: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, currentUser, closeModal, showToast]);
+
+  const approveWorkspaceBudgetItem = useCallback(async (budgetId, reason = '') => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek berwenang yang dapat menyetujui anggaran.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/budgetItems/${budgetId}/approve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          reason,
+          requesterRole: currentRole,
+          requesterName: currentUser?.name || currentRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyetujui anggaran.');
+
+      setWorkspaceData((prev) => ({
+        ...prev,
+        budgetItems: (prev.budgetItems || []).map((b) => (b.id === budgetId ? data : b)),
+      }));
+
+      showToast(`Pos anggaran "${data.pos}" telah disetujui!`);
+      return { success: true, item: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, currentUser, showToast]);
+
+  const deleteOrReviseWorkspaceBudgetItem = useCallback(async (budgetId, reason = '') => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek berwenang yang dapat menghapus/merevisi anggaran.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/budgetItems/${budgetId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': currentRole,
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({
+          reason,
+          requesterRole: currentRole,
+          requesterName: currentUser?.name || currentRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memproses anggaran.');
+
+      setWorkspaceData((prev) => {
+        const nextItems =
+          data.action === 'deleted'
+            ? (prev.budgetItems || []).filter((b) => b.id !== budgetId)
+            : (prev.budgetItems || []).map((b) => (b.id === budgetId && data.item ? data.item : b));
+        return {
+          ...prev,
+          budgetItems: nextItems,
+        };
+      });
+
+      showToast(data.message || 'Anggaran berhasil diproses.');
+      return { success: true, ...data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, currentUser, showToast]);
+
+  const updateWorkspaceDisbursement = useCallback(async (disbursementId, payload) => {
+    if (currentRole === 'Pengunjung') {
+      const msg = "Akses ditolak: Hanya pengelola proyek berwenang yang dapat mengubah termin.";
+      showToast(msg, "fa-circle-exclamation");
+      return { success: false, error: msg };
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/workspace/disbursements/${disbursementId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui termin.');
+
+      setWorkspaceData((prev) => ({
+        ...prev,
+        disbursements: (prev.disbursements || []).map((d) => (d.id === disbursementId ? data : d)),
+      }));
+      showToast(`Termin "${data.termin}" berhasil diperbarui!`);
+      return { success: true, disbursement: data };
+    } catch (err) {
+      showToast(err.message, "fa-circle-exclamation");
+      return { success: false, error: err.message };
+    }
+  }, [currentRole, showToast]);
 
   // Message Send
   const sendWorkspaceMessage = useCallback((text) => {
@@ -918,7 +1264,16 @@ export function AppProvider({ children }) {
     setSearchKeyword,
     toggleBookmark,
     addWorkspaceMember,
+    createWorkspaceTask,
+    updateWorkspaceTask,
+    cancelWorkspaceTask,
+    deleteOrArchiveWorkspaceTask,
     toggleTaskStatus,
+    createWorkspaceBudgetItem,
+    updateWorkspaceBudgetItem,
+    approveWorkspaceBudgetItem,
+    deleteOrReviseWorkspaceBudgetItem,
+    updateWorkspaceDisbursement,
     sendWorkspaceMessage,
     createProgram,
     submitInterest,

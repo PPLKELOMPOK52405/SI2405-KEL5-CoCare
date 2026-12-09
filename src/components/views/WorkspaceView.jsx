@@ -6,7 +6,14 @@ import { useApp } from '../../context/AppContext';
 export default function WorkspaceView() {
   const {
     workspaceData,
+    currentRole,
     toggleTaskStatus,
+    updateWorkspaceTask,
+    cancelWorkspaceTask,
+    deleteOrArchiveWorkspaceTask,
+    approveWorkspaceBudgetItem,
+    deleteOrReviseWorkspaceBudgetItem,
+    updateWorkspaceDisbursement,
     sendWorkspaceMessage,
     openModal,
     showToast,
@@ -14,6 +21,10 @@ export default function WorkspaceView() {
 
   const [activeTab, setActiveTab] = useState(workspaceData.currentTab || 'ws-ringkasan');
   const [chatInput, setChatInput] = useState('');
+  const [taskFilter, setTaskFilter] = useState('aktif'); // 'aktif' | 'milestone' | 'task' | 'Dibatalkan' | 'archived'
+  const [picFilter, setPicFilter] = useState('all');
+  const [budgetCategoryFilter, setBudgetCategoryFilter] = useState('all');
+  const [budgetStatusFilter, setBudgetStatusFilter] = useState('all');
 
   const handleSendMessage = () => {
     if (!chatInput.trim()) return;
@@ -23,10 +34,112 @@ export default function WorkspaceView() {
 
   const members = workspaceData.members || [];
   const tasks = workspaceData.tasks || [];
+  const progressReports = workspaceData.progressReports || [];
   const disbursements = workspaceData.disbursements || [];
+  const proofs = workspaceData.proofs || [];
+  const budgetItems = workspaceData.budgetItems || [];
   const messages = workspaceData.messages || [];
 
-  const completedTasks = tasks.filter((t) => t.completed).length;
+  const parseRupiah = (val) => {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+    if (typeof val === 'string') {
+      const digits = val.replace(/[^\d-]/g, '');
+      return digits ? Number(digits) || 0 : 0;
+    }
+    return 0;
+  };
+  const formatRp = (val) => `Rp ${Number(val || 0).toLocaleString('id-ID')}`;
+
+  const referencedBudgetIds = new Set([
+    ...proofs
+      .flatMap((p) => [p.budgetItemId, ...(Array.isArray(p.referencedBudgetIds) ? p.referencedBudgetIds : [])])
+      .filter((id) => id !== undefined && id !== null)
+      .map(String),
+    ...disbursements
+      .flatMap((d) => [d.budgetItemId, ...(Array.isArray(d.referencedBudgetIds) ? d.referencedBudgetIds : [])])
+      .filter((id) => id !== undefined && id !== null)
+      .map(String),
+  ]);
+
+  const enrichedBudgetItems = budgetItems.map((b) => {
+    const plan = Number(b.plan) || 0;
+    const realized = Number(b.realized) || 0;
+    const remaining = plan - realized;
+    const approvalStatus = b.approvalStatus || 'Disetujui';
+    const isReferenced =
+      Boolean(b.isReferencedInTransaction) || referencedBudgetIds.has(String(b.id));
+    const canDeletePermanently = approvalStatus === 'Draft' && !isReferenced;
+    const absorptionPercent = plan > 0 ? Math.round((realized / plan) * 100) : 0;
+    return {
+      ...b,
+      category: b.category || 'Umum',
+      period: b.period || 'Jan - Des 2026',
+      plan,
+      realized,
+      remaining,
+      approvalStatus,
+      isReferencedInTransaction: isReferenced,
+      canDeletePermanently,
+      absorptionPercent,
+    };
+  });
+
+  const totalBudgetPlan = enrichedBudgetItems.reduce((s, b) => s + b.plan, 0);
+  const totalBudgetRealized = enrichedBudgetItems.reduce((s, b) => s + b.realized, 0);
+  const totalBudgetRemaining = totalBudgetPlan - totalBudgetRealized;
+  const totalDisbursementPlan = disbursements
+    .filter((d) => d.status !== 'Dibatalkan')
+    .reduce((s, d) => s + parseRupiah(d.amountValue ?? d.amount), 0);
+  const budgetPeriods = [...new Set(enrichedBudgetItems.map((b) => b.period).filter(Boolean))];
+  const budgetCategories = [...new Set(enrichedBudgetItems.map((b) => b.category).filter(Boolean))];
+
+  const filteredBudgetItems = enrichedBudgetItems.filter((b) => {
+    if (budgetCategoryFilter !== 'all' && b.category !== budgetCategoryFilter) return false;
+    if (budgetStatusFilter !== 'all' && b.approvalStatus !== budgetStatusFilter) return false;
+    return true;
+  });
+
+  const referencedTaskIds = new Set(
+    progressReports.flatMap((r) =>
+      Array.isArray(r.referencedTaskIds) ? r.referencedTaskIds.map(String) : []
+    )
+  );
+  const canManageTasks = ['Perusahaan', 'Mitra', 'Admin'].includes(currentRole);
+
+  const activeTasks = tasks.filter(
+    (t) => !t.archived && t.status !== 'Diarsipkan' && t.status !== 'Dibatalkan'
+  );
+  const completedTasks = activeTasks.filter(
+    (t) => t.completed || t.status === 'Selesai'
+  ).length;
+  const archivedTasks = tasks.filter((t) => t.archived || t.status === 'Diarsipkan');
+
+  const filteredTasks = tasks.filter((t) => {
+    const isArchived = Boolean(t.archived || t.status === 'Diarsipkan');
+    if (taskFilter === 'archived') {
+      if (!isArchived) return false;
+    } else if (taskFilter === 'Dibatalkan') {
+      if (isArchived || t.status !== 'Dibatalkan') return false;
+    } else if (taskFilter === 'milestone') {
+      if (isArchived || t.type !== 'milestone') return false;
+    } else if (taskFilter === 'task') {
+      if (isArchived || (t.type || 'task') !== 'task') return false;
+    } else {
+      if (isArchived) return false;
+    }
+
+    if (picFilter !== 'all' && String(t.picId) !== String(picFilter)) {
+      return false;
+    }
+    return true;
+  });
+
+  const getStatusBadgeClass = (status, completed) => {
+    if (status === 'Selesai' || completed) return 'badge-green';
+    if (status === 'Sedang Berjalan') return 'badge-green';
+    if (status === 'Dibatalkan' || status === 'Diarsipkan') return 'badge-sand';
+    return 'badge-sand';
+  };
 
   return (
     <main className="view-section active" id="view-workspace">
@@ -111,7 +224,7 @@ export default function WorkspaceView() {
               <div>
                 <div className="ws-stat-label">Tugas Selesai</div>
                 <div className="ws-stat-value">
-                  {completedTasks} / {tasks.length} Tugas
+                  {completedTasks} / {activeTasks.length} Tugas
                 </div>
               </div>
             </div>
@@ -303,32 +416,38 @@ export default function WorkspaceView() {
                   <div className="flex justify-between items-center mb-3 text-xs text-muted font-bold">
                     <span>DAFTAR TUGAS PROYEK</span>
                     <span>
-                      {completedTasks} dari {tasks.length} Selesai
+                      {completedTasks} dari {activeTasks.length} Selesai
                     </span>
                   </div>
-                  {tasks.map((t) => (
+                  {activeTasks.map((t) => (
                     <div
                       key={t.id}
-                      className={`task-item-row ${t.completed ? 'completed' : ''}`}
+                      className={`task-item-row ${t.completed || t.status === 'Selesai' ? 'completed' : ''}`}
                     >
                       <div className="flex items-center gap-3">
                         <div
-                          className={`custom-checkbox ${t.completed ? 'checked' : ''}`}
+                          className={`custom-checkbox ${t.completed || t.status === 'Selesai' ? 'checked' : ''}`}
                           onClick={() => toggleTaskStatus(t.id)}
                           role="button"
                           tabIndex={0}
                         >
-                          {t.completed && <i className="fa-solid fa-check text-xs"></i>}
+                          {(t.completed || t.status === 'Selesai') && (
+                            <i className="fa-solid fa-check text-xs"></i>
+                          )}
                         </div>
                         <div>
-                          <p className="task-text text-sm font-semibold">{t.text}</p>
-                          <span className="text-xs text-muted">{t.milestone}</span>
+                          <p className="task-text text-sm font-semibold">{t.title || t.text}</p>
+                          <span className="text-xs text-muted">
+                            {t.milestone}
+                            {t.picName ? ` • PIC: ${t.picName}` : ''}
+                            {t.dueDate ? ` • Tenggat: ${t.dueDate}` : ''}
+                          </span>
                         </div>
                       </div>
                       <span
-                        className={`badge ${t.completed ? 'badge-green' : 'badge-sand'} text-xs`}
+                        className={`badge ${getStatusBadgeClass(t.status, t.completed)} text-xs`}
                       >
-                        {t.completed ? 'Selesai' : 'Belum Selesai'}
+                        {t.status || (t.completed ? 'Selesai' : 'Belum Dimulai')}
                       </span>
                     </div>
                   ))}
@@ -338,13 +457,15 @@ export default function WorkspaceView() {
                   className="flex gap-2 mt-4 pt-3"
                   style={{ borderTop: '1px solid var(--border-subtle)' }}
                 >
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => showToast('Membuka modal tambah tugas baru...')}
-                  >
-                    <i className="fa-solid fa-plus"></i> Tambah Tugas Proyek
-                  </button>
+                  {canManageTasks && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => openModal('taskForm', { mode: 'create', defaultType: 'task' })}
+                    >
+                      <i className="fa-solid fa-plus"></i> Tambah Tugas Proyek
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -736,74 +857,259 @@ export default function WorkspaceView() {
         {activeTab === 'ws-milestone' && (
           <div className="ws-tab-content active" id="ws-milestone">
             <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-base">Rencana Milestone Proyek</h3>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => showToast('Modal tambah milestone dibuka!')}
-                >
-                  <i className="fa-solid fa-plus"></i> Tambah Milestone
-                </button>
+              <div className="flex justify-between items-center mb-4 flex-wrap gap-3">
+                <div>
+                  <h3 className="font-bold text-base">Manajemen Milestone & Tugas Proyek</h3>
+                  <p className="text-xs text-muted mt-1">
+                    Pantau progres pelaksanaan, PIC (anggota PBI-11), tenggat, dan status setiap milestone & tugas.
+                  </p>
+                </div>
+                {canManageTasks && (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      id="btnOpenAddTask"
+                      onClick={() => openModal('taskForm', { mode: 'create', defaultType: 'task' })}
+                    >
+                      <i className="fa-solid fa-plus"></i> Tambah Tugas
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      id="btnOpenAddMilestone"
+                      onClick={() =>
+                        openModal('taskForm', { mode: 'create', defaultType: 'milestone' })
+                      }
+                    >
+                      <i className="fa-solid fa-flag-checkered"></i> Tambah Milestone
+                    </button>
+                  </div>
+                )}
               </div>
-              <div className="flex flex-col gap-3">
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 1: Penanaman Awal & Proteksi Fisik (Bulan 1-3)
-                    </h4>
-                    <span className="badge badge-green">100% Selesai</span>
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    Penanaman 5.000 bibit mangrove dan 400 meter pemecah ombak bambu berhasil
-                    diselesaikan.
-                  </p>
+
+              {/* Progress Summary Banner */}
+              <div
+                style={{
+                  background: 'var(--color-pale-green)',
+                  border: '1px solid var(--color-soft-green)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '0.9rem 1.1rem',
+                  marginBottom: '1rem',
+                }}
+              >
+                <div className="flex justify-between items-center mb-2 flex-wrap gap-2">
+                  <span className="text-xs font-bold" style={{ color: 'var(--color-deep-green)' }}>
+                    PROGRES PELAKSANAAN KESELURUHAN
+                  </span>
+                  <span className="text-xs font-bold" style={{ color: 'var(--color-deep-green)' }}>
+                    {completedTasks} / {activeTasks.length} Item Aktif Selesai ({workspaceData.progressPercent}%)
+                  </span>
                 </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--accent-green)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 2: Penanaman Lanjutan & Pemberdayaan Nelayan (Bulan 4-8)
-                    </h4>
-                    <span className="badge badge-green">50% Sedang Berjalan</span>
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    Pelatihan silvofishery selesai, saat ini proses penanaman 10.000 bibit kloter
-                    kedua.
-                  </p>
+                <div className="dash-stat-progress" style={{ height: '8px', background: '#FFFFFF' }}>
+                  <div
+                    className="dash-stat-bar"
+                    style={{
+                      width: `${workspaceData.progressPercent}%`,
+                      background: 'var(--color-primary-green)',
+                    }}
+                  ></div>
                 </div>
-                <div
-                  style={{
-                    background: 'var(--bg-surface)',
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    borderLeft: '4px solid var(--border-color)',
-                  }}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-sm">
-                      Milestone 3: Monitoring Kelangsungan Hidup & Laporan Akhir (Bulan 9-12)
-                    </h4>
-                    <span className="badge badge-sand">Belum Dimulai</span>
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    Audit kelangsungan hidup (survival rate) dan penyusunan buku laporan dampak
-                    ESG.
-                  </p>
+              </div>
+
+              {/* Filter Bar */}
+              <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+                <div className="flex gap-2 flex-wrap">
+                  {[
+                    { id: 'aktif', label: `Semua Aktif (${tasks.filter((t) => !t.archived && t.status !== 'Diarsipkan').length})` },
+                    { id: 'milestone', label: 'Milestone' },
+                    { id: 'task', label: 'Tugas' },
+                    { id: 'Dibatalkan', label: 'Dibatalkan' },
+                    { id: 'archived', label: `Diarsipkan (${archivedTasks.length})` },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`btn btn-sm ${taskFilter === f.id ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setTaskFilter(f.id)}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
                 </div>
+
+                <div className="flex items-center gap-2">
+                  <label htmlFor="filterPicSelect" className="text-xs text-muted font-semibold">
+                    Filter PIC:
+                  </label>
+                  <select
+                    id="filterPicSelect"
+                    className="form-select form-select-sm"
+                    style={{ width: 'auto', minWidth: '180px' }}
+                    value={picFilter}
+                    onChange={(e) => setPicFilter(e.target.value)}
+                  >
+                    <option value="all">Semua PIC</option>
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Task & Milestone List */}
+              <div className="flex flex-col gap-3" id="wsMilestonesList">
+                {filteredTasks.length === 0 ? (
+                  <div
+                    className="text-center text-muted"
+                    style={{
+                      padding: '2.5rem 1rem',
+                      background: 'var(--bg-surface)',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px dashed var(--border-color)',
+                    }}
+                  >
+                    Tidak ada tugas atau milestone pada kategori filter ini.
+                  </div>
+                ) : (
+                  filteredTasks.map((t) => {
+                    const isArchived = Boolean(t.archived || t.status === 'Diarsipkan');
+                    const isCancelled = t.status === 'Dibatalkan';
+                    const isReferenced =
+                      Boolean(t.isReferencedInReport) || referencedTaskIds.has(String(t.id));
+                    const isDone = t.status === 'Selesai' || t.completed;
+                    const borderColor = isDone
+                      ? 'var(--accent-green)'
+                      : isCancelled || isArchived
+                        ? '#9CA3AF'
+                        : 'var(--color-primary-green)';
+
+                    return (
+                      <div
+                        key={t.id}
+                        style={{
+                          background: isArchived ? '#F9FAFB' : 'var(--bg-surface)',
+                          padding: '1.15rem 1.25rem',
+                          borderRadius: 'var(--radius-md)',
+                          border: '1px solid var(--border-color)',
+                          borderLeft: `4px solid ${borderColor}`,
+                          opacity: isArchived ? 0.85 : 1,
+                        }}
+                      >
+                        <div className="flex justify-between items-start flex-wrap gap-2">
+                          <div style={{ flex: '1 1 320px' }}>
+                            <div className="flex items-center gap-2 flex-wrap mb-1">
+                              <span
+                                className={`badge ${t.type === 'milestone' ? 'badge-green' : 'badge-sand'}`}
+                                style={{ fontSize: '0.7rem' }}
+                              >
+                                {t.type === 'milestone' ? 'Milestone' : 'Tugas'}
+                              </span>
+                              {t.milestone && (
+                                <span className="text-xs text-muted font-semibold">
+                                  {t.milestone}
+                                </span>
+                              )}
+                              {isReferenced && (
+                                <span
+                                  className="badge badge-sand"
+                                  style={{ fontSize: '0.7rem' }}
+                                  title="Item ini direferensikan dalam Laporan Progres sehingga akan diarsipkan (bukan dihapus permanen)."
+                                >
+                                  <i className="fa-solid fa-file-lines"></i> Direferensikan di Laporan
+                                </span>
+                              )}
+                            </div>
+                            <h4
+                              className="font-bold text-sm"
+                              style={{
+                                textDecoration: isCancelled ? 'line-through' : 'none',
+                                color: 'var(--color-charcoal)',
+                              }}
+                            >
+                              {t.title || t.text}
+                            </h4>
+                            {t.description && (
+                              <p className="text-xs text-muted mt-1">{t.description}</p>
+                            )}
+                            <div className="flex items-center gap-4 flex-wrap mt-2 text-xs text-muted">
+                              <span>
+                                <i className="fa-solid fa-user-check"></i> PIC:{' '}
+                                <strong style={{ color: 'var(--color-charcoal)' }}>
+                                  {t.picName || 'Belum ditentukan'}
+                                </strong>
+                              </span>
+                              <span>
+                                <i className="fa-regular fa-calendar"></i> Tenggat:{' '}
+                                <strong style={{ color: 'var(--color-charcoal)' }}>
+                                  {t.dueDate || '-'}
+                                </strong>
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-2">
+                            <span className={`badge ${getStatusBadgeClass(t.status, t.completed)}`}>
+                              {t.status || (t.completed ? 'Selesai' : 'Belum Dimulai')}
+                            </span>
+
+                            {canManageTasks && !isArchived && (
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <select
+                                  aria-label={`Ubah status ${t.title || t.text}`}
+                                  className="form-select form-select-sm"
+                                  style={{ width: 'auto', fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
+                                  value={t.status || (t.completed ? 'Selesai' : 'Belum Dimulai')}
+                                  onChange={(e) =>
+                                    updateWorkspaceTask(t.id, { status: e.target.value })
+                                  }
+                                >
+                                  <option value="Belum Dimulai">Belum Dimulai</option>
+                                  <option value="Sedang Berjalan">Sedang Berjalan</option>
+                                  <option value="Selesai">Selesai</option>
+                                  <option value="Dibatalkan">Dibatalkan</option>
+                                </select>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() =>
+                                    openModal('taskForm', { mode: 'edit', task: t })
+                                  }
+                                >
+                                  <i className="fa-solid fa-pen"></i> Edit
+                                </button>
+                                {!isCancelled && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() => cancelWorkspaceTask(t.id)}
+                                  >
+                                    Batalkan
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{
+                                    color: isReferenced ? 'var(--color-deep-green)' : '#DC2626',
+                                  }}
+                                  onClick={() => deleteOrArchiveWorkspaceTask(t.id)}
+                                >
+                                  <i
+                                    className={`fa-solid ${isReferenced ? 'fa-box-archive' : 'fa-trash'}`}
+                                  ></i>{' '}
+                                  {isReferenced ? 'Arsipkan' : 'Hapus'}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
           </div>
@@ -813,43 +1119,265 @@ export default function WorkspaceView() {
         {activeTab === 'ws-anggaran' && (
           <div className="ws-tab-content active" id="ws-anggaran">
             <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">Rencana dan Realisasi Anggaran CSR</h3>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Pos Alokasi Anggaran</th>
-                    <th>Rencana Biaya</th>
-                    <th>Realisasi Terpakai</th>
-                    <th>Status Penyerapan</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Pengadaan Bibit Rhizophora (15.000 pohon)</td>
-                    <td>Rp 300.000.000</td>
-                    <td className="font-bold text-green">Rp 300.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pemecah Ombak Bambu & Logistik</td>
-                    <td>Rp 200.000.000</td>
-                    <td className="font-bold text-green">Rp 200.000.000</td>
-                    <td><span className="badge badge-green">100% Selesai</span></td>
-                  </tr>
-                  <tr>
-                    <td>Pelatihan Nelayan & Bibit Kepiting</td>
-                    <td>Rp 150.000.000</td>
-                    <td className="font-bold text-green">Rp 75.000.000</td>
-                    <td><span className="badge badge-sand">50% Berjalan</span></td>
-                  </tr>
-                  <tr>
-                    <td>Monitoring Ilmiah & Laporan ESG</td>
-                    <td>Rp 100.000.000</td>
-                    <td className="font-bold text-green">Rp 25.000.000</td>
-                    <td><span className="badge badge-sand">25% Berjalan</span></td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="flex justify-between items-start flex-wrap gap-3 mb-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="font-bold text-base" style={{ color: 'var(--color-charcoal)' }}>
+                      Rencana dan Realisasi Anggaran CSR
+                    </h3>
+                    <span className="badge-pbi">PBI-16</span>
+                  </div>
+                  <p className="text-xs text-muted">
+                    Periode berlaku:{' '}
+                    <strong style={{ color: 'var(--color-charcoal)' }}>
+                      {budgetPeriods.length > 0 ? budgetPeriods.join(', ') : 'Jan - Des 2026'}
+                    </strong>
+                  </p>
+                </div>
+
+                {canManageTasks && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => openModal('budgetForm', { mode: 'create' })}
+                  >
+                    <i className="fa-solid fa-plus"></i> Tetapkan Pos Anggaran
+                  </button>
+                )}
+              </div>
+
+              {/* Ringkasan Anggaran, Realisasi, Sisa Dana, & Termin Rencana */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                  gap: '0.85rem',
+                  marginBottom: '1.25rem',
+                }}
+              >
+                <div
+                  style={{
+                    background: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-soft-green)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '0.85rem 1rem',
+                  }}
+                >
+                  <div className="text-xs text-muted font-semibold">Total Anggaran Disepakati</div>
+                  <div className="font-bold text-base mt-1" style={{ color: 'var(--color-charcoal)' }}>
+                    {formatRp(totalBudgetPlan)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '0.85rem 1rem',
+                  }}
+                >
+                  <div className="text-xs text-muted font-semibold">Total Realisasi Terpakai</div>
+                  <div className="font-bold text-base text-green mt-1">
+                    {formatRp(totalBudgetRealized)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '0.85rem 1rem',
+                  }}
+                >
+                  <div className="text-xs text-muted font-semibold">Sisa Dana Anggaran</div>
+                  <div
+                    className="font-bold text-base mt-1"
+                    style={{ color: totalBudgetRemaining < 0 ? '#DC2626' : 'var(--color-deep-green)' }}
+                  >
+                    {formatRp(totalBudgetRemaining)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '0.85rem 1rem',
+                  }}
+                >
+                  <div className="text-xs text-muted font-semibold">Total Termin Rencana</div>
+                  <div className="font-bold text-base mt-1" style={{ color: 'var(--color-charcoal)' }}>
+                    {formatRp(totalDisbursementPlan)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Filter Kategori & Status */}
+              <div className="flex items-center gap-3 flex-wrap mb-4">
+                <select
+                  aria-label="Filter kategori anggaran"
+                  className="form-select form-select-sm"
+                  style={{ width: 'auto', fontSize: '0.8rem' }}
+                  value={budgetCategoryFilter}
+                  onChange={(e) => setBudgetCategoryFilter(e.target.value)}
+                >
+                  <option value="all">Semua Kategori</option>
+                  {budgetCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter status persetujuan anggaran"
+                  className="form-select form-select-sm"
+                  style={{ width: 'auto', fontSize: '0.8rem' }}
+                  value={budgetStatusFilter}
+                  onChange={(e) => setBudgetStatusFilter(e.target.value)}
+                >
+                  <option value="all">Semua Status</option>
+                  <option value="Disetujui">Disetujui</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Direvisi">Direvisi</option>
+                </select>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>Pos Alokasi & Kategori</th>
+                      <th>Periode Berlaku</th>
+                      <th>Rencana Anggaran</th>
+                      <th>Realisasi</th>
+                      <th>Sisa Dana</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredBudgetItems.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="text-center text-muted" style={{ padding: '2rem' }}>
+                          Belum ada pos anggaran pada filter ini.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredBudgetItems.map((b) => (
+                        <tr key={b.id}>
+                          <td>
+                            <div className="font-bold text-sm" style={{ color: 'var(--color-charcoal)' }}>
+                              {b.pos}
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap mt-1">
+                              <span className="text-xs text-muted">{b.category}</span>
+                              {b.isReferencedInTransaction && (
+                                <span
+                                  className="badge badge-sand"
+                                  style={{ fontSize: '0.68rem' }}
+                                  title="Pos ini direferensikan oleh transaksi bukti pengeluaran/termin sehingga tidak dapat dihapus permanen."
+                                >
+                                  <i className="fa-solid fa-link"></i> Tereferensi Transaksi
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="text-xs">{b.period}</td>
+                          <td className="font-semibold">{formatRp(b.plan)}</td>
+                          <td className="font-bold text-green">{formatRp(b.realized)}</td>
+                          <td
+                            className="font-semibold"
+                            style={{ color: b.remaining < 0 ? '#DC2626' : 'var(--color-charcoal)' }}
+                          >
+                            {formatRp(b.remaining)}
+                          </td>
+                          <td>
+                            <div className="flex flex-col gap-1 items-start">
+                              <span
+                                className={`badge ${
+                                  b.approvalStatus === 'Disetujui'
+                                    ? 'badge-green'
+                                    : 'badge-sand'
+                                }`}
+                                style={{ fontSize: '0.7rem' }}
+                              >
+                                {b.approvalStatus}
+                              </span>
+                              <span className="text-xs text-muted">{b.status}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => openModal('budgetForm', { mode: 'history', item: b })}
+                                title="Lihat riwayat & jejak audit"
+                              >
+                                <i className="fa-solid fa-clock-rotate-left"></i> Riwayat
+                              </button>
+                              {canManageTasks && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    onClick={() => openModal('budgetForm', { mode: 'edit', item: b })}
+                                  >
+                                    <i className="fa-solid fa-pen"></i> Ubah
+                                  </button>
+                                  {b.approvalStatus === 'Draft' && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-green btn-sm"
+                                      onClick={() =>
+                                        approveWorkspaceBudgetItem(
+                                          b.id,
+                                          'Persetujuan anggaran oleh pengelola proyek',
+                                        )
+                                      }
+                                    >
+                                      <i className="fa-solid fa-check"></i> Setujui
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="btn btn-secondary btn-sm"
+                                    style={{
+                                      color: b.canDeletePermanently
+                                        ? '#DC2626'
+                                        : 'var(--color-deep-green)',
+                                    }}
+                                    onClick={() =>
+                                      deleteOrReviseWorkspaceBudgetItem(
+                                        b.id,
+                                        b.canDeletePermanently
+                                          ? 'Hapus draft anggaran belum disetujui'
+                                          : 'Revisi anggaran dengan jejak audit',
+                                      )
+                                    }
+                                    title={
+                                      b.canDeletePermanently
+                                        ? 'Hapus permanen draft anggaran'
+                                        : 'Catat revisi dengan jejak audit (tidak dihapus permanen)'
+                                    }
+                                  >
+                                    <i
+                                      className={`fa-solid ${
+                                        b.canDeletePermanently ? 'fa-trash' : 'fa-file-shield'
+                                      }`}
+                                    ></i>{' '}
+                                    {b.canDeletePermanently ? 'Hapus Draft' : 'Revisi Audit'}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -858,7 +1386,18 @@ export default function WorkspaceView() {
         {activeTab === 'ws-termin' && (
           <div className="ws-tab-content active" id="ws-termin">
             <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">Termin Pencairan Dana Program</h3>
+              <div className="flex justify-between items-center flex-wrap gap-2 mb-4">
+                <div>
+                  <h3 className="font-bold text-base">Termin Pencairan Dana Program</h3>
+                  <p className="text-xs text-muted">
+                    Total Termin Rencana:{' '}
+                    <strong style={{ color: 'var(--color-charcoal)' }}>
+                      {formatRp(totalDisbursementPlan)}
+                    </strong>{' '}
+                    (dari total anggaran {formatRp(totalBudgetPlan)})
+                  </p>
+                </div>
+              </div>
               <table className="editorial-table">
                 <thead>
                   <tr>
@@ -866,7 +1405,7 @@ export default function WorkspaceView() {
                     <th>Nominal Dana</th>
                     <th>Tanggal Cair</th>
                     <th>Status Termin</th>
-                    <th>Bukti Transfer</th>
+                    <th>Bukti Transfer & Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="wsDisbursementList">
@@ -883,13 +1422,40 @@ export default function WorkspaceView() {
                         </span>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
-                        >
-                          Lihat Bukti
-                        </button>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => showToast(`Mengunduh dokumen bukti transfer: ${d.proof}`)}
+                          >
+                            Lihat Bukti
+                          </button>
+                          {canManageTasks && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => {
+                                const currentVal = parseRupiah(d.amountValue ?? d.amount);
+                                const raw = window.prompt(
+                                  `Sesuaikan nominal untuk ${d.termin} (Rp):`,
+                                  String(currentVal),
+                                );
+                                if (raw === null) return;
+                                const nextNum = Number(raw);
+                                if (!Number.isFinite(nextNum) || nextNum < 0) {
+                                  showToast('Nominal termin harus berupa angka >= 0.', 'fa-circle-exclamation');
+                                  return;
+                                }
+                                updateWorkspaceDisbursement(d.id, {
+                                  amount: formatRp(nextNum),
+                                  amountValue: nextNum,
+                                });
+                              }}
+                            >
+                              <i className="fa-solid fa-pen"></i> Sesuaikan
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

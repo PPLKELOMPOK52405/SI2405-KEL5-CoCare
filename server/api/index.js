@@ -2,13 +2,13 @@ import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createPartnersRouter } from './partners.js';
+import { createWorkspaceTasksRouter } from './tasks.js';
+import { createWorkspaceBudgetRouter } from './budget.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
   'meetings', // PBI-13
   'messages', // PBI-14
-  'tasks', // PBI-15
-  'budgetItems', // PBI-16
   'disbursements', // PBI-17
   'proofs', // PBI-18
   'progressReports', // PBI-19
@@ -438,6 +438,12 @@ export function createApiRouter() {
 
   // --- PBI-11: Workspace Members & Roles ---
   api.use('/workspace/members', createWorkspaceMembersRouter());
+
+  // --- PBI-15: Workspace Milestones & Tasks ---
+  api.use('/workspace/tasks', createWorkspaceTasksRouter());
+
+  // --- PBI-16: Workspace Budget Plan & Realization ---
+  api.use('/workspace/budgetItems', createWorkspaceBudgetRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));

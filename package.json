@@ -7,7 +7,7 @@
     "dev": "node --watch-path=server --watch-path=server.js server.js",
     "build": "next build",
     "start": "node server.js --prod",
-    "test": "node --test test/workspace-members.test.js test/auth.test.js",
+    "test": "node --test --test-concurrency=1 test/workspace-members.test.js test/workspace-tasks.test.js test/workspace-budget.test.js test/auth.test.js",
     "db:reset": "node -e \"import('./server/db.js').then(m => { m.db.reset(); console.log('db.json di-reset ke seed'); })\"",
     "lint": "next lint"
   },
