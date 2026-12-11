@@ -24,10 +24,7 @@
       "timeline": "Januari 2026 - Desember 2026 (12 Bulan)",
       "kpi": "15.000 bibit mangrove tertanam dengan kelangsungan hidup >85%, kenaikan pendapatan kelompok nelayan 30%.",
       "proposalFile": "Proposal_Restorasi_Mangrove_Demak_2026.pdf",
-      "verified": true,
-      "partner_id": 1,
-      "has_active_project": true,
-      "is_deleted": false
+      "verified": true
     },
     {
       "id": 2,
@@ -53,10 +50,7 @@
       "timeline": "Maret 2026 - Agustus 2026 (6 Bulan)",
       "kpi": "3 instalasi sumur bertenaga surya aktif, 850 keluarga terbebas dari krisis air bersih kemarau.",
       "proposalFile": "Proposal_Air_Bersih_Gunungkidul_Tirta.pdf",
-      "verified": true,
-      "partner_id": 2,
-      "has_active_project": false,
-      "is_deleted": false
+      "verified": true
     },
     {
       "id": 3,
@@ -82,10 +76,7 @@
       "timeline": "Februari 2026 - November 2026 (10 Bulan)",
       "kpi": "100% siswa lulus sertifikasi kompetensi BNSP, 3 laboratorium komputer mandiri beroperasi.",
       "proposalFile": "Proposal_Coding_Pelajar_Kaltim.pdf",
-      "verified": true,
-      "partner_id": 3,
-      "has_active_project": true,
-      "is_deleted": false
+      "verified": true
     },
     {
       "id": 4,
@@ -111,10 +102,7 @@
       "timeline": "April 2026 - Oktober 2026 (7 Bulan)",
       "kpi": "15 ton plastik terdaur ulang per bulan, pendapatan pengrajin meningkat 2.5 kali lipat dari UMR.",
       "proposalFile": "Proposal_Circular_Plastik_Bali.pdf",
-      "verified": true,
-      "partner_id": 4,
-      "has_active_project": false,
-      "is_deleted": false
+      "verified": true
     },
     {
       "id": 5,
@@ -140,10 +128,7 @@
       "timeline": "Mei 2026 - Januari 2027 (9 Bulan)",
       "kpi": "Turbin 45 kW beroperasi stabil, reduksi emisi 180 ton CO2 eq/tahun, efisiensi biaya panen kopi 60%.",
       "proposalFile": "Proposal_Mikrohidro_Enrekang.pdf",
-      "verified": true,
-      "partner_id": 5,
-      "has_active_project": false,
-      "is_deleted": false
+      "verified": true
     },
     {
       "id": 6,
@@ -169,10 +154,47 @@
       "timeline": "Januari 2026 - Desember 2026 (12 Bulan)",
       "kpi": "95% balita sasaran mengalami kenaikan berat badan standar KMS, zero case stunting baru pada bayi lahir 2026.",
       "proposalFile": "Proposal_Gizi_Stunting_NTT.pdf",
-      "verified": true,
-      "partner_id": 6,
-      "has_active_project": true,
-      "is_deleted": false
+      "verified": true
+    },
+    {
+      "id": 7,
+      "title": "Program Penanaman Hutan Industri Riau (Selesai)",
+      "partner": "Yayasan Hutan Lestari Indonesia",
+      "partnerId": 1,
+      "category": "Lingkungan",
+      "location": "Pekanbaru, Riau",
+      "sdgs": [
+        "SDG 15 - Ekosistem Daratan"
+      ],
+      "beneficiaries": "300 KK Petani",
+      "beneficiariesCount": 300,
+      "budget": 350000000,
+      "budgetFormatted": "Rp 350.000.000",
+      "status": "Selesai",
+      "matchScore": 75,
+      "img": "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80",
+      "desc": "Program penghijauan lahan kritis yang telah selesai pada periode 2025.",
+      "verified": true
+    },
+    {
+      "id": 8,
+      "title": "Inisiatif Daur Ulang Mandiri Komunitas (Menunggu Verifikasi)",
+      "partner": "Komunitas Swadaya Belum Terverifikasi",
+      "partnerId": 99,
+      "category": "Lingkungan",
+      "location": "Depok, Jawa Barat",
+      "sdgs": [
+        "SDG 12 - Konsumsi Bertanggung Jawab"
+      ],
+      "beneficiaries": "100 Warga",
+      "beneficiariesCount": 100,
+      "budget": 120000000,
+      "budgetFormatted": "Rp 120.000.000",
+      "status": "Membuka Mitra",
+      "matchScore": 70,
+      "img": "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80",
+      "desc": "Program pengelolaan sampah mandiri yang berkas legalitasnya belum terverifikasi oleh Admin.",
+      "verified": false
     }
   ],
   "partners": [
@@ -190,8 +212,12 @@
       "npwp": "02.891.432.1-511.000",
       "kemenkumham": "AHU-0014298.AH.01.04.Tahun 2018",
       "reputationScore": 98,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 2,
+      "ownerName": "Siti Rahmawati, S.Hut",
+      "ownerEmail": "siti@hutanlestari.org",
+      "contactPhone": "+62 812-3456-7890",
+      "status": "active",
+      "createdAt": "2026-01-10T09:00:00.000Z"
     },
     {
       "id": 2,
@@ -207,8 +233,12 @@
       "npwp": "31.420.912.4-542.000",
       "kemenkumham": "AHU-0038102.AH.01.04.Tahun 2020",
       "reputationScore": 96,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 10,
+      "ownerName": "Budi Santoso",
+      "ownerEmail": "budi@tirtamandiri.org",
+      "contactPhone": "+62 813-9876-5432",
+      "status": "active",
+      "createdAt": "2026-01-12T10:30:00.000Z"
     },
     {
       "id": 3,
@@ -224,8 +254,12 @@
       "npwp": "71.902.113.8-721.000",
       "kemenkumham": "AHU-0049201.AH.01.04.Tahun 2021",
       "reputationScore": 92,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 11,
+      "ownerName": "Rian Hidayat",
+      "ownerEmail": "rian@generasimaju.id",
+      "contactPhone": "+62 821-4567-8901",
+      "status": "active",
+      "createdAt": "2026-02-01T14:00:00.000Z"
     },
     {
       "id": 4,
@@ -241,8 +275,12 @@
       "npwp": "82.102.990.1-901.000",
       "kemenkumham": "AHU-0051120.AH.01.04.Tahun 2022",
       "reputationScore": 90,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 12,
+      "ownerName": "Ni Wayan Eka",
+      "ownerEmail": "eka@kreasidaurhijau.org",
+      "contactPhone": "+62 819-2345-6789",
+      "status": "active",
+      "createdAt": "2026-02-10T11:20:00.000Z"
     },
     {
       "id": 5,
@@ -258,8 +296,12 @@
       "npwp": "04.551.982.3-801.000",
       "kemenkumham": "AHU-0022981.AH.01.04.Tahun 2019",
       "reputationScore": 94,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 13,
+      "ownerName": "Andi Mallarangeng",
+      "ownerEmail": "andi@sahabatbumi.org",
+      "contactPhone": "+62 852-3456-7890",
+      "status": "active",
+      "createdAt": "2026-02-15T09:45:00.000Z"
     },
     {
       "id": 6,
@@ -275,21 +317,33 @@
       "npwp": "01.229.817.4-922.000",
       "kemenkumham": "AHU-0010923.AH.01.04.Tahun 2017",
       "reputationScore": 97,
-      "verification_status": "Verified",
-      "verified": true
+      "userId": 14,
+      "ownerName": "Maria Fransiska",
+      "ownerEmail": "maria@sehatanakbangsa.org",
+      "contactPhone": "+62 878-1234-5678",
+      "status": "active",
+      "createdAt": "2026-02-20T16:15:00.000Z"
     },
     {
       "id": 7,
-      "name": "Yayasan Mandiri Sejahtera Baru (Pending)",
-      "focus": "Pendidikan",
-      "location": "Bandung, Jawa Barat",
-      "experienceYears": 1,
+      "name": "Yayasan Bina Swadaya Mandiri",
+      "focus": "Pemberdayaan Masyarakat Desa & UMKM",
+      "location": "Sleman, DI Yogyakarta",
+      "experienceYears": 3,
       "programsCount": 0,
-      "verifiedBadge": "Pending Review",
-      "legalStatus": "Menunggu Verifikasi Dokumen",
-      "verification_status": "Pending",
-      "verified": false,
-      "desc": "Mitra baru yang masih dalam tahap verifikasi kelayakan dokumen legalitas."
+      "verifiedBadge": "Silver Verified",
+      "legalStatus": "Terverifikasi Kemenkumham",
+      "logo": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=150&q=80",
+      "desc": "Lembaga pendampingan kewirausahaan sosial dan inkubasi usaha mikro masyarakat perdesaan.",
+      "npwp": "03.119.821.5-541.000",
+      "kemenkumham": "AHU-0062114.AH.01.04.Tahun 2023",
+      "reputationScore": 88,
+      "userId": 2,
+      "ownerName": "Siti Rahmawati, S.Hut",
+      "ownerEmail": "siti@hutanlestari.org",
+      "contactPhone": "+62 812-3456-7890",
+      "status": "active",
+      "createdAt": "2026-03-01T10:00:00.000Z"
     }
   ],
   "savedProgramIds": [
@@ -301,18 +355,28 @@
     {
       "id": 101,
       "programId": 1,
+      "companyId": 1,
       "companyName": "PT Pertiwi Nusantara",
+      "partnerId": 1,
       "date": "10 Okt 2026",
-      "status": "Mutual Match",
-      "note": "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery."
+      "status": "ACCEPTED",
+      "reason": "Program selaras dengan visi konservasi kami. Kami menerima kolaborasi ini.",
+      "note": "Tertarik mendanai 10.000 bibit mangrove dan pengembangan sentra silvofishery.",
+      "createdAt": "2026-10-10T08:00:00.000Z",
+      "updatedAt": "2026-10-10T14:00:00.000Z"
     },
     {
       "id": 102,
       "programId": 2,
+      "companyId": 1,
       "companyName": "PT Pertiwi Nusantara",
+      "partnerId": 2,
       "date": "11 Okt 2026",
-      "status": "Menunggu Respon Mitra",
-      "note": "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun."
+      "status": "PENDING",
+      "reason": "",
+      "note": "Tertarik dengan penyediaan filter air bersih energi surya 3 dusun.",
+      "createdAt": "2026-10-11T09:00:00.000Z",
+      "updatedAt": "2026-10-11T09:00:00.000Z"
     }
   ],
   "workspaceData": {
@@ -357,22 +421,91 @@
         "id": 1,
         "name": "Perjanjian_Kerjasama_MoU_CoCare_2026.pdf",
         "type": "MoU Bersama",
+        "category": "MoU Bersama",
+        "docNumber": "MOU/PPL-CSR/2026/001",
         "date": "15 Jan 2026",
-        "status": "Ditandatangani Digital (E-Signed)"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Bambang Sudiro (PT Pertiwi Nusantara)",
+        "size": "2.4 MB",
+        "description": "Nota kesepahaman utama kemitraan restorasi ekosistem pesisir Demak.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "15 Jan 2026",
+            "uploadedBy": "Bambang Sudiro",
+            "notes": "MoU awal disepakati para pihak dan ditandatangani digital.",
+            "fileName": "Perjanjian_Kerjasama_MoU_CoCare_2026.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Bambang Sudiro",
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "reason": "Pengesahan dokumen kerja sama legalitas proyek tahap I."
+          }
+        ]
       },
       {
         "id": 2,
         "name": "Surat_Perintah_Kerja_SPK_Termin1.pdf",
         "type": "SPK Legal",
+        "category": "SPK Legal",
+        "docNumber": "SPK/CSR-DEMAK/2026/012",
         "date": "20 Jan 2026",
-        "status": "Terverifikasi"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "size": "1.8 MB",
+        "description": "Surat perintah kerja operasional lapangan penanaman 10.000 bibit mangrove.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "20 Jan 2026",
+            "uploadedBy": "Siti Rahmawati, S.Hut",
+            "notes": "SPK operasional penanaman bibit mangrove tahap I disetujui.",
+            "fileName": "Surat_Perintah_Kerja_SPK_Termin1.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Siti Rahmawati, S.Hut",
+            "timestamp": "2026-01-20T10:30:00.000Z",
+            "reason": "Pengunggahan SPK pelaksanaan lapangan termin pertama."
+          }
+        ]
       },
       {
         "id": 3,
         "name": "Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf",
         "type": "KAK Lapangan",
+        "category": "KAK Lapangan",
+        "docNumber": "KAK/DEMAK-MGRV/2026/003",
         "date": "10 Jan 2026",
-        "status": "Disetujui"
+        "version": "v1.0",
+        "status": "Aktif (E-Signed)",
+        "uploadedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "size": "3.1 MB",
+        "description": "Panduan teknis penanaman mangrove, zonasi tanam, dan indikator keberhasilan ESG.",
+        "versionHistory": [
+          {
+            "version": "v1.0",
+            "date": "10 Jan 2026",
+            "uploadedBy": "Siti Rahmawati, S.Hut",
+            "notes": "Kerangka acuan kerja teknis disahkan oleh dewan pakar yayasan.",
+            "fileName": "Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf"
+          }
+        ],
+        "auditTrail": [
+          {
+            "action": "UNGGAH_DOKUMEN",
+            "actionBy": "Siti Rahmawati, S.Hut",
+            "timestamp": "2026-01-10T14:15:00.000Z",
+            "reason": "Pengunggahan panduan KAK teknis zonasi dan metodologi konservasi."
+          }
+        ]
       }
     ],
     "meetings": [
@@ -570,6 +703,24 @@
       }
     ]
   },
+  "workspaces": [
+    {
+      "id": 1,
+      "matchId": 101,
+      "companyId": 1,
+      "partnerId": 1,
+      "name": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+      "description": "Kolaborasi penanaman mangrove dan pemberdayaan silvofishery pesisir Demak.",
+      "status": "ACTIVE",
+      "startDate": "2026-01-15",
+      "endDate": "2026-12-31",
+      "hasDocuments": true,
+      "hasBudgets": true,
+      "hasReports": true,
+      "createdAt": "2026-01-15T08:00:00.000Z",
+      "updatedAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
   "adminData": {
     "verifications": [
       {
@@ -738,44 +889,81 @@
       "role": "Pengunjung",
       "org": "Masyarakat Umum",
       "status": "Aktif"
+    },
+    {
+      "id": 13,
+      "name": "PT Sejahtera Pending",
+      "email": "pending@perusahaan.co.id",
+      "password": "password123",
+      "role": "Perusahaan",
+      "org": "PT Sejahtera Nusantara",
+      "status": "Menunggu Review"
     }
   ],
-  "programBeneficiaries": [
+  "partnerProfiles": [],
+  "matchingCriteria": [
     {
       "id": 1,
-      "program_id": 1,
-      "category": "Keluarga Nelayan & Petani Tambak",
-      "target_count": 1200,
-      "unit": "KK",
-      "description": "Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau",
-      "is_reported": true
+      "companyName": "PT Pertiwi Nusantara",
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "title": "Prioritas CSR Lingkungan & Air Bersih 2026",
+      "sdgs": [
+        "SDG 13 - Iklim",
+        "SDG 6 - Air Bersih & Sanitasi"
+      ],
+      "locations": [
+        "Jawa Tengah",
+        "DI Yogyakarta"
+      ],
+      "location": "Jawa Tengah & DI Yogyakarta",
+      "budgetMin": 200000000,
+      "budgetMax": 800000000,
+      "budgetFormatted": "Rp 200.000.000 - Rp 800.000.000",
+      "category": "Lingkungan",
+      "notes": "Fokus pada mitigasi abrasi pantai dan penyediaan air bersih desa karst.",
+      "createdAt": "2026-01-15T08:00:00.000Z"
+    }
+  ],
+  "shortlists": [
+    {
+      "id": 1,
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 1,
+      "notes": "Prioritas utama untuk penanganan abrasi pesisir dan restorasi mangrove.",
+      "order": 1,
+      "createdAt": "2026-01-15T08:00:00.000Z",
+      "updatedAt": "2026-01-15T08:00:00.000Z"
     },
     {
       "id": 2,
-      "program_id": 1,
-      "category": "Kelompok Usaha Ibu Pesisir",
-      "target_count": 60,
-      "unit": "Kelompok",
-      "description": "Pelatihan pengolahan produk mangrove bernilai tambah",
-      "is_reported": false
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 2,
+      "notes": "Solusi air bersih energi surya yang sangat dibutuhkan warga karst Gunungkidul.",
+      "order": 2,
+      "createdAt": "2026-01-16T09:00:00.000Z",
+      "updatedAt": "2026-01-16T09:00:00.000Z"
     },
     {
       "id": 3,
-      "program_id": 2,
-      "category": "Keluarga Desa Rawan Kekeringan",
-      "target_count": 850,
-      "unit": "Keluarga",
-      "description": "Menerima sambungan pipa air bersih langsung ke tandon rumah tangga",
-      "is_reported": false
-    },
-    {
-      "id": 4,
-      "program_id": 3,
-      "category": "Siswa Sekolah Dasar Pesisir",
-      "target_count": 320,
-      "unit": "Siswa",
-      "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah",
-      "is_reported": false
+      "userId": 1,
+      "userEmail": "bambang@pertiwi.co.id",
+      "companyName": "PT Pertiwi Nusantara",
+      "programId": 4,
+      "notes": "Program sirkular ekonomi alternatif untuk pemberdayaan nelayan dan pemulung wanita.",
+      "order": 3,
+      "createdAt": "2026-01-17T10:00:00.000Z",
+      "updatedAt": "2026-01-17T10:00:00.000Z"
     }
+  ],
+  "programBeneficiaries": [
+    { "id": 1, "program_id": 1, "category": "Keluarga Nelayan & Petani Tambak", "target_count": 1200, "unit": "KK", "description": "Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau", "is_reported": true },
+    { "id": 2, "program_id": 1, "category": "Kelompok Usaha Ibu Pesisir", "target_count": 60, "unit": "Kelompok", "description": "Pelatihan pengolahan produk mangrove bernilai tambah", "is_reported": false },
+    { "id": 3, "program_id": 2, "category": "Keluarga Desa Rawan Kekeringan", "target_count": 850, "unit": "Keluarga", "description": "Menerima sambungan pipa air bersih langsung ke tandon rumah tangga", "is_reported": false },
+    { "id": 4, "program_id": 3, "category": "Siswa Sekolah Dasar Pesisir", "target_count": 320, "unit": "Siswa", "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah", "is_reported": false }
   ]
 }

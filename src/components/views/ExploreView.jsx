@@ -280,7 +280,7 @@ export default function ExploreView() {
         {/* Results Header with View Mode Switcher (Grid Kartu vs Tabel PBI-05) */}
         <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
           <div>
-            <p className="text-sm text-charcoal font-bold">
+            <p className="text-sm text-charcoal font-bold" id="exploreResultCounter">
               Menampilkan {filteredPrograms.length} Program CSR Siap Kolaborasi
             </p>
             <p className="text-xs text-muted">
@@ -325,7 +325,7 @@ export default function ExploreView() {
                 }}
                 onClick={() => setViewMode('grid')}
               >
-                <i className="fa-solid fa-grip"></i> Kartu Katalog
+                <i className="fa-solid fa-grip"></i> Grid
               </button>
               <button
                 type="button"
@@ -394,6 +394,12 @@ export default function ExploreView() {
                       <span className="badge badge-sand text-xs font-bold">{p.category}</span>
                     </div>
 
+                    {p.location && (
+                      <p className="text-xs text-muted mb-2 flex items-center gap-1">
+                        <i className="fa-solid fa-location-dot text-green"></i> {p.location}
+                      </p>
+                    )}
+
                     <h3 className="program-card-title">{p.title}</h3>
                     <p className="program-card-desc">{p.objectives || p.desc}</p>
 
@@ -421,12 +427,27 @@ export default function ExploreView() {
                     {/* Action Buttons Row */}
                     <div className="flex items-center gap-2 mt-auto pt-2 border-t border-border-neutral">
                       <button
+                        id={`btn-detail-${p.id}`}
+                        data-testid={`btn-detail-${p.id}`}
                         className="btn btn-primary flex-1 btn-sm"
                         data-testid="btn-detail-sasaran"
                         onClick={() => openModal('programDetail', { programId: p.id, initialTab: 'beneficiaries' })}
                         title="Buka rincian lengkap program dan target penerima manfaat (PBI-06)"
                       >
                         <i className="fa-solid fa-circle-info"></i> {'Detail & Sasaran'}
+                      </button>
+                      <button
+                        id={`btn-interest-${p.id}`}
+                        data-testid={`btn-interest-${p.id}`}
+                        className="btn btn-green btn-sm"
+                        style={{ padding: '0.4rem 0.65rem' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openModal('interest', { programId: p.id });
+                        }}
+                        title="Kirim Ketertarikan Langsung (PBI-09)"
+                      >
+                        <i className="fa-solid fa-paper-plane"></i>
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"

@@ -165,6 +165,13 @@ export default function Header() {
                 >
                   <i className="fa-solid fa-id-card"></i> Profil & Direktori
                 </Link>
+                <Link
+                  href="/partner-profile"
+                  className={`nav-link ${currentView === 'partner-profile' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('partner-profile'); }}
+                >
+                  <i className="fa-solid fa-building-user"></i> Profil Mitra
+                </Link>
               </div>
               <div className="nav-cluster">
                 <Link
@@ -196,6 +203,13 @@ export default function Header() {
                   onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}
                 >
                   <i className="fa-solid fa-user-shield"></i> Portal Admin
+                </Link>
+                <Link
+                  href="/partner-profile"
+                  className={`nav-link ${currentView === 'partner-profile' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('partner-profile'); }}
+                >
+                  <i className="fa-solid fa-file-circle-check"></i> Verifikasi Mitra & Legalitas
                 </Link>
               </div>
             </>

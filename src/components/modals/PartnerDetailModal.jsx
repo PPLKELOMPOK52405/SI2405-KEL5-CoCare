@@ -53,13 +53,24 @@ export default function PartnerDetailModal() {
             <p className="text-sm text-muted">{partner.desc}</p>
           </div>
 
+          {/* PBI-02: Dokumen Legalitas Organisasi */}
           <div
             className="dash-panel mb-4"
             style={{ background: 'var(--bg-surface)', padding: '1.25rem' }}
           >
-            <h4 className="font-bold text-sm mb-2">
-              <i className="fa-solid fa-stamp"></i> Dokumen Legalitas Terverifikasi (PBI-02)
-            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem' }}>
+              <h4 className="font-bold text-sm" style={{ margin: 0 }}>
+                <i className="fa-solid fa-stamp mr-1"></i> Dokumen Legalitas Organisasi (PBI-02)
+              </h4>
+              <span
+                className={`badge ${partner.verified ? 'badge-green' : 'badge-sand'}`}
+                style={{ fontSize: '0.7rem' }}
+              >
+                <i className={`fa-solid ${partner.verified ? 'fa-circle-check' : 'fa-clock'} mr-1`}></i>
+                {partner.verified ? 'Terverifikasi Admin' : 'Menunggu Review Admin'}
+              </span>
+            </div>
+
             <div
               style={{
                 display: 'grid',
@@ -80,6 +91,27 @@ export default function PartnerDetailModal() {
                   {partner.kemenkumham || 'AHU-0012345.AH.01.04.Tahun 2018'}
                 </span>
               </div>
+            </div>
+
+            {/* Banner Penjelasan Alur Role */}
+            <div
+              style={{
+                marginTop: '0.85rem',
+                padding: '0.55rem 0.85rem',
+                background: '#FFFFFF',
+                borderRadius: '8px',
+                border: '1px solid var(--border-color)',
+                fontSize: '0.72rem',
+                color: 'var(--color-muted-gray)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <i className="fa-solid fa-shield-halved" style={{ color: 'var(--color-primary-green)' }}></i>
+              <span>
+                Dokumen diunggah oleh <strong>Mitra</strong> dan diverifikasi keabsahannya oleh <strong>Admin Co-Care</strong>.
+              </span>
             </div>
           </div>
 
