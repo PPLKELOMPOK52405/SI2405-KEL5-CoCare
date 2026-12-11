@@ -490,9 +490,10 @@ const defaultWorkspaceData = {
     { id: 3, title: "Nota Bambu Pemecah Ombak & Pasak", amount: "Rp 95.000.000", date: "28 Feb 2026", file: "Nota_Bambu_Pemecah.pdf" }
   ],
   progressReports: [
-    { id: 1, title: "Laporan Kemajuan Triwulan I (Jan - Mar 2026)", submitDate: "05 Apr 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_1_Mangrove.pdf", notes: "Target penanaman kloter 1 terpenuhi dengan baik." },
-    { id: 2, title: "Laporan Kemajuan Triwulan II (Apr - Jun 2026)", submitDate: "10 Jul 2026", status: "Disetujui Perusahaan", doc: "Laporan_Triwulan_2_Mangrove.pdf", notes: "Pelatihan silvofishery berjalan sesuai jadwal." }
+    { id: 1, title: "Laporan Kemajuan Triwulan I (Jan - Mar 2026)", period: "Triwulan I (Jan - Mar 2026)", submitDate: "05 Apr 2026", submittedBy: "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)", status: "Disetujui", doc: "Laporan_Triwulan_1_Mangrove.pdf", summary: "Penanaman 5.000 bibit mangrove kloter 1 dan pemasangan pemecah ombak bambu 400m telah selesai 100%.", evidence: ["Foto_Penanaman_Kloter1.jpg", "Berita_Acara_Serah_Terima_Triwulan1.pdf"], notes: "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.", decisionHistory: [] },
+    { id: 2, title: "Laporan Kemajuan Triwulan II (Apr - Jun 2026)", period: "Triwulan II (Apr - Jun 2026)", submitDate: "10 Jul 2026", submittedBy: "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)", status: "Menunggu Review", doc: "Laporan_Triwulan_2_Mangrove.pdf", summary: "Pelatihan silvofishery 4 kelompok nelayan (60 orang) dan persiapan penanaman kloter 2.", evidence: ["Dokumentasi_Pelatihan_Silvofishery.jpg", "Nota_Pembelian_Bibit_Kloter2.pdf"], notes: "Menunggu verifikasi dan persetujuan tim CSR Perusahaan.", decisionHistory: [] }
   ],
+  reportReviews: [],
   impactMetrics: [
     { metric: "Bibit Mangrove Tertanam", val: "10.000 dari 15.000 Pohon", status: "66.7% Tercapai" },
     { metric: "Estimasi Penyerapan Karbon", val: "128 Ton CO2 eq / tahun", status: "On-Track" },
@@ -578,9 +579,6 @@ export function AppProvider({ children }) {
   const [adminData, setAdminData] = useState(defaultAdminData);
   const [users, setUsers] = useState(defaultUsers);
   const [matchingCriteria, setMatchingCriteria] = useState(defaultMatchingCriteria);
-  const [shortlists, setShortlists] = useState([]);
-  const [recommendations, setRecommendations] = useState([]);
-  const [isShortlistLoading, setIsShortlistLoading] = useState(false);
 
   // Modals & UI States
   const [activeModal, setActiveModal] = useState(null); // 'role' | 'addMember' | 'programDetail' | 'createProgram' | 'partnerDetail' | 'interest' | 'pbiDrawer'
@@ -1292,12 +1290,12 @@ export function AppProvider({ children }) {
           updatedDocs = (prev.documents || []).map((d) =>
             String(d.id) === String(docId)
               ? {
-                  ...d,
-                  status: 'Tidak Berlaku (Dicabut)',
-                  revokedReason: reason.trim(),
-                  revokedAt: new Date().toISOString(),
-                  revokedBy: currentUser?.name || currentRole,
-                }
+                ...d,
+                status: 'Tidak Berlaku (Dicabut)',
+                revokedReason: reason.trim(),
+                revokedAt: new Date().toISOString(),
+                revokedBy: currentUser?.name || currentRole,
+              }
               : d
           );
         }
@@ -1317,6 +1315,113 @@ export function AppProvider({ children }) {
       return { success: false, error: err.message };
     }
   }, [currentRole, currentUser, showToast, syncToServer]);
+
+  // PBI-21: Report Review Operations (Perusahaan & Mitra)
+  const fetchReportReviews = useCallback(async ({ period = '', status = '' } = {}) => {
+    try {
+      const qs = new URLSearchParams();
+      if (period && period !== 'Semua') qs.set('period', period);
+      if (status && status !== 'Semua') qs.set('status', status);
+      const queryStr = qs.toString() ? `?${qs.toString()}` : '';
+      const res = await fetch(`${API_BASE}/workspace/report-reviews/reports${queryStr}`, {
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat data review laporan.');
+      return { success: true, reports: Array.isArray(data) ? data : [] };
+    } catch (err) {
+      return { success: false, error: err.message, reports: [] };
+    }
+  }, [getAuthHeaders]);
+
+  const submitReportReview = useCallback(async ({ reportId, note, decision = 'Catatan', isDraft = false }) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspace/report-reviews`, {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({ reportId, note, decision, isDraft }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan catatan review.');
+
+      if (data.report) {
+        setWorkspaceData((prev) => ({
+          ...prev,
+          progressReports: (prev.progressReports || []).map((r) =>
+            String(r.id) === String(data.report.id) ? data.report : r
+          ),
+        }));
+      }
+
+      if (isDraft) {
+        showToast('Catatan review draft berhasil disimpan.');
+      } else if (decision === 'Disetujui') {
+        showToast('Laporan program berhasil ditetapkan: Disetujui.');
+      } else if (decision === 'Perlu Revisi') {
+        showToast('Laporan program ditetapkan: Perlu Revisi.');
+      } else {
+        showToast('Catatan review berhasil dipublikasikan.');
+      }
+
+      return { success: true, ...data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
+  const updateDraftReportReview = useCallback(async (reviewId, { note, decision, isDraft }) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspace/report-reviews/${reviewId}`, {
+        method: 'PATCH',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({ note, decision, isDraft }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui catatan review draft.');
+
+      if (data.report) {
+        setWorkspaceData((prev) => ({
+          ...prev,
+          progressReports: (prev.progressReports || []).map((r) =>
+            String(r.id) === String(data.report.id) ? data.report : r
+          ),
+        }));
+      }
+
+      showToast(isDraft === false ? 'Catatan draft berhasil dipublikasikan.' : 'Catatan draft berhasil diperbarui.');
+      return { success: true, ...data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
+  const deleteDraftReportReview = useCallback(async (reviewId) => {
+    try {
+      const res = await fetch(`${API_BASE}/workspace/report-reviews/${reviewId}`, {
+        method: 'DELETE',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus catatan review draft.');
+      showToast('Catatan review draft berhasil dihapus.');
+      return { success: true, ...data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
 
   // Task Toggle
   const toggleTaskStatus = useCallback((taskId) => {
@@ -1369,7 +1474,7 @@ export function AppProvider({ children }) {
           const refreshed = await refreshRes.json();
           setPrograms(refreshed);
         }
-      } catch (e) {}
+      } catch (e) { }
 
       closeModal();
       showToast(data.message || 'Program CSR baru berhasil diterbitkan!');
@@ -1399,7 +1504,7 @@ export function AppProvider({ children }) {
           const refreshed = await refreshRes.json();
           setPrograms(refreshed);
         }
-      } catch (e) {}
+      } catch (e) { }
 
       closeModal();
       showToast(data.message || 'Program CSR berhasil diperbarui!');
@@ -1870,18 +1975,6 @@ export function AppProvider({ children }) {
     searchKeyword,
     setSearchKeyword,
     toggleBookmark,
-    shortlists,
-    setShortlists,
-    recommendations,
-    setRecommendations,
-    isShortlistLoading,
-    fetchShortlist,
-    fetchRecommendations,
-    addToShortlist,
-    updateShortlist,
-    removeFromShortlist,
-    reorderShortlist,
-    compareCandidates,
     isMembersLoading,
     membersError,
     fetchWorkspaceMembers,
@@ -1891,6 +1984,10 @@ export function AppProvider({ children }) {
     addWorkspaceDocument,
     updateWorkspaceDocument,
     removeWorkspaceDocument,
+    fetchReportReviews,
+    submitReportReview,
+    updateDraftReportReview,
+    deleteDraftReportReview,
     toggleTaskStatus,
     sendWorkspaceMessage,
     createProgram,

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import ReportReviewPanel from '../workspace/ReportReviewPanel';
 
 export default function AdminView() {
   const { adminData, showToast } = useApp();
@@ -259,57 +260,10 @@ export default function AdminView() {
           </div>
         )}
 
-        {/* TAB 3: REVIEW LAPORAN PROGRAM */}
+        {/* TAB 3: REVIEW LAPORAN PROGRAM (PBI-21) */}
         {activeTab === 'adm-review' && (
           <div className="admin-tab-content active" id="adm-review">
-            <div className="dash-panel">
-              <h3 className="font-bold text-base mb-4">
-                Audit & Review Laporan Pertanggungjawaban
-              </h3>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Program Kolaborasi</th>
-                    <th>Pelapor</th>
-                    <th>Periode Laporan</th>
-                    <th>Status Validasi</th>
-                    <th>Aksi Review</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Restorasi Mangrove Demak</td>
-                    <td>Yayasan Hutan Lestari</td>
-                    <td>Triwulan II 2026</td>
-                    <td><span className="badge badge-green">Lolos Audit</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Buka rincian audit...')}
-                      >
-                        Tinjau
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Akses Air Bersih Gunungkidul</td>
-                    <td>Yayasan Tirta Mandiri</td>
-                    <td>Triwulan I 2026</td>
-                    <td><span className="badge badge-green">Lolos Audit</span></td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => showToast('Buka rincian audit...')}
-                      >
-                        Tinjau
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <ReportReviewPanel />
           </div>
         )}
 

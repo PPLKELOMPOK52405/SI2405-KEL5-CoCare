@@ -662,18 +662,95 @@
       {
         "id": 1,
         "title": "Laporan Kemajuan Triwulan I (Jan - Mar 2026)",
+        "period": "Triwulan I (Jan - Mar 2026)",
         "submitDate": "05 Apr 2026",
-        "status": "Disetujui Perusahaan",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Disetujui",
         "doc": "Laporan_Triwulan_1_Mangrove.pdf",
-        "notes": "Target penanaman kloter 1 terpenuhi dengan baik."
+        "summary": "Penanaman 5.000 bibit mangrove kloter 1 dan pemasangan pemecah ombak bambu 400m telah selesai 100%.",
+        "evidence": [
+          "Foto_Penanaman_Kloter1.jpg",
+          "Berita_Acara_Serah_Terima_Triwulan1.pdf",
+          "Rekap_Absensi_Nelayan_Sayung.xlsx"
+        ],
+        "notes": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+        "lastReviewedAt": "2026-04-08T10:30:00.000Z",
+        "lastReviewedBy": "Bambang Sudiro (PT Pertiwi Nusantara)",
+        "decisionHistory": [
+          {
+            "from": "Menunggu Review",
+            "to": "Disetujui",
+            "note": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+            "changedBy": "Bambang Sudiro",
+            "changedByEmail": "bambang@pertiwi.co.id",
+            "changedAt": "2026-04-08T10:30:00.000Z"
+          }
+        ]
       },
       {
         "id": 2,
         "title": "Laporan Kemajuan Triwulan II (Apr - Jun 2026)",
+        "period": "Triwulan II (Apr - Jun 2026)",
         "submitDate": "10 Jul 2026",
-        "status": "Disetujui Perusahaan",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Menunggu Review",
         "doc": "Laporan_Triwulan_2_Mangrove.pdf",
-        "notes": "Pelatihan silvofishery berjalan sesuai jadwal."
+        "summary": "Pelatihan silvofishery 4 kelompok nelayan (60 orang) dan persiapan penanaman kloter 2.",
+        "evidence": [
+          "Dokumentasi_Pelatihan_Silvofishery.jpg",
+          "Nota_Pembelian_Bibit_Kloter2.pdf"
+        ],
+        "notes": "Menunggu verifikasi dan persetujuan tim CSR Perusahaan.",
+        "lastReviewedAt": null,
+        "lastReviewedBy": null,
+        "decisionHistory": []
+      },
+      {
+        "id": 3,
+        "title": "Laporan Kemajuan Triwulan III (Jul - Sep 2026)",
+        "period": "Triwulan III (Jul - Sep 2026)",
+        "submitDate": "12 Okt 2026",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Menunggu Review",
+        "doc": "",
+        "summary": "Audit awal kelangsungan hidup bibit mangrove tahap 3 (menunggu lampiran bukti lapangan).",
+        "evidence": [],
+        "notes": "Lampiran dokumen dan bukti lapangan belum diunggah oleh mitra.",
+        "lastReviewedAt": null,
+        "lastReviewedBy": null,
+        "decisionHistory": []
+      }
+    ],
+    "reportReviews": [
+      {
+        "id": 1,
+        "reportId": 1,
+        "period": "Triwulan I (Jan - Mar 2026)",
+        "decision": "Disetujui",
+        "status": "FINAL",
+        "note": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+        "authorEmail": "bambang@pertiwi.co.id",
+        "authorName": "Bambang Sudiro",
+        "authorRole": "Perusahaan",
+        "isCorrection": false,
+        "previousDecision": null,
+        "createdAt": "2026-04-08T10:30:00.000Z",
+        "updatedAt": "2026-04-08T10:30:00.000Z"
+      },
+      {
+        "id": 2,
+        "reportId": 2,
+        "period": "Triwulan II (Apr - Jun 2026)",
+        "decision": "Catatan",
+        "status": "DRAFT",
+        "note": "Draft catatan internal: Perlu cek kesesuaian jumlah peserta pelatihan dengan daftar hadir.",
+        "authorEmail": "bambang@pertiwi.co.id",
+        "authorName": "Bambang Sudiro",
+        "authorRole": "Perusahaan",
+        "isCorrection": false,
+        "previousDecision": null,
+        "createdAt": "2026-07-11T09:15:00.000Z",
+        "updatedAt": "2026-07-11T09:15:00.000Z"
       }
     ],
     "impactMetrics": [

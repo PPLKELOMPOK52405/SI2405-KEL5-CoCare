@@ -4,6 +4,7 @@ import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
+import { createReportReviewRouter } from './reportReviews.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -1519,6 +1520,9 @@ export function createApiRouter() {
 
   // --- PBI-12: Workspace Documents & MoU ---
   api.use('/workspace/documents', createWorkspaceDocumentsRouter());
+
+  // --- PBI-21: Report Review (Perusahaan & Mitra) ---
+  api.use('/workspace/report-reviews', createReportReviewRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
