@@ -3,6 +3,7 @@ import { db, nextId } from '../db.js'
 import { HttpError } from '../lib/crud.js'
 
 const VALID_DISBURSEMENT_STATUSES = ['Draft', 'Diajukan', 'Disetujui', 'Dicairkan', 'Dibatalkan'];
+const AUTHORIZED_DISBURSEMENT_ROLES = ['Perusahaan', 'Pengelola Proyek', 'Mitra', 'Admin'];
 
 function parseAmount(value) {
   const n = Number(typeof value === 'string' ? value.replace(/[^\d-]/g, '') : value);
@@ -30,17 +31,29 @@ function getAllocatedAmount(data, excludeId = null) {
 }
 
 function resolveRole(req) {
-  return req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
+  return req.headers['x-user-role'];
 }
 
 function resolveActorName(req) {
   return req.body?.actorName || req.headers['x-user-name'] || 'Pengelola Proyek';
 }
 
-function assertNotVisitor(req) {
-  if (resolveRole(req) === 'Pengunjung') {
-    throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek berwenang yang dapat mengelola termin pencairan.');
+function assertAuthorized(req) {
+  if (!AUTHORIZED_DISBURSEMENT_ROLES.includes(resolveRole(req))) {
+    throw new HttpError(403, 'Akses ditolak: peran Anda tidak berwenang mengelola termin pencairan.');
   }
+}
+
+function validatePlannedDate(value) {
+  const date = String(value ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new HttpError(400, 'Tanggal rencana pencairan wajib diisi dengan tanggal yang valid.');
+  }
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new HttpError(400, 'Tanggal rencana pencairan tidak valid.');
+  }
+  return date;
 }
 
 function pushAudit(item, entry) {
@@ -86,20 +99,19 @@ export function createWorkspaceDisbursementsRouter() {
   });
 
   router.post('/', (req, res) => {
-    assertNotVisitor(req);
+    assertAuthorized(req);
 
     const { termin, amount, plannedDate, note, status, project } = req.body ?? {};
+    const name = String(termin ?? '').trim();
 
-    if (!termin || !String(termin).trim()) {
+    if (!name) {
       throw new HttpError(400, 'Nama/tahap termin wajib diisi.');
     }
     const numAmount = Number(amount);
     if (!Number.isFinite(numAmount) || numAmount <= 0) {
       throw new HttpError(400, 'Nominal pencairan (amount) wajib diisi dan harus lebih dari 0.');
     }
-    if (!plannedDate || !String(plannedDate).trim()) {
-      throw new HttpError(400, 'Tanggal rencana pencairan (plannedDate) wajib diisi.');
-    }
+    const validPlannedDate = validatePlannedDate(plannedDate);
     const finalStatus = status || 'Draft';
     if (!VALID_DISBURSEMENT_STATUSES.includes(finalStatus)) {
       throw new HttpError(400, `Status tidak valid. Pilih dari: ${VALID_DISBURSEMENT_STATUSES.join(', ')}`);
@@ -123,11 +135,11 @@ export function createWorkspaceDisbursementsRouter() {
 
       const item = {
         id: nextId(list),
-        termin: String(termin).trim(),
+        termin: name,
         amount: numAmount,
         amountNum: numAmount,
         amountText: formatRupiah(numAmount),
-        plannedDate: String(plannedDate).trim(),
+        plannedDate: validPlannedDate,
         note: note ? String(note).trim() : '',
         status: finalStatus,
         project: project || data.workspaceData.projectName || '',
@@ -157,7 +169,7 @@ export function createWorkspaceDisbursementsRouter() {
   });
 
   const updateDisbursement = (req, res) => {
-    assertNotVisitor(req);
+    assertAuthorized(req);
 
     const { termin, amount, plannedDate, note, status } = req.body ?? {};
 
@@ -176,52 +188,45 @@ export function createWorkspaceDisbursementsRouter() {
       const actor = resolveActorName(req);
       const actorRole = resolveRole(req) || 'Pengelola Proyek';
       const oldValues = { amount: toAmount(item), plannedDate: item.plannedDate, status: item.status };
-      let dataChanged = false;
+      const nextTermin = termin === undefined ? item.termin : String(termin).trim();
+      const nextAmount = amount === undefined ? toAmount(item) : Number(amount);
+      const nextPlannedDate = validatePlannedDate(plannedDate === undefined ? item.plannedDate : plannedDate);
+      const nextNote = note === undefined ? item.note || '' : String(note).trim();
+      const nextStatus = status === undefined ? item.status : status;
 
-      if (amount !== undefined) {
-        const numAmount = Number(amount);
-        if (!Number.isFinite(numAmount) || numAmount <= 0) {
-          throw new HttpError(400, 'Nominal pencairan (amount) wajib lebih dari 0.');
-        }
-        const approved = getApprovedBudget(data);
-        const allocated = getAllocatedAmount(data, item.id);
-        if (allocated + numAmount > approved) {
-          throw new HttpError(
-            400,
-            `Perubahan ditolak: akumulasi termin melebihi anggaran disetujui (PBI-16). Anggaran disetujui: ${formatRupiah(approved)}, sisa plafon tersedia: ${formatRupiah(approved - allocated)}.`
-          );
-        }
-        item.amount = numAmount;
-        item.amountNum = numAmount;
-        item.amountText = formatRupiah(numAmount);
-        dataChanged = true;
+      if (!nextTermin) throw new HttpError(400, 'Nama/tahap termin wajib diisi.');
+      if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
+        throw new HttpError(400, 'Nominal pencairan (amount) wajib lebih dari 0.');
+      }
+      if (!VALID_DISBURSEMENT_STATUSES.includes(nextStatus)) {
+        throw new HttpError(400, `Status tidak valid. Pilih dari: ${VALID_DISBURSEMENT_STATUSES.join(', ')}`);
+      }
+      if (nextStatus === 'Dibatalkan' && nextStatus !== item.status) {
+        throw new HttpError(400, 'Gunakan aksi Batalkan dengan alasan untuk membatalkan termin.');
       }
 
-      if (termin !== undefined && String(termin).trim() !== item.termin) {
-        item.termin = String(termin).trim();
-        dataChanged = true;
-      }
-      if (plannedDate !== undefined && String(plannedDate).trim() !== item.plannedDate) {
-        item.plannedDate = String(plannedDate).trim();
-        dataChanged = true;
-      }
-      if (note !== undefined && String(note).trim() !== item.note) {
-        item.note = String(note).trim();
-        dataChanged = true;
+      const approved = getApprovedBudget(data);
+      const allocated = getAllocatedAmount(data, item.id);
+      if (allocated + nextAmount > approved) {
+        throw new HttpError(
+          400,
+          `Perubahan ditolak: akumulasi termin melebihi anggaran disetujui (PBI-16). Anggaran disetujui: ${formatRupiah(approved)}, sisa plafon tersedia: ${formatRupiah(approved - allocated)}.`
+        );
       }
 
-      if (status !== undefined) {
-        if (!VALID_DISBURSEMENT_STATUSES.includes(status)) {
-          throw new HttpError(400, `Status tidak valid. Pilih dari: ${VALID_DISBURSEMENT_STATUSES.join(', ')}`);
-        }
-        if (status !== item.status) {
-          if (status === 'Dibatalkan') {
-            throw new HttpError(400, 'Gunakan aksi Batalkan dengan alasan untuk membatalkan termin.');
-          }
-          item.status = status;
-          dataChanged = true;
-        }
-      }
+      const dataChanged =
+        nextAmount !== toAmount(item) ||
+        nextTermin !== item.termin ||
+        nextPlannedDate !== item.plannedDate ||
+        nextNote !== (item.note || '') ||
+        nextStatus !== item.status;
+      item.termin = nextTermin;
+      item.amount = nextAmount;
+      item.amountNum = nextAmount;
+      item.amountText = formatRupiah(nextAmount);
+      item.plannedDate = nextPlannedDate;
+      item.note = nextNote;
+      item.status = nextStatus;
 
       if (dataChanged) {
         const statusChanged = oldValues.status !== item.status;
@@ -248,7 +253,7 @@ export function createWorkspaceDisbursementsRouter() {
   router.patch('/:id', updateDisbursement);
 
   router.post('/:id/correct', (req, res) => {
-    assertNotVisitor(req);
+    assertAuthorized(req);
 
     const { reason, newAmount } = req.body ?? {};
     if (!reason || !String(reason).trim()) {
@@ -304,7 +309,7 @@ export function createWorkspaceDisbursementsRouter() {
   });
 
   router.delete('/:id', (req, res) => {
-    assertNotVisitor(req);
+    assertAuthorized(req);
 
     const permanent = req.query?.permanent === 'true' || req.body?.permanent === true;
     const reason = req.body?.reason || req.query?.reason;

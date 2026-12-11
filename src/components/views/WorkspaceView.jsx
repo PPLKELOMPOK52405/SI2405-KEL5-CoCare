@@ -588,8 +588,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
   // Hak akses: Apakah pengguna saat ini memiliki hak akses ke ruang proyek ini? (PBI-10 RBAC)
   const isAuthorized = (() => {
-    if (!currentUser || currentUser.role === 'Pengunjung') return false;
-    if (currentUser.role === 'Admin') return true;
+    if (!currentUser || ['Pengunjung', 'Publik', 'Guest'].includes(currentUser.role)) return false;
+    if (['Admin', 'Pengelola Proyek'].includes(currentUser.role)) return true;
 
     // Untuk demo & proyek seed 1: PT Pertiwi Nusantara & Yayasan Hutan Lestari
     const wsCompanyId = currentWorkspace?.companyId ?? 1;

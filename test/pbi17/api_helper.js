@@ -52,7 +52,8 @@ export async function request(endpoint, {
   role = 'Perusahaan',
   actorName = 'QA PBI-17',
 } = {}) {
-  const headers = { 'x-user-role': role, 'x-user-name': actorName };
+  const headers = { 'x-user-name': actorName };
+  if (role) headers['x-user-role'] = role;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${baseUrl}${endpoint}`, {
     method,
