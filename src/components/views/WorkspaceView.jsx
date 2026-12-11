@@ -4,6 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { buildStandardPdf } from '../../utils/proposalGenerator';
+import ProgressReportsTab from '../workspace/ProgressReportsTab';
+import ImpactMetricsTab from '../workspace/ImpactMetricsTab';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -5226,162 +5228,18 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
         {/* TAB 10: LAPORAN PROGRES (PBI-19 & 21) */}
         {activeTab === 'ws-laporan' && (
-          <div className="ws-tab-content active" id="ws-laporan">
-            <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-base">Laporan Kemajuan Program CSR</h3>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => showToast('Form serah terima laporan progres dibuka!')}
-                >
-                  <i className="fa-solid fa-file-circle-check"></i> Unggah Laporan Progres
-                </button>
-              </div>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Judul Laporan</th>
-                    <th>Tanggal Unggah</th>
-                    <th>Status Review</th>
-                    <th>Catatan Verifikator</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {isInitialWorkspace ? (
-                    <>
-                      <tr>
-                        <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
-                        <td>05 Apr 2026</td>
-                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                        <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => showToast('Mengunduh laporan...')}
-                          >
-                            Unduh
-                          </button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
-                        <td>10 Jul 2026</td>
-                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                        <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => showToast('Mengunduh laporan...')}
-                          >
-                            Unduh
-                          </button>
-                        </td>
-                      </tr>
-                    </>
-                  ) : (
-                    <tr>
-                      <td colSpan="5" className="text-center py-8 text-muted">
-                        Belum ada laporan kemajuan program yang diunggah.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <ProgressReportsTab
+            workspaceId={currentWorkspace?.id}
+            programId={currentWorkspace?.programId}
+          />
         )}
 
         {/* TAB 11: INDIKATOR DAMPAK ESG (PBI-20 & 22) */}
         {activeTab === 'ws-dampak' && (
-          <div className="ws-tab-content active" id="ws-dampak">
-            <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <div>
-                  <h3 className="font-bold text-base">Pengukuran Dampak Sosial & Lingkungan (ESG)</h3>
-                  <p className="text-xs text-muted">
-                    Indikator terverifikasi berbasis sains dan metodologi lapangan
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => showToast('Ringkasan dampak ESG berhasil diekspor!')}
-                >
-                  <i className="fa-solid fa-file-pdf"></i> Ekspor Ringkasan Dampak
-                </button>
-              </div>
-
-              {isInitialWorkspace ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
-                    <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
-                    <span className="badge badge-green text-xs mt-2">
-                      66.7% Tercapai (Survival Rate 89%)
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
-                    <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
-                    <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
-                    <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
-                    <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
-                    <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
-                    <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-12" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
-                  <i className="fa-solid fa-chart-line text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
-                  <h4 className="font-bold text-base mb-1">Pengukuran Dampak Belum Dimulai</h4>
-                  <p className="text-xs text-muted max-w-md mx-auto">
-                    Metrik capaian dampak sosial & lingkungan (ESG) akan tercatat dan dihitung secara otomatis seiring dengan pelaksanaan aktivitas lapangan dan verifikasi berkala.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
+          <ImpactMetricsTab
+            workspaceId={currentWorkspace?.id}
+            programId={currentWorkspace?.programId}
+          />
         )}
       </div>
     </main>

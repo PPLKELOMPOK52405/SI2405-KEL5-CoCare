@@ -2,6 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import csrProfileRouter from './server/api/csrProfile.js'; 
 import partnerProfilesRouter from './server/api/partnerProfiles.js';
+import progressReportsRouter from './server/api/progressReports.js';
+import impactMetricsRouter from './server/api/impactMetrics.js';
 import { testConnection } from './server/lib/mysql.js';
 
 const prod = process.argv.includes('--prod') || process.env.NODE_ENV === 'production';
@@ -25,6 +27,8 @@ server.use(express.json()); //
 
 server.use('/api', csrProfileRouter);
 server.use('/api/partner-profiles', partnerProfilesRouter);
+server.use('/api/workspace/progressReports', progressReportsRouter);
+server.use('/api/workspace/impactMetrics', impactMetricsRouter);
 server.use('/api', createApiRouter());
  
 
