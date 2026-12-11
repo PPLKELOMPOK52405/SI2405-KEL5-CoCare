@@ -1423,6 +1423,114 @@ export function AppProvider({ children }) {
     }
   }, [getAuthHeaders, currentUser, currentRole, showToast]);
 
+  // =========================================================================
+  // PBI-22: Data Pelaporan dan Ringkasan CSR/ESG
+  // =========================================================================
+  const fetchEsgReports = useCallback(async ({ period = 'Semua', status = 'Semua' } = {}) => {
+    try {
+      const params = new URLSearchParams();
+      if (period && period !== 'Semua') params.set('period', period);
+      if (status && status !== 'Semua') params.set('status', status);
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      const res = await fetch(`${API_BASE}/esg-reports${qs}`, {
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat laporan CSR/ESG.');
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, error: err.message, data: [] };
+    }
+  }, [getAuthHeaders, currentUser, currentRole]);
+
+  const createEsgReport = useCallback(async ({ title, period, companyName, programIds, status = 'DRAFT', notes = '' }) => {
+    try {
+      const res = await fetch(`${API_BASE}/esg-reports`, {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({ title, period, companyName, programIds, status, notes }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat snapshot laporan CSR/ESG.');
+      showToast(status === 'FINAL' ? 'Laporan CSR/ESG berhasil difinalkan.' : 'Draft snapshot CSR/ESG berhasil dibuat.');
+      return { success: true, data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
+  const updateEsgReport = useCallback(async (id, { title, period, programIds, status, notes, regenerate = true } = {}) => {
+    try {
+      const res = await fetch(`${API_BASE}/esg-reports/${id}`, {
+        method: 'PATCH',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({ title, period, programIds, status, notes, regenerate }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui draft laporan CSR/ESG.');
+      showToast(
+        status === 'FINAL'
+          ? 'Draft laporan berhasil difinalkan.'
+          : regenerate
+          ? `Draft berhasil diperbarui ke versi ${data.version || 'terbaru'}.`
+          : 'Draft laporan CSR/ESG berhasil disimpan.'
+      );
+      return { success: true, data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
+  const createEsgCorrection = useCallback(async (id, { title, period, programIds, notes, regenerate = true } = {}) => {
+    try {
+      const res = await fetch(`${API_BASE}/esg-reports/${id}/correction`, {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+        body: JSON.stringify({ title, period, programIds, notes, regenerate }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat versi koreksi laporan CSR/ESG.');
+      showToast(`Versi koreksi ${data.version || ''} berhasil dibuat sebagai DRAFT.`);
+      return { success: true, data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
+  const deleteEsgReport = useCallback(async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/esg-reports/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...getAuthHeaders(),
+          'x-user-name': currentUser?.name || currentRole,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus draft laporan CSR/ESG.');
+      showToast('Draft laporan CSR/ESG berhasil dihapus.');
+      return { success: true, data };
+    } catch (err) {
+      showToast(err.message, 'fa-circle-exclamation');
+      return { success: false, error: err.message };
+    }
+  }, [getAuthHeaders, currentUser, currentRole, showToast]);
+
   // Task Toggle
   const toggleTaskStatus = useCallback((taskId) => {
     setWorkspaceData((prev) => {
@@ -1988,6 +2096,11 @@ export function AppProvider({ children }) {
     submitReportReview,
     updateDraftReportReview,
     deleteDraftReportReview,
+    fetchEsgReports,
+    createEsgReport,
+    updateEsgReport,
+    createEsgCorrection,
+    deleteEsgReport,
     toggleTaskStatus,
     sendWorkspaceMessage,
     createProgram,

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { buildStandardPdf } from '../../utils/proposalGenerator';
 import ReportReviewPanel from '../workspace/ReportReviewPanel';
+import EsgReportsPanel from '../workspace/EsgReportsPanel';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -887,8 +888,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 className={`ws-tab-btn ${activeTab === 'ws-dampak' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-dampak')}
               >
-                <i className="fa-solid fa-chart-pie"></i> Dampak ESG{' '}
-                <span className="tab-pbi-sub">PBI-20</span>
+                <i className="fa-solid fa-chart-pie"></i> Dampak &amp; Laporan ESG{' '}
+                <span className="tab-pbi-sub">PBI-20 &amp; 22</span>
               </button>
             </div>
           </div>
@@ -4882,6 +4883,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 </div>
               )}
             </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
+            </div>
           </div>
         )}
 
@@ -5027,6 +5033,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
             </div>
           </div>
         )}
@@ -5335,6 +5346,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </p>
                 </div>
               )}
+            </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
             </div>
           </div>
         )}

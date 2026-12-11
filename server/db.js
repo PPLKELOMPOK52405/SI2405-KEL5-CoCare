@@ -28,6 +28,7 @@ export const STATE_KEYS = [
   'csrProfile',
   'partnerProfiles',
   'programBeneficiaries',
+  'esgReports',
 ];
 
 let cache = null;
@@ -87,6 +88,28 @@ function load() {
         { id: 3, program_id: 2, category: 'Keluarga Desa Rawan Kekeringan', target_count: 850, unit: 'Keluarga', description: 'Menerima sambungan pipa air bersih langsung ke tandon rumah tangga', is_reported: false },
         { id: 4, program_id: 3, category: 'Siswa Sekolah Dasar Pesisir', target_count: 320, unit: 'Siswa', description: 'Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah', is_reported: false },
       ];
+      dirty = true;
+    }
+    if (cache.workspaceData && !Array.isArray(cache.workspaceData.reportReviews)) {
+      cache.workspaceData.reportReviews = readSeed().workspaceData?.reportReviews || [];
+      dirty = true;
+    }
+    if (cache.workspaceData && Array.isArray(cache.workspaceData.progressReports)) {
+      const seedReports = readSeed().workspaceData?.progressReports || [];
+      for (const rep of cache.workspaceData.progressReports) {
+        const seedMatch = seedReports.find((sr) => sr.id === rep.id);
+        if (seedMatch) {
+          if (!rep.period) { rep.period = seedMatch.period; dirty = true; }
+          if (!rep.summary) { rep.summary = seedMatch.summary; dirty = true; }
+          if (!rep.submittedBy) { rep.submittedBy = seedMatch.submittedBy; dirty = true; }
+          if (!Array.isArray(rep.evidence)) { rep.evidence = seedMatch.evidence; dirty = true; }
+          if (!Array.isArray(rep.decisionHistory)) { rep.decisionHistory = seedMatch.decisionHistory || []; dirty = true; }
+          if (rep.status === 'Disetujui Perusahaan') { rep.status = seedMatch.status; dirty = true; }
+        }
+      }
+    }
+    if (!Array.isArray(cache.esgReports)) {
+      cache.esgReports = readSeed().esgReports || [];
       dirty = true;
     }
     if (dirty) save();

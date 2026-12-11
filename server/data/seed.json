@@ -1074,5 +1074,119 @@
       "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah",
       "is_reported": false
     }
+  ],
+  "esgReports": [
+    {
+      "id": 1,
+      "title": "Ringkasan Dampak CSR & ESG Triwulan I 2026",
+      "period": "Triwulan I (Jan - Mar 2026)",
+      "companyName": "PT Pertiwi Nusantara Tbk",
+      "programIds": [1],
+      "status": "FINAL",
+      "version": "v1.0",
+      "notes": "Laporan resmi Q1 mencakup restorasi mangrove Demak dan realisasi termin 1-2.",
+      "authorEmail": "bambang@pertiwi.co.id",
+      "authorName": "Bambang Sudiro",
+      "parentReportId": null,
+      "isCorrection": false,
+      "programScope": [
+        {
+          "id": 1,
+          "title": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+          "category": "Lingkungan",
+          "location": "Sayung, Demak, Jawa Tengah"
+        }
+      ],
+      "reviewStatusSummary": "Seluruhnya Disetujui (1/1)",
+      "summaryMetrics": {
+        "totalPrograms": 1,
+        "totalPlannedBudget": 750000000,
+        "actualRealizedBudget": 600000000,
+        "actualBeneficiariesCount": 1260,
+        "impactMetricCount": 4,
+        "unavailableCount": 0
+      },
+      "impactHighlights": [
+        { "metric": "Bibit Mangrove Tertanam", "val": "10.000 dari 15.000 Pohon", "status": "66.7% Tercapai" },
+        { "metric": "Estimasi Penyerapan Karbon", "val": "128 Ton CO2 eq / tahun", "status": "On-Track" },
+        { "metric": "Kelompok Nelayan Terbina", "val": "4 Kelompok (60 Nelayan)", "status": "100% Tercapai" },
+        { "metric": "Panjang Pantai Terlindungi", "val": "400 Meter Garis Pantai", "status": "100% Tercapai" }
+      ],
+      "dataSources": [
+        { "key": "programs", "label": "Katalog Program CSR (PBI-05)", "available": true, "valueText": "1 program dalam cakupan" },
+        { "key": "budget", "label": "Realisasi Anggaran Workspace (PBI-16)", "available": true, "valueText": "Rp 600.000.000" },
+        { "key": "beneficiaries", "label": "Data Penerima Manfaat (PBI-06)", "available": true, "valueText": "1.260 jiwa/unit" },
+        { "key": "reportReviews", "label": "Status Review Laporan Progres (PBI-19 & 21)", "available": true, "valueText": "Seluruhnya Disetujui (1/1)" },
+        { "key": "impactMetrics", "label": "Indikator Dampak ESG (PBI-20)", "available": true, "valueText": "4 indikator terukur" }
+      ],
+      "createdAt": "2026-04-10T09:00:00.000Z",
+      "updatedAt": "2026-04-10T09:00:00.000Z",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "action": "Dibuat & Difinalkan",
+          "updatedBy": "Bambang Sudiro",
+          "updatedAt": "2026-04-10T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Draft Ringkasan ESG Triwulan II 2026",
+      "period": "Triwulan II (Apr - Jun 2026)",
+      "companyName": "PT Pertiwi Nusantara Tbk",
+      "programIds": [1, 2],
+      "status": "DRAFT",
+      "version": "v1.0",
+      "notes": "Draft agregasi Q2 sebelum finalisasi laporan semester.",
+      "authorEmail": "bambang@pertiwi.co.id",
+      "authorName": "Bambang Sudiro",
+      "parentReportId": null,
+      "isCorrection": false,
+      "programScope": [
+        {
+          "id": 1,
+          "title": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+          "category": "Lingkungan",
+          "location": "Sayung, Demak, Jawa Tengah"
+        },
+        {
+          "id": 2,
+          "title": "Akses Air Bersih & Filtrasi Tenaga Surya Desa Kering",
+          "category": "Air Bersih",
+          "location": "Gunungkidul, DI Yogyakarta"
+        }
+      ],
+      "reviewStatusSummary": "0 Disetujui, 1 Menunggu Review",
+      "summaryMetrics": {
+        "totalPrograms": 2,
+        "totalPlannedBudget": 1270000000,
+        "actualRealizedBudget": 600000000,
+        "actualBeneficiariesCount": 2110,
+        "impactMetricCount": 4,
+        "unavailableCount": 0
+      },
+      "impactHighlights": [
+        { "metric": "Bibit Mangrove Tertanam", "val": "10.000 dari 15.000 Pohon", "status": "66.7% Tercapai" },
+        { "metric": "Estimasi Penyerapan Karbon", "val": "128 Ton CO2 eq / tahun", "status": "On-Track" }
+      ],
+      "dataSources": [
+        { "key": "programs", "label": "Katalog Program CSR (PBI-05)", "available": true, "valueText": "2 program dalam cakupan" },
+        { "key": "budget", "label": "Realisasi Anggaran Workspace (PBI-16)", "available": true, "valueText": "Rp 600.000.000" },
+        { "key": "beneficiaries", "label": "Data Penerima Manfaat (PBI-06)", "available": true, "valueText": "2.110 jiwa/unit" },
+        { "key": "reportReviews", "label": "Status Review Laporan Progres (PBI-19 & 21)", "available": true, "valueText": "0 Disetujui, 1 Menunggu Review" },
+        { "key": "impactMetrics", "label": "Indikator Dampak ESG (PBI-20)", "available": true, "valueText": "4 indikator terukur" }
+      ],
+      "createdAt": "2026-07-12T10:00:00.000Z",
+      "updatedAt": "2026-07-12T10:00:00.000Z",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "action": "Draft Snapshot Dibuat",
+          "updatedBy": "Bambang Sudiro",
+          "updatedAt": "2026-07-12T10:00:00.000Z"
+        }
+      ]
+    }
   ]
 }

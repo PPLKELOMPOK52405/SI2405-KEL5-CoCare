@@ -5,6 +5,7 @@ import { createInterestRouter } from './interests.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
 import { createReportReviewRouter } from './reportReviews.js';
+import { createEsgReportsRouter } from './esgReports.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
@@ -1523,6 +1524,9 @@ export function createApiRouter() {
 
   // --- PBI-21: Report Review (Perusahaan & Mitra) ---
   api.use('/workspace/report-reviews', createReportReviewRouter());
+
+  // --- PBI-22: CSR & ESG Reports (Perusahaan) ---
+  api.use('/esg-reports', createEsgReportsRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));

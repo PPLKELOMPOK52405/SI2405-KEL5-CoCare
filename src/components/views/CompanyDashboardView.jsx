@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import EsgReportsPanel from '../workspace/EsgReportsPanel';
 
 // Status badge styling helper
 function statusBadge(status) {
@@ -125,9 +126,12 @@ export default function CompanyDashboardView() {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => showToast('Ekspor laporan CSR/ESG berhasil diunduh (PDF)!')}
+              onClick={() => {
+                const el = document.getElementById('company-esg-reports-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
-              <i className="fa-solid fa-download"></i> Ekspor Laporan ESG
+              <i className="fa-solid fa-file-contract"></i> Laporan CSR/ESG
             </button>
             <button
               type="button"
@@ -431,6 +435,11 @@ export default function CompanyDashboardView() {
               </tbody>
             </table>
           )}
+        </div>
+
+        {/* PBI-22: Data Pelaporan dan Ringkasan CSR/ESG */}
+        <div id="company-esg-reports-section" style={{ marginTop: '1.5rem' }}>
+          <EsgReportsPanel />
         </div>
       </div>
     </main>
