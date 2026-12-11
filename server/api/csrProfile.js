@@ -6,6 +6,7 @@
 import express from 'express';
 import { db } from '../db.js';
 import { validateCsrProfile } from '../../shared/csrProfileValidation.js';
+import { CSR_SDG_OPTIONS } from '../../shared/csrSdgs.js';
 
 const router = express.Router();
 

@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import DeleteCSRConfirmDialog from './DeleteCSRConfirmDialog';
 import type { CSRProfile } from './CSRProfileCard';
 import { validateCsrProfile } from '../../../shared/csrProfileValidation.js';
+import { CSR_SDG_OPTIONS } from '../../../shared/csrSdgs.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 type FormData = {
@@ -564,7 +565,8 @@ export default function CreateCSRForm() {
                   marginBottom: '0.75rem',
                 }}
               >
-                {SDG_OPTIONS.map((opt) => (
+                <option value="">-- Pilih Target SDGs Utama --</option>
+                {CSR_SDG_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>

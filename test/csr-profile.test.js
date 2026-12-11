@@ -64,7 +64,7 @@ describe('CSR profile API', () => {
     const createResponse = await request('POST', profileInput);
     assert.equal(createResponse.status, 201);
     const created = (await createResponse.json()).data;
-    assert.equal(created.temaSDGsLabel, 'SDG 4 — Pendidikan Bermutu');
+    assert.equal(created.temaSDGsLabel, 'SDG 4: Pendidikan Berkualitas');
     assert.equal(created.fokusCsr, profileInput.fokusCsr);
     assert.equal(created.pilarSdgs, profileInput.pilarSdgs);
     assert.equal(created.organizationId, 'ORG-001');
@@ -113,6 +113,8 @@ describe('CSR profile API', () => {
       { ...profileInput, pilarSdgs: '   ' },
       { ...profileInput, pilarSdgs: '' },
       { ...profileInput, pilarSdgs: '-- Pilih Target SDGs Utama --' },
+      { ...profileInput, pilarSdgs: '18' },
+      { ...profileInput, pilarSdgs: 'SDG 4: Pendidikan Berkualitas' },
       { ...profileInput, rentangAnggaran: '' },
       { ...profileInput, rentangAnggaran: '   ' },
       { ...profileInput, wilayahPrioritas: '' },
@@ -123,6 +125,38 @@ describe('CSR profile API', () => {
     for (const invalidInput of invalidInputs) {
       const response = await request('POST', invalidInput);
       assert.equal(response.status, 400);
+    }
+  });
+
+  test('accepts and labels every official SDG pillar', async () => {
+    const expectedLabels = [
+      'SDG 1: Tanpa Kemiskinan',
+      'SDG 2: Tanpa Kelaparan',
+      'SDG 3: Kehidupan Sehat dan Sejahtera',
+      'SDG 4: Pendidikan Berkualitas',
+      'SDG 5: Kesetaraan Gender',
+      'SDG 6: Air Bersih dan Sanitasi Layak',
+      'SDG 7: Energi Bersih dan Terjangkau',
+      'SDG 8: Pekerjaan Layak dan Pertumbuhan Ekonomi',
+      'SDG 9: Industri, Inovasi, dan Infrastruktur',
+      'SDG 10: Berkurangnya Kesenjangan',
+      'SDG 11: Kota dan Permukiman yang Berkelanjutan',
+      'SDG 12: Konsumsi dan Produksi yang Bertanggung Jawab',
+      'SDG 13: Penanganan Perubahan Iklim',
+      'SDG 14: Ekosistem Lautan',
+      'SDG 15: Ekosistem Daratan',
+      'SDG 16: Perdamaian, Keadilan, dan Kelembagaan yang Tangguh',
+      'SDG 17: Kemitraan untuk Mencapai Tujuan',
+    ];
+
+    for (const [index, label] of expectedLabels.entries()) {
+      db.reset();
+      const pilarSdgs = String(index + 1);
+      const response = await request('POST', { ...profileInput, pilarSdgs });
+      assert.equal(response.status, 201, label);
+      const { data } = await response.json();
+      assert.equal(data.pilarSdgs, pilarSdgs);
+      assert.equal(data.temaSDGsLabel, label);
     }
   });
 

@@ -1,7 +1,9 @@
-import express, { Router } from 'express';
+﻿import express, { Router } from 'express';
 import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
+import { createWorkspaceDisbursementsRouter } from './disbursements.js';
+import { createWorkspaceExpensesRouter } from './expenses.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
 
@@ -11,7 +13,7 @@ const WORKSPACE_COLLECTIONS = [
   'messages', // PBI-14
   'tasks', // PBI-15
   'budgetItems', // PBI-16
-  'disbursements', // PBI-17
+  // 'disbursements' - handled by custom router (PBI-17)
   'proofs', // PBI-18
   'progressReports', // PBI-19
   'impactMetrics', // PBI-20
@@ -1369,8 +1371,52 @@ export function createApiRouter() {
   // --- PBI-12: Workspace Documents & MoU ---
   api.use('/workspace/documents', createWorkspaceDocumentsRouter());
 
+
+  // --- PBI-17: Workspace Disbursements (Custom Router) ---
+  api.use('/workspace/disbursements', createWorkspaceDisbursementsRouter());
+
+  // --- PBI-18: Workspace Expense Evidence ---
+  api.use('/workspace/expenses', createWorkspaceExpensesRouter());
+
   for (const name of WORKSPACE_COLLECTIONS) {
-    api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
+    const route = `/workspace/${name}`;
+    const router = collectionRouter((d) => d.workspaceData[name]);
+    if (name === 'budgetItems') {
+      api.use(route, (req, res, next) => {
+        if (!['POST', 'PUT', 'PATCH'].includes(req.method) || req.body?.plan === undefined) {
+          return next();
+        }
+
+        const plan = Number(req.body.plan);
+        if (req.body.plan === '' || req.body.plan === null || !Number.isFinite(plan) || plan < 0) {
+          return next(new HttpError(400, 'Nominal rencana anggaran harus berupa angka nol atau lebih.'));
+        }
+
+        const items = db.data.workspaceData?.budgetItems || [];
+        const itemId = req.path.split('/').filter(Boolean)[0];
+        const projectedBudget = items.reduce((sum, item) => {
+          if (itemId && String(item.id) === String(itemId)) return sum + plan;
+          return sum + (Number(item.plan) || 0);
+        }, itemId ? 0 : plan);
+        const allocated = (db.data.workspaceData?.disbursements || [])
+          .filter((item) => item.status !== 'Dibatalkan')
+          .reduce((sum, item) => {
+            const rawAmount = item.amountNum ?? item.amount ?? 0;
+            const amount = Number(typeof rawAmount === 'string' ? rawAmount.replace(/[^\d-]/g, '') : rawAmount);
+            return sum + (Number.isFinite(amount) ? amount : 0);
+          }, 0);
+
+        if (projectedBudget < allocated) {
+          return next(new HttpError(
+            400,
+            `Total anggaran baru (Rp ${projectedBudget.toLocaleString('id-ID')}) tidak dapat lebih rendah dari total termin yang telah dialokasikan (Rp ${allocated.toLocaleString('id-ID')}).`
+          ));
+        }
+        return next();
+      }, router);
+    } else {
+      api.use(route, router);
+    }
   }
 
   // --- Authentication System ---
@@ -1407,3 +1453,7 @@ export function createApiRouter() {
 
   return api;
 }
+
+
+
+
