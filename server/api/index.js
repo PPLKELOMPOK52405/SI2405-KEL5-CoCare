@@ -3,6 +3,7 @@ import { db, STATE_KEYS, nextId } from '../db.js';
 import { collectionRouter, HttpError } from '../lib/crud.js';
 import { createInterestRouter } from './interests.js';
 import { createWorkspaceDisbursementsRouter } from './disbursements.js';
+import { createWorkspaceExpensesRouter } from './expenses.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
 
@@ -1373,6 +1374,9 @@ export function createApiRouter() {
 
   // --- PBI-17: Workspace Disbursements (Custom Router) ---
   api.use('/workspace/disbursements', createWorkspaceDisbursementsRouter());
+
+  // --- PBI-18: Workspace Expense Evidence ---
+  api.use('/workspace/expenses', createWorkspaceExpensesRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     const route = `/workspace/${name}`;
