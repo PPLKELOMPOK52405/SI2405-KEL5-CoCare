@@ -516,7 +516,6 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
   const progressReports = workspaceData.progressReports || [];
   const proofs = workspaceData.proofs || [];
-  const budgetItems = workspaceData.budgetItems || [];
 
   // PBI-11 Safety Guards (AC-3, AC-4)
   const primaryLeads = useMemo(() => {
