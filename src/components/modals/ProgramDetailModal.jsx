@@ -41,6 +41,7 @@ export default function ProgramDetailModal() {
   const [unitInput, setUnitInput] = useState('Orang');
   const [descriptionInput, setDescriptionInput] = useState('');
   const [isSubmittingTarget, setIsSubmittingTarget] = useState(false);
+  const [targetErrorMessage, setTargetErrorMessage] = useState('');
 
   const isOpen = activeModal?.type === 'programDetail';
   const programId = Number(activeModal?.payload?.programId);
@@ -52,8 +53,14 @@ export default function ProgramDetailModal() {
       loadBeneficiaries(prog.id);
       setShowAddForm(false);
       setEditingTargetId(null);
+      setTargetErrorMessage('');
+      if (activeModal?.payload?.initialTab) {
+        setInnerTab(activeModal.payload.initialTab);
+      } else {
+        setInnerTab('overview');
+      }
     }
-  }, [isOpen, prog?.id]);
+  }, [isOpen, prog?.id, activeModal?.payload?.initialTab]);
 
   const loadBeneficiaries = async (pId) => {
     setIsLoadingTargets(true);
@@ -110,20 +117,27 @@ export default function ProgramDetailModal() {
   // Handle Submit Beneficiary (Add / Edit)
   const handleSubmitBeneficiary = async (e) => {
     e.preventDefault();
+    setTargetErrorMessage('');
 
     if (!categoryInput.trim()) {
-      showToast('Kategori penerima manfaat wajib diisi!', 'fa-circle-exclamation');
+      const msg = 'Kategori penerima manfaat wajib diisi!';
+      setTargetErrorMessage(msg);
+      showToast(msg, 'fa-circle-exclamation');
       return;
     }
 
     const countNum = Number(targetCountInput);
     if (isNaN(countNum) || countNum <= 0) {
-      showToast('Jumlah sasaran harus berupa angka lebih dari 0!', 'fa-circle-exclamation');
+      const msg = 'Jumlah sasaran harus berupa angka lebih dari 0!';
+      setTargetErrorMessage(msg);
+      showToast(msg, 'fa-circle-exclamation');
       return;
     }
 
     if (!unitInput.trim()) {
-      showToast('Satuan penerima manfaat tidak boleh kosong!', 'fa-circle-exclamation');
+      const msg = 'Satuan penerima manfaat tidak boleh kosong!';
+      setTargetErrorMessage(msg);
+      showToast(msg, 'fa-circle-exclamation');
       return;
     }
 
@@ -143,6 +157,8 @@ export default function ProgramDetailModal() {
         if (res.success) {
           await loadBeneficiaries(prog.id);
           resetForm();
+        } else if (res.error) {
+          setTargetErrorMessage(res.error);
         }
       } else {
         // [AC-1] Add Target
@@ -150,6 +166,8 @@ export default function ProgramDetailModal() {
         if (res.success) {
           await loadBeneficiaries(prog.id);
           resetForm();
+        } else if (res.error) {
+          setTargetErrorMessage(res.error);
         }
       }
     } finally {
@@ -438,7 +456,26 @@ export default function ProgramDetailModal() {
                       Batal
                     </button>
                   </div>
-                  <form onSubmit={handleSubmitBeneficiary}>
+                  <form onSubmit={handleSubmitBeneficiary} noValidate>
+                    {targetErrorMessage && (
+                      <div
+                        role="alert"
+                        data-testid="error-message"
+                        style={{
+                          backgroundColor: '#FEE2E2',
+                          color: '#DC2626',
+                          border: '1px solid #FECACA',
+                          borderRadius: 'var(--radius-md)',
+                          padding: '0.6rem 0.9rem',
+                          marginBottom: '0.9rem',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <i className="fa-solid fa-triangle-exclamation mr-1.5"></i>
+                        {targetErrorMessage}
+                      </div>
+                    )}
                     <div className="grid grid-cols-3 gap-3 mb-3">
                       <div className="form-group col-span-1">
                         <label className="form-label text-xs font-bold">
@@ -446,10 +483,16 @@ export default function ProgramDetailModal() {
                         </label>
                         <input
                           type="text"
+                          id="beneficiaryCategory"
+                          name="category"
+                          data-testid="input-beneficiary-category"
                           className="form-input text-sm"
                           placeholder="Contoh: Keluarga Nelayan Tradisional"
                           value={categoryInput}
-                          onChange={(e) => setCategoryInput(e.target.value)}
+                          onChange={(e) => {
+                            setCategoryInput(e.target.value);
+                            if (targetErrorMessage) setTargetErrorMessage('');
+                          }}
                           required
                         />
                       </div>
@@ -459,11 +502,17 @@ export default function ProgramDetailModal() {
                         </label>
                         <input
                           type="number"
+                          id="beneficiaryTargetCount"
+                          name="target_count"
+                          data-testid="input-beneficiary-count"
                           min="1"
                           className="form-input text-sm"
                           placeholder="Contoh: 1200"
                           value={targetCountInput}
-                          onChange={(e) => setTargetCountInput(e.target.value)}
+                          onChange={(e) => {
+                            setTargetCountInput(e.target.value);
+                            if (targetErrorMessage) setTargetErrorMessage('');
+                          }}
                           required
                         />
                       </div>
@@ -471,24 +520,38 @@ export default function ProgramDetailModal() {
                         <label className="form-label text-xs font-bold">
                           Satuan Sasaran <span className="text-red">*</span>
                         </label>
-                        <select
-                          className="form-select text-sm"
+                        <input
+                          type="text"
+                          list="unitOptions"
+                          id="beneficiaryUnit"
+                          name="unit"
+                          data-testid="input-beneficiary-unit"
+                          className="form-input text-sm"
+                          placeholder="Contoh: Orang, KK, Siswa"
                           value={unitInput}
-                          onChange={(e) => setUnitInput(e.target.value)}
-                        >
-                          <option value="Orang">Orang</option>
-                          <option value="KK">KK (Kepala Keluarga)</option>
-                          <option value="Keluarga">Keluarga</option>
-                          <option value="Jiwa">Jiwa</option>
-                          <option value="Siswa">Siswa</option>
-                          <option value="Kelompok">Kelompok Usaha</option>
-                          <option value="Hektar">Hektar Lahan</option>
-                        </select>
+                          onChange={(e) => {
+                            setUnitInput(e.target.value);
+                            if (targetErrorMessage) setTargetErrorMessage('');
+                          }}
+                          required
+                        />
+                        <datalist id="unitOptions">
+                          <option value="Orang" />
+                          <option value="KK" />
+                          <option value="Keluarga" />
+                          <option value="Jiwa" />
+                          <option value="Siswa" />
+                          <option value="Kelompok" />
+                          <option value="Hektar" />
+                        </datalist>
                       </div>
                       <div className="form-group col-span-3">
                         <label className="form-label text-xs font-bold">Uraian / Deskripsi Sasaran</label>
                         <input
                           type="text"
+                          id="beneficiaryDescription"
+                          name="description"
+                          data-testid="input-beneficiary-description"
                           className="form-input text-sm"
                           placeholder="Contoh: Menerima paket bibit kepiting bakau ramah lingkungan dan pelatihan silvofishery"
                           value={descriptionInput}
@@ -508,6 +571,7 @@ export default function ProgramDetailModal() {
                       <button
                         type="submit"
                         className="btn btn-primary btn-sm"
+                        data-testid="btn-submit-beneficiary"
                         disabled={isSubmittingTarget}
                       >
                         {isSubmittingTarget ? (
@@ -516,11 +580,11 @@ export default function ProgramDetailModal() {
                           </>
                         ) : editingTargetId ? (
                           <>
-                            <i className="fa-solid fa-floppy-disk"></i> Simpan Koreksi
+                            <i className="fa-solid fa-floppy-disk"></i> Simpan Target
                           </>
                         ) : (
                           <>
-                            <i className="fa-solid fa-check"></i> Simpan Sasaran
+                            <i className="fa-solid fa-check"></i> Tambah Sasaran
                           </>
                         )}
                       </button>
@@ -629,6 +693,7 @@ export default function ProgramDetailModal() {
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
+                                data-testid={`btn-edit-beneficiary-${b.id}`}
                                 style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
                                 onClick={() => startEdit(b)}
                                 title="Ubah jumlah atau kategori target (AC-3)"
@@ -638,6 +703,7 @@ export default function ProgramDetailModal() {
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm text-red"
+                                data-testid={`btn-delete-beneficiary-${b.id}`}
                                 style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
                                 onClick={() => handleDeleteBeneficiary(b)}
                                 title={

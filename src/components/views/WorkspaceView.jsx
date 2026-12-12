@@ -6,6 +6,8 @@ import { useApp } from '../../context/AppContext';
 import { buildStandardPdf } from '../../utils/proposalGenerator';
 import ReportReviewPanel from '../workspace/ReportReviewPanel';
 import EsgReportsPanel from '../workspace/EsgReportsPanel';
+import ProgressReportsTab from '../workspace/ProgressReportsTab';
+import ImpactMetricsTab from '../workspace/ImpactMetricsTab';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -6914,121 +6916,24 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
         )}
 
         {/* TAB 10: LAPORAN PROGRES & REPORT REVIEW (PBI-19 & 21) */}
-        {activeTab === 'ws-laporan' && <ReportReviewPanel />}
+        {activeTab === 'ws-laporan' && (
+          <div className="space-y-6">
+            <ProgressReportsTab
+              workspaceId={currentWorkspace?.id}
+              programId={currentWorkspace?.programId}
+            />
+            <ReportReviewPanel />
+          </div>
+        )}
 
         {/* TAB 11: INDIKATOR DAMPAK ESG (PBI-20 & 22) */}
         {activeTab === 'ws-dampak' && (
-          <div className="ws-tab-content active" id="ws-dampak">
-            <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <div>
-                  <h3 className="font-bold text-base">Pengukuran Dampak Sosial & Lingkungan (ESG)</h3>
-                  <p className="text-xs text-muted">
-                    Indikator terverifikasi berbasis sains dan metodologi lapangan
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    const textBody = [
-                      `Program Workspace: ${activeWorkspace?.title || 'Program CSR'}`,
-                      `Tanggal Ekspor: ${new Date().toLocaleString('id-ID')}`,
-                      '',
-                      'INDIKATOR DAMPAK ESG (PBI-20):',
-                      '- Bibit Mangrove Tertanam: 10.000 / 15.000 Pohon (66.7% Tercapai)',
-                      '- Estimasi Penyerapan Karbon: 128 Ton CO2 eq/th (Metrik IPCC)',
-                      '- Kelompok Nelayan Terbina: 4 Kelompok / 60 Nelayan (+32% Pendapatan)',
-                      '- Panjang Pantai Terlindungi: 400 Meter (Erosi Turun 95%)',
-                    ].join('\n');
-                    const bytes = buildStandardPdf('Ringkasan Dampak ESG Workspace', textBody);
-                    const blob = new Blob([bytes], { type: 'application/pdf' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'ringkasan-dampak-esg.pdf';
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    URL.revokeObjectURL(url);
-                    showToast('Ringkasan dampak ESG berhasil diekspor (PDF)!');
-                  }}
-                >
-                  <i className="fa-solid fa-file-pdf"></i> Ekspor Ringkasan Dampak
-                </button>
-              </div>
-
-              {isInitialWorkspace ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.25rem' }}>
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">BIBIT MANGROVE TERTANAM</span>
-                    <p className="text-2xl font-bold text-green mt-1">10.000 / 15.000 Pohon</p>
-                    <span className="badge badge-green text-xs mt-2">
-                      66.7% Tercapai (Survival Rate 89%)
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">ESTIMASI PENYERAPAN KARBON</span>
-                    <p className="text-2xl font-bold text-primary mt-1">128 Ton CO2 eq/th</p>
-                    <span className="badge badge-sand text-xs mt-2">Metrik IPCC Sesuai Target</span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">KELOMPOK NELAYAN TERBINA</span>
-                    <p className="text-2xl font-bold text-primary mt-1">4 Kelompok (60 Nelayan)</p>
-                    <span className="badge badge-green text-xs mt-2">Kenaikan Pendapatan +32%</span>
-                  </div>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '1.25rem',
-                    }}
-                  >
-                    <span className="text-xs text-muted font-bold">PANJANG PANTAI TERLINDUNGI</span>
-                    <p className="text-2xl font-bold text-primary mt-1">400 Meter</p>
-                    <span className="badge badge-green text-xs mt-2">Erosi Pantai Turun 95%</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-12" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
-                  <i className="fa-solid fa-chart-line text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
-                  <h4 className="font-bold text-base mb-1">Pengukuran Dampak Belum Dimulai</h4>
-                  <p className="text-xs text-muted max-w-md mx-auto">
-                    Metrik capaian dampak sosial & lingkungan (ESG) akan tercatat dan dihitung secara otomatis seiring dengan pelaksanaan aktivitas lapangan dan verifikasi berkala.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
-            <div className="mt-6">
-              <EsgReportsPanel />
-            </div>
+          <div className="ws-tab-content active space-y-6" id="ws-dampak">
+            <ImpactMetricsTab
+              workspaceId={currentWorkspace?.id}
+              programId={currentWorkspace?.programId}
+            />
+            <EsgReportsPanel />
           </div>
         )}
       </div>
