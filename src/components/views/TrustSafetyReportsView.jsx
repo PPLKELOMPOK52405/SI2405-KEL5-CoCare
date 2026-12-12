@@ -69,7 +69,7 @@ function statusBadge(status) {
   );
 }
 
-function Modal({ children, onClose, wide = false, labelledBy }) {
+function Modal({ children, onClose, wide = false, labelledBy, dialogId }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -89,6 +89,7 @@ function Modal({ children, onClose, wide = false, labelledBy }) {
   return createPortal(
     <div className="modal-backdrop open trust-modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
+        id={dialogId}
         className={`modal-dialog trust-modal-dialog ${wide ? 'trust-modal-wide' : ''}`}
         role="dialog"
         aria-modal="true"
@@ -399,7 +400,12 @@ export default function TrustSafetyReportsView() {
               Laporan hanya dapat dilihat oleh Anda dan admin platform yang berwenang.
             </div>
           </div>
-          <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+          <button
+            type="button"
+            id="btnOpenCreateTrustReport"
+            className="btn btn-primary"
+            onClick={() => setCreateOpen(true)}
+          >
             <i className="fa-solid fa-plus"></i> Buat Laporan
           </button>
         </section>
@@ -501,9 +507,9 @@ export default function TrustSafetyReportsView() {
                       <th>Aksi</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="trustReportsTableBody">
                     {reports.map((report) => (
-                      <tr key={report.id}>
+                      <tr key={report.id} id={`trustReportRow_${report.id}`}>
                         <td>
                           <strong>{report.reportNumber}</strong>
                           <span className="trust-cell-meta">
@@ -523,6 +529,7 @@ export default function TrustSafetyReportsView() {
                         <td>
                           <button
                             type="button"
+                            id={`btnOpenTrustReport_${report.id}`}
                             className="btn btn-secondary btn-sm"
                             onClick={() => openDetail(report.id)}
                           >
@@ -559,8 +566,13 @@ export default function TrustSafetyReportsView() {
       </div>
 
       {createOpen && (
-        <Modal onClose={() => !isSubmitting && resetCreate()} wide labelledBy="create-report-title">
-          <form onSubmit={submitReport}>
+        <Modal
+          onClose={() => !isSubmitting && resetCreate()}
+          wide
+          labelledBy="create-report-title"
+          dialogId="createTrustReportDialog"
+        >
+          <form id="createTrustReportForm" onSubmit={submitReport}>
             <header className="modal-header trust-modal-header">
               <div>
                 <span className="badge badge-green">PBI-23 • Laporan Baru</span>
@@ -593,6 +605,7 @@ export default function TrustSafetyReportsView() {
                   ].map((option) => (
                     <button
                       type="button"
+                      id={`reportTargetType${option.value}`}
                       key={option.value}
                       className={createForm.targetType === option.value ? 'active' : ''}
                       onClick={() => handleTargetTypeChange(option.value)}
@@ -683,6 +696,7 @@ export default function TrustSafetyReportsView() {
                 </div>
                 <label className="trust-upload-zone">
                   <input
+                    id="report-evidence"
                     type="file"
                     multiple
                     accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -714,7 +728,12 @@ export default function TrustSafetyReportsView() {
                 <button type="button" className="btn btn-secondary" onClick={resetCreate} disabled={isSubmitting}>
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                <button
+                  type="submit"
+                  id="btnSubmitTrustReport"
+                  className="btn btn-primary"
+                  disabled={isSubmitting}
+                >
                   {isSubmitting ? (
                     <><i className="fa-solid fa-circle-notch fa-spin"></i> Mengirim...</>
                   ) : (
@@ -728,7 +747,12 @@ export default function TrustSafetyReportsView() {
       )}
 
       {selectedReport && (
-        <Modal onClose={() => setSelectedReport(null)} wide labelledBy="report-detail-title">
+        <Modal
+          onClose={() => setSelectedReport(null)}
+          wide
+          labelledBy="report-detail-title"
+          dialogId="trustReportDetailDialog"
+        >
           <header className="modal-header trust-modal-header trust-detail-header">
             <div>
               <span className="badge badge-sand">Detail Laporan</span>
@@ -780,7 +804,7 @@ export default function TrustSafetyReportsView() {
                       {!selectedReport.evidence?.length ? (
                         <p className="trust-muted-empty">Belum ada bukti yang dilampirkan.</p>
                       ) : (
-                        <div className="trust-evidence-list">
+                        <div className="trust-evidence-list" id="reportEvidenceList">
                           {selectedReport.evidence.map((evidence) => (
                             <div key={evidence.id}>
                               <span className="trust-file-icon"><i className="fa-solid fa-file-shield"></i></span>
@@ -788,7 +812,12 @@ export default function TrustSafetyReportsView() {
                                 <strong>{evidence.originalName}</strong>
                                 <small>{formatBytes(evidence.size)} • {formatDate(evidence.uploadedAt)}</small>
                               </span>
-                              <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDownload(evidence)}>
+                              <button
+                                type="button"
+                                id={`btnDownloadReportEvidence_${evidence.id}`}
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => handleDownload(evidence)}
+                              >
                                 <i className="fa-solid fa-download"></i> Unduh
                               </button>
                             </div>
@@ -805,7 +834,7 @@ export default function TrustSafetyReportsView() {
                       {!selectedReport.additions?.length ? (
                         <p className="trust-muted-empty">Belum ada informasi tambahan.</p>
                       ) : (
-                        <div className="trust-addition-list">
+                        <div className="trust-addition-list" id="reportAdditionList">
                           {selectedReport.additions.map((addition) => (
                             <article key={addition.id}>
                               <p>{addition.message}</p>
@@ -841,7 +870,7 @@ export default function TrustSafetyReportsView() {
 
                     <section className="trust-timeline-card">
                       <h3><i className="fa-solid fa-clock-rotate-left"></i> Riwayat Laporan</h3>
-                      <div className="trust-timeline">
+                      <div className="trust-timeline" id="reportHistoryTimeline">
                         {[...(selectedReport.history || [])].reverse().map((entry) => (
                           <article key={entry.id}>
                             <span className="trust-timeline-dot"></span>
@@ -870,15 +899,32 @@ export default function TrustSafetyReportsView() {
               <div className="flex gap-2 flex-wrap">
                 {canModifySelected && (
                   <>
-                    <button type="button" className="btn btn-secondary" onClick={() => setAdditionOpen(true)}>
+                    <button
+                      type="button"
+                      id="btnOpenReportAddition"
+                      className="btn btn-secondary"
+                      onClick={() => setAdditionOpen(true)}
+                    >
                       <i className="fa-solid fa-plus"></i> Tambah Informasi
                     </button>
-                    <button type="button" className="btn btn-danger" onClick={() => setWithdrawOpen(true)}>
+                    <button
+                      type="button"
+                      id="btnOpenWithdrawReport"
+                      className="btn btn-danger"
+                      onClick={() => setWithdrawOpen(true)}
+                    >
                       <i className="fa-solid fa-rotate-left"></i> Tarik Laporan
                     </button>
                   </>
                 )}
-                <button type="button" className="btn btn-primary" onClick={() => setSelectedReport(null)}>Tutup</button>
+                <button
+                  type="button"
+                  id="btnCloseTrustReportDetail"
+                  className="btn btn-primary"
+                  onClick={() => setSelectedReport(null)}
+                >
+                  Tutup
+                </button>
               </div>
             </footer>
           )}
@@ -886,8 +932,12 @@ export default function TrustSafetyReportsView() {
       )}
 
       {additionOpen && selectedReport && (
-        <Modal onClose={() => !isAdding && setAdditionOpen(false)} labelledBy="addition-title">
-          <form onSubmit={submitAddition}>
+        <Modal
+          onClose={() => !isAdding && setAdditionOpen(false)}
+          labelledBy="addition-title"
+          dialogId="reportAdditionDialog"
+        >
+          <form id="reportAdditionForm" onSubmit={submitAddition}>
             <header className="modal-header trust-modal-header">
               <div>
                 <span className="badge badge-green">{selectedReport.reportNumber}</span>
@@ -909,6 +959,7 @@ export default function TrustSafetyReportsView() {
               />
               <label className="trust-upload-inline">
                 <input
+                  id="addition-evidence"
                   type="file"
                   multiple
                   accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -921,7 +972,12 @@ export default function TrustSafetyReportsView() {
             </div>
             <footer className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setAdditionOpen(false)} disabled={isAdding}>Batal</button>
-              <button type="submit" className="btn btn-primary" disabled={isAdding}>
+              <button
+                type="submit"
+                id="btnSubmitReportAddition"
+                className="btn btn-primary"
+                disabled={isAdding}
+              >
                 {isAdding ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...</> : 'Simpan Informasi'}
               </button>
             </footer>
@@ -930,8 +986,12 @@ export default function TrustSafetyReportsView() {
       )}
 
       {withdrawOpen && selectedReport && (
-        <Modal onClose={() => !isWithdrawing && setWithdrawOpen(false)} labelledBy="withdraw-title">
-          <form onSubmit={submitWithdrawal}>
+        <Modal
+          onClose={() => !isWithdrawing && setWithdrawOpen(false)}
+          labelledBy="withdraw-title"
+          dialogId="withdrawReportDialog"
+        >
+          <form id="withdrawReportForm" onSubmit={submitWithdrawal}>
             <header className="modal-header trust-modal-header trust-danger-header">
               <div>
                 <span className="badge badge-sand">{selectedReport.reportNumber}</span>
@@ -959,7 +1019,12 @@ export default function TrustSafetyReportsView() {
             </div>
             <footer className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setWithdrawOpen(false)} disabled={isWithdrawing}>Kembali</button>
-              <button type="submit" className="btn btn-danger" disabled={isWithdrawing}>
+              <button
+                type="submit"
+                id="btnConfirmWithdrawReport"
+                className="btn btn-danger"
+                disabled={isWithdrawing}
+              >
                 {isWithdrawing ? <><i className="fa-solid fa-circle-notch fa-spin"></i> Memproses...</> : 'Konfirmasi Penarikan'}
               </button>
             </footer>

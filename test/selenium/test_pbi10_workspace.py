@@ -211,49 +211,78 @@ def set_input_value(driver, element, value):
     """, element, value)
 
 
+def set_react_input_value(driver, element_id, value):
+    """
+    Mengisi input controlled React secara deterministik memakai native value setter
+    + event input/change, agar aman ketika React me-remount form login.
+    """
+    return driver.execute_script(
+        """
+        const el = document.getElementById(arguments[0]);
+        if (!el) return null;
+        el.focus();
+        const setter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype, 'value'
+        ).set;
+        setter.call(el, arguments[1]);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        return el.value;
+        """,
+        element_id,
+        value,
+    )
+
+
 def login_as(driver, email, password, role="Perusahaan"):
     """
     Fungsi pembantu autentikasi otomatis yang mengarah ke /login.
     Membersihkan sesi lama, mengisi form autentikasi, dan memverifikasi login berhasil.
     """
-    driver.get(f"{BASE_URL}/login")
     wait = WebDriverWait(driver, 15)
+    last_error = None
 
-    try:
-        driver.execute_script("window.localStorage.clear();")
-        driver.get(f"{BASE_URL}/login")
-    except Exception:
-        pass
+    for attempt in range(3):
+        try:
+            driver.get(f"{BASE_URL}/login")
+            driver.execute_script("window.localStorage.clear();")
+            driver.get(f"{BASE_URL}/login")
+            wait_for_ready(driver)
 
-    wait_for_ready(driver)
+            try:
+                role_btn_id = "btnRoleMitra" if role == "Mitra" else "btnRolePerusahaan"
+                role_btn = wait.until(EC.presence_of_element_located((By.ID, role_btn_id)))
+                driver.execute_script("arguments[0].click();", role_btn)
+            except Exception:
+                pass
+            wait.until(EC.visibility_of_element_located((By.ID, "loginEmailInput")))
+            time.sleep(0.5)
 
-    try:
-        role_btn_id = "btnRoleMitra" if role == "Mitra" else "btnRolePerusahaan"
-        role_btn = wait.until(EC.presence_of_element_located((By.ID, role_btn_id)))
-        click_element(driver, role_btn, wait_time=0.3)
-        time.sleep(0.3)
-    except Exception:
-        pass
+            set_react_input_value(driver, "loginEmailInput", email)
+            set_react_input_value(driver, "loginPasswordInput", password)
 
-    email_input = wait.until(EC.visibility_of_element_located((By.ID, "loginEmailInput")))
-    driver.execute_script("arguments[0].value = '';", email_input)
-    driver.execute_script("arguments[0].focus();", email_input)
-    email_input.clear()
-    time.sleep(0.1)
-    email_input.send_keys(email)
+            actual = driver.execute_script(
+                "return [document.getElementById('loginEmailInput').value,"
+                " document.getElementById('loginPasswordInput').value];"
+            )
+            if actual != [email, password]:
+                raise RuntimeError(
+                    f"Form login tidak menerima nilai input (diharapkan {[email, password]}, aktual {actual})."
+                )
 
-    password_input = wait.until(EC.visibility_of_element_located((By.ID, "loginPasswordInput")))
-    driver.execute_script("arguments[0].value = '';", password_input)
-    password_input.clear()
-    time.sleep(0.1)
-    password_input.send_keys(password)
+            submit_btn = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']")))
+            click_element(driver, submit_btn, wait_time=0.3)
 
-    submit_btn = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']")))
-    click_element(driver, submit_btn, wait_time=0.3)
+            wait.until(lambda d: "/login" not in d.current_url)
+            wait_for_ready(driver)
+            time.sleep(0.5)
+            return
+        except Exception as err:
+            last_error = err
+            if attempt < 2:
+                time.sleep(2)
 
-    wait.until(lambda d: "/login" not in d.current_url)
-    wait_for_ready(driver)
-    time.sleep(0.5)
+    raise last_error
 
 
 def wait_for_toast(driver, timeout=8):
