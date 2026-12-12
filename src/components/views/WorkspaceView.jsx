@@ -4,6 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { buildStandardPdf } from '../../utils/proposalGenerator';
+import ReportReviewPanel from '../workspace/ReportReviewPanel';
+import EsgReportsPanel from '../workspace/EsgReportsPanel';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -1538,7 +1540,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 onClick={() => setActiveTab('ws-laporan')}
               >
                 <i className="fa-solid fa-file-lines"></i> Laporan Progres{' '}
-                <span className="tab-pbi-sub">PBI-19</span>
+                <span className="tab-pbi-sub">PBI-19 &amp; 21</span>
               </button>
             </div>
           </div>
@@ -1578,8 +1580,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 className={`ws-tab-btn ${activeTab === 'ws-dampak' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-dampak')}
               >
-                <i className="fa-solid fa-chart-pie"></i> Dampak ESG{' '}
-                <span className="tab-pbi-sub">PBI-20</span>
+                <i className="fa-solid fa-chart-pie"></i> Dampak &amp; Laporan ESG{' '}
+                <span className="tab-pbi-sub">PBI-20 &amp; 22</span>
               </button>
             </div>
           </div>
@@ -5575,6 +5577,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 </div>
               )}
             </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
+            </div>
           </div>
         )}
 
@@ -5889,6 +5896,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   })
                 )}
               </div>
+            </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
             </div>
           </div>
         )}
@@ -6901,76 +6913,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           </div>
         )}
 
-        {/* TAB 10: LAPORAN PROGRES (PBI-19 & 21) */}
-        {activeTab === 'ws-laporan' && (
-          <div className="ws-tab-content active" id="ws-laporan">
-            <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-base">Laporan Kemajuan Program CSR</h3>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => showToast('Form serah terima laporan progres dibuka!')}
-                >
-                  <i className="fa-solid fa-file-circle-check"></i> Unggah Laporan Progres
-                </button>
-              </div>
-              <table className="editorial-table">
-                <thead>
-                  <tr>
-                    <th>Judul Laporan</th>
-                    <th>Tanggal Unggah</th>
-                    <th>Status Review</th>
-                    <th>Catatan Verifikator</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {isInitialWorkspace ? (
-                    <>
-                      <tr>
-                        <td><strong>Laporan Kemajuan Triwulan I (Jan - Mar 2026)</strong></td>
-                        <td>05 Apr 2026</td>
-                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                        <td className="text-xs text-muted">Target penanaman kloter 1 tercapai sesuai KAK.</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => showToast('Mengunduh laporan...')}
-                          >
-                            Unduh
-                          </button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td><strong>Laporan Kemajuan Triwulan II (Apr - Jun 2026)</strong></td>
-                        <td>10 Jul 2026</td>
-                        <td><span className="badge badge-green">Disetujui Perusahaan</span></td>
-                        <td className="text-xs text-muted">Pelatihan silvofishery terlaksana dengan baik.</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => showToast('Mengunduh laporan...')}
-                          >
-                            Unduh
-                          </button>
-                        </td>
-                      </tr>
-                    </>
-                  ) : (
-                    <tr>
-                      <td colSpan="5" className="text-center py-8 text-muted">
-                        Belum ada laporan kemajuan program yang diunggah.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+        {/* TAB 10: LAPORAN PROGRES & REPORT REVIEW (PBI-19 & 21) */}
+        {activeTab === 'ws-laporan' && <ReportReviewPanel />}
 
         {/* TAB 11: INDIKATOR DAMPAK ESG (PBI-20 & 22) */}
         {activeTab === 'ws-dampak' && (
@@ -6986,7 +6930,29 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() => showToast('Ringkasan dampak ESG berhasil diekspor!')}
+                  onClick={() => {
+                    const textBody = [
+                      `Program Workspace: ${activeWorkspace?.title || 'Program CSR'}`,
+                      `Tanggal Ekspor: ${new Date().toLocaleString('id-ID')}`,
+                      '',
+                      'INDIKATOR DAMPAK ESG (PBI-20):',
+                      '- Bibit Mangrove Tertanam: 10.000 / 15.000 Pohon (66.7% Tercapai)',
+                      '- Estimasi Penyerapan Karbon: 128 Ton CO2 eq/th (Metrik IPCC)',
+                      '- Kelompok Nelayan Terbina: 4 Kelompok / 60 Nelayan (+32% Pendapatan)',
+                      '- Panjang Pantai Terlindungi: 400 Meter (Erosi Turun 95%)',
+                    ].join('\n');
+                    const bytes = buildStandardPdf('Ringkasan Dampak ESG Workspace', textBody);
+                    const blob = new Blob([bytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'ringkasan-dampak-esg.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('Ringkasan dampak ESG berhasil diekspor (PDF)!');
+                  }}
                 >
                   <i className="fa-solid fa-file-pdf"></i> Ekspor Ringkasan Dampak
                 </button>
@@ -7057,6 +7023,11 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                   </p>
                 </div>
               )}
+            </div>
+
+            {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
+            <div className="mt-6">
+              <EsgReportsPanel />
             </div>
           </div>
         )}

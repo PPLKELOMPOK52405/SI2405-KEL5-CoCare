@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import EsgReportsPanel from '../workspace/EsgReportsPanel';
 
 // Status badge styling helper
 function statusBadge(status) {
@@ -30,6 +31,7 @@ export default function CompanyDashboardView() {
     openModal,
     showToast,
     currentUser,
+    matchingCriteria,
     fetchInterests,
     updateInterestStatus,
     deleteInterestData,
@@ -62,6 +64,7 @@ export default function CompanyDashboardView() {
 
   const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
   const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
+  const activeCriteria = matchingCriteria?.[0];
 
   // Fetch interests for this company on mount
   useEffect(() => {
@@ -107,22 +110,43 @@ export default function CompanyDashboardView() {
                 </strong>
                 {csrProfile.wilayahPrioritas ? ` • Wilayah: ${csrProfile.wilayahPrioritas}` : ''}
               </p>
-            ) : null}
+            ) : (
+              <p className="text-muted text-sm mt-1">
+                Prioritas CSR:{' '}
+                <strong>
+                  {activeCriteria
+                    ? `${activeCriteria.sdgs?.join(' & ')} • ${activeCriteria.location || activeCriteria.locations?.join(', ')}`
+                    : 'SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih'}
+                </strong>{' '}
+                • Periode 2026
+              </p>
+            )}
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => showToast('Ekspor laporan CSR/ESG berhasil diunduh (PDF)!')}
+              onClick={() => {
+                const el = document.getElementById('company-esg-reports-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
-              <i className="fa-solid fa-download"></i> Ekspor Laporan ESG
+              <i className="fa-solid fa-file-contract"></i> Laporan CSR/ESG
             </button>
             <button
               type="button"
               className="btn btn-primary btn-sm"
+              onClick={() => openModal('createMatchingCriteria')}
+              title="Atur Kriteria Matching CSR (PBI-07)"
+            >
+              <i className="fa-solid fa-sliders"></i> Atur Kriteria
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={() => switchView('explore')}
             >
-              <i className="fa-solid fa-plus"></i> Cari Program Baru
+              <i className="fa-solid fa-magnifying-glass"></i> Cari Program
             </button>
           </div>
         </div>
@@ -411,6 +435,11 @@ export default function CompanyDashboardView() {
               </tbody>
             </table>
           )}
+        </div>
+
+        {/* PBI-22: Data Pelaporan dan Ringkasan CSR/ESG */}
+        <div id="company-esg-reports-section" style={{ marginTop: '1.5rem' }}>
+          <EsgReportsPanel />
         </div>
       </div>
     </main>

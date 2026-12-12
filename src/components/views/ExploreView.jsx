@@ -13,6 +13,8 @@ export default function ExploreView() {
     setCategoryFilter,
     searchKeyword,
     setSearchKeyword,
+    currentRole,
+    matchingCriteria,
     deleteProgram,
     showToast,
   } = useApp();
@@ -265,13 +267,22 @@ export default function ExploreView() {
               </select>
             </div>
 
-            <div className="filter-group flex items-end">
+            <div className="filter-group flex items-end gap-2">
               <button
-                className="btn btn-primary w-full"
+                type="button"
+                className="btn btn-green"
                 onClick={() => openModal('createProgram')}
                 title="Tambah Program CSR Baru (PBI-05 & PBI-06)"
               >
-                <i className="fa-solid fa-plus"></i> Usulkan Program
+                <i className="fa-solid fa-plus"></i> Usulkan
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => openModal('createMatchingCriteria')}
+                title="Tetapkan Kriteria Matching & Filter CSR (PBI-07)"
+              >
+                <i className="fa-solid fa-sliders"></i> Kriteria Matching
               </button>
             </div>
           </div>
@@ -550,13 +561,12 @@ export default function ExploreView() {
                       </td>
                       <td style={{ padding: '0.85rem 1rem' }}>
                         <span
-                          className={`badge ${
-                            p.status === 'Sedang Berjalan'
+                          className={`badge ${p.status === 'Sedang Berjalan'
                               ? 'badge-blue'
                               : p.status === 'Membuka Mitra'
-                              ? 'badge-green'
-                              : 'badge-outline'
-                          } text-xs`}
+                                ? 'badge-green'
+                                : 'badge-outline'
+                            } text-xs`}
                         >
                           <i className="fa-solid fa-circle-dot text-xs"></i> {p.status || 'Membuka Mitra'}
                         </span>

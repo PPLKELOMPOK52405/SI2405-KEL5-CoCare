@@ -23,10 +23,12 @@ export const STATE_KEYS = [
   'workspaceData',
   'adminData',
   'users',
+  'matchingCriteria',
   'shortlists',
   'csrProfile',
   'partnerProfiles',
   'programBeneficiaries',
+  'esgReports',
 ];
 
 let cache = null;
@@ -175,6 +177,14 @@ function load() {
       cache.users = readSeed().users || [];
       dirty = true;
     }
+    if (!cache.matchingCriteria) {
+      cache.matchingCriteria = readSeed().matchingCriteria || [];
+      dirty = true;
+    }
+    if (!cache.shortlists) {
+      cache.shortlists = readSeed().shortlists || [];
+      dirty = true;
+    }
     // Migrasi: tambahkan field csrProfile jika belum ada di db yang sudah ada
     if (cache.csrProfile === undefined) {
       cache.csrProfile = null;
@@ -202,6 +212,28 @@ function load() {
       dirty = true;
     }
     if (migrateTrustSafetyState(cache)) dirty = true;
+    if (cache.workspaceData && !Array.isArray(cache.workspaceData.reportReviews)) {
+      cache.workspaceData.reportReviews = readSeed().workspaceData?.reportReviews || [];
+      dirty = true;
+    }
+    if (cache.workspaceData && Array.isArray(cache.workspaceData.progressReports)) {
+      const seedReports = readSeed().workspaceData?.progressReports || [];
+      for (const rep of cache.workspaceData.progressReports) {
+        const seedMatch = seedReports.find((sr) => sr.id === rep.id);
+        if (seedMatch) {
+          if (!rep.period) { rep.period = seedMatch.period; dirty = true; }
+          if (!rep.summary) { rep.summary = seedMatch.summary; dirty = true; }
+          if (!rep.submittedBy) { rep.submittedBy = seedMatch.submittedBy; dirty = true; }
+          if (!Array.isArray(rep.evidence)) { rep.evidence = seedMatch.evidence; dirty = true; }
+          if (!Array.isArray(rep.decisionHistory)) { rep.decisionHistory = seedMatch.decisionHistory || []; dirty = true; }
+          if (rep.status === 'Disetujui Perusahaan') { rep.status = seedMatch.status; dirty = true; }
+        }
+      }
+    }
+    if (!Array.isArray(cache.esgReports)) {
+      cache.esgReports = readSeed().esgReports || [];
+      dirty = true;
+    }
     if (dirty) save();
   }
   return cache;
@@ -210,7 +242,7 @@ function load() {
 // Write safely; on Windows renameSync can hit EPERM if file handle is momentarily held
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.${process.pid}.${Date.now()}.tmp`;
+  const tmp = `${dbFile}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
   try {
     fs.renameSync(tmp, dbFile);
@@ -218,10 +250,10 @@ function save() {
     // Windows renameSync can fail with EPERM/EBUSY if file handle is briefly held
     try {
       fs.copyFileSync(tmp, dbFile);
-      try { fs.unlinkSync(tmp); } catch {}
+      try { fs.unlinkSync(tmp); } catch { }
     } catch {
       fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
-      try { fs.unlinkSync(tmp); } catch {}
+      try { fs.unlinkSync(tmp); } catch { }
     }
   }
 }
