@@ -893,6 +893,182 @@
         "proof": "-"
       }
     ],
+    "expenses": [
+      {
+        "id": 1,
+        "description": "Nota pembelian bibit Rhizophora untuk penanaman kloter pertama",
+        "amount": 180000000,
+        "date": "2026-01-22",
+        "budgetItemId": 1,
+        "category": "Pengadaan Bibit Rhizophora (15.000 pohon)",
+        "disbursementId": 1,
+        "disbursementName": "Termin 1 (Uang Muka 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Invoice_Bibit_1.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Disahkan",
+        "uploadedAt": "2026-01-22T09:00:00.000Z",
+        "uploadedBy": "Bambang Sudiro",
+        "verifiedAt": "2026-01-23T09:00:00.000Z",
+        "verifiedBy": "Bambang Sudiro",
+        "updatedAt": "2026-01-23T09:00:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 1,
+            "oldValues": null,
+            "newValues": {
+              "amount": 180000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Invoice_Bibit_1.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-01-22T09:00:00.000Z"
+          },
+          {
+            "action": "VERIFY",
+            "expenseId": 1,
+            "oldValues": {
+              "status": "Menunggu Verifikasi"
+            },
+            "newValues": {
+              "status": "Disahkan"
+            },
+            "reason": "Dokumen dan transaksi telah diperiksa",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-01-23T09:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "description": "Kwitansi upah tenaga kerja warga untuk penanaman mangrove",
+        "amount": 65000000,
+        "date": "2026-02-10",
+        "budgetItemId": 3,
+        "category": "Pelatihan Nelayan & Bibit Kepiting Bakau",
+        "disbursementId": 1,
+        "disbursementName": "Termin 1 (Uang Muka 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Kwitansi_Padat_Karya.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Menunggu Verifikasi",
+        "uploadedAt": "2026-02-10T10:00:00.000Z",
+        "uploadedBy": "PIC Lapangan",
+        "updatedAt": "2026-02-10T10:00:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 2,
+            "oldValues": null,
+            "newValues": {
+              "amount": 65000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Kwitansi_Padat_Karya.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "PIC Lapangan",
+            "actorRole": "Mitra",
+            "timestamp": "2026-02-10T10:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "description": "Nota bambu pemecah ombak dan logistik pemasangan",
+        "amount": 95000000,
+        "date": "2026-02-28",
+        "budgetItemId": 2,
+        "category": "Pemecah Ombak Bambu & Logistik Lapangan",
+        "disbursementId": 2,
+        "disbursementName": "Termin 2 (Progress 50% - 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Nota_Bambu_Pemecah.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Dibatalkan",
+        "uploadedAt": "2026-02-28T08:30:00.000Z",
+        "uploadedBy": "PIC Lapangan",
+        "cancelledAt": "2026-03-02T08:30:00.000Z",
+        "cancelledBy": "Bambang Sudiro",
+        "updatedAt": "2026-03-02T08:30:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 3,
+            "oldValues": null,
+            "newValues": {
+              "amount": 95000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Nota_Bambu_Pemecah.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "PIC Lapangan",
+            "actorRole": "Mitra",
+            "timestamp": "2026-02-28T08:30:00.000Z"
+          },
+          {
+            "action": "VERIFY",
+            "expenseId": 3,
+            "oldValues": {
+              "status": "Menunggu Verifikasi"
+            },
+            "newValues": {
+              "status": "Disahkan"
+            },
+            "reason": "Dokumen dan transaksi telah diperiksa",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-03-01T08:30:00.000Z"
+          },
+          {
+            "action": "CANCEL",
+            "expenseId": 3,
+            "oldValues": {
+              "status": "Disahkan",
+              "amount": 95000000
+            },
+            "newValues": {
+              "status": "Dibatalkan",
+              "amount": 95000000
+            },
+            "reason": "Tagihan diganti dengan dokumen faktur final",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-03-02T08:30:00.000Z"
+          }
+        ]
+      }
+    ],
     "proofs": [
       {
         "id": 1,

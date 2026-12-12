@@ -18,3 +18,4 @@ node.err
 tsconfig.tsbuildinfo
 test_output.log
 test_error.log
+test/evidence/

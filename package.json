@@ -7,7 +7,11 @@
     "dev": "node --watch-path=server --watch-path=server.js server.js",
     "build": "next build",
     "start": "node server.js --prod",
-    "test": "node --test --test-concurrency=1 test/csr-profile.test.js test/interests.test.js test/workspaces.test.js src/test/partner-profile.test.js test/shortlist.test.js test/auth.test.js test/workspace-members.test.js test/workspace-documents.test.js test/workspace-tasks.test.js test/workspace-budget.test.js test/pbi05-06.test.js test/pbi23-24.test.js test/admin-users.test.js test/organization-verifications.test.js",
+    "test": "node --test --test-concurrency=1 test/csr-profile.test.js test/interests.test.js test/workspaces.test.js src/test/partner-profile.test.js test/shortlist.test.js test/auth.test.js test/workspace-members.test.js test/workspace-documents.test.js test/workspace-tasks.test.js test/workspace-budget.test.js test/pbi05-06.test.js test/pbi17/api_TC_PBI17_001_001.test.js test/pbi17/api_TC_PBI17_002_001.test.js test/pbi17/api_TC_PBI17_003_001.test.js test/pbi17/api_TC_PBI17_004_001.test.js test/pbi17/api_TC_PBI17_005_001.test.js test/pbi17/api_TC_PBI17_006_001.test.js test/pbi17/api_TC_PBI17_007_001.test.js test/pbi17/api_TC_PBI17_008_001.test.js test/expenses-pbi18.test.js test/pbi23-24.test.js test/admin-users.test.js test/organization-verifications.test.js",
+    "test:pbi17": "node --test test/pbi17/api_TC_PBI17_001_001.test.js test/pbi17/api_TC_PBI17_002_001.test.js test/pbi17/api_TC_PBI17_003_001.test.js test/pbi17/api_TC_PBI17_004_001.test.js test/pbi17/api_TC_PBI17_005_001.test.js test/pbi17/api_TC_PBI17_006_001.test.js test/pbi17/api_TC_PBI17_007_001.test.js test/pbi17/api_TC_PBI17_008_001.test.js",
+    "test:pbi17:ui": "python -m pytest test/pbi17 -v",
+    "test:pbi18": "node --test test/expenses-pbi18.test.js test/pbi18/api_TC_PBI18_001_001.test.js test/pbi18/api_TC_PBI18_002_001.test.js test/pbi18/api_TC_PBI18_003_001.test.js test/pbi18/api_TC_PBI18_004_001.test.js test/pbi18/api_TC_PBI18_005_001.test.js test/pbi18/api_TC_PBI18_006_001.test.js test/pbi18/api_TC_PBI18_007_001.test.js test/pbi18/api_TC_PBI18_008_001.test.js",
+    "test:pbi18:ui": "python -m pytest test/pbi18 -v",
     "db:reset": "node -e \"import('./server/db.js').then(m => { m.db.reset(); console.log('db.json di-reset ke seed'); })\"",
     "lint": "eslint ."
   },
