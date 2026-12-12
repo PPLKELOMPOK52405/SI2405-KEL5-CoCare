@@ -218,7 +218,73 @@
       "ownerEmail": "siti@hutanlestari.org",
       "contactPhone": "+62 812-3456-7890",
       "status": "active",
-      "createdAt": "2026-01-10T09:00:00.000Z"
+      "createdAt": "2026-01-10T09:00:00.000Z",
+      "legalDocuments": [
+        {
+          "type": "akta",
+          "title": "Akta Pendirian Organisasi / Yayasan",
+          "fileName": "Akta_Pendirian_Yayasan_Hutan_Lestari.pdf",
+          "fileSize": 2450000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "AHU-0014298.AH.01.04.Tahun 2018",
+          "status": "verified",
+          "uploadedAt": "2026-01-12T10:30:00.000Z",
+          "uploadedBy": "Siti Rahmawati, S.Hut",
+          "version": 1,
+          "verifiedAt": "2026-01-15T14:20:00.000Z",
+          "history": [],
+          "id": 1
+        },
+        {
+          "type": "kemenkumham",
+          "title": "SK Pengesahan Kemenkumham",
+          "fileName": "SK_Kemenkumham_AHU_2018.pdf",
+          "fileSize": 1850000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "AHU-0014298.AH.01.04",
+          "status": "verified",
+          "uploadedAt": "2026-01-12T10:35:00.000Z",
+          "uploadedBy": "Siti Rahmawati, S.Hut",
+          "version": 1,
+          "verifiedAt": "2026-01-15T14:20:00.000Z",
+          "history": [],
+          "id": 2
+        },
+        {
+          "type": "npwp",
+          "title": "Nomor Pokok Wajib Pajak (NPWP)",
+          "fileName": "Kartu_NPWP_Organisasi.pdf",
+          "fileSize": 980000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "02.891.432.1-511.000",
+          "status": "verified",
+          "uploadedAt": "2026-01-12T10:40:00.000Z",
+          "uploadedBy": "Siti Rahmawati, S.Hut",
+          "version": 1,
+          "verifiedAt": "2026-01-15T14:20:00.000Z",
+          "history": [],
+          "id": 3
+        },
+        {
+          "type": "nib",
+          "title": "Nomor Induk Berusaha (NIB)",
+          "fileName": "NIB_Berusaha_2020.pdf",
+          "fileSize": 1200000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "9120003410921",
+          "status": "verified",
+          "uploadedAt": "2026-01-12T10:45:00.000Z",
+          "uploadedBy": "Siti Rahmawati, S.Hut",
+          "version": 1,
+          "verifiedAt": "2026-01-15T14:20:00.000Z",
+          "history": [],
+          "id": 4
+        }
+      ]
     },
     {
       "id": 2,
@@ -239,7 +305,56 @@
       "ownerEmail": "budi@tirtamandiri.org",
       "contactPhone": "+62 813-9876-5432",
       "status": "active",
-      "createdAt": "2026-01-12T10:30:00.000Z"
+      "createdAt": "2026-01-12T10:30:00.000Z",
+      "legalDocuments": [
+        {
+          "id": 1,
+          "type": "akta",
+          "title": "Akta Pendirian Yayasan Tirta Mandiri",
+          "fileName": "Akta_Tirta_Mandiri.pdf",
+          "fileSize": 2100000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "12/Akta/Notaris/2019",
+          "status": "verified",
+          "uploadedAt": "2026-01-10T08:00:00.000Z",
+          "uploadedBy": "Dr. Tirta Wijaya",
+          "version": 1,
+          "verifiedAt": "2026-01-14T09:00:00.000Z",
+          "history": []
+        },
+        {
+          "id": 2,
+          "type": "npwp",
+          "title": "NPWP Yayasan Tirta",
+          "fileName": "NPWP_Tirta_Mandiri.pdf",
+          "fileSize": 850000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "31.420.912.4-542.000",
+          "status": "verified",
+          "uploadedAt": "2026-01-10T08:05:00.000Z",
+          "uploadedBy": "Dr. Tirta Wijaya",
+          "version": 1,
+          "verifiedAt": "2026-01-14T09:00:00.000Z",
+          "history": []
+        },
+        {
+          "id": 3,
+          "type": "kemenkumham",
+          "title": "SK Kemenkumham Pembaharuan",
+          "fileName": "SK_Kemenkumham_Tirta.pdf",
+          "fileSize": 1450000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "AHU-0038102.AH.01.04.Tahun 2020",
+          "status": "in_review",
+          "uploadedAt": "2026-02-01T11:00:00.000Z",
+          "uploadedBy": "Dr. Tirta Wijaya",
+          "version": 1,
+          "history": []
+        }
+      ]
     },
     {
       "id": 3,
@@ -260,7 +375,8 @@
       "ownerEmail": "rian@generasimaju.id",
       "contactPhone": "+62 821-4567-8901",
       "status": "active",
-      "createdAt": "2026-02-01T14:00:00.000Z"
+      "createdAt": "2026-02-01T14:00:00.000Z",
+      "legalDocuments": []
     },
     {
       "id": 4,
@@ -281,7 +397,8 @@
       "ownerEmail": "eka@kreasidaurhijau.org",
       "contactPhone": "+62 819-2345-6789",
       "status": "active",
-      "createdAt": "2026-02-10T11:20:00.000Z"
+      "createdAt": "2026-02-10T11:20:00.000Z",
+      "legalDocuments": []
     },
     {
       "id": 5,
@@ -302,7 +419,8 @@
       "ownerEmail": "andi@sahabatbumi.org",
       "contactPhone": "+62 852-3456-7890",
       "status": "active",
-      "createdAt": "2026-02-15T09:45:00.000Z"
+      "createdAt": "2026-02-15T09:45:00.000Z",
+      "legalDocuments": []
     },
     {
       "id": 6,
@@ -323,7 +441,8 @@
       "ownerEmail": "maria@sehatanakbangsa.org",
       "contactPhone": "+62 878-1234-5678",
       "status": "active",
-      "createdAt": "2026-02-20T16:15:00.000Z"
+      "createdAt": "2026-02-20T16:15:00.000Z",
+      "legalDocuments": []
     },
     {
       "id": 7,
@@ -344,7 +463,24 @@
       "ownerEmail": "siti@hutanlestari.org",
       "contactPhone": "+62 812-3456-7890",
       "status": "active",
-      "createdAt": "2026-03-01T10:00:00.000Z"
+      "createdAt": "2026-03-01T10:00:00.000Z",
+      "legalDocuments": [
+        {
+          "id": 1,
+          "type": "npwp",
+          "title": "NPWP Yayasan Bina Swadaya",
+          "fileName": "NPWP_Bina_Swadaya.pdf",
+          "fileSize": 720000,
+          "fileType": "application/pdf",
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "docNumber": "03.119.821.5-541.000",
+          "status": "in_review",
+          "uploadedAt": "2026-03-01T14:00:00.000Z",
+          "uploadedBy": "Siti Rahmawati, S.Hut",
+          "version": 1,
+          "history": []
+        }
+      ]
     }
   ],
   "savedProgramIds": [
@@ -384,7 +520,7 @@
     "projectName": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
     "company": "PT Pertiwi Nusantara",
     "partner": "Yayasan Hutan Lestari Indonesia",
-    "progressPercent": 68,
+    "progressPercent": 60,
     "status": "Sedang Berjalan",
     "currentTab": "ws-ringkasan",
     "members": [
@@ -551,63 +687,184 @@
     "tasks": [
       {
         "id": 1,
+        "type": "task",
+        "title": "Penanaman 5.000 bibit mangrove kloter pertama",
         "text": "Penanaman 5.000 bibit mangrove kloter pertama",
+        "milestone": "Tahap 1 - Penanaman Awal",
+        "description": "Penanaman bibit Rhizophora Mucronata di zona pesisir Sayung sektor utara.",
+        "dueDate": "2026-03-31",
+        "status": "Selesai",
         "completed": true,
-        "milestone": "Tahap 1 - Penanaman Awal"
+        "picId": 2,
+        "picName": "Siti Rahmawati, S.Hut",
+        "picEmail": "siti@hutanlestari.org",
+        "archived": false
       },
       {
         "id": 2,
+        "type": "milestone",
+        "title": "Pemasangan pemecah ombak bambu sepanjang 400 meter",
         "text": "Pemasangan pemecah ombak bambu sepanjang 400 meter",
+        "milestone": "Tahap 1 - Proteksi Fisik",
+        "description": "Konstruksi APO bambu penahan abrasi sebelum gelombang pasang.",
+        "dueDate": "2026-03-15",
+        "status": "Selesai",
         "completed": true,
-        "milestone": "Tahap 1 - Proteksi Fisik"
+        "picId": 2,
+        "picName": "Siti Rahmawati, S.Hut",
+        "picEmail": "siti@hutanlestari.org",
+        "archived": false
       },
       {
         "id": 3,
+        "type": "task",
+        "title": "Pelatihan pengolahan kepiting silvofishery kelompok nelayan",
         "text": "Pelatihan pengolahan kepiting silvofishery kelompok nelayan",
+        "milestone": "Tahap 2 - Pemberdayaan",
+        "description": "Pendampingan 4 kelompok nelayan binaan untuk budidaya kepiting bakau.",
+        "dueDate": "2026-06-30",
+        "status": "Selesai",
         "completed": true,
-        "milestone": "Tahap 2 - Pemberdayaan"
+        "picId": 3,
+        "picName": "Arif Wicaksono",
+        "picEmail": "arif.mne@gmail.com",
+        "archived": false
       },
       {
         "id": 4,
+        "type": "milestone",
+        "title": "Penanaman 10.000 bibit mangrove kloter kedua",
         "text": "Penanaman 10.000 bibit mangrove kloter kedua",
+        "milestone": "Tahap 2 - Penanaman Lanjutan",
+        "description": "Penanaman lanjutan di sektor tengah dan selatan bersama relawan desa.",
+        "dueDate": "2026-10-30",
+        "status": "Sedang Berjalan",
         "completed": false,
-        "milestone": "Tahap 2 - Penanaman Lanjutan"
+        "picId": 2,
+        "picName": "Siti Rahmawati, S.Hut",
+        "picEmail": "siti@hutanlestari.org",
+        "archived": false
       },
       {
         "id": 5,
+        "type": "task",
+        "title": "Audit kelangsungan hidup bibit (survival rate audit) ke-3",
         "text": "Audit kelangsungan hidup bibit (survival rate audit) ke-3",
+        "milestone": "Tahap 3 - Evaluasi Akhir",
+        "description": "Pengukuran tingkat kelangsungan hidup bibit dan penyusunan laporan ESG akhir.",
+        "dueDate": "2026-12-15",
+        "status": "Belum Dimulai",
         "completed": false,
-        "milestone": "Tahap 3 - Evaluasi Akhir"
+        "picId": 3,
+        "picName": "Arif Wicaksono",
+        "picEmail": "arif.mne@gmail.com",
+        "archived": false
       }
     ],
     "budgetItems": [
       {
         "id": 1,
         "pos": "Pengadaan Bibit Rhizophora (15.000 pohon)",
+        "category": "Pembibitan & Penanaman",
+        "period": "Jan - Jun 2026",
         "plan": 300000000,
         "realized": 300000000,
-        "status": "Selesai 100%"
+        "status": "Selesai 100%",
+        "approvalStatus": "Disetujui",
+        "approvedBy": "Bambang Sudiro",
+        "approvedAt": "2026-01-15T09:00:00.000Z",
+        "history": [
+          {
+            "id": 1,
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "actor": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "action": "Penetapan Anggaran Disetujui",
+            "reason": "Persetujuan RAB awal penanaman 15.000 bibit mangrove",
+            "previousPlan": 0,
+            "newPlan": 300000000,
+            "previousRealized": 0,
+            "newRealized": 300000000
+          }
+        ]
       },
       {
         "id": 2,
         "pos": "Pemecah Ombak Bambu & Logistik Lapangan",
+        "category": "Proteksi Fisik & Logistik",
+        "period": "Jan - Apr 2026",
         "plan": 200000000,
         "realized": 200000000,
-        "status": "Selesai 100%"
+        "status": "Selesai 100%",
+        "approvalStatus": "Disetujui",
+        "approvedBy": "Bambang Sudiro",
+        "approvedAt": "2026-01-15T09:00:00.000Z",
+        "history": [
+          {
+            "id": 1,
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "actor": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "action": "Penetapan Anggaran Disetujui",
+            "reason": "Persetujuan RAB konstruksi pemecah ombak bambu 400m",
+            "previousPlan": 0,
+            "newPlan": 200000000,
+            "previousRealized": 0,
+            "newRealized": 200000000
+          }
+        ]
       },
       {
         "id": 3,
         "pos": "Pelatihan Nelayan & Bibit Kepiting Bakau",
+        "category": "Pemberdayaan Masyarakat",
+        "period": "Apr - Okt 2026",
         "plan": 150000000,
         "realized": 75000000,
-        "status": "Berjalan 50%"
+        "status": "Berjalan 50%",
+        "approvalStatus": "Disetujui",
+        "approvedBy": "Bambang Sudiro",
+        "approvedAt": "2026-01-15T09:00:00.000Z",
+        "history": [
+          {
+            "id": 1,
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "actor": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "action": "Penetapan Anggaran Disetujui",
+            "reason": "Persetujuan RAB program silvofishery 4 kelompok nelayan",
+            "previousPlan": 0,
+            "newPlan": 150000000,
+            "previousRealized": 0,
+            "newRealized": 75000000
+          }
+        ]
       },
       {
         "id": 4,
         "pos": "Monitoring Ilmiah & Laporan ESG",
+        "category": "Monitoring & Pelaporan ESG",
+        "period": "Jul - Des 2026",
         "plan": 100000000,
         "realized": 25000000,
-        "status": "Berjalan 25%"
+        "status": "Berjalan 25%",
+        "approvalStatus": "Disetujui",
+        "approvedBy": "Bambang Sudiro",
+        "approvedAt": "2026-01-15T09:00:00.000Z",
+        "history": [
+          {
+            "id": 1,
+            "timestamp": "2026-01-15T09:00:00.000Z",
+            "actor": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "action": "Penetapan Anggaran Disetujui",
+            "reason": "Persetujuan RAB audit survival rate dan pelaporan ESG",
+            "previousPlan": 0,
+            "newPlan": 100000000,
+            "previousRealized": 0,
+            "newRealized": 25000000
+          }
+        ]
       }
     ],
     "disbursements": [
@@ -642,21 +899,24 @@
         "title": "Nota Pembelian Bibit Mangrove CV Tani Bahari",
         "amount": "Rp 180.000.000",
         "date": "22 Jan 2026",
-        "file": "Invoice_Bibit_1.pdf"
+        "file": "Invoice_Bibit_1.pdf",
+        "budgetItemId": 1
       },
       {
         "id": 2,
         "title": "Kwitansi Upah Tenaga Kerja Tanam Warga Sayung",
         "amount": "Rp 65.000.000",
         "date": "10 Feb 2026",
-        "file": "Kwitansi_Padat_Karya.pdf"
+        "file": "Kwitansi_Padat_Karya.pdf",
+        "budgetItemId": 1
       },
       {
         "id": 3,
         "title": "Nota Bambu Pemecah Ombak & Pasak",
         "amount": "Rp 95.000.000",
         "date": "28 Feb 2026",
-        "file": "Nota_Bambu_Pemecah.pdf"
+        "file": "Nota_Bambu_Pemecah.pdf",
+        "budgetItemId": 2
       }
     ],
     "progressReports": [
@@ -666,7 +926,11 @@
         "submitDate": "05 Apr 2026",
         "status": "Disetujui Perusahaan",
         "doc": "Laporan_Triwulan_1_Mangrove.pdf",
-        "notes": "Target penanaman kloter 1 terpenuhi dengan baik."
+        "notes": "Target penanaman kloter 1 terpenuhi dengan baik.",
+        "referencedTaskIds": [
+          1,
+          2
+        ]
       },
       {
         "id": 2,
@@ -674,7 +938,10 @@
         "submitDate": "10 Jul 2026",
         "status": "Disetujui Perusahaan",
         "doc": "Laporan_Triwulan_2_Mangrove.pdf",
-        "notes": "Pelatihan silvofishery berjalan sesuai jadwal."
+        "notes": "Pelatihan silvofishery berjalan sesuai jadwal.",
+        "referencedTaskIds": [
+          3
+        ]
       }
     ],
     "impactMetrics": [

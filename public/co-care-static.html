@@ -1831,6 +1831,169 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- MODAL: KELOLA DOKUMEN LEGALITAS ORGANISASI (PBI-02)       -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="legalDocsModal">
+    <div class="modal-dialog" style="max-width: 820px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-green"><span class="badge-pbi">PBI-02</span> Dokumen Legalitas Organisasi</span>
+          <span id="legalDocsModalHeaderBadge"></span>
+        </div>
+        <button class="modal-close-btn" onclick="closeLegalDocsModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="legalDocsModalBody">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+      <div class="modal-footer" id="legalDocsModalFooter">
+        <button class="btn btn-secondary" onclick="closeLegalDocsModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: UNGGAH DOKUMEN LEGALITAS BARU (PBI-02)             -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="uploadLegalDocModal">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-green"><span class="badge-pbi">PBI-02</span> Unggah Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeUploadLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-xs text-muted mb-3">
+          Unggah berkas resmi legalitas organisasi (Akta, Kemenkumham, NPWP, NIB). Berkas akan ditinjau oleh Admin Verifikator sebagai dasar penilaian verifikasi organisasi (PBI-26).
+        </p>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Jenis Dokumen Legalitas <span class="text-red-500">*</span></label>
+          <select id="newDocType" class="form-select">
+            <option value="">-- Pilih Jenis Dokumen Resmi --</option>
+            <option value="akta">Akta Pendirian Organisasi / Yayasan (Wajib)</option>
+            <option value="kemenkumham">SK Pengesahan Kemenkumham (Wajib)</option>
+            <option value="npwp">Nomor Pokok Wajib Pajak / NPWP (Wajib)</option>
+            <option value="nib">Nomor Induk Berusaha / NIB (Wajib)</option>
+            <option value="domisili">Surat Keterangan Domisili Organisasi</option>
+            <option value="rekening">Buku Rekening Bank Resmi Lembaga</option>
+            <option value="laporan_keuangan">Laporan Keuangan Audit Terakhir</option>
+            <option value="lainnya">Dokumen Legalitas Pendukung Lainnya</option>
+          </select>
+          <div class="field-error-msg" id="err-newDocType">Jenis dokumen wajib dipilih.</div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Nama / Judul Dokumen <span class="text-red-500">*</span></label>
+          <input type="text" id="newDocTitle" class="form-input" placeholder="Contoh: Akta Pendirian Yayasan Hutan Lestari No. 12/2018">
+          <div class="field-error-msg" id="err-newDocTitle">Nama dokumen wajib diisi minimal 3 karakter.</div>
+        </div>
+
+        <div class="grid grid-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Nomor Surat / SK Resmi</label>
+            <input type="text" id="newDocNumber" class="form-input" placeholder="Contoh: AHU-0014298.AH.01.04">
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Masa Berlaku (Jika Ada)</label>
+            <input type="date" id="newDocExpiryDate" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Pilih Berkas Dokumen (PDF, JPG, PNG &le; 5MB) <span class="text-red-500">*</span></label>
+          <input type="file" id="newDocFileInput" class="form-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleLegalFileSelected(this, 'newDocFileInfo')">
+          <div class="text-xs text-muted mt-1" id="newDocFileInfo">Format yang didukung: PDF, JPG, PNG. Maksimal 5 MB per berkas.</div>
+          <div class="field-error-msg" id="err-newDocFile">Berkas dokumen wajib dipilih dengan format dan ukuran valid.</div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label font-bold text-xs">Catatan Tambahan untuk Verifikator</label>
+          <textarea id="newDocNotes" class="form-textarea" rows="2" placeholder="Catatan perihal dokumen ini..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeUploadLegalDocModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitUploadLegalDoc()"><i class="fa-solid fa-cloud-arrow-up"></i> Unggah Dokumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: GANTI / PERBARUI DOKUMEN LEGALITAS (PBI-02)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="replaceLegalDocModal">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-sand"><span class="badge-pbi">PBI-02</span> Perbarui Versi Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeReplaceLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3" style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: var(--radius-sm); font-size: 0.82rem;">
+          <strong class="text-dark"><i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Riwayat Versi &amp; Audit Trail</strong>
+          <p class="text-xs text-muted mt-1">Mengganti dokumen akan menaikkan nomor versi dokumen ini secara otomatis dan mencatat waktu pembaruan serta arsip versi sebelumnya.</p>
+        </div>
+
+        <input type="hidden" id="replaceDocId">
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Judul Dokumen</label>
+          <input type="text" id="replaceDocTitle" class="form-input">
+        </div>
+
+        <div class="grid grid-2 gap-3 mb-3">
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Nomor Surat / SK</label>
+            <input type="text" id="replaceDocNumber" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label font-bold text-xs">Masa Berlaku Baru</label>
+            <input type="date" id="replaceDocExpiryDate" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label font-bold text-xs">Unggah Berkas Baru (PDF, JPG, PNG &le; 5MB)</label>
+          <input type="file" id="replaceDocFileInput" class="form-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleLegalFileSelected(this, 'replaceDocFileInfo')">
+          <div class="text-xs text-muted mt-1" id="replaceDocFileInfo">Biarkan kosong jika hanya ingin memperbarui nomor surat/catatan.</div>
+          <div class="field-error-msg" id="err-replaceDocFile">Format atau ukuran berkas baru tidak valid.</div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label font-bold text-xs">Alasan Pembaruan / Ganti Dokumen <span class="text-red-500">*</span></label>
+          <input type="text" id="replaceDocReason" class="form-input" placeholder="Contoh: Pembaharuan SK Kemenkumham tahun 2026 atau koreksi stempel">
+          <div class="field-error-msg" id="err-replaceDocReason">Alasan penggantian dokumen wajib dicatat untuk audit trail.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeReplaceLegalDocModal()">Batal</button>
+        <button class="btn btn-green" onclick="submitReplaceLegalDoc()"><i class="fa-solid fa-arrows-rotate"></i> Simpan Versi Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: KONFIRMASI HAPUS DOKUMEN LEGALITAS (PBI-02)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="deleteLegalDocModal">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="badge badge-sand"><span class="badge-pbi">PBI-02</span> Hapus Dokumen Legalitas</span>
+        </div>
+        <button class="modal-close-btn" onclick="closeDeleteLegalDocModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="deleteLegalDocModalBody">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+      <div class="modal-footer" id="deleteLegalDocModalFooter">
+        <!-- Action buttons rendered dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Role Switcher -->
   <div class="modal-backdrop" id="roleModal">
     <div class="modal-dialog" style="max-width: 480px;">

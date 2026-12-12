@@ -17,6 +17,8 @@ import PbiDrawer from './PbiDrawer';
 
 // Modals
 import AddMemberModal from '../modals/AddMemberModal';
+import TaskModal from '../modals/TaskModal';
+import BudgetModal from '../modals/BudgetModal';
 import RoleModal from '../modals/RoleModal';
 import ProgramDetailModal from '../modals/ProgramDetailModal';
 import CreateProgramModal from '../modals/CreateProgramModal';
@@ -184,6 +186,8 @@ export default function AppShell({ children }) {
 
       {/* Modals & Overlays */}
       <AddMemberModal />
+      <TaskModal />
+      <BudgetModal />
       <RoleModal />
       <ProgramDetailModal />
       <CreateProgramModal />

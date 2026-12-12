@@ -8,6 +8,8 @@ import { createTrustSafetyReportsRouter } from './trustSafetyReports.js';
 import { createModerationCasesRouter } from './moderationCases.js';
 import { createAdminUsersRouter, sanitizeUser } from './adminUsers.js';
 import { createOrganizationVerificationsRouter } from './organizationVerifications.js';
+import { createWorkspaceTasksRouter } from './tasks.js';
+import { createWorkspaceBudgetRouter } from './budget.js';
 import {
   authenticateRequest,
   issueSession,
@@ -21,8 +23,6 @@ const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
   'meetings', // PBI-13
   'messages', // PBI-14
-  'tasks', // PBI-15
-  'budgetItems', // PBI-16
   'disbursements', // PBI-17
   'proofs', // PBI-18
   'progressReports', // PBI-19
@@ -1352,6 +1352,12 @@ export function createApiRouter() {
 
   // --- PBI-12: Workspace Documents & MoU ---
   api.use('/workspace/documents', createWorkspaceDocumentsRouter());
+
+  // --- PBI-15: Workspace Milestones & Tasks ---
+  api.use('/workspace/tasks', createWorkspaceTasksRouter());
+
+  // --- PBI-16: Workspace Budget Plan & Realization ---
+  api.use('/workspace/budgetItems', createWorkspaceBudgetRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
     api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));

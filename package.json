@@ -7,7 +7,7 @@
     "dev": "node --watch-path=server --watch-path=server.js server.js",
     "build": "next build",
     "start": "node server.js --prod",
-    "test": "node --test --test-concurrency=1 test/csr-profile.test.js test/interests.test.js test/workspaces.test.js src/test/partner-profile.test.js test/shortlist.test.js test/auth.test.js test/workspace-members.test.js test/workspace-documents.test.js test/pbi05-06.test.js test/pbi23-24.test.js test/admin-users.test.js test/organization-verifications.test.js",
+    "test": "node --test --test-concurrency=1 test/csr-profile.test.js test/interests.test.js test/workspaces.test.js src/test/partner-profile.test.js test/shortlist.test.js test/auth.test.js test/workspace-members.test.js test/workspace-documents.test.js test/workspace-tasks.test.js test/workspace-budget.test.js test/pbi05-06.test.js test/pbi23-24.test.js test/admin-users.test.js test/organization-verifications.test.js",
     "db:reset": "node -e \"import('./server/db.js').then(m => { m.db.reset(); console.log('db.json di-reset ke seed'); })\"",
     "lint": "eslint ."
   },
