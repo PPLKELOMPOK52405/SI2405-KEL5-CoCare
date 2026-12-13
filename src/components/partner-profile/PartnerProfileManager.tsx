@@ -1000,7 +1000,7 @@ export default function PartnerProfileManager() {
                     </p>
                   </div>
                   <span style={statusBadgeStyle(formData.verificationStatus)}>Status saat ini: {formData.verificationStatus}</span>
-                  {profile.verificationReason && <p className="text-sm text-muted">Alasan: {profile.verificationReason}</p>}
+                  {profile?.verificationReason && <p className="text-sm text-muted">Alasan: {profile.verificationReason}</p>}
                 </div>
               ) : (
                 /* Mitra / non-admin view: STRICTLY READ-ONLY with clear security notice */
