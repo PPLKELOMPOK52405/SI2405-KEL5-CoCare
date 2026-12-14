@@ -385,10 +385,10 @@ export default function TrustSafetyReportsView() {
   return (
     <main className="view-section active trust-reports-page" id="view-reports">
       <div className="container-editorial">
-        <section className="trust-hero-card">
+        <section className="trust-hero-card app-hero">
           <div>
             <span className="badge badge-green mb-2">
-              <i className="fa-solid fa-shield-heart"></i> Trust & Safety • PBI-23
+              <i className="fa-solid fa-shield-heart"></i> Trust &amp; Safety
             </span>
             <h1>Pelaporan Penyalahgunaan</h1>
             <p>

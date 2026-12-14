@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import CSRProfileCard from '../csr/CSRProfileCard';
 import EsgReportsPanel from '../workspace/EsgReportsPanel';
 
 // Status badge styling helper
@@ -23,15 +24,35 @@ function statusBadge(status) {
   );
 }
 
+const ACTIVE_STATUSES = ['Sedang Berjalan', 'Berjalan', 'Active'];
+const OPEN_STATUSES = ['Membuka Mitra', 'Mencari Mitra', 'Open'];
+
+function formatRupiahCompact(value) {
+  if (!value || value <= 0) return 'Rp 0';
+  const nf = (max) =>
+    new Intl.NumberFormat('id-ID', { maximumFractionDigits: max }).format(value / (max === 1 ? 1e9 : 1e6));
+  if (value >= 1_000_000_000) return `Rp ${nf(1)} Miliar`;
+  if (value >= 1_000_000) return `Rp ${nf(0)} Juta`;
+  return `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+}
+
+function categoryIcon(category = '') {
+  const key = category.toLowerCase();
+  if (key.includes('air')) return 'fa-droplet';
+  if (key.includes('pendidikan') || key.includes('digital')) return 'fa-graduation-cap';
+  if (key.includes('kesehatan') || key.includes('stunting')) return 'fa-heart-pulse';
+  if (key.includes('energi')) return 'fa-bolt';
+  if (key.includes('umkm') || key.includes('ekonomi')) return 'fa-store';
+  return 'fa-seedling';
+}
+
 export default function CompanyDashboardView() {
   const {
     programs,
     interests,
     switchView,
     openModal,
-    showToast,
     currentUser,
-    matchingCriteria,
     fetchInterests,
     updateInterestStatus,
     deleteInterestData,
@@ -39,32 +60,6 @@ export default function CompanyDashboardView() {
 
   const [cancellingId, setCancellingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const [csrProfile, setCsrProfile] = useState(null);
-  const [isLoadingCsrProfile, setIsLoadingCsrProfile] = useState(true);
-
-  // Fetch profil CSR perusahaan dari backend (PBI-03)
-  useEffect(() => {
-    let isMounted = true;
-    async function loadCsrProfile() {
-      try {
-        const res = await fetch('/api/csr-profile', { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          if (isMounted) setCsrProfile(json.data || null);
-        }
-      } catch (err) {
-        console.warn('Gagal memuat profil CSR:', err);
-      } finally {
-        if (isMounted) setIsLoadingCsrProfile(false);
-      }
-    }
-    loadCsrProfile();
-    return () => { isMounted = false; };
-  }, []);
-
-  const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
-  const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
-  const activeCriteria = matchingCriteria?.[0];
 
   // Fetch interests for this company on mount
   useEffect(() => {
@@ -73,9 +68,26 @@ export default function CompanyDashboardView() {
     }
   }, [currentUser?.id, fetchInterests]);
 
-  // Derived stats
-  const pendingCount = interests.filter((i) => i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra').length;
-  const matchCount = interests.filter((i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match').length;
+  // Derived data — seluruh angka dihitung dari data nyata
+  const totalPrograms = programs.length;
+  const activePrograms = programs.filter((p) => ACTIVE_STATUSES.includes(p.status));
+  const openPrograms = programs.filter((p) => OPEN_STATUSES.includes(p.status));
+  const totalBudget = programs.reduce((acc, curr) => acc + (curr.budget || 0), 0);
+  const activeBudget = activePrograms.reduce((acc, curr) => acc + (curr.budget || 0), 0);
+  const totalBeneficiaries = programs.reduce((acc, curr) => acc + (curr.beneficiariesCount || 0), 0);
+  const activeBudgetShare = totalBudget > 0 ? Math.round((activeBudget / totalBudget) * 100) : 0;
+
+  const pendingCount = interests.filter(
+    (i) => i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra',
+  ).length;
+  const matchCount = interests.filter(
+    (i) => i.status === 'ACCEPTED' || i.status === 'Mutual Match',
+  ).length;
+
+  const scrollToId = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleCancel = async (interestId) => {
     setCancellingId(interestId);
@@ -89,351 +101,326 @@ export default function CompanyDashboardView() {
     setDeletingId(null);
   };
 
+  const actionItems = [];
+  if (matchCount > 0) {
+    actionItems.push({
+      id: 'match',
+      tone: 'is-green',
+      icon: 'fa-handshake',
+      title: `${matchCount} mutual match siap dikolaborasikan`,
+      description: 'Mitra sudah menerima pengajuan Anda. Lanjutkan ke ruang kolaborasi.',
+      label: 'Buka Workspace',
+      onClick: () => switchView('workspace'),
+    });
+  }
+  if (pendingCount > 0) {
+    actionItems.push({
+      id: 'pending',
+      tone: 'is-sand',
+      icon: 'fa-hourglass-half',
+      title: `${pendingCount} pengajuan menunggu respon mitra`,
+      description: 'Tinjau status pengajuan, atau batalkan bila sudah tidak relevan.',
+      label: 'Lihat Riwayat',
+      onClick: () => scrollToId('riwayat-ketertarikan'),
+    });
+  }
+  actionItems.push({
+    id: 'esg',
+    tone: 'is-blue',
+    icon: 'fa-file-invoice',
+    title: 'Laporan CSR/ESG perlu dilengkapi',
+    description: 'Pastikan bukti pelaksanaan program tercatat rapi untuk audit.',
+    label: 'Buka Laporan',
+    onClick: () => scrollToId('company-esg-reports-section'),
+  });
+
   return (
     <main className="view-section active" id="view-dash-company">
       <div className="container-editorial">
-        {/* Greeting Header Card */}
-        <div className="dash-header-card">
-          <div>
-            <span className="badge badge-green mb-2">
-              <i className="fa-solid fa-building"></i> Dashboard Perusahaan
+        {/* Header halaman tunggal */}
+        <header className="company-dash-header">
+          <div className="company-dash-heading">
+            <span className="company-dash-eyebrow">
+              <i className="fa-solid fa-building" /> Dashboard Perusahaan
             </span>
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              {currentUser?.org || 'PT Pertiwi Nusantara Tbk'}
-            </h1>
-            {csrProfile ? (
-              <p className="text-muted text-sm mt-1">
-                Prioritas CSR:{' '}
-                <strong>
-                  {csrProfile.temaSDGsLabel || (csrProfile.pilarSdgs ? `SDG #${csrProfile.pilarSdgs}` : '')}
-                  {csrProfile.fokusCsr ? ` — ${csrProfile.fokusCsr}` : ''}
-                </strong>
-                {csrProfile.wilayahPrioritas ? ` • Wilayah: ${csrProfile.wilayahPrioritas}` : ''}
-              </p>
-            ) : (
-              <p className="text-muted text-sm mt-1">
-                Prioritas CSR:{' '}
-                <strong>
-                  {activeCriteria
-                    ? `${activeCriteria.sdgs?.join(' & ')} • ${activeCriteria.location || activeCriteria.locations?.join(', ')}`
-                    : 'SDG #13 Penanganan Perubahan Iklim & SDG #6 Air Bersih'}
-                </strong>{' '}
-                • Periode 2026
-              </p>
-            )}
+            <h1>{currentUser?.org || 'Perusahaan'}</h1>
+            <p className="text-muted text-sm">
+              Ringkasan program yang berjalan, pengajuan mitra, dan pelaporan CSR/ESG Anda.
+            </p>
           </div>
-          <div className="flex gap-2">
+          <div className="company-dash-header-actions">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => {
-                const el = document.getElementById('company-esg-reports-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
+              onClick={() => openModal('createMatchingCriteria')}
+              title="Atur Kriteria Matching CSR"
             >
-              <i className="fa-solid fa-file-contract"></i> Laporan CSR/ESG
+              <i className="fa-solid fa-sliders" /> Atur Kriteria
             </button>
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => openModal('createMatchingCriteria')}
-              title="Atur Kriteria Matching CSR (PBI-07)"
-            >
-              <i className="fa-solid fa-sliders"></i> Atur Kriteria
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
               onClick={() => switchView('explore')}
             >
-              <i className="fa-solid fa-magnifying-glass"></i> Cari Program
+              <i className="fa-solid fa-magnifying-glass" /> Cari Program
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* 4 High Level Stat Cards */}
-        <div className="dash-metrics-grid">
+        {/* Status profil CSR — banner ringkas */}
+        <CSRProfileCard variant="banner" />
+
+        {/* 4 KPI dari data nyata */}
+        <div className="dash-metrics-grid company-dash-kpis">
           <div className="dash-stat-card">
-            <span className="dash-stat-title">Program CSR Aktif</span>
-            <div className="dash-stat-value">6 Inisiatif</div>
-            <span className="text-xs text-muted">4 sedang berjalan, 2 persiapan</span>
+            <span className="dash-stat-title">Program Berjalan</span>
+            <div className="dash-stat-value">{activePrograms.length} Program</div>
+            <span className="text-xs text-muted">
+              {openPrograms.length} membuka mitra · {totalPrograms} program terdaftar
+            </span>
           </div>
-          <div className="dash-stat-card">
-            <span className="dash-stat-title">Total Anggaran CSR</span>
-            <div className="dash-stat-value" id="dashTotalBudgetVal">
-              Rp {(totalBudget / 1000000000).toFixed(1)} Miliar
-            </div>
+
+          <div className="dash-stat-card is-highlight">
+            <span className="dash-stat-title">Total Anggaran Program</span>
+            <div className="dash-stat-value">{formatRupiahCompact(totalBudget)}</div>
             <div className="dash-stat-progress">
-              <div className="dash-stat-bar" style={{ width: '65%' }}></div>
+              <div className="dash-stat-bar" style={{ width: `${activeBudgetShare}%` }} />
             </div>
+            <span className="text-xs text-muted" style={{ marginTop: '0.4rem' }}>
+              {activeBudgetShare}% dialokasikan ke program berjalan
+            </span>
           </div>
+
           <div className="dash-stat-card">
             <span className="dash-stat-title">Ketertarikan Terkirim</span>
             <div className="dash-stat-value">{interests.length} Pengajuan</div>
             <span className="text-xs text-muted">
-              {pendingCount} menunggu, {matchCount} mutual match
+              {pendingCount} menunggu · {matchCount} mutual match
             </span>
           </div>
+
           <div className="dash-stat-card">
             <span className="dash-stat-title">Penerima Manfaat</span>
-            <div className="dash-stat-value" id="dashTotalBeneficiariesVal">
-              {totalBeneficiaries.toLocaleString('id-ID')}+ Jiwa
+            <div className="dash-stat-value">
+              {totalBeneficiaries.toLocaleString('id-ID')} Jiwa
             </div>
-            <span className="text-xs text-muted">Tersebar di 12 kabupaten</span>
+            <span className="text-xs text-muted">
+              Estimasi dari {totalPrograms} program terdaftar
+            </span>
           </div>
         </div>
 
-        {/* Two Columns: Active Programs & Proposals */}
-        <div className="dash-two-cols">
-          {/* Left: Active Programs Table */}
+        {/* Tindakan & program berjalan */}
+        <div className="company-dash-columns">
           <div className="dash-panel">
             <div className="dash-panel-header">
-              <h3 className="font-bold text-base">Program CSR yang Sedang Berjalan</h3>
-              <span className="badge badge-sand">
-                <span className="badge-pbi">PBI-03</span> Prioritas Aktif
-              </span>
+              <h3 className="font-bold text-base">Perlu Tindakan Anda</h3>
+              <span className="badge badge-green">{actionItems.length} item</span>
             </div>
 
-            <table className="editorial-table">
-              <thead>
-                <tr>
-                  <th>Nama Program</th>
-                  <th>Mitra Pelaksana</th>
-                  <th>Realisasi Dana</th>
-                  <th>Progres</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Restorasi Mangrove Demak</strong></td>
-                  <td>Yayasan Hutan Lestari</td>
-                  <td>Rp 600jt / Rp 750jt</td>
-                  <td><span className="badge badge-green">68%</span></td>
-                  <td>
+            {actionItems.length === 0 ? (
+              <div className="company-dash-empty">
+                <i className="fa-regular fa-circle-check" />
+                <p className="text-sm text-muted">
+                  Semua pengajuan sudah ditangani. Saatnya menjajaki program baru.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => switchView('explore')}
+                >
+                  Jelajahi Program
+                </button>
+              </div>
+            ) : (
+              <ul className="company-dash-action-list">
+                {actionItems.map((item) => (
+                  <li key={item.id} className={`company-dash-action ${item.tone}`}>
+                    <span className="company-dash-action-icon">
+                      <i className={`fa-solid ${item.icon}`} />
+                    </span>
+                    <div className="company-dash-action-body">
+                      <strong>{item.title}</strong>
+                      <p>{item.description}</p>
+                    </div>
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => switchView('workspace')}
+                      className="btn btn-secondary btn-sm company-dash-action-btn"
+                      onClick={item.onClick}
                     >
-                      Buka Workspace
+                      {item.label} <i className="fa-solid fa-arrow-right text-xs" />
                     </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Air Bersih Gunungkidul</strong></td>
-                  <td>Yayasan Tirta Mandiri</td>
-                  <td>Rp 260jt / Rp 520jt</td>
-                  <td><span className="badge badge-green">50%</span></td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => showToast('Membuka workspace Air Bersih...')}
-                    >
-                      Buka
-                    </button>
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Coding Pelajar Pelosok</strong></td>
-                  <td>Yayasan Generasi Maju</td>
-                  <td>Rp 200jt / Rp 680jt</td>
-                  <td><span className="badge badge-sand">30%</span></td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => showToast('Membuka workspace Coding Pelajar...')}
-                    >
-                      Buka
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Right: Proposal Masuk & Rekomendasi */}
           <div className="dash-panel">
             <div className="dash-panel-header">
-              <h3 className="font-bold text-base">Proposal Masuk &amp; Rekomendasi</h3>
-              <span className="badge badge-sand">
-                <span className="badge-pbi">PBI-08</span> Rekomendasi
-              </span>
+              <h3 className="font-bold text-base">Program CSR Berjalan</h3>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => switchView('explore')}
+              >
+                Lihat Semua
+              </button>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <div
-                style={{
-                  background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '1rem',
-                }}
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-bold text-sm">Desa Mandiri Energi Mikrohidro</h4>
-                    <p className="text-xs text-muted">Yayasan Sahabat Bumi • Enrekang</p>
-                  </div>
-                  <span className="badge badge-green">91% Match</span>
-                </div>
-                <div className="flex gap-2 mt-3">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => openModal('programDetail', { programId: 5 })}
-                  >
-                    Tinjau Proposal
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => showToast('Disimpan ke shortlist')}
-                  >
-                    Simpan
-                  </button>
-                </div>
+            {activePrograms.length === 0 ? (
+              <div className="company-dash-empty">
+                <i className="fa-regular fa-folder-open" />
+                <p className="text-sm text-muted">Belum ada program yang sedang berjalan.</p>
               </div>
-
-              <div
-                style={{
-                  background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '1rem',
-                }}
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-bold text-sm">Pencegahan Stunting Pangan Lokal</h4>
-                    <p className="text-xs text-muted">Yayasan Sehat Anak • TTS NTT</p>
-                  </div>
-                  <span className="badge badge-green">96% Match</span>
-                </div>
-                <div className="flex gap-2 mt-3">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => openModal('programDetail', { programId: 6 })}
-                  >
-                    Tinjau Proposal
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => showToast('Disimpan ke shortlist')}
-                  >
-                    Simpan
-                  </button>
-                </div>
-              </div>
-            </div>
+            ) : (
+              <ul className="company-dash-program-list">
+                {activePrograms.slice(0, 3).map((program) => (
+                  <li key={program.id}>
+                    <button
+                      type="button"
+                      className="company-dash-program"
+                      onClick={() => openModal('programDetail', { programId: program.id })}
+                    >
+                      <span className="company-dash-program-icon">
+                        <i className={`fa-solid ${categoryIcon(program.category)}`} />
+                      </span>
+                      <span className="company-dash-program-body">
+                        <strong>{program.title}</strong>
+                        <span className="text-xs text-muted">
+                          {program.partner}
+                          {program.location ? ` · ${program.location}` : ''}
+                        </span>
+                      </span>
+                      <span className="company-dash-program-meta">
+                        <span className="badge badge-green">{formatRupiahCompact(program.budget)}</span>
+                        <span className="text-xs text-muted">
+                          {(program.beneficiariesCount || 0).toLocaleString('id-ID')} jiwa
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
-        {/* ──────── PBI-09: Daftar Ketertarikan Terkirim ──────── */}
-        <div className="dash-panel mt-6">
+        {/* Riwayat ketertarikan — ringkas, id dipertahankan untuk pengujian */}
+        <div className="dash-panel company-dash-history" id="riwayat-ketertarikan">
           <div className="dash-panel-header">
             <h3 className="font-bold text-base">Riwayat Ketertarikan Terkirim</h3>
-            <span className="badge badge-sand">
-              <span className="badge-pbi">PBI-09</span> Interest &amp; Match
-            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => switchView('saved')}
+            >
+              Buka Halaman Tersimpan
+            </button>
           </div>
 
           {interests.length === 0 ? (
-            <div style={{ padding: '2rem', textAlign: 'center' }}>
-              <p className="text-muted text-sm">
+            <div className="company-dash-empty">
+              <i className="fa-regular fa-paper-plane" />
+              <p className="text-sm text-muted">
                 Belum ada ketertarikan yang diajukan. Jelajahi program dan kirim minat Anda!
               </p>
               <button
                 type="button"
-                className="btn btn-primary btn-sm mt-3"
+                className="btn btn-primary btn-sm"
                 onClick={() => switchView('explore')}
               >
-                <i className="fa-solid fa-search"></i> Jelajahi Program
+                <i className="fa-solid fa-magnifying-glass" /> Jelajahi Program
               </button>
             </div>
           ) : (
-            <table className="editorial-table" id="tableRiwayatKetertarikan" data-testid="table-riwayat-ketertarikan">
-              <thead>
-                <tr>
-                  <th>Program CSR</th>
-                  <th>Tanggal</th>
-                  <th>Status</th>
-                  <th>Catatan Anda</th>
-                  <th>Alasan Mitra</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {interests.map((item) => {
-                  const prog = programs.find((p) => p.id === item.programId) || {};
-                  const isPending = item.status === 'PENDING' || item.status === 'Menunggu Respon Mitra';
-                  const isAccepted = item.status === 'ACCEPTED' || item.status === 'Mutual Match';
-                  const isTerminal = ['REJECTED', 'CANCELLED'].includes(item.status);
-                  return (
-                    <tr key={item.id}>
-                      <td>
-                        <strong>{prog.title || `Program #${item.programId}`}</strong>
-                        <br />
-                        <span className="text-xs text-muted">{prog.partner || '-'}</span>
-                      </td>
-                      <td className="text-sm">{item.date || '-'}</td>
-                      <td>{statusBadge(item.status)}</td>
-                      <td className="text-xs text-muted" style={{ maxWidth: 200 }}>{item.note || '-'}</td>
-                      <td className="text-xs text-muted" style={{ maxWidth: 200 }}>
-                        {item.reason || '-'}
-                      </td>
-                      <td>
-                        <div className="flex gap-1 flex-wrap">
-                          {isPending && (
-                            <button
-                              type="button"
-                              id={`btn-cancel-interest-${item.id}`}
-                              className="btn btn-danger btn-sm btn-cancel-interest"
-                              disabled={cancellingId === item.id}
-                              onClick={() => handleCancel(item.id)}
-                            >
-                              <i className="fa-solid fa-ban text-xs"></i>{' '}
-                              {cancellingId === item.id ? '...' : 'Batalkan'}
-                            </button>
-                          )}
-                          {isTerminal && (
+            <div className="company-dash-table-wrap">
+              <table
+                className="editorial-table"
+                id="tableRiwayatKetertarikan"
+                data-testid="table-riwayat-ketertarikan"
+              >
+                <thead>
+                  <tr>
+                    <th>Program CSR</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {interests.map((item) => {
+                    const prog = programs.find((p) => p.id === item.programId) || {};
+                    const isPending = item.status === 'PENDING' || item.status === 'Menunggu Respon Mitra';
+                    const isAccepted = item.status === 'ACCEPTED' || item.status === 'Mutual Match';
+                    const isTerminal = ['REJECTED', 'CANCELLED'].includes(item.status);
+                    return (
+                      <tr key={item.id}>
+                        <td>
+                          <strong>{prog.title || `Program #${item.programId}`}</strong>
+                          <br />
+                          <span className="text-xs text-muted">{prog.partner || '-'}</span>
+                        </td>
+                        <td className="text-sm" style={{ whiteSpace: 'nowrap' }}>{item.date || '-'}</td>
+                        <td>{statusBadge(item.status)}</td>
+                        <td className="text-xs text-muted" style={{ maxWidth: 220 }}>
+                          <div>{item.note || '-'}</div>
+                          {item.reason ? (
+                            <div style={{ marginTop: 2 }}>
+                              <em>Alasan mitra:</em> {item.reason}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td>
+                          <div className="flex gap-1 flex-wrap">
+                            {isPending && (
+                              <button
+                                type="button"
+                                id={`btn-cancel-interest-${item.id}`}
+                                className="btn btn-danger btn-sm btn-cancel-interest"
+                                disabled={cancellingId === item.id}
+                                onClick={() => handleCancel(item.id)}
+                              >
+                                <i className="fa-solid fa-ban text-xs"></i>{' '}
+                                {cancellingId === item.id ? '...' : 'Batalkan'}
+                              </button>
+                            )}
+                            {isTerminal && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                disabled={deletingId === item.id}
+                                onClick={() => handleDelete(item.id)}
+                              >
+                                <i className="fa-solid fa-trash-can text-xs"></i>{' '}
+                                {deletingId === item.id ? '...' : 'Hapus'}
+                              </button>
+                            )}
+                            {isAccepted && (
+                              <button
+                                type="button"
+                                className="btn btn-green btn-sm"
+                                onClick={() => switchView('workspace')}
+                              >
+                                <i className="fa-solid fa-arrow-right-to-bracket text-xs"></i> Workspace
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
-                              disabled={deletingId === item.id}
-                              onClick={() => handleDelete(item.id)}
+                              onClick={() => openModal('programDetail', { programId: item.programId })}
                             >
-                              <i className="fa-solid fa-trash-can text-xs"></i>{' '}
-                              {deletingId === item.id ? '...' : 'Hapus'}
+                              Detail
                             </button>
-                          )}
-                          {isAccepted && (
-                            <button
-                              type="button"
-                              className="btn btn-green btn-sm"
-                              onClick={() => switchView('workspace')}
-                            >
-                              <i className="fa-solid fa-arrow-right-to-bracket text-xs"></i> Workspace
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => openModal('programDetail', { programId: item.programId })}
-                          >
-                            Detail
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 

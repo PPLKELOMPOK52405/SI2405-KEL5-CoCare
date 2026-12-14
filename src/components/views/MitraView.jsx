@@ -117,7 +117,7 @@ export default function MitraView() {
   return (
     <main className="view-section active" id="view-mitra">
       <div className="container-editorial">
-        <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
+        <div className="flex justify-between items-center mb-6 flex-wrap gap-4 app-hero">
           <div>
             <span className="badge badge-green mb-2">
               <i className="fa-solid fa-users"></i> Direktori Mitra Pelaksana

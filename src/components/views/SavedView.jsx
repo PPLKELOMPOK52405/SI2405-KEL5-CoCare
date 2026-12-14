@@ -209,14 +209,14 @@ export default function SavedView() {
           </div>
 
           {/* Shortlist Hub Editorial Header */}
-          <div className="saved-hub-hero">
+          <div className="saved-hub-hero app-hero is-centered">
             <div className="saved-hub-badge">
               <span className="hub-pill-tag" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB', color: '#354B36', fontWeight: 700 }}>
                 <i className="fa-solid fa-layer-group text-green"></i> Partner Recommendation & Shortlist
               </span>
             </div>
-            <h2 className="saved-hub-title" style={{ color: '#191C1D' }}>Shortlist Kandidat & Rekomendasi Mitra CSR</h2>
-            <p className="saved-hub-subtitle" style={{ color: '#4B5563' }}>
+            <h2 className="saved-hub-title" style={{ color: '#FBF7EE' }}>Shortlist Kandidat & Rekomendasi Mitra CSR</h2>
+            <p className="saved-hub-subtitle" style={{ color: 'rgba(246, 241, 230, 0.78)' }}>
               Kelola kandidat mitra CSR pilihan dalam shortlist privat, evaluasi skor kecocokan beserta alasan rekomendasi, bandingkan kandidat secara komparatif, dan sesuaikan prioritas kolaborasi Anda.
             </p>
           </div>
@@ -1118,63 +1118,100 @@ export default function SavedView() {
 
               {/* SUBTAB 4: KETERTARIKAN */}
               {subTab === 'interests' && (
-                <div
-                  className="cream-table-card"
-                  style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #DDD5CB',
-                    borderRadius: '16px',
-                    overflowX: 'auto',
-                    padding: 0,
-                    boxShadow: '0 4px 20px rgba(53, 75, 54, 0.06)',
-                  }}
-                >
-                  <table className="editorial-table-cream" style={{ width: '100%', minWidth: '650px', margin: 0, background: '#FFFFFF', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ background: '#F0ECE1', borderBottom: '2px solid #DDD5CB' }}>
-                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Program CSR</th>
-                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Tanggal Pengajuan</th>
-                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Status Respon</th>
-                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800 }}>Catatan Proposal</th>
-                        <th style={{ padding: '1rem', color: '#191C1D', fontWeight: 800, textAlign: 'right' }}>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {interests.map((item, idx) => {
-                        const prog =
-                          programs.find((p) => p.id === item.programId) || programs[0];
-                        const rowBg = idx % 2 === 0 ? '#FFFFFF' : '#FAF7F0';
-                        return (
-                          <tr key={item.id} style={{ background: rowBg, borderBottom: '1px solid #E5DFD3' }}>
-                            <td style={{ padding: '0.95rem 1rem' }}>
-                              <strong style={{ color: '#191C1D', fontSize: '0.92rem', display: 'block', lineHeight: 1.3 }}>
-                                {prog.title}
-                              </strong>
-                              <span className="text-xs" style={{ color: '#5A6258' }}>{prog.partner}</span>
-                            </td>
-                            <td style={{ color: '#374151', fontSize: '0.85rem', padding: '0.95rem 1rem' }}>{item.date}</td>
-                            <td style={{ padding: '0.95rem 1rem' }}>
-                              <span className="badge badge-green font-bold">{item.status}</span>
-                            </td>
-                            <td style={{ color: '#4B5563', fontSize: '0.85rem', maxWidth: '280px', padding: '0.95rem 1rem' }}>{item.note}</td>
-                            <td style={{ textAlign: 'right', padding: '0.95rem 1rem' }}>
+                interests.length === 0 ? (
+                  <div
+                    className="cream-empty-state text-center p-8"
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px dashed #DDD5CB',
+                      borderRadius: '16px',
+                      padding: '3rem 2rem',
+                    }}
+                  >
+                    <i className="fa-regular fa-paper-plane text-4xl mb-3" style={{ color: '#8C9A8E' }}></i>
+                    <h4 className="font-bold mb-1" style={{ color: '#191C1D', fontSize: '1.1rem' }}>
+                      Belum Ada Pengajuan Ketertarikan
+                    </h4>
+                    <p className="text-sm" style={{ color: '#5A6258', maxWidth: '460px', margin: '0 auto' }}>
+                      Pengajuan ketertarikan yang Anda kirimkan ke program mitra akan muncul di sini beserta status responnya.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-green btn-sm font-semibold mt-4"
+                      onClick={() => switchView('explore')}
+                    >
+                      <i className="fa-solid fa-compass mr-1"></i> Jelajahi Program CSR
+                    </button>
+                  </div>
+                ) : (
+                  <div className="saved-items-grid">
+                    {interests.map((item) => {
+                      const prog =
+                        programs.find((p) => p.id === item.programId) || programs[0] || {};
+                      const progImg = prog.img || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80';
+                      const progTitle = prog.title || item.note || 'Program Kolaborasi';
+                      const progPartner = prog.partner || item.partnerName || 'Mitra Co-Care';
+                      const status = String(item.status || '').toUpperCase();
+                      const isAccepted = status === 'ACCEPTED' || status === 'MUTUAL MATCH';
+                      const isRejected = status === 'REJECTED' || status === 'DECLINED';
+                      const statusBadgeClass = isAccepted
+                        ? 'badge badge-green'
+                        : isRejected
+                          ? 'badge badge-danger'
+                          : 'badge badge-warning';
+                      const statusIcon = isAccepted
+                        ? 'fa-circle-check'
+                        : isRejected
+                          ? 'fa-circle-xmark'
+                          : 'fa-hourglass-half';
+
+                      return (
+                        <div
+                          key={item.id}
+                          className="dark-program-card"
+                          style={{
+                            background: '#FFFFFF',
+                            border: isAccepted ? '2px solid #536F50' : '1px solid #DDD5CB',
+                            borderRadius: '16px',
+                            boxShadow: '0 4px 18px rgba(53, 75, 54, 0.06)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                          }}
+                        >
+                          <div className="dark-card-media">
+                            <img src={progImg} alt={progTitle} />
+                            <span className={`${statusBadgeClass} card-badge-floating`} style={{ fontWeight: 700 }}>
+                              <i className={`fa-solid ${statusIcon}`}></i> {item.status}
+                            </span>
+                          </div>
+                          <div className="dark-card-body" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                            <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.05rem', marginBottom: '0.35rem', lineHeight: 1.35 }}>
+                              {progTitle}
+                            </h4>
+                            <p style={{ color: '#5A6258', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                              <i className="fa-solid fa-building-ngo text-green text-xs"></i> {progPartner}
+                              <span className="text-muted" style={{ margin: '0 0.35rem' }}>•</span>
+                              <i className="fa-regular fa-calendar text-xs"></i>{' '}
+                              <span style={{ whiteSpace: 'nowrap' }}>{item.date || '-'}</span>
+                            </p>
+                            <p className="text-sm mb-3" style={{ color: '#374151', lineHeight: 1.5, flexGrow: 1 }}>
+                              {item.note || 'Belum ada catatan proposal untuk pengajuan ini.'}
+                            </p>
+                            <div className="dark-card-actions" style={{ borderTop: '1px solid #E8E2D9', marginTop: 'auto', paddingTop: '1rem' }}>
                               <button
                                 type="button"
-                                className="btn btn-secondary btn-sm"
-                                style={{ background: '#FFFFFF', color: '#191C1D', borderColor: '#DDD5CB', fontWeight: 600 }}
-                                onClick={() =>
-                                  openModal('programDetail', { programId: prog.id })
-                                }
+                                className="btn btn-green w-full font-bold"
+                                onClick={() => openModal('programDetail', { programId: prog.id })}
                               >
-                                Tinjau
+                                <i className="fa-solid fa-arrow-right-to-bracket mr-1"></i> Tinjau Program
                               </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               )}
 
               {/* SUBTAB 5: MUTUAL MATCH */}

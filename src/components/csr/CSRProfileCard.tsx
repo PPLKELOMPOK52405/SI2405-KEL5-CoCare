@@ -46,7 +46,7 @@ function formatDate(iso?: string) {
 }
 
 // ─── Komponen ──────────────────────────────────────────────────────────────
-export default function CSRProfileCard() {
+export default function CSRProfileCard({ variant = 'card' }: { variant?: 'card' | 'banner' }) {
   const [profile, setProfile]       = useState<CSRProfile | null>(null);
   const [loadState, setLoadState]   = useState<LoadState>('idle');
   const [loadError, setLoadError]   = useState('');
@@ -83,6 +83,18 @@ export default function CSRProfileCard() {
 
   // ── Loading Skeleton ─────────────────────────────────────────────────────
   if (loadState === 'loading' || loadState === 'idle') {
+    if (variant === 'banner') {
+      return (
+        <div className="csr-profile-banner is-loading" role="status" aria-label="Memuat profil CSR">
+          <div style={bannerSkeletonIcon} />
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <div style={skeletonStyle('40%')} />
+            <div style={{ ...skeletonStyle('65%'), marginTop: '0.45rem' }} />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div style={cardStyle}>
         <div style={skeletonStyle('60%')} />
@@ -97,6 +109,22 @@ export default function CSRProfileCard() {
 
   // ── Error state ───────────────────────────────────────────────────────────
   if (loadState === 'error') {
+    if (variant === 'banner') {
+      return (
+        <div className="csr-profile-banner is-error">
+          <span className="csr-profile-banner-icon">
+            <i className="fa-solid fa-triangle-exclamation" />
+          </span>
+          <p role="alert" style={{ margin: 0, flex: 1, fontSize: '0.88rem' }}>
+            {loadError}
+          </p>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={fetchProfile}>
+            Coba Lagi
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div style={{ ...cardStyle, border: '1px solid var(--accent-red)', backgroundColor: 'var(--bg-card)' }}>
         <p role="alert" style={{ fontSize: '0.86rem', color: 'var(--accent-red)', margin: 0 }}>
@@ -117,6 +145,28 @@ export default function CSRProfileCard() {
 
   // ── Empty State ───────────────────────────────────────────────────────────
   if (!profile) {
+    if (variant === 'banner') {
+      return (
+        <div className="csr-profile-banner is-empty" data-testid="csr-profile-empty-state">
+          <span className="csr-profile-banner-icon">
+            <i className="fa-regular fa-clipboard" />
+          </span>
+          <div className="csr-profile-banner-main">
+            <strong>Profil CSR belum diisi</strong>
+            <p>
+              Lengkapi fokus, pilar SDGs, dan wilayah prioritas agar Co-Care bisa
+              merekomendasikan program yang relevan.
+            </p>
+          </div>
+          <div className="csr-profile-banner-actions">
+            <Link href="/profile-csr" className="btn btn-primary btn-sm" data-testid="btn-buat-csr">
+              <i className="fa-solid fa-plus" /> Buat Profil CSR
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div data-testid="csr-profile-empty-state" style={{ ...cardStyle, textAlign: 'center', padding: '2.5rem 1.5rem' }}>
         {/* Ikon ilustrasi */}
@@ -145,6 +195,61 @@ export default function CSRProfileCard() {
 
   // ── Profil tersedia ───────────────────────────────────────────────────────
   const badge = SDG_BADGE[profile.pilarSdgs] ?? SDG_BADGE['13'];
+
+  if (variant === 'banner') {
+    return (
+      <>
+        <div className="csr-profile-banner is-active" data-testid="csr-profile-card">
+          <span className="csr-profile-banner-icon">
+            <i className="fa-solid fa-circle-check" />
+          </span>
+          <div className="csr-profile-banner-main">
+            <span className="csr-profile-banner-kicker">Prioritas CSR Aktif</span>
+            <strong data-testid="csr-profile-fokus">{profile.fokusCsr}</strong>
+            <div className="csr-profile-banner-meta">
+              <span className="badge badge-green" data-testid="csr-profile-pilar-sdgs">
+                <i className="fa-solid fa-seedling" /> {profile.temaSDGsLabel ?? profile.pilarSdgs}
+              </span>
+              <span className="badge badge-sand" data-testid="csr-profile-rentang-anggaran">
+                <i className="fa-solid fa-coins" /> {profile.rentangAnggaran}
+              </span>
+              <span className="badge badge-outline" data-testid="csr-profile-wilayah-prioritas">
+                <i className="fa-solid fa-location-dot" /> {profile.wilayahPrioritas}
+              </span>
+            </div>
+          </div>
+          <div className="csr-profile-banner-actions">
+            <Link
+              href="/profile-csr?mode=edit"
+              data-testid="btn-edit-csr"
+              className="btn btn-secondary btn-sm"
+              title="Kelola Profil CSR"
+            >
+              <i className="fa-solid fa-pen-to-square" /> Kelola
+            </Link>
+            <button
+              type="button"
+              id="btn-hapus-csr"
+              data-testid="btn-hapus-csr"
+              className="btn btn-secondary btn-sm csr-profile-banner-danger"
+              title="Hapus Profil CSR"
+              onClick={() => setShowDelete(true)}
+            >
+              <i className="fa-solid fa-trash-can" /> Hapus
+            </button>
+          </div>
+        </div>
+
+        {showDelete && (
+          <DeleteCSRConfirmDialog
+            profile={profile}
+            onCancel={() => setShowDelete(false)}
+            onDeleted={handleDeleted}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -286,3 +391,12 @@ function skeletonStyle(width: string, height = '1rem'): React.CSSProperties {
     animation: 'pulse 1.5s ease-in-out infinite',
   };
 }
+
+const bannerSkeletonIcon: React.CSSProperties = {
+  width: 42,
+  height: 42,
+  borderRadius: '50%',
+  flexShrink: 0,
+  backgroundColor: 'var(--bg-secondary)',
+  animation: 'pulse 1.5s ease-in-out infinite',
+};

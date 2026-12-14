@@ -27,7 +27,9 @@ export default function Breadcrumb() {
   };
 
   return (
-    <div className="context-breadcrumb-bar">
+    <div
+      className={`context-breadcrumb-bar${currentView === 'dash-admin' ? ' is-admin' : ''}`}
+    >
       <div className="context-breadcrumb-inner">
         <div className="breadcrumb-trail" id="breadcrumbTrail">
           <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Co-Care</Link>

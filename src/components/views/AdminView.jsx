@@ -86,11 +86,12 @@ export default function AdminView() {
 
   return (
     <main className="view-section active" id="view-dash-admin">
-      <div className="container-editorial">
-        <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
+      <div className="container-editorial admin-page">
+        <header className="app-hero">
           <div>
             <span className="badge badge-sand mb-2">
-              <i className="fa-solid fa-user-shield"></i> Portal Administrasi & Tata Kelola
+              <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+              Portal Administrasi &amp; Tata Kelola
             </span>
             <h1 style={{ fontSize: '2.2rem', fontWeight: 800, letterSpacing: '-0.03em' }}>
               Platform Super Admin
@@ -100,9 +101,9 @@ export default function AdminView() {
             </p>
           </div>
           <button type="button" className="btn btn-green btn-sm" onClick={exportBackup}>
-            <i className="fa-solid fa-database"></i> Backup Data Co-Care (PBI-28)
+            <i className="fa-solid fa-database"></i> Backup Data Co-Care
           </button>
-        </div>
+        </header>
 
         {/* Admin Stat Summary */}
         <div className="dash-metrics-grid mb-6">
@@ -133,52 +134,80 @@ export default function AdminView() {
           </div>
         </div>
 
-        {/* Admin Navigation Tabs */}
-        <div className="admin-tabs-nav">
-          <button
-            type="button"
-            className={`admin-tab-btn ${activeTab === 'adm-verifikasi' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-verifikasi')}
-          >
-            Verifikasi Organisasi (PBI-26 & PBI-02)
-          </button>
-          <button
-            type="button"
-            className={`admin-tab-btn ${activeTab === 'adm-akun' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-akun')}
-          >
-            Akun & Status Pengguna (PBI-25)
-          </button>
-          <button
-            type="button"
-            className={`admin-tab-btn ${activeTab === 'adm-review' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-review')}
-          >
-            Review Laporan Program (PBI-21)
-          </button>
-          <button
-            type="button"
-            id="adminModerationTab"
-            className={`admin-tab-btn ${activeTab === 'adm-moderasi' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-moderasi')}
-          >
-            Moderasi & Pelaporan (PBI-23 & 24)
-          </button>
-          <button
-            type="button"
-            className={`admin-tab-btn ${activeTab === 'adm-audit' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-audit')}
-          >
-            Audit Trail Aktivitas (PBI-27)
-          </button>
-          <button
-            type="button"
-            className={`admin-tab-btn ${activeTab === 'adm-config' ? 'active' : ''}`}
-            onClick={() => setActiveTab('adm-config')}
-          >
-            Konfigurasi Operasional (PBI-28)
-          </button>
-        </div>
+        <div className="admin-workspace">
+          {/* Admin Navigation Tabs — rel kiri agar panel kerja lebih lega */}
+          <nav className="admin-tabs-nav" aria-label="Navigasi panel administrator">
+            <div className="admin-sidebar-head">
+              <div className="admin-sidebar-brand">
+                <span className="admin-sidebar-logo" aria-hidden="true">
+                  <svg className="line-icon">
+                    <use href="#icon-leaf"></use>
+                  </svg>
+                </span>
+                <div>
+                  <strong>Portal Admin</strong>
+                  <span>Super Admin Platform</span>
+                </div>
+              </div>
+            </div>
+            <div className="admin-nav-group">
+              <span className="admin-nav-group-label">Operasional</span>
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'adm-verifikasi' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-verifikasi')}
+              >
+                <i className="fa-solid fa-building-shield" aria-hidden="true"></i>
+                Verifikasi Organisasi
+              </button>
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'adm-review' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-review')}
+              >
+                <i className="fa-solid fa-file-circle-check" aria-hidden="true"></i>
+                Review Laporan Program
+              </button>
+              <button
+                type="button"
+                id="adminModerationTab"
+                className={`admin-tab-btn ${activeTab === 'adm-moderasi' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-moderasi')}
+              >
+                <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                Moderasi &amp; Pelaporan
+              </button>
+            </div>
+            <div className="admin-nav-group">
+              <span className="admin-nav-group-label">Manajemen</span>
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'adm-akun' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-akun')}
+              >
+                <i className="fa-solid fa-users-gear" aria-hidden="true"></i>
+                Akun &amp; Status Pengguna
+              </button>
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'adm-audit' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-audit')}
+              >
+                <i className="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+                Audit Trail Aktivitas
+              </button>
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'adm-config' ? 'active' : ''}`}
+                onClick={() => setActiveTab('adm-config')}
+              >
+                <i className="fa-solid fa-gear" aria-hidden="true"></i>
+                Konfigurasi Operasional
+              </button>
+            </div>
+          </nav>
+
+          <div className="admin-tab-panels">
 
         {/* TAB 1: VERIFIKASI ORGANISASI */}
         {activeTab === 'adm-verifikasi' && (
@@ -305,6 +334,8 @@ export default function AdminView() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </main>
   );

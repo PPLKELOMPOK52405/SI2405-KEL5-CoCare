@@ -95,15 +95,15 @@ export default function ExploreView() {
         <div className="flex justify-between items-center mb-3">
           <div className="breadcrumb-nav text-xs text-muted">
             <span>Co-Care</span> <span className="mx-1">&gt;</span>{' '}
-            <span className="text-charcoal font-bold">Katalog Program CSR (PBI-05)</span>
+            <span className="text-charcoal font-bold">Katalog Program CSR</span>
           </div>
           <span className="badge badge-sand text-xs">
-            <span className="badge-pbi">PBI-05 &amp; PBI-06</span> Ekosistem Program &amp; Sasaran Dampak
+            <i className="fa-solid fa-seedling"></i> Ekosistem Program &amp; Sasaran Dampak
           </span>
         </div>
 
         {/* Big Minimalist Search Header (Figma PBI-07 Match) */}
-        <div className="explore-hero-strip">
+        <div className="explore-hero-strip app-hero">
           <div className="explore-big-search-box">
             <h1 className="explore-search-title">
               Temukan <span>program yang tepat</span>
@@ -441,7 +441,6 @@ export default function ExploreView() {
                         id={`btn-detail-${p.id}`}
                         data-testid={`btn-detail-${p.id}`}
                         className="btn btn-primary flex-1 btn-sm"
-                        data-testid="btn-detail-sasaran"
                         onClick={() => openModal('programDetail', { programId: p.id, initialTab: 'beneficiaries' })}
                         title="Buka rincian lengkap program dan target penerima manfaat (PBI-06)"
                       >
@@ -526,23 +525,23 @@ export default function ExploreView() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                 <thead>
-                  <tr style={{ backgroundColor: 'var(--color-soft-green)', textAlign: 'left' }}>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                  <tr style={{ backgroundColor: '#354B36', textAlign: 'left' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Program &amp; Proposal
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Mitra Pelaksana
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Kategori &amp; Lokasi
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Kebutuhan Anggaran
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Status
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, textAlign: 'right', color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, textAlign: 'right', color: '#F4EFE3' }}>
                       Aksi (PBI-05 &amp; PBI-06)
                     </th>
                   </tr>

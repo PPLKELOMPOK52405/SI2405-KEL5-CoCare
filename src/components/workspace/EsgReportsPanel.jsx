@@ -321,19 +321,20 @@ export default function EsgReportsPanel() {
   }
 
   return (
-    <div className="dash-panel">
+    <div className="dash-panel esg-panel">
       {/* Header & CTA */}
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
-        <div>
-          <div className="flex items-center gap-2" style={{ marginBottom: '4px' }}>
-            <span className="badge badge-green text-xs">PBI-22</span>
-            <h3 className="font-bold text-base">Snapshot Pelaporan &amp; Ringkasan CSR/ESG</h3>
+      <div className="esg-panel-header">
+        <div className="esg-panel-heading">
+          <div className="esg-panel-eyebrow">
+            <span className="badge badge-sand text-xs">Pelaporan</span>
+            <h3>Snapshot Pelaporan &amp; Ringkasan CSR/ESG</h3>
           </div>
-          <p className="text-xs text-muted">
-            Ringkasan laporan per periode &amp; cakupan program. Klik <strong>Detail</strong> pada baris laporan untuk melihat sumber data lengkap dan riwayat versi.
+          <p>
+            Ringkasan laporan per periode &amp; cakupan program. Klik{' '}
+            <strong>Detail</strong> untuk melihat sumber data lengkap dan riwayat versi.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="esg-panel-actions">
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -353,48 +354,29 @@ export default function EsgReportsPanel() {
       </div>
 
       {/* KPI Summary Cards */}
-      <div
-        className="mb-4"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: '0.75rem',
-        }}
-      >
+      <div className="esg-kpi-grid">
         {[
-          { label: 'Total Snapshot', val: kpiStats.total, bg: '#FAF7F0', border: '#DDD5CB', color: '#191C1D' },
-          { label: 'Draft Aktif', val: kpiStats.draftCount, bg: '#FFFBEB', border: '#FDE68A', color: '#92400E' },
-          { label: 'Laporan Final', val: kpiStats.finalCount, bg: '#F0FDF4', border: '#BBF7D0', color: '#166534' },
-          { label: 'Sumber Belum Dilaporkan', val: kpiStats.totalUnavailable, bg: '#F8FAFC', border: '#CBD5E1', color: '#334155' },
+          { label: 'Total Snapshot', val: kpiStats.total, tone: 'neutral' },
+          { label: 'Draft Aktif', val: kpiStats.draftCount, tone: 'amber' },
+          { label: 'Laporan Final', val: kpiStats.finalCount, tone: 'green' },
+          { label: 'Sumber Belum Dilaporkan', val: kpiStats.totalUnavailable, tone: 'slate' },
         ].map((stat) => (
-          <div
-            key={stat.label}
-            style={{
-              background: stat.bg,
-              border: `1px solid ${stat.border}`,
-              borderRadius: '10px',
-              padding: '0.75rem 1rem',
-            }}
-          >
-            <div className="text-xs font-semibold" style={{ color: '#64748B' }}>
-              {stat.label}
-            </div>
-            <div className="font-bold" style={{ fontSize: '1.35rem', color: stat.color, marginTop: '2px' }}>
-              {stat.val}
-            </div>
+          <div key={stat.label} className={`esg-kpi is-${stat.tone}`}>
+            <span className="esg-kpi-label">{stat.label}</span>
+            <span className="esg-kpi-value">{stat.val}</span>
           </div>
         ))}
       </div>
 
       {/* Filter Bar */}
-      <div
-        className="flex flex-wrap items-end gap-3 mb-4 p-3 rounded-lg"
-        style={{ background: '#FAF7F0', border: '1px solid #E5DFD3' }}
-      >
-        <div style={{ minWidth: '220px' }}>
-          <label className="filter-label text-xs font-semibold block mb-1">Periode Pelaporan</label>
+      <div className="esg-toolbar">
+        <div className="esg-filter">
+          <label className="esg-filter-label" htmlFor="esg-filter-period">
+            Periode Pelaporan
+          </label>
           <select
-            className="filter-select"
+            id="esg-filter-period"
+            className="esg-select"
             value={periodFilter}
             onChange={(e) => setPeriodFilter(e.target.value)}
           >
@@ -403,10 +385,13 @@ export default function EsgReportsPanel() {
             ))}
           </select>
         </div>
-        <div style={{ minWidth: '180px' }}>
-          <label className="filter-label text-xs font-semibold block mb-1">Status Laporan</label>
+        <div className="esg-filter">
+          <label className="esg-filter-label" htmlFor="esg-filter-status">
+            Status Laporan
+          </label>
           <select
-            className="filter-select"
+            id="esg-filter-status"
+            className="esg-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -415,48 +400,44 @@ export default function EsgReportsPanel() {
             <option value="FINAL">FINAL</option>
           </select>
         </div>
+        <span className="esg-result-count">
+          <i className="fa-solid fa-list-check"></i> {reports.length} laporan ditampilkan
+        </span>
       </div>
 
       {/* States: Loading / Error / Empty / Compact Table */}
       {loading ? (
-        <div className="text-center py-8 text-muted">
-          <i className="fa-solid fa-spinner fa-spin mr-2"></i> Memuat snapshot laporan CSR/ESG...
+        <div className="esg-state">
+          <i className="fa-solid fa-spinner fa-spin"></i> Memuat snapshot laporan CSR/ESG...
         </div>
       ) : errorMsg ? (
-        <div
-          className="p-4 rounded-lg mb-4"
-          style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B' }}
-        >
-          <p className="text-sm font-semibold mb-2">{errorMsg}</p>
+        <div className="esg-state is-error">
+          <p>{errorMsg}</p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={loadReports}>
             Coba Lagi
           </button>
         </div>
       ) : reports.length === 0 ? (
-        <div
-          className="text-center py-10 text-muted"
-          style={{ border: '1px dashed #DDD5CB', borderRadius: '12px', background: '#FAF7F0' }}
-        >
-          <i className="fa-solid fa-file-circle-plus text-3xl mb-2" style={{ color: '#8C9A8E' }}></i>
-          <h4 className="font-bold text-sm mb-1" style={{ color: '#191C1D' }}>
-            Belum ada snapshot laporan CSR/ESG
-          </h4>
-          <p className="text-xs mb-3">
-            Buat snapshot pertama Anda untuk merangkum anggaran, penerima manfaat, status review, dan metrik dampak ESG.
+        <div className="esg-empty">
+          <i className="fa-solid fa-file-circle-plus"></i>
+          <h4>Belum ada snapshot laporan CSR/ESG</h4>
+          <p>
+            Buat snapshot pertama Anda untuk merangkum anggaran, penerima manfaat,
+            status review, dan metrik dampak ESG.
           </p>
           <button type="button" className="btn btn-green btn-sm" onClick={openCreateModal}>
             <i className="fa-solid fa-plus"></i> Buat Snapshot Sekarang
           </button>
         </div>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className="editorial-table">
+        <div className="esg-table-wrap">
+          <table className="editorial-table esg-table">
             <thead>
               <tr>
                 <th>Laporan &amp; Periode</th>
                 <th>Ringkasan Aktual</th>
                 <th>Status &amp; Pembaruan</th>
-                <th style={{ width: '260px' }}>Aksi</th>
+                <th className="esg-col-actions">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -465,68 +446,70 @@ export default function EsgReportsPanel() {
                 const isBusy = busyId === report.id;
                 const budgetVal = report.summaryMetrics?.actualRealizedBudget;
                 const benefVal = report.summaryMetrics?.actualBeneficiariesCount;
+                const budgetMissing = budgetVal === null || budgetVal === undefined;
+                const benefMissing = benefVal === null || benefVal === undefined;
 
                 return (
                   <tr key={report.id}>
                     <td>
-                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                      <div className="esg-badges">
                         <span className={`badge ${isDraft ? 'badge-sand' : 'badge-green'}`}>
                           {report.status}
                         </span>
                         <span className="badge badge-outline">{report.version || 'v1.0'}</span>
                         {report.isCorrection && (
-                          <span className="badge" style={{ background: '#E0E7FF', color: '#3730A3' }}>
-                            Koreksi
-                          </span>
+                          <span className="badge esg-badge-correction">Koreksi</span>
                         )}
                       </div>
-                      <div
-                        className="font-bold text-sm"
-                        style={{ color: '#191C1D', cursor: 'pointer' }}
+                      <button
+                        type="button"
+                        className="esg-report-title"
                         onClick={() => setDetailReportId(report.id)}
                       >
                         {report.title}
-                      </div>
-                      <div className="text-xs text-muted" style={{ marginTop: '2px' }}>
+                      </button>
+                      <div className="esg-report-meta">
                         {report.companyName} • {report.period}
                       </div>
                     </td>
 
                     <td>
-                      <div className="text-xs">
-                        <div>
-                          <strong>{report.summaryMetrics?.totalPrograms ?? 0}</strong> Program
+                      <div className="esg-metrics">
+                        <div className="esg-metric">
+                          <span>Program</span>
+                          <strong>{report.summaryMetrics?.totalPrograms ?? 0} program</strong>
                         </div>
-                        <div style={{ color: budgetVal === null ? '#92400E' : '#191C1D', marginTop: '2px' }}>
-                          Dana: <strong>{formatCurrency(budgetVal)}</strong>
+                        <div className={`esg-metric${budgetMissing ? ' is-warning' : ''}`}>
+                          <span>Dana</span>
+                          <strong>{formatCurrency(budgetVal)}</strong>
                         </div>
-                        <div style={{ color: benefVal === null ? '#92400E' : '#475569', marginTop: '2px' }}>
-                          Penerima:{' '}
-                          {benefVal !== null && benefVal !== undefined
-                            ? `${Number(benefVal).toLocaleString('id-ID')} jiwa/unit`
-                            : 'Belum dilaporkan'}
+                        <div className={`esg-metric${benefMissing ? ' is-warning' : ''}`}>
+                          <span>Penerima</span>
+                          <strong>
+                            {benefMissing
+                              ? 'Belum dilaporkan'
+                              : `${Number(benefVal).toLocaleString('id-ID')} jiwa/unit`}
+                          </strong>
                         </div>
                       </div>
                     </td>
 
                     <td>
-                      <div className="text-xs">
-                        <div className="font-semibold" style={{ color: '#1E3F2B' }}>
-                          {report.reviewStatusSummary}
-                        </div>
-                        <div className="text-muted" style={{ marginTop: '3px' }}>
+                      <div className="esg-status">
+                        <strong>{report.reviewStatusSummary}</strong>
+                        <span className="esg-status-time">
                           <i className="fa-regular fa-clock"></i> {formatDateTime(report.updatedAt)}
-                        </div>
+                        </span>
                         {(report.summaryMetrics?.unavailableCount || 0) > 0 && (
-                          <div style={{ color: '#92400E', marginTop: '3px' }}>
+                          <span className="esg-status-warning">
                             {report.summaryMetrics.unavailableCount} sumber belum tersedia
-                          </div>
+                          </span>
                         )}
                       </div>
                     </td>
 
                     <td>
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="esg-actions">
                         <button
                           type="button"
                           className="btn btn-primary btn-sm"
@@ -536,17 +519,17 @@ export default function EsgReportsPanel() {
                         </button>
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className="esg-icon-btn is-pdf"
                           onClick={() => handleDownloadPdf(report)}
                           title="Unduh ringkasan PDF"
                         >
-                          <i className="fa-solid fa-file-pdf" style={{ color: '#DC2626' }}></i> PDF
+                          <i className="fa-solid fa-file-pdf"></i>
                         </button>
                         {isDraft ? (
                           <>
                             <button
                               type="button"
-                              className="btn btn-secondary btn-sm"
+                              className="esg-icon-btn"
                               disabled={isBusy}
                               onClick={() => handleRegenerateDraft(report)}
                               title="Perbarui / Buat ulang dari data sumber terbaru"
@@ -555,7 +538,7 @@ export default function EsgReportsPanel() {
                             </button>
                             <button
                               type="button"
-                              className="btn btn-secondary btn-sm"
+                              className="esg-icon-btn"
                               disabled={isBusy}
                               onClick={() => openEditModal(report)}
                               title="Edit draft"
@@ -564,7 +547,7 @@ export default function EsgReportsPanel() {
                             </button>
                             <button
                               type="button"
-                              className="btn btn-danger btn-sm"
+                              className="esg-icon-btn is-danger"
                               disabled={isBusy}
                               onClick={() => setDeleteTarget(report)}
                               title="Hapus draft"

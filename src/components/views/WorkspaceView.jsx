@@ -1229,6 +1229,38 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
   return (
     <main className="view-section active" id="view-workspace">
       <div className="container-editorial">
+        {/* Hero proyek — dipisah dari kartu manajemen agar seragam dengan halaman lain */}
+        <header className="app-hero workspace-hero">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="badge badge-green">
+                <i className="fa-solid fa-handshake"></i> Ruang Proyek Kolaborasi Aktif
+              </span>
+            </div>
+            <h1 id="wsProjectTitle" className="app-hero-title">
+              {projectName}
+            </h1>
+            <p className="text-sm">
+              Kemitraan antara:{' '}
+              <strong>{companyName}</strong> (Sponsor) &amp;{' '}
+              <strong>{partnerName}</strong> (Pelaksana)
+            </p>
+          </div>
+          <div className="workspace-hero-side">
+            <span
+              className="badge badge-green"
+              id="wsProgressText"
+              style={{ fontSize: '0.85rem', padding: '0.35rem 0.85rem' }}
+            >
+              {progressPercent}% Selesai
+            </span>
+            <p className="text-xs text-muted font-medium">
+              Status:{' '}
+              <strong id="wsProjectStatus">{statusText}</strong>
+            </p>
+          </div>
+        </header>
+
         {/* Project Workspace Header Card */}
         <div className="workspace-header-card">
           {/* Workspace Lifecycle & Management Action Bar (PBI-10) */}
@@ -1323,56 +1355,6 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               >
                 <i className="fa-solid fa-trash-can"></i> Hapus Permanen
               </button>
-            </div>
-          </div>
-
-          <div className="workspace-title-row">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="badge badge-green">
-                  <i className="fa-solid fa-handshake"></i> Ruang Proyek Kolaborasi Aktif
-                </span>
-                <span className="badge-pbi" title="Product Backlog Item">
-                  PBI-10
-                </span>
-              </div>
-              <h1
-                id="wsProjectTitle"
-                style={{
-                  fontSize: '1.85rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.02em',
-                  color: 'var(--color-charcoal)',
-                }}
-              >
-                {projectName}
-              </h1>
-              <p className="text-muted text-sm mt-1">
-                Kemitraan antara:{' '}
-                <strong style={{ color: 'var(--color-deep-green)' }}>
-                  {companyName}
-                </strong>{' '}
-                (Sponsor) &{' '}
-                <strong style={{ color: 'var(--color-deep-green)' }}>
-                  {partnerName}
-                </strong>{' '}
-                (Pelaksana)
-              </p>
-            </div>
-            <div className="text-right">
-              <span
-                className="badge badge-green"
-                id="wsProgressText"
-                style={{ fontSize: '0.85rem', padding: '0.35rem 0.85rem' }}
-              >
-                {progressPercent}% Selesai
-              </span>
-              <p className="text-xs text-muted mt-1 font-medium">
-                Status:{' '}
-                <strong id="wsProjectStatus" style={{ color: 'var(--color-primary-green)' }}>
-                  {statusText}
-                </strong>
-              </p>
             </div>
           </div>
 
@@ -3211,23 +3193,23 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               >
                 <table className="editorial-table" style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', margin: 0 }}>
                   <thead>
-                    <tr style={{ background: '#FAF7F2', borderBottom: '1px solid var(--border-color)' }}>
-                      <th style={{ width: '31%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                    <tr style={{ background: '#354B36', borderBottom: '1px solid #2C402D' }}>
+                      <th style={{ width: '31%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3' }}>
                         Dokumen & Versi
                       </th>
-                      <th style={{ width: '14%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '14%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3' }}>
                         Nomor Dokumen
                       </th>
-                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3' }}>
                         Kategori
                       </th>
-                      <th style={{ width: '15%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '15%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3' }}>
                         Pengunggah & Tanggal
                       </th>
-                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)' }}>
+                      <th style={{ width: '12%', padding: '0.85rem 0.75rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3' }}>
                         Status
                       </th>
-                      <th style={{ width: '16%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-muted-gray)', textAlign: 'right' }}>
+                      <th style={{ width: '16%', padding: '0.85rem 1rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F4EFE3', textAlign: 'right' }}>
                         Aksi
                       </th>
                     </tr>

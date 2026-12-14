@@ -635,20 +635,20 @@ export default function ProgramDetailModal() {
                 >
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                     <thead>
-                      <tr style={{ backgroundColor: 'var(--color-soft-green)', textAlign: 'left' }}>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                      <tr style={{ backgroundColor: '#354B36', textAlign: 'left' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                           Kategori Sasaran
                         </th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                           Target
                         </th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                           Satuan
                         </th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                           Status Laporan
                         </th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, textAlign: 'right', color: 'var(--color-charcoal)' }}>
+                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, textAlign: 'right', color: '#F4EFE3' }}>
                           Aksi
                         </th>
                       </tr>
@@ -1297,14 +1297,14 @@ export default function ProgramDetailModal() {
                       }}
                     >
                       <thead>
-                        <tr style={{ background: '#F0ECE1', color: '#1B382B' }}>
-                          <th style={{ padding: '8px 12px', border: '1px solid #E5DFD3', textAlign: 'left' }}>
+                        <tr style={{ background: '#354B36', color: '#F4EFE3' }}>
+                          <th style={{ padding: '8px 12px', border: '1px solid #2C402D', textAlign: 'left' }}>
                             Komponen Anggaran
                           </th>
-                          <th style={{ padding: '8px 12px', border: '1px solid #E5DFD3', textAlign: 'left' }}>
+                          <th style={{ padding: '8px 12px', border: '1px solid #2C402D', textAlign: 'left' }}>
                             Rincian Alokasi Kegiatan
                           </th>
-                          <th style={{ padding: '8px 12px', border: '1px solid #E5DFD3', textAlign: 'center' }}>
+                          <th style={{ padding: '8px 12px', border: '1px solid #2C402D', textAlign: 'center' }}>
                             Porsi
                           </th>
                         </tr>
