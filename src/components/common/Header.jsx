@@ -280,14 +280,14 @@ export default function Header() {
                   >
                     {getInitials(currentUser.name)}
                   </div>
-                  <div className="account-trigger-copy" style={{ textAlign: 'left', lineHeight: 1.1 }}>
+                  <div className="account-trigger-copy" style={{ textAlign: 'left', lineHeight: 1.15 }}>
                     <span
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
+                        fontSize: '0.8rem',
                         fontWeight: 700,
                         color: 'var(--color-charcoal)',
-                        maxWidth: '120px',
+                        maxWidth: '140px',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -298,8 +298,9 @@ export default function Header() {
                     <span
                       style={{
                         display: 'block',
-                        fontSize: '0.65rem',
+                        fontSize: '0.66rem',
                         color: 'var(--text-secondary)',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {getRoleLabel()}
@@ -425,27 +426,6 @@ export default function Header() {
                   </div>
                 )}
               </div>
-
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm header-logout-button"
-                onClick={() => logoutUser('landing')}
-                title="Keluar dari akun role saat ini"
-                style={{
-                  fontSize: '0.78rem',
-                  padding: '0.4rem 0.75rem',
-                  color: '#DC2626',
-                  borderColor: '#FECACA',
-                  background: '#FEF2F2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  fontWeight: 700,
-                }}
-              >
-                <i className="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-                <span>Keluar</span>
-              </button>
             </div>
           ) : (
             <button

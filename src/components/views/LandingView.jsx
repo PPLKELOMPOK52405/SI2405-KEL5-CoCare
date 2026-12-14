@@ -294,21 +294,46 @@ export default function LandingView() {
 
       {/* Site Footer */}
       <footer className="site-footer">
-        <div className="container-editorial flex justify-between items-center footer-inner">
-          <div className="brand-area">
-            <div className="brand-logo-icon">
-              <svg className="line-icon"><use href="#icon-leaf"></use></svg>
+        <div className="footer-shell">
+          <div className="footer-grid">
+            <div className="footer-brand-col">
+              <div className="brand-area">
+                <div className="brand-logo-icon footer-logo-icon">
+                  <svg className="line-icon"><use href="#icon-leaf"></use></svg>
+                </div>
+                <div className="brand-text footer-brand-text">
+                  Co-<strong>Care</strong>
+                  <span>CSR Collaboration Platform</span>
+                </div>
+              </div>
+              <p className="footer-desc">
+                Platform kolaborasi CSR &amp; ESG yang menghubungkan perusahaan dengan mitra pelaksana terverifikasi secara transparan dan terukur.
+              </p>
             </div>
-            <div className="brand-text">
-              Co-<strong>Care</strong> <span className="footer-copy">© 2026. Platform Kolaborasi CSR &amp; ESG Terpadu.</span>
+
+            <div className="footer-nav-col">
+              <h4 className="footer-col-title">Jelajahi</h4>
+              <div className="footer-col-links">
+                <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Beranda</Link>
+                <Link href="/explore" onClick={(e) => { e.preventDefault(); switchView('explore'); }}>Jelajahi Program</Link>
+                <Link href="/mitra" onClick={(e) => { e.preventDefault(); switchView('mitra'); }}>Mitra Pelaksana</Link>
+              </div>
+            </div>
+
+            <div className="footer-nav-col">
+              <h4 className="footer-col-title">Akses Platform</h4>
+              <div className="footer-col-links">
+                <Link href="/login" onClick={(e) => { e.preventDefault(); switchView('login'); }}>Masuk Akun</Link>
+                <Link href="/register" onClick={(e) => { e.preventDefault(); switchView('register'); }}>Daftar Organisasi</Link>
+                <Link href="/workspace" onClick={(e) => { e.preventDefault(); switchView('workspace'); }}>Ruang Kolaborasi</Link>
+                <Link href="/admin" onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}>Tata Kelola &amp; Audit</Link>
+              </div>
             </div>
           </div>
-          <div className="footer-links">
-            <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Beranda</Link>
-            <Link href="/explore" onClick={(e) => { e.preventDefault(); switchView('explore'); }}>Jelajahi Program</Link>
-            <Link href="/mitra" onClick={(e) => { e.preventDefault(); switchView('mitra'); }}>Mitra CSR</Link>
-            <Link href="/workspace" onClick={(e) => { e.preventDefault(); switchView('workspace'); }}>Ruang Kolaborasi</Link>
-            <Link href="/admin" onClick={(e) => { e.preventDefault(); switchView('dash-admin'); }}>Tata Kelola &amp; Audit</Link>
+
+          <div className="footer-bottom">
+            <span className="footer-copy">© 2026 Co-Care. Seluruh mitra melalui verifikasi legalitas resmi.</span>
+            <span className="footer-tagline">Transparan • Akuntabel • Berdampak</span>
           </div>
         </div>
       </footer>
