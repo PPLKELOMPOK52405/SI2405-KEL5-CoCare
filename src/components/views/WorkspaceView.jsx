@@ -1453,6 +1453,8 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           </div>
         </div>
 
+        {/* Workspace Shell: Sticky Sidebar + Main Content */}
+        <div className="ws-shell">
         {/* Structured Module Navigation */}
         <div className="ws-nav-container">
           {/* Module 1: Manajemen Proyek */}
@@ -1473,24 +1475,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 className={`ws-tab-btn ${activeTab === 'ws-milestone' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-milestone')}
               >
-                <i className="fa-solid fa-list-check"></i> Tugas & Milestone{' '}
-                <span className="tab-pbi-sub">PBI-15</span>
+                <i className="fa-solid fa-list-check"></i> Tugas &amp; Milestone
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-anggota' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-anggota')}
               >
-                <i className="fa-solid fa-user-group"></i> Tim Proyek{' '}
-                <span className="tab-pbi-sub">PBI-11</span>
+                <i className="fa-solid fa-user-group"></i> Tim Proyek
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-jadwal' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-jadwal')}
               >
-                <i className="fa-regular fa-calendar"></i> Jadwal Koordinasi{' '}
-                <span className="tab-pbi-sub">PBI-13</span>
+                <i className="fa-regular fa-calendar"></i> Jadwal Koordinasi
               </button>
             </div>
           </div>
@@ -1506,24 +1505,21 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 className={`ws-tab-btn ${activeTab === 'ws-pesan' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-pesan')}
               >
-                <i className="fa-regular fa-comment-dots"></i> Pesan & Lampiran{' '}
-                <span className="tab-pbi-sub">PBI-14</span>
+                <i className="fa-regular fa-comment-dots"></i> Pesan &amp; Lampiran
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-dokumen' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-dokumen')}
               >
-                <i className="fa-solid fa-file-contract"></i> Dokumen & MoU{' '}
-                <span className="tab-pbi-sub">PBI-12</span>
+                <i className="fa-solid fa-file-contract"></i> Dokumen &amp; MoU
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-laporan' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-laporan')}
               >
-                <i className="fa-solid fa-file-lines"></i> Laporan Progres{' '}
-                <span className="tab-pbi-sub">PBI-19 &amp; 21</span>
+                <i className="fa-solid fa-file-lines"></i> Laporan Progres
               </button>
             </div>
           </div>
@@ -1531,7 +1527,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           {/* Module 3: Keuangan & Dampak ESG */}
           <div className="ws-group-row">
             <div className="ws-group-label">
-              <i className="fa-solid fa-coins" style={{ color: 'var(--color-primary-green)' }}></i> 3. Keuangan & ESG
+              <i className="fa-solid fa-coins" style={{ color: 'var(--color-primary-green)' }}></i> 3. Keuangan &amp; ESG
             </div>
             <div className="ws-pills-row">
               <button
@@ -1539,32 +1535,28 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                 className={`ws-tab-btn ${activeTab === 'ws-anggaran' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-anggaran')}
               >
-                <i className="fa-solid fa-wallet"></i> Alokasi Anggaran{' '}
-                <span className="tab-pbi-sub">PBI-16</span>
+                <i className="fa-solid fa-wallet"></i> Alokasi Anggaran
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-termin' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-termin')}
               >
-                <i className="fa-solid fa-money-bill-transfer"></i> Termin Dana{' '}
-                <span className="tab-pbi-sub">PBI-17</span>
+                <i className="fa-solid fa-money-bill-transfer"></i> Termin Dana
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-bukti' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-bukti')}
               >
-                <i className="fa-solid fa-receipt"></i> Bukti Pengeluaran{' '}
-                <span className="tab-pbi-sub">PBI-18</span>
+                <i className="fa-solid fa-receipt"></i> Bukti Pengeluaran
               </button>
               <button
                 type="button"
                 className={`ws-tab-btn ${activeTab === 'ws-dampak' ? 'active' : ''}`}
                 onClick={() => setActiveTab('ws-dampak')}
               >
-                <i className="fa-solid fa-chart-pie"></i> Dampak &amp; Laporan ESG{' '}
-                <span className="tab-pbi-sub">PBI-20 &amp; 22</span>
+                <i className="fa-solid fa-chart-pie"></i> Dampak &amp; Laporan ESG
               </button>
             </div>
           </div>
@@ -6917,6 +6909,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
             <EsgReportsPanel />
           </div>
         )}
+        </div>
       </div>
     </main>
   );

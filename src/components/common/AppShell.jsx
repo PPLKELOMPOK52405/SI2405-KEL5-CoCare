@@ -13,7 +13,6 @@ import SvgSprite from './SvgSprite';
 import Header from './Header';
 import Breadcrumb from './Breadcrumb';
 import Toast from './Toast';
-import PbiDrawer from './PbiDrawer';
 
 // Modals
 import AddMemberModal from '../modals/AddMemberModal';
@@ -197,8 +196,7 @@ export default function AppShell({ children }) {
       <CreateMatchingCriteriaModal />
       <WorkspaceModal />
 
-      {/* PBI Floating Guide Drawer & Toasts */}
-      <PbiDrawer />
+      {/* Toasts */}
       <Toast />
     </AppProvider>
   );
