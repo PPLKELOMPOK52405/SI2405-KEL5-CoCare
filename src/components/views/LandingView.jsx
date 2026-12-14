@@ -272,6 +272,34 @@ export default function LandingView() {
         </div>
       </section>
 
+      {/* Editorial Workflow Strip */}
+      <section className="landing-workflow-strip">
+        <div className="section-editorial-header">
+          <div>
+            <span className="editorial-section-tag">Alur Kolaborasi</span>
+            <h2 className="section-editorial-title">Dari Pencarian Hingga Laporan Dampak</h2>
+            <p className="section-editorial-subtitle">Setiap tahap kerja sama terdokumentasi rapi dari pemilihan mitra hingga pelaporan ESG.</p>
+          </div>
+        </div>
+        <div className="workflow-steps-grid">
+          <div className="workflow-step-card">
+            <span className="workflow-step-num">01</span>
+            <h3 className="workflow-step-title">Tetapkan Prioritas &amp; Cari Program</h3>
+            <p className="workflow-step-desc">Saring inisiatif berdasarkan pilar SDGs, wilayah sasaran, dan rentang anggaran perusahaan Anda.</p>
+          </div>
+          <div className="workflow-step-card">
+            <span className="workflow-step-num">02</span>
+            <h3 className="workflow-step-title">Shortlist &amp; Mutual Match</h3>
+            <p className="workflow-step-desc">Simpan kandidat pilihan, bandingkan kecocokan, lalu kirim ketertarikan hingga disepakati bersama mitra.</p>
+          </div>
+          <div className="workflow-step-card">
+            <span className="workflow-step-num">03</span>
+            <h3 className="workflow-step-title">Pantau di Ruang Kolaborasi</h3>
+            <p className="workflow-step-desc">Kelola MoU, termin pencairan dana, bukti pengeluaran, laporan progres, dan indikator ESG dalam satu tempat.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Editorial CTA */}
       <section className="landing-cta-container">
         <div className="landing-editorial-cta">

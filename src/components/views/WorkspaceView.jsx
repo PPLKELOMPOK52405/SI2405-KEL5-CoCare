@@ -5560,10 +5560,22 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
           </div>
         )}
 
-        {/* TAB 5: PESAN & LAMPIRAN (PBI-14) */}
+        {/* TAB 5: PESAN & LAMPIRAN */}
         {activeTab === 'ws-pesan' && (
           <div className="ws-tab-content active" id="ws-pesan">
             <div className="chat-container">
+              <div className="chat-header">
+                <div>
+                  <h3 className="chat-header-title">Pesan &amp; Koordinasi Tim</h3>
+                  <p className="chat-header-sub">
+                    Komunikasi langsung antara {companyName} &amp; {partnerName}
+                  </p>
+                </div>
+                <span className="badge badge-green">
+                  {messages.length} Pesan
+                </span>
+              </div>
+
               <div className="chat-messages" id="wsChatMessages">
                 {messages.length === 0 ? (
                   <div className="text-center py-12 text-muted">
@@ -5572,41 +5584,57 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     <p className="text-xs">Kirim pesan pertama kepada tim mitra untuk memulai koordinasi proyek.</p>
                   </div>
                 ) : (
-                  messages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`chat-bubble ${msg.senderRole === 'perusahaan' || msg.mine ? 'me' : 'them'}`}
-                    >
-                      <div className="chat-bubble-sender">
-                        {msg.senderName || msg.sender} {msg.senderOrg ? `(${msg.senderOrg})` : ''}
+                  messages.map((msg) => {
+                    const senderLabel = msg.senderName || msg.sender || 'Anggota Tim';
+                    const isMine =
+                      Boolean(msg.mine) ||
+                      (currentUser?.name && senderLabel.toLowerCase().includes(currentUser.name.toLowerCase())) ||
+                      (!currentUser && msg.senderRole === 'perusahaan') ||
+                      (currentUser?.role === 'Perusahaan' && msg.senderRole === 'perusahaan') ||
+                      (currentUser?.role === 'Mitra' && msg.senderRole === 'mitra');
+
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`chat-bubble ${isMine ? 'me mine' : 'them theirs'}`}
+                      >
+                        <div className="chat-bubble-header">
+                          <span className="chat-bubble-sender">
+                            {senderLabel}
+                          </span>
+                          {msg.senderOrg && (
+                            <span className="chat-bubble-org">{msg.senderOrg}</span>
+                          )}
+                        </div>
+                        <div className="chat-bubble-text">{msg.text}</div>
+                        <div className="chat-bubble-time">{msg.time}</div>
                       </div>
-                      <div>{msg.text}</div>
-                      <div className="chat-bubble-time">{msg.time}</div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
               <div className="chat-input-bar">
                 <button
                   type="button"
-                  className="btn btn-icon"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => showToast('Simulasi lampiran file (PDF/Foto) siap dilampirkan.')}
                   title="Lampirkan File"
                 >
                   <i className="fa-solid fa-paperclip"></i>
+                  <span>Lampirkan</span>
                 </button>
                 <input
                   type="text"
                   id="wsChatInput"
                   className="form-input"
-                  placeholder="Tulis pesan atau koordinasi kolaborasi..."
+                  placeholder="Tulis pesan atau koordinasi proyek di sini..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleSendMessage();
                   }}
                 />
-                <button type="button" className="btn btn-primary" onClick={handleSendMessage}>
+                <button type="button" className="btn btn-primary btn-sm" onClick={handleSendMessage}>
                   Kirim <i className="fa-solid fa-paper-plane text-xs"></i>
                 </button>
               </div>
