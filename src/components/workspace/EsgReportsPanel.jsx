@@ -597,6 +597,9 @@ export default function EsgReportsPanel() {
       {detailReport && (
         <ModalPortal>
           <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDetailReportId(null);
+            }}
             style={{
               position: 'fixed',
               inset: 0,
@@ -606,26 +609,38 @@ export default function EsgReportsPanel() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '1rem',
+              padding: '1.25rem',
             }}
           >
             <div
               className="dash-panel"
               style={{
                 width: '100%',
-                maxWidth: '780px',
-                maxHeight: '90vh',
-                overflowY: 'auto',
+                maxWidth: '820px',
+                maxHeight: '88vh',
                 margin: 0,
+                padding: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '1rem',
+                overflow: 'hidden',
+                borderRadius: '16px',
               }}
             >
               {/* Modal Header */}
-              <div className="flex justify-between items-start gap-3" style={{ borderBottom: '1px solid #E2DCD3', paddingBottom: '0.75rem' }}>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                  gap: '1rem',
+                  padding: '1.25rem 1.5rem 1rem',
+                  borderBottom: '1px solid #E2DCD3',
+                  background: '#FFFFFF',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem', marginBottom: '0.45rem' }}>
                     <span className={`badge ${detailReport.status === 'DRAFT' ? 'badge-sand' : 'badge-green'}`}>
                       {detailReport.status}
                     </span>
@@ -636,164 +651,261 @@ export default function EsgReportsPanel() {
                       </span>
                     )}
                   </div>
-                  <h4 className="font-bold text-base">{detailReport.title}</h4>
-                  <p className="text-xs text-muted">
+                  <h4 className="font-bold text-base" style={{ color: '#191C1D', lineHeight: 1.35 }}>
+                    {detailReport.title}
+                  </h4>
+                  <p className="text-xs text-muted" style={{ marginTop: '4px' }}>
                     {detailReport.companyName} • {detailReport.period} • Diperbarui {formatDateTime(detailReport.updatedAt)}
                   </p>
                 </div>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
+                  style={{ flexShrink: 0 }}
                   onClick={() => setDetailReportId(null)}
+                  aria-label="Tutup modal detail"
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              {detailReport.status === 'FINAL' && (
-                <div
-                  className="p-3 rounded-lg text-xs"
-                  style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534' }}
-                >
-                  <i className="fa-solid fa-shield-halved mr-1"></i> Laporan berstatus{' '}
-                  <strong>FINAL</strong> dipertahankan sebagai arsip audit dan tidak dapat dihapus. Gunakan{' '}
-                  <strong>Buat Versi Koreksi</strong> jika diperlukan revisi.
-                </div>
-              )}
-
-              {/* Summary Metrics */}
+              {/* Modal Body (Scrollable) */}
               <div
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                  gap: '0.75rem',
+                  flex: '1 1 auto',
+                  overflowY: 'auto',
+                  padding: '1.25rem 1.5rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1.25rem',
+                  background: '#FCFBF8',
                 }}
               >
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.75rem' }}>
-                  <div className="text-xs text-muted">Program Cakupan</div>
-                  <div className="font-bold text-sm" style={{ marginTop: '4px' }}>
-                    {detailReport.summaryMetrics?.totalPrograms ?? 0} Program
-                  </div>
-                </div>
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.75rem' }}>
-                  <div className="text-xs text-muted">Realisasi Anggaran</div>
+                {detailReport.status === 'FINAL' && (
                   <div
-                    className="font-bold text-sm"
+                    className="text-xs"
                     style={{
-                      marginTop: '4px',
-                      color: detailReport.summaryMetrics?.actualRealizedBudget === null ? '#92400E' : '#191C1D',
+                      flexShrink: 0,
+                      padding: '0.75rem 1rem',
+                      borderRadius: '10px',
+                      background: '#F0FDF4',
+                      border: '1px solid #BBF7D0',
+                      color: '#166534',
+                      lineHeight: 1.5,
                     }}
                   >
-                    {formatCurrency(detailReport.summaryMetrics?.actualRealizedBudget)}
+                    <i className="fa-solid fa-shield-halved" style={{ marginRight: '0.45rem' }}></i>
+                    Laporan berstatus <strong>FINAL</strong> dipertahankan sebagai arsip audit dan tidak dapat dihapus. Gunakan{' '}
+                    <strong>Buat Versi Koreksi</strong> jika diperlukan revisi.
                   </div>
-                </div>
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.75rem' }}>
-                  <div className="text-xs text-muted">Penerima Manfaat</div>
-                  <div
-                    className="font-bold text-sm"
-                    style={{
-                      marginTop: '4px',
-                      color: detailReport.summaryMetrics?.actualBeneficiariesCount === null ? '#92400E' : '#191C1D',
-                    }}
-                  >
-                    {detailReport.summaryMetrics?.actualBeneficiariesCount !== null &&
-                    detailReport.summaryMetrics?.actualBeneficiariesCount !== undefined
-                      ? `${Number(detailReport.summaryMetrics.actualBeneficiariesCount).toLocaleString('id-ID')} jiwa/unit`
-                      : 'Belum tersedia / Belum dilaporkan'}
-                  </div>
-                </div>
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.75rem' }}>
-                  <div className="text-xs text-muted">Status Review</div>
-                  <div className="font-bold text-xs" style={{ marginTop: '4px', color: '#1E3F2B' }}>
-                    {detailReport.reviewStatusSummary}
-                  </div>
-                </div>
-              </div>
+                )}
 
-              {/* Data Sources */}
-              <div style={{ border: '1px solid #E2DCD3', borderRadius: '8px', overflow: 'hidden' }}>
+                {/* Summary Metrics */}
                 <div
-                  className="p-3 flex flex-wrap justify-between items-center gap-2"
-                  style={{ background: '#FAF7F0', borderBottom: '1px solid #E2DCD3' }}
+                  style={{
+                    flexShrink: 0,
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
+                    gap: '0.85rem',
+                  }}
                 >
-                  <h5 className="font-bold text-xs">Sumber Data &amp; Ketersediaan Aktual</h5>
-                  <span className="text-xs text-muted">Data belum tersedia tidak dihitung sebagai nilai aktual</span>
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '0.85rem 1rem' }}>
+                    <div className="text-xs text-muted">Program Cakupan</div>
+                    <div className="font-bold text-sm" style={{ marginTop: '6px', color: '#191C1D' }}>
+                      {detailReport.summaryMetrics?.totalPrograms ?? 0} Program
+                    </div>
+                  </div>
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '0.85rem 1rem' }}>
+                    <div className="text-xs text-muted">Realisasi Anggaran</div>
+                    <div
+                      className="font-bold text-sm"
+                      style={{
+                        marginTop: '6px',
+                        color: detailReport.summaryMetrics?.actualRealizedBudget === null ? '#92400E' : '#191C1D',
+                      }}
+                    >
+                      {formatCurrency(detailReport.summaryMetrics?.actualRealizedBudget)}
+                    </div>
+                  </div>
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '0.85rem 1rem' }}>
+                    <div className="text-xs text-muted">Penerima Manfaat</div>
+                    <div
+                      className="font-bold text-sm"
+                      style={{
+                        marginTop: '6px',
+                        color: detailReport.summaryMetrics?.actualBeneficiariesCount === null ? '#92400E' : '#191C1D',
+                      }}
+                    >
+                      {detailReport.summaryMetrics?.actualBeneficiariesCount !== null &&
+                      detailReport.summaryMetrics?.actualBeneficiariesCount !== undefined
+                        ? `${Number(detailReport.summaryMetrics.actualBeneficiariesCount).toLocaleString('id-ID')} jiwa/unit`
+                        : 'Belum tersedia / Belum dilaporkan'}
+                    </div>
+                  </div>
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '0.85rem 1rem' }}>
+                    <div className="text-xs text-muted">Status Review</div>
+                    <div className="font-bold text-xs" style={{ marginTop: '6px', color: '#1E3F2B', lineHeight: 1.4 }}>
+                      {detailReport.reviewStatusSummary}
+                    </div>
+                  </div>
                 </div>
-                <table className="editorial-table" style={{ fontSize: '0.8rem', margin: 0 }}>
-                  <tbody>
-                    {(detailReport.dataSources || []).map((ds) => (
-                      <tr key={ds.key}>
-                        <td className="font-semibold">{ds.label}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          {ds.available ? (
-                            <span className="badge badge-green">{ds.valueText}</span>
-                          ) : (
-                            <span className="badge badge-sand">Belum tersedia / Belum dilaporkan</span>
-                          )}
-                        </td>
-                      </tr>
+
+                {/* Data Sources */}
+                <div
+                  style={{
+                    flexShrink: 0,
+                    background: '#FFFFFF',
+                    border: '1px solid #E2DCD3',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      background: '#FAF7F0',
+                      borderBottom: '1px solid #E2DCD3',
+                    }}
+                  >
+                    <h5 className="font-bold text-xs" style={{ color: '#191C1D' }}>
+                      Sumber Data &amp; Ketersediaan Aktual
+                    </h5>
+                    <span className="text-xs text-muted">
+                      Data belum tersedia tidak dihitung sebagai nilai aktual
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {(detailReport.dataSources || []).map((ds, idx) => (
+                      <div
+                        key={ds.key}
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          padding: '0.7rem 1rem',
+                          borderBottom: idx === (detailReport.dataSources || []).length - 1 ? 'none' : '1px solid #EFECE6',
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        <span className="font-semibold" style={{ color: '#191C1D' }}>{ds.label}</span>
+                        {ds.available ? (
+                          <span className="badge badge-green" style={{ whiteSpace: 'nowrap' }}>{ds.valueText}</span>
+                        ) : (
+                          <span className="badge badge-sand" style={{ whiteSpace: 'nowrap' }}>Belum tersedia / Belum dilaporkan</span>
+                        )}
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </div>
+                </div>
 
-              {/* Scope & Version History */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                  gap: '0.75rem',
-                }}
-              >
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.85rem' }}>
-                  <h5 className="font-bold text-xs mb-2">Cakupan Program</h5>
-                  {(detailReport.programScope || []).length === 0 ? (
-                    <p className="text-xs" style={{ color: '#92400E' }}>Belum ada program dipilih.</p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                      {detailReport.programScope.map((p) => (
+                {/* Scope & Version History */}
+                <div
+                  style={{
+                    flexShrink: 0,
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                    gap: '1rem',
+                  }}
+                >
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '1rem' }}>
+                    <h5 className="font-bold text-xs" style={{ marginBottom: '0.75rem', color: '#191C1D' }}>
+                      Cakupan Program
+                    </h5>
+                    {(detailReport.programScope || []).length === 0 ? (
+                      <p className="text-xs" style={{ color: '#92400E' }}>Belum ada program dipilih.</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                        {detailReport.programScope.map((p) => (
+                          <div
+                            key={p.id}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: '0.75rem',
+                              padding: '0.65rem 0.85rem',
+                              borderRadius: '8px',
+                              background: '#FAF7F0',
+                              border: '1px solid #E8E2D7',
+                              fontSize: '0.78rem',
+                            }}
+                          >
+                            <span className="font-semibold" style={{ color: '#191C1D', lineHeight: 1.4 }}>{p.title}</span>
+                            <span className="badge badge-outline" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{p.category}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {detailReport.notes && (
+                      <div style={{ marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid #EFECE6' }}>
+                        <div className="text-xs text-muted font-semibold">Catatan Snapshot:</div>
+                        <p className="text-xs" style={{ marginTop: '4px', lineHeight: 1.5, color: '#334155' }}>
+                          {detailReport.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ background: '#FFFFFF', border: '1px solid #E2DCD3', borderRadius: '10px', padding: '1rem' }}>
+                    <h5 className="font-bold text-xs" style={{ marginBottom: '0.75rem', color: '#191C1D' }}>
+                      Riwayat Versi
+                    </h5>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', maxHeight: '220px', overflowY: 'auto' }}>
+                      {(detailReport.versionHistory || []).map((vh, idx) => (
                         <div
-                          key={p.id}
-                          className="flex justify-between items-center gap-2 text-xs p-2 rounded"
-                          style={{ background: '#FFFFFF', border: '1px solid #E2DCD3' }}
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                            gap: '0.75rem',
+                            padding: '0.65rem 0.85rem',
+                            borderRadius: '8px',
+                            background: '#FAF7F0',
+                            border: '1px solid #E8E2D7',
+                            fontSize: '0.78rem',
+                          }}
                         >
-                          <span className="font-semibold">{p.title}</span>
-                          <span className="badge badge-outline">{p.category}</span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.4rem' }}>
+                              <span className="badge badge-outline" style={{ fontSize: '0.7rem' }}>{vh.version}</span>
+                              <span className="font-semibold" style={{ color: '#191C1D' }}>{vh.action}</span>
+                            </div>
+                            <div className="text-xs text-muted" style={{ marginTop: '4px' }}>
+                              Oleh: {vh.updatedBy}
+                            </div>
+                          </div>
+                          <span className="text-xs text-muted" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                            {formatDateTime(vh.updatedAt)}
+                          </span>
                         </div>
                       ))}
                     </div>
-                  )}
-                  {detailReport.notes && (
-                    <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #E2DCD3' }}>
-                      <div className="text-xs text-muted font-semibold">Catatan Snapshot:</div>
-                      <p className="text-xs" style={{ marginTop: '2px' }}>{detailReport.notes}</p>
-                    </div>
-                  )}
-                </div>
-
-                <div style={{ background: '#FAF7F0', border: '1px solid #E2DCD3', borderRadius: '8px', padding: '0.85rem' }}>
-                  <h5 className="font-bold text-xs mb-2">Riwayat Versi</h5>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', maxHeight: '180px', overflowY: 'auto' }}>
-                    {(detailReport.versionHistory || []).map((vh, idx) => (
-                      <div
-                        key={idx}
-                        className="flex justify-between items-start gap-2 text-xs p-2 rounded"
-                        style={{ background: '#FFFFFF', border: '1px solid #E2DCD3' }}
-                      >
-                        <div>
-                          <span className="font-bold mr-1">{vh.version}</span>
-                          <span>{vh.action}</span>
-                          <div className="text-xs text-muted">Oleh: {vh.updatedBy}</div>
-                        </div>
-                        <span className="text-xs text-muted">{formatDateTime(vh.updatedAt)}</span>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="flex flex-wrap justify-between items-center gap-2" style={{ borderTop: '1px solid #E2DCD3', paddingTop: '0.75rem' }}>
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.9rem 1.5rem',
+                  borderTop: '1px solid #E2DCD3',
+                  background: '#FAF7F0',
+                }}
+              >
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -802,7 +914,7 @@ export default function EsgReportsPanel() {
                   <i className="fa-solid fa-file-pdf" style={{ color: '#DC2626' }}></i> Unduh PDF
                 </button>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
                   {detailReport.status === 'DRAFT' ? (
                     <>
                       <button
@@ -860,6 +972,9 @@ export default function EsgReportsPanel() {
       {formModal.open && (
         <ModalPortal>
           <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setFormModal((prev) => ({ ...prev, open: false }));
+            }}
             style={{
               position: 'fixed',
               inset: 0,
@@ -869,117 +984,182 @@ export default function EsgReportsPanel() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '1rem',
+              padding: '1.25rem',
             }}
           >
             <div
               className="dash-panel"
               style={{
                 width: '100%',
-                maxWidth: '580px',
-                maxHeight: '90vh',
-                overflowY: 'auto',
+                maxWidth: '620px',
+                maxHeight: '88vh',
                 margin: 0,
+                padding: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                borderRadius: '16px',
               }}
             >
-              <div className="flex justify-between items-center mb-4" style={{ borderBottom: '1px solid #E2DCD3', paddingBottom: '0.75rem' }}>
-                <h4 className="font-bold text-base">
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  padding: '1.15rem 1.5rem',
+                  borderBottom: '1px solid #E2DCD3',
+                  background: '#FFFFFF',
+                }}
+              >
+                <h4 className="font-bold text-base" style={{ color: '#191C1D' }}>
                   {formModal.mode === 'create' ? 'Buat Snapshot Laporan CSR/ESG' : 'Edit Draft Laporan CSR/ESG'}
                 </h4>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => setFormModal((prev) => ({ ...prev, open: false }))}
+                  aria-label="Tutup modal form"
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
               </div>
 
-              <div className="form-group mb-3">
-                <label className="form-label text-xs font-bold">Judul Snapshot / Laporan *</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={formModal.title}
-                  onChange={(e) => setFormModal((prev) => ({ ...prev, title: e.target.value }))}
-                  placeholder="Contoh: Laporan Ringkasan CSR/ESG Q2 2026"
-                />
-              </div>
-
               <div
-                className="mb-3"
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}
+                style={{
+                  flex: '1 1 auto',
+                  overflowY: 'auto',
+                  padding: '1.25rem 1.5rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1rem',
+                  background: '#FCFBF8',
+                }}
               >
-                <div className="form-group">
-                  <label className="form-label text-xs font-bold">Periode Pelaporan *</label>
-                  <select
-                    className="form-select"
-                    value={formModal.period}
-                    onChange={(e) => setFormModal((prev) => ({ ...prev, period: e.target.value }))}
-                  >
-                    {PERIOD_OPTIONS.map((p) => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label text-xs font-bold">Perusahaan</label>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                    Judul Snapshot / Laporan *
+                  </label>
                   <input
                     type="text"
                     className="form-input"
-                    value={formModal.companyName}
-                    onChange={(e) => setFormModal((prev) => ({ ...prev, companyName: e.target.value }))}
+                    value={formModal.title}
+                    onChange={(e) => setFormModal((prev) => ({ ...prev, title: e.target.value }))}
+                    placeholder="Contoh: Laporan Ringkasan CSR/ESG Q2 2026"
+                  />
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                    gap: '0.85rem',
+                  }}
+                >
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                      Periode Pelaporan *
+                    </label>
+                    <select
+                      className="form-select"
+                      value={formModal.period}
+                      onChange={(e) => setFormModal((prev) => ({ ...prev, period: e.target.value }))}
+                    >
+                      {PERIOD_OPTIONS.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                      Perusahaan
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={formModal.companyName}
+                      onChange={(e) => setFormModal((prev) => ({ ...prev, companyName: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                    Cakupan Program CSR * ({formModal.programIds.length} dipilih)
+                  </label>
+                  <div
+                    style={{
+                      border: '1px solid #DDD5CB',
+                      borderRadius: '10px',
+                      maxHeight: '200px',
+                      overflowY: 'auto',
+                      background: '#FFFFFF',
+                    }}
+                  >
+                    {(programs || []).map((prog, idx) => {
+                      const checked = formModal.programIds.map(String).includes(String(prog.id));
+                      return (
+                        <label
+                          key={prog.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.75rem',
+                            padding: '0.65rem 0.9rem',
+                            borderBottom: idx === (programs || []).length - 1 ? 'none' : '1px solid #EFECE6',
+                            background: checked ? '#F0FDF4' : '#FFFFFF',
+                            cursor: 'pointer',
+                            fontSize: '0.8rem',
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProgramSelection(prog.id)}
+                            style={{ marginTop: '3px', flexShrink: 0 }}
+                          />
+                          <div style={{ minWidth: 0 }}>
+                            <div className="font-semibold" style={{ color: '#191C1D', lineHeight: 1.35 }}>
+                              {prog.title}
+                            </div>
+                            <div className="text-xs text-muted" style={{ marginTop: '2px' }}>
+                              {prog.category} • {prog.location}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                    Catatan (Opsional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    className="form-textarea"
+                    value={formModal.notes}
+                    onChange={(e) => setFormModal((prev) => ({ ...prev, notes: e.target.value }))}
+                    placeholder="Catatan tambahan terkait cakupan atau asumsi snapshot..."
                   />
                 </div>
               </div>
 
-              <div className="form-group mb-3">
-                <label className="form-label text-xs font-bold">
-                  Cakupan Program CSR * ({formModal.programIds.length} dipilih)
-                </label>
-                <div
-                  style={{
-                    border: '1px solid #DDD5CB',
-                    borderRadius: '8px',
-                    maxHeight: '160px',
-                    overflowY: 'auto',
-                  }}
-                >
-                  {(programs || []).map((prog) => {
-                    const checked = formModal.programIds.map(String).includes(String(prog.id));
-                    return (
-                      <label
-                        key={prog.id}
-                        className="flex items-center gap-2 p-2 text-xs"
-                        style={{ borderBottom: '1px solid #EFECE6', cursor: 'pointer' }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleProgramSelection(prog.id)}
-                        />
-                        <div>
-                          <div className="font-semibold">{prog.title}</div>
-                          <div className="text-xs text-muted">{prog.category} • {prog.location}</div>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="form-group mb-4">
-                <label className="form-label text-xs font-bold">Catatan (Opsional)</label>
-                <textarea
-                  rows={2}
-                  className="form-textarea"
-                  value={formModal.notes}
-                  onChange={(e) => setFormModal((prev) => ({ ...prev, notes: e.target.value }))}
-                  placeholder="Catatan tambahan terkait cakupan atau asumsi snapshot..."
-                />
-              </div>
-
-              <div className="flex flex-wrap justify-end gap-2" style={{ borderTop: '1px solid #E2DCD3', paddingTop: '0.75rem' }}>
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  padding: '0.9rem 1.5rem',
+                  borderTop: '1px solid #E2DCD3',
+                  background: '#FAF7F0',
+                }}
+              >
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"

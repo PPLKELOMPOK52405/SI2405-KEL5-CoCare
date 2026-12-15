@@ -442,10 +442,11 @@ export default function ReportReviewPanel() {
                       </div>
                     </td>
                     <td>
-                      <div className="flex flex-wrap gap-2">
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
                         <button
                           type="button"
                           className="btn btn-primary btn-sm"
+                          style={{ whiteSpace: 'nowrap' }}
                           onClick={() => openReportDetail(rep)}
                         >
                           <i className="fa-solid fa-clipboard-check"></i>{' '}
@@ -454,16 +455,20 @@ export default function ReportReviewPanel() {
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
+                          style={{ whiteSpace: 'nowrap' }}
                           onClick={() => setPreviewDocReport(rep)}
+                          title="Pratinjau dokumen laporan"
                         >
-                          <i className="fa-solid fa-eye"></i> Review Dokumen
+                          <i className="fa-solid fa-eye"></i> Dokumen
                         </button>
                         <button
                           type="button"
-                          className="btn btn-green btn-sm"
+                          className="btn btn-secondary btn-sm"
+                          style={{ whiteSpace: 'nowrap' }}
                           onClick={() => handleDownloadPdf(rep)}
+                          title="Unduh file PDF"
                         >
-                          <i className="fa-solid fa-file-pdf"></i> Unduh PDF
+                          <i className="fa-solid fa-file-pdf" style={{ color: '#DC2626' }}></i> PDF
                         </button>
                       </div>
                     </td>
@@ -487,15 +492,31 @@ export default function ReportReviewPanel() {
           >
             <div
               className="modal-dialog"
-              style={{ maxWidth: '780px', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}
+              style={{
+                width: '100%',
+                maxWidth: canReview ? '940px' : '760px',
+                maxHeight: '90vh',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+              }}
             >
-              <div className="modal-header">
+              <div
+                className="modal-header"
+                style={{
+                  flexShrink: 0,
+                  padding: '1rem 1.5rem',
+                  borderBottom: '1px solid #E2DCD3',
+                  background: '#FFFFFF',
+                }}
+              >
                 <div>
-                  <span className="badge badge-green mb-1">
-                    <span className="badge-pbi">PBI-21</span> Review Laporan Program
+                  <span className="badge badge-green" style={{ marginBottom: '0.35rem', display: 'inline-flex' }}>
+                    <span className="badge-pbi">PBI-21</span>{' '}
+                    {isAdmin ? 'Audit & Review Laporan Program' : 'Review Laporan Program'}
                   </span>
-                  <h3 className="modal-title">{selectedReport.title}</h3>
-                  <p className="text-xs text-muted mt-1">
+                  <h3 className="modal-title" style={{ margin: 0 }}>{selectedReport.title}</h3>
+                  <p className="text-xs text-muted" style={{ marginTop: '4px', marginBottom: 0 }}>
                     Periode: <strong>{selectedReport.period}</strong> • Pengirim:{' '}
                     {selectedReport.submittedBy || 'Mitra Pelaksana'}
                   </p>
@@ -505,253 +526,345 @@ export default function ReportReviewPanel() {
                 </button>
               </div>
 
-              <div className="modal-body" style={{ overflowY: 'auto', padding: '1.25rem' }}>
+              <div
+                className="modal-body"
+                style={{
+                  overflowY: 'auto',
+                  padding: '1.25rem 1.5rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1.25rem',
+                  background: '#FCFBF8',
+                }}
+              >
                 {/* Ringkasan & Kelengkapan Data */}
                 <div
-                  className="p-3 rounded-lg mb-4"
-                  style={{ background: '#FAF7F0', border: '1px solid #E5DFD3' }}
+                  style={{
+                    flexShrink: 0,
+                    padding: '1rem 1.15rem',
+                    borderRadius: '12px',
+                    background: '#FAF7F0',
+                    border: '1px solid #E5DFD3',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.55rem',
+                  }}
                 >
-                  <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
                     <span className="text-xs font-bold uppercase text-muted">Status Laporan Saat Ini</span>
                     <span className="badge" style={getStatusBadgeStyle(selectedReport.status)}>
                       {selectedReport.status}
                     </span>
                   </div>
-                  <p className="text-sm mb-2">{selectedReport.summary || 'Tidak ada ringkasan.'}</p>
-                  <div className="text-xs text-muted mb-2">
-                    <strong>Dokumen Laporan:</strong>{' '}
-                    {selectedReport.doc ? selectedReport.doc : <span style={{ color: '#B91C1C' }}>Belum diunggah</span>}
-                  </div>
-                  <div className="text-xs text-muted">
-                    <strong>Bukti Pendukung ({selectedReport.evidence?.length || 0}):</strong>{' '}
-                    {selectedReport.evidence?.length > 0 ? (
-                      selectedReport.evidence.join(', ')
-                    ) : (
-                      <span style={{ color: '#B91C1C' }}>Belum ada bukti pendukung</span>
-                    )}
+                  <p className="text-sm" style={{ margin: 0, lineHeight: 1.55, color: '#191C1D' }}>
+                    {selectedReport.summary || 'Tidak ada ringkasan.'}
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', paddingTop: '0.35rem', borderTop: '1px solid #E8E2D7' }}>
+                    <div className="text-xs text-muted" style={{ lineHeight: 1.5 }}>
+                      <strong style={{ color: '#334155' }}>Dokumen Laporan:</strong>{' '}
+                      {selectedReport.doc ? selectedReport.doc : <span style={{ color: '#B91C1C' }}>Belum diunggah</span>}
+                    </div>
+                    <div className="text-xs text-muted" style={{ lineHeight: 1.5 }}>
+                      <strong style={{ color: '#334155' }}>Bukti Pendukung ({selectedReport.evidence?.length || 0}):</strong>{' '}
+                      {selectedReport.evidence?.length > 0 ? (
+                        selectedReport.evidence.join(', ')
+                      ) : (
+                        <span style={{ color: '#B91C1C' }}>Belum ada bukti pendukung</span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {!selectedReport.isEligibleForApproval && (
                   <div
-                    className="p-3 rounded-lg mb-4 text-xs"
-                    style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B' }}
+                    className="text-xs"
+                    style={{
+                      flexShrink: 0,
+                      padding: '0.85rem 1rem',
+                      borderRadius: '10px',
+                      background: '#FEF2F2',
+                      border: '1px solid #FCA5A5',
+                      color: '#991B1B',
+                      lineHeight: 1.5,
+                    }}
                   >
                     <strong>
-                      <i className="fa-solid fa-triangle-exclamation mr-1"></i> Syarat Persetujuan Belum Terpenuhi:
+                      <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '0.4rem' }}></i>
+                      Syarat Persetujuan Belum Terpenuhi:
                     </strong>{' '}
                     Laporan belum dapat ditetapkan <em>Disetujui</em> karena data wajib/bukti berikut belum tersedia:{' '}
                     {(selectedReport.missingRequirements || []).join(', ')}.
                   </div>
                 )}
 
-                {/* Riwayat Perubahan Keputusan */}
-                {selectedReport.decisionHistory && selectedReport.decisionHistory.length > 0 && (
-                  <div className="mb-4">
-                    <h4 className="font-bold text-sm mb-2">
-                      <i className="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Perubahan Keputusan
-                    </h4>
-                    <div className="flex flex-col gap-2">
-                      {selectedReport.decisionHistory.map((h, idx) => (
-                        <div
-                          key={idx}
-                          className="p-2 rounded text-xs"
-                          style={{ background: '#F8FAFC', border: '1px solid #E2E8F0' }}
-                        >
-                          <div className="flex flex-wrap justify-between gap-2 font-semibold">
-                            <span>
-                              {h.from} &rarr; {h.to} {h.isCorrection ? '(Koreksi Lanjutan)' : ''}
-                            </span>
-                            <span className="text-muted">{formatDateTime(h.changedAt)}</span>
-                          </div>
-                          <div className="text-muted mt-1">
-                            Oleh: {h.changedBy} • &ldquo;{h.note}&rdquo;
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Daftar Catatan Review */}
-                <div className="mb-4">
-                  <h4 className="font-bold text-sm mb-2">
-                    <i className="fa-regular fa-comments mr-1"></i> Catatan Review ({selectedReport.reviews?.length || 0})
-                  </h4>
-                  {(!selectedReport.reviews || selectedReport.reviews.length === 0) ? (
-                    <p className="text-xs text-muted">Belum ada catatan review pada laporan ini.</p>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      {selectedReport.reviews.map((rev) => {
-                        const isDraft = rev.status === 'DRAFT';
-                        const isOwner =
-                          !rev.authorEmail ||
-                          rev.authorEmail.toLowerCase() === (currentUser?.email || '').toLowerCase() ||
-                          currentRole === 'Admin';
-                        return (
-                          <div
-                            key={rev.id}
-                            className="p-3 rounded-lg"
-                            style={{
-                              background: isDraft ? '#FFFBEB' : '#FFFFFF',
-                              border: isDraft ? '1px solid #FDE68A' : '1px solid #E2E8F0',
-                            }}
-                          >
-                            <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="badge"
-                                  style={
-                                    isDraft
-                                      ? { background: '#FEF3C7', color: '#92400E' }
-                                      : getStatusBadgeStyle(rev.decision)
-                                  }
-                                >
-                                  {isDraft ? 'DRAFT' : rev.decision}
+                {/* Grid 2 Kolom: Kiri (Riwayat & Catatan), Kanan (Form Review / Audit) */}
+                <div
+                  style={{
+                    flexShrink: 0,
+                    display: 'grid',
+                    gridTemplateColumns: canReview ? 'repeat(auto-fit, minmax(340px, 1fr))' : '1fr',
+                    gap: '1.25rem',
+                    alignItems: 'start',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                    {/* Riwayat Perubahan Keputusan */}
+                    {selectedReport.decisionHistory && selectedReport.decisionHistory.length > 0 && (
+                      <div>
+                        <h4 className="font-bold text-sm" style={{ marginBottom: '0.65rem', color: '#191C1D' }}>
+                          <i className="fa-solid fa-clock-rotate-left" style={{ marginRight: '0.45rem', color: '#1E3F2B' }}></i>
+                          Riwayat Perubahan Keputusan
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                          {selectedReport.decisionHistory.map((h, idx) => (
+                            <div
+                              key={idx}
+                              className="text-xs"
+                              style={{
+                                padding: '0.75rem 1rem',
+                                borderRadius: '10px',
+                                background: '#FFFFFF',
+                                border: '1px solid #E2DCD3',
+                                lineHeight: 1.5,
+                              }}
+                            >
+                              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', fontWeight: 600, color: '#191C1D' }}>
+                                <span>
+                                  {h.from} &rarr; {h.to} {h.isCorrection ? '(Koreksi Lanjutan)' : ''}
                                 </span>
-                                {rev.isCorrection && (
-                                  <span
-                                    className="badge"
-                                    style={{ background: '#E0E7FF', color: '#3730A3' }}
-                                  >
-                                    Catatan Koreksi
-                                  </span>
-                                )}
-                                <strong className="text-xs">{rev.authorName}</strong>
+                                <span className="text-muted" style={{ fontWeight: 400 }}>{formatDateTime(h.changedAt)}</span>
                               </div>
-                              <span className="text-xs text-muted">{formatDateTime(rev.createdAt)}</span>
+                              <div className="text-muted" style={{ marginTop: '4px' }}>
+                                Oleh: {h.changedBy} • &ldquo;{h.note}&rdquo;
+                              </div>
                             </div>
-                            <p className="text-sm mb-2">{rev.note}</p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                            {canReview && isDraft && isOwner && (
-                              <div className="flex flex-wrap gap-2">
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  onClick={() => handleStartEditDraft(rev)}
-                                  disabled={submitting}
-                                >
-                                  <i className="fa-solid fa-pen"></i> Edit Draft
-                                </button>
-                                {confirmDeleteId === rev.id ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm"
-                                      style={{ background: '#DC2626', color: '#FFFFFF' }}
-                                      onClick={() => handleDeleteDraft(rev.id)}
-                                      disabled={submitting}
+                    {/* Daftar Catatan Review */}
+                    <div>
+                      <h4 className="font-bold text-sm" style={{ marginBottom: '0.65rem', color: '#191C1D' }}>
+                        <i className="fa-regular fa-comments" style={{ marginRight: '0.45rem', color: '#1E3F2B' }}></i>
+                        Catatan Review ({selectedReport.reviews?.length || 0})
+                      </h4>
+                      {(!selectedReport.reviews || selectedReport.reviews.length === 0) ? (
+                        <div
+                          className="text-xs text-muted"
+                          style={{
+                            padding: '0.9rem 1rem',
+                            borderRadius: '10px',
+                            border: '1px dashed #DDD5CB',
+                            background: '#FFFFFF',
+                          }}
+                        >
+                          Belum ada catatan review pada laporan ini.
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', maxHeight: '300px', overflowY: 'auto' }}>
+                          {selectedReport.reviews.map((rev) => {
+                            const isDraft = rev.status === 'DRAFT';
+                            const isOwner =
+                              !rev.authorEmail ||
+                              rev.authorEmail.toLowerCase() === (currentUser?.email || '').toLowerCase() ||
+                              currentRole === 'Admin';
+                            return (
+                              <div
+                                key={rev.id}
+                                style={{
+                                  padding: '0.85rem 1rem',
+                                  borderRadius: '10px',
+                                  background: isDraft ? '#FFFBEB' : '#FFFFFF',
+                                  border: isDraft ? '1px solid #FDE68A' : '1px solid #E2DCD3',
+                                }}
+                              >
+                                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+                                    <span
+                                      className="badge"
+                                      style={
+                                        isDraft
+                                          ? { background: '#FEF3C7', color: '#92400E' }
+                                          : getStatusBadgeStyle(rev.decision)
+                                      }
                                     >
-                                      Konfirmasi Hapus Draft
-                                    </button>
+                                      {isDraft ? 'DRAFT' : rev.decision}
+                                    </span>
+                                    {rev.isCorrection && (
+                                      <span
+                                        className="badge"
+                                        style={{ background: '#E0E7FF', color: '#3730A3' }}
+                                      >
+                                        Catatan Koreksi
+                                      </span>
+                                    )}
+                                    <strong className="text-xs" style={{ color: '#191C1D' }}>{rev.authorName}</strong>
+                                  </div>
+                                  <span className="text-xs text-muted">{formatDateTime(rev.createdAt)}</span>
+                                </div>
+                                <p className="text-sm" style={{ margin: 0, lineHeight: 1.5, color: '#1E293B' }}>
+                                  {rev.note}
+                                </p>
+
+                                {canReview && isDraft && isOwner && (
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px solid #FDE68A' }}>
                                     <button
                                       type="button"
                                       className="btn btn-secondary btn-sm"
-                                      onClick={() => setConfirmDeleteId(null)}
+                                      onClick={() => handleStartEditDraft(rev)}
+                                      disabled={submitting}
                                     >
-                                      Batal
+                                      <i className="fa-solid fa-pen"></i> Edit Draft
                                     </button>
-                                  </>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    style={{ color: '#DC2626', borderColor: '#FCA5A5' }}
-                                    onClick={() => setConfirmDeleteId(rev.id)}
-                                    disabled={submitting}
-                                  >
-                                    <i className="fa-solid fa-trash"></i> Hapus Draft
-                                  </button>
+                                    {confirmDeleteId === rev.id ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm"
+                                          style={{ background: '#DC2626', color: '#FFFFFF' }}
+                                          onClick={() => handleDeleteDraft(rev.id)}
+                                          disabled={submitting}
+                                        >
+                                          Konfirmasi Hapus Draft
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="btn btn-secondary btn-sm"
+                                          onClick={() => setConfirmDeleteId(null)}
+                                        >
+                                          Batal
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="btn btn-secondary btn-sm"
+                                        style={{ color: '#DC2626', borderColor: '#FCA5A5' }}
+                                        onClick={() => setConfirmDeleteId(rev.id)}
+                                        disabled={submitting}
+                                      >
+                                        <i className="fa-solid fa-trash"></i> Hapus Draft
+                                      </button>
+                                    )}
+                                  </div>
                                 )}
                               </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Form Tambah / Koreksi Review (Khusus Perusahaan & Admin) */}
-                {canReview && (
-                  <form
-                    onSubmit={handleSubmitReview}
-                    className="p-4 rounded-lg"
-                    style={{ background: '#F8FAFC', border: '1px solid #CBD5E1' }}
-                  >
-                    <h4 className="font-bold text-sm mb-2">
-                      {editingDraftId
-                        ? 'Edit / Publikasikan Catatan Draft'
-                        : isAdmin
-                        ? 'Tambah Catatan Audit Platform (Super Admin)'
-                        : isFinalized
-                        ? 'Tambah Catatan Lanjutan / Koreksi Keputusan Final'
-                        : 'Tambah Catatan Review & Tetapkan Keputusan'}
-                    </h4>
-                    {isAdmin ? (
-                      <div
-                        className="p-2 rounded text-xs mb-3"
-                        style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF' }}
-                      >
-                        <i className="fa-solid fa-shield-halved mr-1"></i> Mode Audit Super Admin: Keputusan{' '}
-                        <strong>Disetujui / Perlu Revisi</strong> hanya ditetapkan oleh Perusahaan sponsor.
-                      </div>
-                    ) : (
-                      <div className="form-group mb-3">
-                        <label className="form-label text-xs font-bold">Keputusan / Status Catatan</label>
-                        <select
-                          id="reviewDecisionSelect"
-                          className="form-select"
-                          value={actionMode}
-                          onChange={(e) => setActionMode(e.target.value)}
-                        >
-                          <option value="DRAFT">Simpan sebagai Draft (Internal Perusahaan)</option>
-                          <option value="Disetujui">Tetapkan Final: Disetujui</option>
-                          <option value="Perlu Revisi">Tetapkan Final: Perlu Revisi</option>
-                        </select>
-                      </div>
-                    )}
-                    <div className="form-group mb-3">
-                      <label className="form-label text-xs font-bold">Catatan Review</label>
-                      <textarea
-                        id="reviewNoteInput"
-                        className="form-textarea"
-                        rows={3}
-                        placeholder="Tuliskan catatan verifikasi, kelengkapan bukti, atau arahan revisi..."
-                        value={noteInput}
-                        onChange={(e) => setNoteInput(e.target.value)}
-                      />
-                    </div>
-                    {formError && (
-                      <div className="text-xs font-semibold mb-2" style={{ color: '#DC2626' }}>
-                        {formError}
-                      </div>
-                    )}
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="submit"
-                        id="btnSubmitReportReview"
-                        className="btn btn-primary btn-sm"
-                        disabled={submitting}
-                      >
-                        {submitting ? 'Menyimpan...' : editingDraftId ? 'Simpan Perubahan Draft' : 'Kirim Review'}
-                      </button>
-                      {editingDraftId && (
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => {
-                            setEditingDraftId(null);
-                            setNoteInput('');
-                            setFormError('');
-                          }}
-                        >
-                          Batal Edit
-                        </button>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
-                  </form>
-                )}
+                  </div>
+
+                  {/* Form Tambah / Koreksi Review (Khusus Perusahaan & Admin) */}
+                  {canReview && (
+                    <form
+                      onSubmit={handleSubmitReview}
+                      style={{
+                        padding: '1.15rem 1.25rem',
+                        borderRadius: '12px',
+                        background: '#FFFFFF',
+                        border: '1px solid #DDD5CB',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.9rem',
+                      }}
+                    >
+                      <h4 className="font-bold text-sm" style={{ margin: 0, color: '#191C1D' }}>
+                        {editingDraftId
+                          ? 'Edit / Publikasikan Catatan Draft'
+                          : isAdmin
+                          ? 'Tambah Catatan Audit Platform (Super Admin)'
+                          : isFinalized
+                          ? 'Tambah Catatan Lanjutan / Koreksi Keputusan Final'
+                          : 'Tambah Catatan Review & Tetapkan Keputusan'}
+                      </h4>
+                      {isAdmin ? (
+                        <div
+                          className="text-xs"
+                          style={{
+                            padding: '0.7rem 0.9rem',
+                            borderRadius: '8px',
+                            background: '#EFF6FF',
+                            border: '1px solid #BFDBFE',
+                            color: '#1E40AF',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          <i className="fa-solid fa-shield-halved" style={{ marginRight: '0.4rem' }}></i>
+                          Mode Audit Super Admin: Keputusan <strong>Disetujui / Perlu Revisi</strong> hanya ditetapkan oleh Perusahaan sponsor.
+                        </div>
+                      ) : (
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                            Keputusan / Status Catatan
+                          </label>
+                          <select
+                            id="reviewDecisionSelect"
+                            className="form-select"
+                            value={actionMode}
+                            onChange={(e) => setActionMode(e.target.value)}
+                          >
+                            <option value="DRAFT">Simpan sebagai Draft (Internal Perusahaan)</option>
+                            <option value="Disetujui">Tetapkan Final: Disetujui</option>
+                            <option value="Perlu Revisi">Tetapkan Final: Perlu Revisi</option>
+                          </select>
+                        </div>
+                      )}
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label text-xs font-bold" style={{ marginBottom: '6px', display: 'block' }}>
+                          Catatan Review
+                        </label>
+                        <textarea
+                          id="reviewNoteInput"
+                          className="form-textarea"
+                          rows={4}
+                          placeholder="Tuliskan catatan verifikasi, kelengkapan bukti, atau arahan revisi..."
+                          value={noteInput}
+                          onChange={(e) => setNoteInput(e.target.value)}
+                        />
+                      </div>
+                      {formError && (
+                        <div
+                          className="text-xs font-semibold"
+                          style={{
+                            padding: '0.6rem 0.85rem',
+                            borderRadius: '8px',
+                            background: '#FEF2F2',
+                            border: '1px solid #FCA5A5',
+                            color: '#DC2626',
+                          }}
+                        >
+                          {formError}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.5rem', paddingTop: '0.25rem' }}>
+                        {editingDraftId && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setEditingDraftId(null);
+                              setNoteInput('');
+                              setFormError('');
+                            }}
+                          >
+                            Batal Edit
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          id="btnSubmitReportReview"
+                          className="btn btn-primary btn-sm"
+                          disabled={submitting}
+                        >
+                          {submitting ? 'Menyimpan...' : editingDraftId ? 'Simpan Perubahan Draft' : 'Kirim Review'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
               </div>
             </div>
           </div>
