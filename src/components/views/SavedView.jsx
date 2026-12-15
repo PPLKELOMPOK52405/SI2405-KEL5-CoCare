@@ -180,117 +180,67 @@ export default function SavedView() {
 
   return (
     <main className="view-section active" id="view-saved">
-      <div className="saved-cream-view" style={{ background: 'var(--color-warm-cream, #F1E9E0)', minHeight: 'calc(100vh - 110px)', padding: '2.5rem 1.5rem 5rem' }}>
+      <div className="saved-cream-view">
         <div className="dark-page-container">
-          {/* Top row with minimal mark & close button */}
-          <div className="dark-header-row">
-            <div className="dark-brand-mark" style={{ background: '#354B36', color: '#FFF' }}>
-              <i className="fa-solid fa-bookmark"></i>
+          {/* Clean Editorial Header */}
+          <div className="saved-hub-hero">
+            <div>
+              <h1 className="saved-hub-title">Shortlist &amp; Rekomendasi Mitra CSR</h1>
+              <p className="saved-hub-subtitle">
+                Kelola kandidat mitra pilihan, evaluasi alasan kecocokan, bandingkan kandidat, dan pantau status ketertarikan hingga kolaborasi aktif.
+              </p>
             </div>
-            <span
-              className="badge badge-sand"
-              style={{ background: '#FFFFFF', color: '#354B36', border: '1px solid #DDD5CB', fontWeight: 700 }}
-            >
-              Co-Care Shortlist Hub
-            </span>
-            <button
-              type="button"
-              className="menu-trigger-btn"
-              style={{
-                background: '#FFFFFF',
-                borderColor: '#DDD5CB',
-                color: '#191C1D',
-              }}
-              onClick={() => switchView('landing')}
-              title="Kembali ke Beranda"
-            >
-              <i className="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-
-          {/* Shortlist Hub Editorial Header */}
-          <div className="saved-hub-hero app-hero is-centered">
-            <div className="saved-hub-badge">
-              <span className="hub-pill-tag" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB', color: '#354B36', fontWeight: 700 }}>
-                <i className="fa-solid fa-layer-group text-green"></i> Partner Recommendation & Shortlist
-              </span>
+            <div className="saved-hub-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openModal('createMatchingCriteria')}
+              >
+                <i className="fa-solid fa-sliders"></i> Atur Kriteria
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => switchView('explore')}
+              >
+                <i className="fa-solid fa-magnifying-glass"></i> Jelajahi Program
+              </button>
             </div>
-            <h2 className="saved-hub-title" style={{ color: '#FBF7EE' }}>Shortlist Kandidat & Rekomendasi Mitra CSR</h2>
-            <p className="saved-hub-subtitle" style={{ color: 'rgba(246, 241, 230, 0.78)' }}>
-              Kelola kandidat mitra CSR pilihan dalam shortlist privat, evaluasi skor kecocokan beserta alasan rekomendasi, bandingkan kandidat secara komparatif, dan sesuaikan prioritas kolaborasi Anda.
-            </p>
           </div>
 
           {/* Clean Segmented Navigation Tab Bar */}
-          <div className="saved-nav-segmented-tabs" style={{ background: '#FFFFFF', border: '1px solid #DDD5CB' }}>
+          <div className="saved-nav-segmented-tabs" role="tablist" aria-label="Navigasi Shortlist">
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'saved' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'saved' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'saved' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('saved')}
             >
-              <i className="fa-regular fa-bookmark" style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Shortlist Privat</span>
-              <span
-                className="tab-counter"
-                id="darkSavedCounter"
-                style={{
-                  backgroundColor: subTab === 'saved' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
-                  color: subTab === 'saved' ? '#FFFFFF' : '#1E3A2B',
-                }}
-              >
+              <i className="fa-regular fa-bookmark"></i>
+              <span>Shortlist Privat</span>
+              <span className="tab-counter" id="darkSavedCounter">
                 {shortlistItems.length}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'recommendations' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'recommendations' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'recommendations' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('recommendations')}
             >
-              <i className="fa-solid fa-wand-magic-sparkles" style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'recommendations' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Rekomendasi Cerdas</span>
-              <span
-                className="tab-counter highlight"
-                style={{
-                  backgroundColor: subTab === 'recommendations' ? '#22C55E' : '#DCFCE7',
-                  color: subTab === 'recommendations' ? '#FFFFFF' : '#166534',
-                }}
-              >
+              <i className="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Rekomendasi Cerdas</span>
+              <span className="tab-counter highlight">
                 {recommendations.length > 0 ? recommendations.length : 'Baru'}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'compare' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'compare' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'compare' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('compare')}
             >
-              <i className="fa-solid fa-code-compare" style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'compare' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Bandingkan Kandidat</span>
+              <i className="fa-solid fa-code-compare"></i>
+              <span>Bandingkan Kandidat</span>
               {selectedCompareIds.length >= 2 && (
-                <span
-                  className="tab-counter highlight"
-                  style={{
-                    backgroundColor: subTab === 'compare' ? '#22C55E' : '#DCFCE7',
-                    color: subTab === 'compare' ? '#FFFFFF' : '#166534',
-                  }}
-                >
+                <span className="tab-counter highlight">
                   {selectedCompareIds.length}
                 </span>
               )}
@@ -298,69 +248,33 @@ export default function SavedView() {
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'interests' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'interests' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'interests' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('interests')}
             >
-              <i className="fa-regular fa-paper-plane" style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Ketertarikan</span>
-              <span
-                className="tab-counter"
-                style={{
-                  backgroundColor: subTab === 'interests' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
-                  color: subTab === 'interests' ? '#FFFFFF' : '#1E3A2B',
-                }}
-              >
+              <i className="fa-regular fa-paper-plane"></i>
+              <span>Ketertarikan</span>
+              <span className="tab-counter">
                 {interests.length}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'mutual' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'mutual' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'mutual' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('mutual')}
             >
-              <i className="fa-solid fa-handshake" style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'mutual' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Mutual Match</span>
-              <span
-                className="tab-counter highlight"
-                style={{
-                  backgroundColor: subTab === 'mutual' ? '#22C55E' : '#DCFCE7',
-                  color: subTab === 'mutual' ? '#FFFFFF' : '#166534',
-                }}
-              >
+              <i className="fa-solid fa-handshake"></i>
+              <span>Mutual Match</span>
+              <span className="tab-counter highlight">
                 {mutualMatches.length}
               </span>
             </button>
             <button
               type="button"
               className={`saved-tab-pill ${subTab === 'collabs' ? 'active-pill' : ''}`}
-              style={{
-                backgroundColor: subTab === 'collabs' ? '#1E3A2B' : 'transparent',
-                color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B',
-                fontWeight: 700,
-                boxShadow: subTab === 'collabs' ? '0 4px 14px rgba(30, 58, 43, 0.25)' : 'none',
-              }}
               onClick={() => setSubTab('collabs')}
             >
-              <i className="fa-solid fa-spinner" style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B' }}></i>
-              <span style={{ color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B', fontWeight: 700 }}>Kolaborasi Aktif</span>
-              <span
-                className="tab-counter"
-                style={{
-                  backgroundColor: subTab === 'collabs' ? 'rgba(255, 255, 255, 0.25)' : '#E2E9DE',
-                  color: subTab === 'collabs' ? '#FFFFFF' : '#1E3A2B',
-                }}
-              >
+              <i className="fa-solid fa-spinner"></i>
+              <span>Kolaborasi Aktif</span>
+              <span className="tab-counter">
                 {activeWorkspaces.length}
               </span>
             </button>
@@ -458,14 +372,9 @@ export default function SavedView() {
                         >
                           <div className="dark-card-media">
                             <img src={prog.img} alt={prog.title} />
-                            <div className="card-badge-floating flex items-center gap-1.5" style={{ top: '12px', left: '12px' }}>
-                              <span className="badge badge-green" style={{ fontWeight: 700, padding: '4px 8px' }}>
-                                <i className="fa-solid fa-sparkles text-xs"></i> {prog.matchScore}% Match
-                              </span>
-                              <span className="badge badge-sand" style={{ background: '#FFFFFF', color: '#191C1D', border: '1px solid #DDD5CB', fontWeight: 700 }}>
-                                #{prog.order || index + 1} Prioritas
-                              </span>
-                            </div>
+                            <span className="badge badge-green card-badge-floating" style={{ top: '12px', left: '12px', fontWeight: 700 }}>
+                              {prog.matchScore}% Match
+                            </span>
                             <span className="badge badge-sand card-badge-floating" style={{ top: '12px', right: '12px', background: '#FFFFFF', color: '#191C1D', border: '1px solid #DDD5CB' }}>
                               {prog.category}
                             </span>
@@ -476,6 +385,9 @@ export default function SavedView() {
                               <h4 style={{ color: '#191C1D', fontWeight: 800, fontSize: '1.02rem', lineHeight: '1.35' }}>
                                 {prog.title}
                               </h4>
+                              <span className="badge badge-sand" style={{ flexShrink: 0, fontSize: '0.68rem' }}>
+                                #{prog.order || index + 1}
+                              </span>
                             </div>
 
                             <p style={{ marginBottom: '8px', color: '#4B5563', fontSize: '0.85rem' }}>
