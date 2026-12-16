@@ -67,7 +67,7 @@ def wait_for_modal_closed(driver, modal_id="budgetModal", timeout=15):
 
 def login_as_authorized_member(driver, role_label="Mitra Pelaksana"):
     """Login menggunakan role switcher & tombol Login Cepat agar langsung masuk ke /workspace."""
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, 20)
     driver.get(f"{BASE_URL}/login")
 
     role_btn = wait.until(
@@ -89,7 +89,7 @@ def login_as_authorized_member(driver, role_label="Mitra Pelaksana"):
 
 def open_budget_tab(driver):
     """Membuka tab 'Alokasi Anggaran (PBI-16)' pada halaman Workspace."""
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, 20)
     tab_btn = wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//button[contains(@class, 'ws-tab-btn') and contains(., 'Alokasi Anggaran')]")

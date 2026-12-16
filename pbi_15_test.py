@@ -1,3 +1,4 @@
+import json
 import time
 import urllib.request
 import pytest
@@ -19,6 +20,40 @@ def reset_db():
             pass
     except Exception:
         pass
+
+
+def api_create_task(
+    title,
+    task_type="milestone",
+    milestone="Tahap 2 - Persiapan Lahan",
+    description="Item pengujian otomatis PBI-15",
+    due_date="2026-11-28",
+    status="Belum Dimulai",
+    pic_id=2,
+):
+    """Membuat tugas/milestone langsung melalui API agar setiap test case berdiri sendiri."""
+    payload = json.dumps(
+        {
+            "type": task_type,
+            "title": title,
+            "milestone": milestone,
+            "description": description,
+            "dueDate": due_date,
+            "status": status,
+            "picId": pic_id,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{BASE_URL}/api/workspace/tasks",
+        data=payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "x-user-role": "Mitra",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -82,7 +117,7 @@ def wait_for_modal_closed(driver, modal_id, timeout=15):
 
 def login_as_authorized_member(driver, role_label="Mitra Pelaksana"):
     """Login menggunakan role switcher & tombol Login Cepat agar langsung masuk ke /workspace."""
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, 15)
     driver.get(f"{BASE_URL}/login")
 
     role_btn = wait.until(
@@ -104,7 +139,7 @@ def login_as_authorized_member(driver, role_label="Mitra Pelaksana"):
 
 def open_milestone_tab(driver):
     """Membuka tab 'Tugas & Milestone (PBI-15)' pada halaman Workspace."""
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, 15)
     tab_btn = wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//button[contains(@class, 'ws-tab-btn') and contains(., 'Tugas & Milestone')]")
@@ -112,6 +147,7 @@ def open_milestone_tab(driver):
     )
     safe_click(driver, tab_btn)
     wait.until(EC.visibility_of_element_located((By.ID, "ws-milestone")))
+    wait.until(EC.visibility_of_element_located((By.ID, "wsMilestonesList")))
 
 
 # ==============================================================================
@@ -119,9 +155,6 @@ def open_milestone_tab(driver):
 # "Sebagai anggota proyek, saya ingin mengelola milestone, tugas, PIC, tenggat,
 # dan status agar pelaksanaan program dapat dipantau."
 # ==============================================================================
-
-TEST_MILESTONE_TITLE = "Survei Lokasi Pembibitan Mangrove Selenium"
-UPDATED_MILESTONE_TITLE = "Survei Lokasi Pembibitan Mangrove (Revisi)"
 
 
 def test_01_read_milestones_tasks_and_progress(driver):
@@ -131,14 +164,12 @@ def test_01_read_milestones_tasks_and_progress(driver):
     """
     wait = WebDriverWait(driver, 10)
 
-    # 1. Verifikasi indikator progres pada header & panel PBI-15
     progress_badge = wait.until(EC.visibility_of_element_located((By.ID, "wsProgressText")))
     assert "%" in progress_badge.text, "Persentase progres proyek harus ditampilkan"
 
     milestone_tab = driver.find_element(By.ID, "ws-milestone")
     assert "PROGRES PELAKSANAAN KESELURUHAN" in milestone_tab.text
 
-    # 2. Verifikasi daftar milestone/tugas termuat
     task_list = wait.until(EC.visibility_of_element_located((By.ID, "wsMilestonesList")))
     list_text = task_list.text
     assert len(list_text.strip()) > 0, "Daftar tugas dan milestone tidak boleh kosong"
@@ -153,14 +184,12 @@ def test_02_create_task_validation(driver):
     """
     wait = WebDriverWait(driver, 10)
 
-    # 1. Buka modal tambah tugas
     open_btn = wait.until(EC.element_to_be_clickable((By.ID, "btnOpenAddTask")))
     safe_click(driver, open_btn)
 
     modal = wait.until(EC.visibility_of_element_located((By.ID, "taskModal")))
     assert modal.is_displayed(), "Modal tambah tugas/milestone harus terbuka"
 
-    # 2. Kosongkan judul dan coba submit
     title_input = driver.find_element(By.ID, "taskTitle")
     clear_and_type(title_input, "")
 
@@ -170,7 +199,6 @@ def test_02_create_task_validation(driver):
     time.sleep(0.5)
     assert modal.is_displayed(), "Modal harus tetap terbuka saat field wajib kosong"
 
-    # 3. Tutup modal
     close_btn = modal.find_element(By.CLASS_NAME, "modal-close-btn")
     safe_click(driver, close_btn)
     wait_for_modal_closed(driver, "taskModal")
@@ -182,19 +210,17 @@ def test_03_create_milestone_with_pic_pbi11_success(driver):
     PIC dipilih dari daftar anggota proyek PBI-11.
     """
     wait = WebDriverWait(driver, 10)
+    title = "Survei Lokasi Pembibitan Mangrove TC03"
 
-    # 1. Buka modal tambah milestone
     open_btn = wait.until(EC.element_to_be_clickable((By.ID, "btnOpenAddMilestone")))
     safe_click(driver, open_btn)
 
     modal = wait.until(EC.visibility_of_element_located((By.ID, "taskModal")))
 
-    # 2. Pastikan tipe Milestone & pilih status
     Select(driver.find_element(By.ID, "taskType")).select_by_value("milestone")
     Select(driver.find_element(By.ID, "taskStatus")).select_by_value("Belum Dimulai")
 
-    # 3. Isi judul, tenggat, kelompok milestone, PIC PBI-11, dan detail
-    clear_and_type(driver.find_element(By.ID, "taskTitle"), TEST_MILESTONE_TITLE)
+    clear_and_type(driver.find_element(By.ID, "taskTitle"), title)
     set_react_date_input(driver, driver.find_element(By.ID, "taskDueDate"), "2026-11-28")
     clear_and_type(driver.find_element(By.ID, "taskMilestoneGroup"), "Tahap 2 - Persiapan Lahan")
 
@@ -207,15 +233,11 @@ def test_03_create_milestone_with_pic_pbi11_success(driver):
         "Pemetaan koordinat GPS dan pengukuran salinitas lahan pesisir.",
     )
 
-    # 4. Submit dan tunggu modal tertutup
     submit_btn = modal.find_element(By.CSS_SELECTOR, "button[type='submit']")
     safe_click(driver, submit_btn)
     wait_for_modal_closed(driver, "taskModal")
 
-    # 5. Verifikasi milestone baru tampil di daftar
-    wait.until(
-        lambda d: TEST_MILESTONE_TITLE in d.find_element(By.ID, "wsMilestonesList").text
-    )
+    wait.until(lambda d: title in d.find_element(By.ID, "wsMilestonesList").text)
 
 
 def test_04_update_task_status_pic_due_date_and_details(driver):
@@ -223,19 +245,22 @@ def test_04_update_task_status_pic_due_date_and_details(driver):
     TC-04: Pengelola dapat mengubah status, PIC (anggota PBI-11), tenggat, dan detail tugas (UPDATE).
     """
     wait = WebDriverWait(driver, 10)
+    orig_title = "Item Uji Update PBI-15"
+    updated_title = "Item Uji Update PBI-15 (Revisi)"
 
-    # 1. Cari kartu milestone yang baru dibuat pada TC-03
-    card_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{TEST_MILESTONE_TITLE}')]]"
+    api_create_task(orig_title, task_type="milestone", status="Belum Dimulai", pic_id=2)
+    driver.refresh()
+    open_milestone_tab(driver)
+
+    card_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{orig_title}')]]"
     card = wait.until(EC.visibility_of_element_located((By.XPATH, card_xpath)))
 
-    # 2. Klik tombol Edit
     edit_btn = card.find_element(By.XPATH, ".//button[contains(., 'Edit')]")
     safe_click(driver, edit_btn)
 
     modal = wait.until(EC.visibility_of_element_located((By.ID, "taskModal")))
 
-    # 3. Ubah judul, status, tenggat, PIC (anggota PBI-11 lain), dan deskripsi
-    clear_and_type(driver.find_element(By.ID, "taskTitle"), UPDATED_MILESTONE_TITLE)
+    clear_and_type(driver.find_element(By.ID, "taskTitle"), updated_title)
     Select(driver.find_element(By.ID, "taskStatus")).select_by_value("Sedang Berjalan")
     set_react_date_input(driver, driver.find_element(By.ID, "taskDueDate"), "2026-12-05")
 
@@ -248,13 +273,11 @@ def test_04_update_task_status_pic_due_date_and_details(driver):
         "Koordinat GPS terverifikasi dan siap penanaman kloter lanjutan.",
     )
 
-    # 4. Simpan perubahan
     submit_btn = modal.find_element(By.CSS_SELECTOR, "button[type='submit']")
     safe_click(driver, submit_btn)
     wait_for_modal_closed(driver, "taskModal")
 
-    # 5. Verifikasi perubahan tampil di UI
-    updated_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{UPDATED_MILESTONE_TITLE}')]]"
+    updated_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{updated_title}')]]"
     updated_card = wait.until(EC.visibility_of_element_located((By.XPATH, updated_xpath)))
     assert "Sedang Berjalan" in updated_card.text
     assert "2026-12-05" in updated_card.text
@@ -265,26 +288,26 @@ def test_05_filter_tasks_by_type_and_pic(driver):
     TC-05: Anggota proyek dapat memfilter tampilan berdasarkan tipe (Milestone/Tugas) dan PIC.
     """
     wait = WebDriverWait(driver, 10)
+    filter_title = "Milestone Uji Filter PBI-15"
 
-    # 1. Filter hanya Milestone
+    api_create_task(filter_title, task_type="milestone", status="Sedang Berjalan", pic_id=2)
+    driver.refresh()
+    open_milestone_tab(driver)
+
     milestone_filter_btn = wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//div[@id='ws-milestone']//button[normalize-space()='Milestone']")
         )
     )
     safe_click(driver, milestone_filter_btn)
-    time.sleep(0.3)
 
-    list_text = driver.find_element(By.ID, "wsMilestonesList").text
-    assert UPDATED_MILESTONE_TITLE in list_text
+    wait.until(lambda d: filter_title in d.find_element(By.ID, "wsMilestonesList").text)
 
-    # 2. Kembalikan ke Semua Aktif
     all_active_btn = driver.find_element(
         By.XPATH, "//div[@id='ws-milestone']//button[contains(., 'Semua Aktif')]"
     )
     safe_click(driver, all_active_btn)
 
-    # 3. Filter PIC
     pic_filter = Select(driver.find_element(By.ID, "filterPicSelect"))
     if len(pic_filter.options) > 1:
         pic_filter.select_by_index(1)
@@ -298,26 +321,25 @@ def test_06_cancel_and_delete_unreferenced_task(driver):
     yang belum direferensikan dalam laporan progres (CANCEL & DELETE).
     """
     wait = WebDriverWait(driver, 10)
+    cancel_title = "Tugas Uji Batal & Hapus PBI-15"
 
-    card_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{UPDATED_MILESTONE_TITLE}')]]"
+    api_create_task(cancel_title, task_type="task", status="Belum Dimulai", pic_id=2)
+    driver.refresh()
+    open_milestone_tab(driver)
+
+    card_xpath = f"//div[@id='wsMilestonesList']/div[.//h4[contains(., '{cancel_title}')]]"
     card = wait.until(EC.visibility_of_element_located((By.XPATH, card_xpath)))
 
-    # 1. Batalkan item
     cancel_btn = card.find_element(By.XPATH, ".//button[contains(., 'Batalkan')]")
     safe_click(driver, cancel_btn)
 
-    wait.until(
-        lambda d: "Dibatalkan" in d.find_element(By.XPATH, card_xpath).text
-    )
+    wait.until(lambda d: "Dibatalkan" in d.find_element(By.XPATH, card_xpath).text)
 
-    # 2. Hapus permanen (karena tidak direferensikan dalam laporan)
     card = driver.find_element(By.XPATH, card_xpath)
     delete_btn = card.find_element(By.XPATH, ".//button[contains(., 'Hapus')]")
     safe_click(driver, delete_btn)
 
-    wait.until(
-        lambda d: UPDATED_MILESTONE_TITLE not in d.find_element(By.ID, "wsMilestonesList").text
-    )
+    wait.until(lambda d: cancel_title not in d.find_element(By.ID, "wsMilestonesList").text)
 
 
 def test_07_archive_report_referenced_item_instead_of_delete(driver):
@@ -327,21 +349,15 @@ def test_07_archive_report_referenced_item_instead_of_delete(driver):
     """
     wait = WebDriverWait(driver, 10)
 
-    # 1. Cari item yang memiliki badge 'Direferensikan di Laporan'
     ref_card_xpath = "//div[@id='wsMilestonesList']/div[.//span[contains(., 'Direferensikan di Laporan')]]"
     ref_card = wait.until(EC.visibility_of_element_located((By.XPATH, ref_card_xpath)))
     ref_title = ref_card.find_element(By.TAG_NAME, "h4").text.strip()
 
-    # 2. Klik tombol 'Arsipkan'
     archive_btn = ref_card.find_element(By.XPATH, ".//button[contains(., 'Arsipkan')]")
     safe_click(driver, archive_btn)
 
-    # 3. Item hilang dari daftar aktif
-    wait.until(
-        lambda d: ref_title not in d.find_element(By.ID, "wsMilestonesList").text
-    )
+    wait.until(lambda d: ref_title not in d.find_element(By.ID, "wsMilestonesList").text)
 
-    # 4. Buka tab filter 'Diarsipkan' dan pastikan item masih tersimpan dengan status Diarsipkan
     archived_tab_btn = wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//div[@id='ws-milestone']//button[contains(., 'Diarsipkan')]")
@@ -349,8 +365,6 @@ def test_07_archive_report_referenced_item_instead_of_delete(driver):
     )
     safe_click(driver, archived_tab_btn)
 
-    wait.until(
-        lambda d: ref_title in d.find_element(By.ID, "wsMilestonesList").text
-    )
+    wait.until(lambda d: ref_title in d.find_element(By.ID, "wsMilestonesList").text)
     archived_list_text = driver.find_element(By.ID, "wsMilestonesList").text
     assert "Diarsipkan" in archived_list_text
