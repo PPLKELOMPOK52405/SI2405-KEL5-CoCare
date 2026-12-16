@@ -38,22 +38,24 @@ export default function CreateProgramModal() {
   const [proposalFile, setProposalFile] = useState('');
   const [img, setImg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
+    setErrorMessage('');
     if (isEditMode && initialData) {
       setPartnerId(initialData.partner_id || initialData.partnerId || 1);
       setTitle(initialData.title || '');
       setCategory(initialData.category || 'Lingkungan');
       setLocation(initialData.location || '');
       setBudget(initialData.budget ? String(initialData.budget) : '');
-      setTimeline(initialData.timeline || '');
+      setTimeline(initialData.timeline || 'Januari 2026 - Desember 2026 (12 Bulan)');
       setStatus(initialData.status || 'Membuka Mitra');
       setObjectives(initialData.objectives || initialData.desc || '');
       setBackground(initialData.background || '');
       setKpi(initialData.kpi || '');
       setSelectedSdgs(Array.isArray(initialData.sdgs) ? initialData.sdgs : []);
-      setProposalFile(initialData.proposal_file || initialData.proposalFile || '');
-      setImg(initialData.img || '');
+      setProposalFile(initialData.proposal_file || initialData.proposalFile || 'Proposal_Program_CSR_2026.pdf');
+      setImg(initialData.img || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80');
     } else {
       // Reset form default
       setPartnerId(1);
@@ -61,7 +63,7 @@ export default function CreateProgramModal() {
       setCategory('Lingkungan');
       setLocation('');
       setBudget('');
-      setTimeline('');
+      setTimeline('Januari 2026 - Desember 2026 (12 Bulan)');
       setStatus('Membuka Mitra');
       setObjectives('');
       setBackground('');
@@ -82,15 +84,20 @@ export default function CreateProgramModal() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage('');
 
     if (!title.trim() || !location.trim() || !budget || !timeline.trim() || !objectives.trim()) {
-      showToast('Harap lengkapi semua field wajib bertanda bintang (*)!', 'fa-circle-exclamation');
+      const msg = 'Harap lengkapi semua field wajib bertanda bintang (*)!';
+      setErrorMessage(msg);
+      showToast(msg, 'fa-circle-exclamation');
       return;
     }
 
     const budgetNum = Number(budget);
     if (isNaN(budgetNum) || budgetNum <= 0) {
-      showToast('Target anggaran harus berupa angka lebih dari 0!', 'fa-circle-exclamation');
+      const msg = 'Kebutuhan anggaran (budget) harus berupa angka lebih dari 0!';
+      setErrorMessage(msg);
+      showToast(msg, 'fa-circle-exclamation');
       return;
     }
 
@@ -109,15 +116,19 @@ export default function CreateProgramModal() {
       background: background.trim(),
       kpi: kpi.trim(),
       sdgs: selectedSdgs,
-      proposal_file: proposalFile.trim() || 'Proposal_Program_CSR.pdf',
+      proposal_file: proposalFile.trim() || 'Proposal_Program_CSR_2026.pdf',
       img: img.trim() || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
     };
 
     try {
+      let res;
       if (isEditMode && initialData?.id) {
-        await updateProgram(initialData.id, payload);
+        res = await updateProgram(initialData.id, payload);
       } else {
-        await createProgram(payload);
+        res = await createProgram(payload);
+      }
+      if (!res.success && res.error) {
+        setErrorMessage(res.error);
       }
     } finally {
       setIsSubmitting(false);
@@ -147,8 +158,29 @@ export default function CreateProgramModal() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="modal-body" style={{ maxHeight: '72vh', overflowY: 'auto', paddingRight: '0.75rem' }}>
+            {/* Error Message Alert */}
+            {errorMessage && (
+              <div
+                role="alert"
+                data-testid="error-message"
+                style={{
+                  backgroundColor: '#FEE2E2',
+                  color: '#DC2626',
+                  border: '1px solid #FECACA',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '0.75rem 1rem',
+                  marginBottom: '1rem',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                }}
+              >
+                <i className="fa-solid fa-triangle-exclamation mr-1.5"></i>
+                {errorMessage}
+              </div>
+            )}
+
             {/* Header Hint Box */}
             <div
               style={{
@@ -178,10 +210,16 @@ export default function CreateProgramModal() {
                 </label>
                 <input
                   type="text"
+                  id="programTitle"
+                  name="title"
+                  data-testid="input-program-title"
                   className="form-input"
                   placeholder="Contoh: Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   required
                 />
               </div>
@@ -192,6 +230,8 @@ export default function CreateProgramModal() {
                 </label>
                 <select
                   className="form-select"
+                  id="programPartner"
+                  name="partner_id"
                   value={partnerId}
                   onChange={(e) => setPartnerId(e.target.value)}
                 >
@@ -213,6 +253,9 @@ export default function CreateProgramModal() {
                 </label>
                 <select
                   className="form-select"
+                  id="programCategory"
+                  name="category"
+                  data-testid="input-program-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                 >
@@ -231,10 +274,16 @@ export default function CreateProgramModal() {
                 </label>
                 <input
                   type="text"
+                  id="programLocation"
+                  name="location"
+                  data-testid="input-program-location"
                   className="form-input"
                   placeholder="Contoh: Sayung, Demak, Jawa Tengah"
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   required
                 />
               </div>
@@ -245,10 +294,16 @@ export default function CreateProgramModal() {
                 </label>
                 <input
                   type="number"
+                  id="programBudget"
+                  name="budget"
+                  data-testid="input-program-budget"
                   className="form-input"
                   placeholder="Contoh: 750000000"
                   value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
+                  onChange={(e) => {
+                    setBudget(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   required
                 />
                 {budget && Number(budget) > 0 && (
@@ -264,10 +319,16 @@ export default function CreateProgramModal() {
                 </label>
                 <input
                   type="text"
+                  id="programTimeline"
+                  name="timeline"
+                  data-testid="input-program-timeline"
                   className="form-input"
                   placeholder="Contoh: Januari 2026 - Desember 2026 (12 Bulan)"
                   value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
+                  onChange={(e) => {
+                    setTimeline(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   required
                 />
               </div>
@@ -278,6 +339,8 @@ export default function CreateProgramModal() {
                 </label>
                 <select
                   className="form-select"
+                  id="programStatus"
+                  name="status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
@@ -295,10 +358,16 @@ export default function CreateProgramModal() {
                 </label>
                 <textarea
                   className="form-textarea"
+                  id="programObjectives"
+                  name="objectives"
+                  data-testid="input-program-objectives"
                   rows={3}
                   placeholder="Jelaskan tujuan terukur, dampak yang diharapkan, dan sasaran program..."
                   value={objectives}
-                  onChange={(e) => setObjectives(e.target.value)}
+                  onChange={(e) => {
+                    setObjectives(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   required
                 ></textarea>
               </div>
@@ -307,6 +376,8 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm">Latar Belakang Permasalahan</label>
                 <textarea
                   className="form-textarea"
+                  id="programBackground"
+                  name="background"
                   rows={2}
                   placeholder="Jelaskan urgensi masalah sosial/lingkungan di wilayah target..."
                   value={background}
@@ -318,6 +389,8 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm">Indikator Capaian Utama (KPI)</label>
                 <input
                   type="text"
+                  id="programKpi"
+                  name="kpi"
                   className="form-input"
                   placeholder="Contoh: 15.000 bibit mangrove tertanam hidup >85%, kenaikan pendapatan nelayan 30%"
                   value={kpi}
@@ -330,6 +403,7 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm mb-2 block">
                   SDGs Terkait (Pilih yang relevan)
                 </label>
+                <input type="hidden" name="sdgs" data-testid="input-program-sdgs" value={JSON.stringify(selectedSdgs)} />
                 <div className="flex flex-wrap gap-2">
                   {SDG_OPTIONS.map((sdg) => {
                     const isSelected = selectedSdgs.includes(sdg);
@@ -363,6 +437,9 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm">Dokumen Proposal (PDF)</label>
                 <input
                   type="text"
+                  id="programProposal"
+                  name="proposal"
+                  data-testid="input-program-proposal"
                   className="form-input"
                   placeholder="Contoh: Proposal_Restorasi_Demak_2026.pdf"
                   value={proposalFile}
@@ -374,6 +451,8 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm">URL Gambar Cover</label>
                 <input
                   type="text"
+                  id="programImg"
+                  name="img"
                   className="form-input"
                   placeholder="https://images.unsplash.com/photo-..."
                   value={img}
@@ -391,7 +470,7 @@ export default function CreateProgramModal() {
               <button type="button" className="btn btn-secondary" onClick={closeModal} disabled={isSubmitting}>
                 Batal
               </button>
-              <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+              <button type="submit" className="btn btn-primary" data-testid="btn-submit-program" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin"></i> Menyimpan...

@@ -13,6 +13,8 @@ export default function ExploreView() {
     setCategoryFilter,
     searchKeyword,
     setSearchKeyword,
+    currentRole,
+    matchingCriteria,
     deleteProgram,
     showToast,
   } = useApp();
@@ -93,15 +95,15 @@ export default function ExploreView() {
         <div className="flex justify-between items-center mb-3">
           <div className="breadcrumb-nav text-xs text-muted">
             <span>Co-Care</span> <span className="mx-1">&gt;</span>{' '}
-            <span className="text-charcoal font-bold">Katalog Program CSR (PBI-05)</span>
+            <span className="text-charcoal font-bold">Katalog Program CSR</span>
           </div>
           <span className="badge badge-sand text-xs">
-            <span className="badge-pbi">PBI-05 &amp; PBI-06</span> Ekosistem Program &amp; Sasaran Dampak
+            <i className="fa-solid fa-seedling"></i> Ekosistem Program &amp; Sasaran Dampak
           </span>
         </div>
 
         {/* Big Minimalist Search Header (Figma PBI-07 Match) */}
-        <div className="explore-hero-strip">
+        <div className="explore-hero-strip app-hero">
           <div className="explore-big-search-box">
             <h1 className="explore-search-title">
               Temukan <span>program yang tepat</span>
@@ -265,13 +267,22 @@ export default function ExploreView() {
               </select>
             </div>
 
-            <div className="filter-group flex items-end">
+            <div className="filter-group flex items-end gap-2">
               <button
-                className="btn btn-primary w-full"
+                type="button"
+                className="btn btn-green"
                 onClick={() => openModal('createProgram')}
                 title="Tambah Program CSR Baru (PBI-05 & PBI-06)"
               >
-                <i className="fa-solid fa-plus"></i> Usulkan Program
+                <i className="fa-solid fa-plus"></i> Usulkan
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => openModal('createMatchingCriteria')}
+                title="Tetapkan Kriteria Matching & Filter CSR (PBI-07)"
+              >
+                <i className="fa-solid fa-sliders"></i> Kriteria Matching
               </button>
             </div>
           </div>
@@ -329,6 +340,7 @@ export default function ExploreView() {
               </button>
               <button
                 type="button"
+                data-testid="btn-table-manajemen"
                 className={`btn btn-sm ${viewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{
                   borderRadius: 'var(--radius-pill)',
@@ -341,6 +353,23 @@ export default function ExploreView() {
                 <i className="fa-solid fa-table-list"></i> Tabel Manajemen (PBI-05)
               </button>
             </div>
+
+            {/* Action Button: Tambah / Usulkan Program CSR (PBI-05) */}
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              data-testid="btn-add-program"
+              onClick={() => openModal('createProgram')}
+              style={{
+                borderRadius: 'var(--radius-pill)',
+                padding: '0.45rem 1.1rem',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+              }}
+              title="Tambah & Usulkan Program CSR Baru (PBI-05)"
+            >
+              <i className="fa-solid fa-plus"></i> Usulkan Program
+            </button>
           </div>
         </div>
 
@@ -412,10 +441,10 @@ export default function ExploreView() {
                         id={`btn-detail-${p.id}`}
                         data-testid={`btn-detail-${p.id}`}
                         className="btn btn-primary flex-1 btn-sm"
-                        onClick={() => openModal('programDetail', { programId: p.id })}
+                        onClick={() => openModal('programDetail', { programId: p.id, initialTab: 'beneficiaries' })}
                         title="Buka rincian lengkap program dan target penerima manfaat (PBI-06)"
                       >
-                        <i className="fa-solid fa-circle-info"></i> Detail &amp; Sasaran
+                        <i className="fa-solid fa-circle-info"></i> {'Detail & Sasaran'}
                       </button>
                       <button
                         id={`btn-interest-${p.id}`}
@@ -434,7 +463,8 @@ export default function ExploreView() {
                         className="btn btn-secondary btn-sm"
                         style={{ padding: '0.4rem 0.6rem' }}
                         onClick={(e) => handleEdit(p, e)}
-                        title="Edit data program CSR &amp; proposal (PBI-05 AC-3)"
+                        title="Edit"
+                        aria-label="Edit"
                       >
                         <i className="fa-solid fa-pen-to-square"></i>
                       </button>
@@ -442,7 +472,8 @@ export default function ExploreView() {
                         className="btn btn-secondary btn-sm text-red"
                         style={{ padding: '0.4rem 0.6rem' }}
                         onClick={(e) => handleDelete(p, e)}
-                        title="Hapus / Nonaktifkan program (PBI-05 AC-4)"
+                        title="Hapus"
+                        aria-label="Hapus"
                       >
                         <i className="fa-solid fa-trash"></i>
                       </button>
@@ -483,6 +514,7 @@ export default function ExploreView() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
+                data-testid="btn-add-program-table"
                 onClick={() => openModal('createProgram')}
               >
                 <i className="fa-solid fa-plus"></i> Tambah Program
@@ -493,23 +525,23 @@ export default function ExploreView() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                 <thead>
-                  <tr style={{ backgroundColor: 'var(--color-soft-green)', textAlign: 'left' }}>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                  <tr style={{ backgroundColor: '#354B36', textAlign: 'left' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Program &amp; Proposal
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Mitra Pelaksana
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Kategori &amp; Lokasi
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Kebutuhan Anggaran
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                       Status
                     </th>
-                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, textAlign: 'right', color: 'var(--color-charcoal)' }}>
+                    <th style={{ padding: '0.85rem 1rem', fontWeight: 700, textAlign: 'right', color: '#F4EFE3' }}>
                       Aksi (PBI-05 &amp; PBI-06)
                     </th>
                   </tr>
@@ -550,13 +582,12 @@ export default function ExploreView() {
                       </td>
                       <td style={{ padding: '0.85rem 1rem' }}>
                         <span
-                          className={`badge ${
-                            p.status === 'Sedang Berjalan'
+                          className={`badge ${p.status === 'Sedang Berjalan'
                               ? 'badge-blue'
                               : p.status === 'Membuka Mitra'
-                              ? 'badge-green'
-                              : 'badge-outline'
-                          } text-xs`}
+                                ? 'badge-green'
+                                : 'badge-outline'
+                            } text-xs`}
                         >
                           <i className="fa-solid fa-circle-dot text-xs"></i> {p.status || 'Membuka Mitra'}
                         </span>
@@ -571,18 +602,20 @@ export default function ExploreView() {
                           <button
                             type="button"
                             className="btn btn-primary btn-sm"
+                            data-testid="btn-detail-sasaran-table"
                             style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
-                            onClick={() => openModal('programDetail', { programId: p.id })}
+                            onClick={() => openModal('programDetail', { programId: p.id, initialTab: 'beneficiaries' })}
                             title="Buka detail & kelola target penerima manfaat (PBI-06)"
                           >
-                            <i className="fa-solid fa-users"></i> Target PBI-06
+                            <i className="fa-solid fa-users"></i> {'Detail & Sasaran'}
                           </button>
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
                             style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
                             onClick={(e) => handleEdit(p, e)}
-                            title="Edit Program CSR (PBI-05)"
+                            title="Edit"
+                            aria-label="Edit"
                           >
                             <i className="fa-solid fa-pen-to-square"></i>
                           </button>
@@ -591,11 +624,8 @@ export default function ExploreView() {
                             className="btn btn-secondary btn-sm text-red"
                             style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
                             onClick={(e) => handleDelete(p, e)}
-                            title={
-                              p.has_active_project || p.status === 'Sedang Berjalan'
-                                ? 'Tidak dapat dihapus karena terikat kolaborasi aktif (PBI-05 AC-4)'
-                                : 'Hapus program CSR'
-                            }
+                            title="Hapus"
+                            aria-label="Hapus"
                           >
                             <i className="fa-solid fa-trash"></i>
                           </button>

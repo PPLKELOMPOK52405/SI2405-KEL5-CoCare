@@ -5,22 +5,38 @@ import { createPartnersRouter } from './partners.js';
 import { createWorkspaceTasksRouter } from './tasks.js';
 import { createWorkspaceBudgetRouter } from './budget.js';
 import { createInterestRouter } from './interests.js';
+import { createWorkspaceDisbursementsRouter } from './disbursements.js';
+import { createWorkspaceExpensesRouter } from './expenses.js';
 import { createWorkspaceRouter } from './workspaces.js';
 import { createProgramsMysqlRouter } from './programs-mysql.js';
+import { createTrustSafetyReportsRouter } from './trustSafetyReports.js';
+import { createModerationCasesRouter } from './moderationCases.js';
+import { createAdminUsersRouter, sanitizeUser } from './adminUsers.js';
+import { createOrganizationVerificationsRouter } from './organizationVerifications.js';
+import { createReportReviewRouter } from './reportReviews.js';
+import { createEsgReportsRouter } from './esgReports.js';
+import {
+  authenticateRequest,
+  issueSession,
+  publicUser,
+  requireAuth,
+  requireRoles,
+  revokeSession,
+} from '../lib/auth.js';
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
   'meetings', // PBI-13
   'messages', // PBI-14
-  'disbursements', // PBI-17
+  // 'tasks' - handled by custom router (PBI-15)
+  // 'budgetItems' - handled by custom router (PBI-16)
+  // 'disbursements' - handled by custom router (PBI-17)
   'proofs', // PBI-18
   'progressReports', // PBI-19
   'impactMetrics', // PBI-20
 ];
 
 const ADMIN_COLLECTIONS = [
-  'verifications', // PBI-26
-  'abuseReports', // PBI-23, PBI-24
   'auditLogs', // PBI-27
 ];
 
@@ -135,19 +151,13 @@ function createAuthRouter() {
       throw new HttpError(401, 'Password yang Anda masukkan salah.');
     }
 
-    const token = `cocare_token_${user.id}_${Date.now()}`;
+    const session = issueSession(user.id);
     res.json({
       success: true,
       message: `Login berhasil. Selamat datang, ${user.name}!`,
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        org: user.org,
-        status: user.status,
-      },
+      token: session.token,
+      expiresAt: session.expiresAt,
+      user: publicUser(user),
     });
   });
 
@@ -200,58 +210,23 @@ function createAuthRouter() {
       return created;
     });
 
-    const token = `cocare_token_${newUser.id}_${Date.now()}`;
+    const session = issueSession(newUser.id);
     res.status(201).json({
       success: true,
       message: `Pendaftaran berhasil! Selamat datang di platform Co-Care, ${newUser.name}.`,
-      token,
-      user: {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        org: newUser.org,
-        status: newUser.status,
-      },
+      token: session.token,
+      expiresAt: session.expiresAt,
+      user: publicUser(newUser),
     });
   });
 
   router.get('/me', (req, res) => {
-    const authHeader = req.headers.authorization;
-    const emailHeader = req.headers['x-user-email'];
-
-    if (!authHeader && !emailHeader) {
-      return res.status(401).json({ error: 'Sesi belum terautentikasi' });
-    }
-
-    const users = db.data.users || [];
-    let user = null;
-
-    if (emailHeader) {
-      user = users.find((u) => u.email.toLowerCase() === emailHeader.toLowerCase());
-    } else if (authHeader && authHeader.startsWith('Bearer cocare_token_')) {
-      const parts = authHeader.replace('Bearer ', '').split('_');
-      const userId = parts[2];
-      user = users.find((u) => String(u.id) === String(userId));
-    }
-
-    if (!user) {
-      return res.status(401).json({ error: 'Sesi tidak valid atau telah berakhir.' });
-    }
-
-    res.json({
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        org: user.org,
-        status: user.status,
-      },
-    });
+    const user = authenticateRequest(req);
+    res.json({ user: publicUser(user) });
   });
 
   router.post('/logout', (req, res) => {
+    revokeSession(req);
     res.json({ success: true, message: 'Logout berhasil. Sesi telah diakhiri.' });
   });
 
@@ -803,6 +778,158 @@ function calculateProgramMatch(program, criteriaList = [], partner = null) {
   return { score: finalScore, reasons };
 }
 
+function createMatchingCriteriaRouter() {
+  const router = Router();
+
+  router.get('/', (req, res) => {
+    let list = db.data.matchingCriteria || [];
+    const { userId, userEmail } = req.query ?? {};
+    if (userId) {
+      list = list.filter((item) => String(item.userId) === String(userId));
+    }
+    if (userEmail) {
+      const email = String(userEmail).toLowerCase();
+      list = list.filter((item) => item.userEmail?.toLowerCase() === email);
+    }
+    res.json(list);
+  });
+
+  router.get('/:id', (req, res) => {
+    const list = db.data.matchingCriteria || [];
+    const item = list.find((m) => String(m.id) === String(req.params.id));
+    if (!item) throw new HttpError(404, `Kriteria matching dengan id ${req.params.id} tidak ditemukan`);
+    res.json(item);
+  });
+
+  // POST /api/matching-criteria (PBI-07: Save matching criteria)
+  router.post('/', (req, res) => {
+    const { user, role } = resolveAuthUser(req);
+
+    // 1. Auth check
+    if (!role && !user) {
+      throw new HttpError(401, 'Autentikasi diperlukan: Silakan masuk sebagai akun Perusahaan.');
+    }
+
+    // 2. Role authorization (Only Perusahaan or Admin)
+    const allowedRoles = ['Perusahaan', 'Admin'];
+    if (!allowedRoles.includes(role)) {
+      throw new HttpError(
+        403,
+        `Akses ditolak: Hanya pengguna dengan peran Perusahaan yang berwenang menetapkan dan menyimpan kriteria matching (Peran Anda: ${role || 'Pengunjung'}).`
+      );
+    }
+
+    // 3. Status check if user account is found
+    if (user && user.status !== 'Aktif') {
+      throw new HttpError(
+        403,
+        `Akses ditolak: Akun perusahaan Anda berstatus '${user.status}'. Hanya akun yang berstatus Aktif yang dapat menyimpan kriteria matching.`
+      );
+    }
+
+    // 4. Validate input fields
+    const {
+      title,
+      sdgs,
+      locations,
+      location,
+      budgetMin,
+      budgetMax,
+      category,
+      notes,
+    } = req.body ?? {};
+
+    // Validate SDGs
+    let parsedSdgs = [];
+    if (Array.isArray(sdgs)) {
+      parsedSdgs = sdgs.filter((s) => Boolean(s && String(s).trim()));
+    } else if (typeof sdgs === 'string' && sdgs.trim()) {
+      parsedSdgs = [sdgs.trim()];
+    }
+
+    if (parsedSdgs.length === 0) {
+      throw new HttpError(400, 'Pilihan SDGs wajib dipilih minimal 1.');
+    }
+
+    // Validate Location
+    let parsedLocations = [];
+    if (Array.isArray(locations)) {
+      parsedLocations = locations.filter((l) => Boolean(l && String(l).trim()));
+    } else if (typeof locations === 'string' && locations.trim()) {
+      parsedLocations = locations.split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (typeof location === 'string' && location.trim()) {
+      parsedLocations = location.split(',').map((s) => s.trim()).filter(Boolean);
+    }
+
+    if (parsedLocations.length === 0) {
+      throw new HttpError(400, 'Lokasi target kolaborasi wajib diisi.');
+    }
+
+    const locationStr = (location && String(location).trim()) || parsedLocations.join(', ');
+
+    // Validate Budget
+    const numBudgetMin = Number(budgetMin);
+    const numBudgetMax = Number(budgetMax);
+
+    if (isNaN(numBudgetMin) || numBudgetMin < 0) {
+      throw new HttpError(400, 'Anggaran minimum harus berupa angka positif atau 0.');
+    }
+
+    if (isNaN(numBudgetMax) || numBudgetMax <= 0) {
+      throw new HttpError(400, 'Anggaran maksimum harus berupa angka yang lebih besar dari 0.');
+    }
+
+    if (numBudgetMin > numBudgetMax) {
+      throw new HttpError(400, 'Rentang anggaran tidak valid: Anggaran minimum tidak boleh melebihi anggaran maksimum.');
+    }
+
+    // Format budget
+    const budgetFormatted = `Rp ${numBudgetMin.toLocaleString('id-ID')} - Rp ${numBudgetMax.toLocaleString('id-ID')}`;
+
+    // Resolve company and user details
+    const resolvedUser = user || (db.data.users || []).find((u) => u.role === 'Perusahaan' && u.status === 'Aktif');
+    const companyName = resolvedUser?.org || req.body?.companyName || 'PT Pertiwi Nusantara';
+    const userId = resolvedUser?.id || req.body?.userId || 1;
+    const userEmail = resolvedUser?.email || req.body?.userEmail || 'bambang@pertiwi.co.id';
+
+    const newCriteria = db.update((d) => {
+      d.matchingCriteria = d.matchingCriteria || [];
+      const item = {
+        id: nextId(d.matchingCriteria),
+        companyName,
+        userId,
+        userEmail,
+        title: (title && String(title).trim()) || `Kriteria Matching ${parsedSdgs[0] || 'CSR'}`,
+        sdgs: parsedSdgs,
+        locations: parsedLocations,
+        location: locationStr,
+        budgetMin: numBudgetMin,
+        budgetMax: numBudgetMax,
+        budgetFormatted,
+        category: (category && String(category).trim()) || parsedSdgs[0]?.split('-')?.[1]?.trim() || 'Umum',
+        notes: (notes && String(notes).trim()) || '',
+        createdAt: new Date().toISOString(),
+      };
+      d.matchingCriteria.unshift(item);
+      return item;
+    });
+
+    res.status(201).json(newCriteria);
+  });
+
+  router.delete('/:id', (req, res) => {
+    db.update((d) => {
+      const list = d.matchingCriteria || [];
+      const idx = list.findIndex((m) => String(m.id) === String(req.params.id));
+      if (idx === -1) throw new HttpError(404, `Kriteria matching dengan id ${req.params.id} tidak ditemukan`);
+      list.splice(idx, 1);
+    });
+    res.status(204).end();
+  });
+
+  return router;
+}
+
 function createShortlistRouter() {
   const router = Router();
 
@@ -1297,7 +1424,6 @@ function createShortlistRouter() {
   return router;
 }
 
-
 export function createApiRouter() {
   const api = Router();
   api.use(express.json({ limit: '5mb' }));
@@ -1309,12 +1435,27 @@ export function createApiRouter() {
   // --- Full state snapshot: the static UI hydrates from here and syncs back ---
   api.get('/state', (req, res) => {
     const data = db.data;
-    res.json(Object.fromEntries(STATE_KEYS.map((k) => [k, data[k]])));
+    const authUser = authenticateRequest(req, { optional: true });
+    const safeState = Object.fromEntries(
+      STATE_KEYS
+        .filter((key) => key !== 'adminData')
+        .map((key) => [
+          key,
+          key === 'users'
+            ? (data.users || []).map((user) => publicUser(user))
+            : data[key],
+        ]),
+    );
+    if (authUser?.role === 'Admin') {
+      safeState.adminData = data.adminData;
+    }
+    res.json(safeState);
   });
 
   api.put('/state', (req, res) => {
     const incoming = req.body ?? {};
-    const keys = STATE_KEYS.filter((k) => k in incoming);
+    const protectedKeys = new Set(['users', 'adminData']);
+    const keys = STATE_KEYS.filter((k) => k in incoming && !protectedKeys.has(k));
     if (keys.length === 0) throw new HttpError(400, 'Tidak ada data state yang valid');
     db.update((data) => {
       for (const k of keys) data[k] = incoming[k];
@@ -1367,26 +1508,100 @@ export function createApiRouter() {
   // --- PBI-11: Workspace Members & Roles ---
   api.use('/workspace/members', createWorkspaceMembersRouter());
 
+  // --- PBI-12: Workspace Documents & MoU ---
+  api.use('/workspace/documents', createWorkspaceDocumentsRouter());
   // --- PBI-15: Workspace Milestones & Tasks ---
   api.use('/workspace/tasks', createWorkspaceTasksRouter());
 
   // --- PBI-16: Workspace Budget Plan & Realization ---
   api.use('/workspace/budgetItems', createWorkspaceBudgetRouter());
 
-  // --- PBI-12: Workspace Documents & MoU ---
-  api.use('/workspace/documents', createWorkspaceDocumentsRouter());
+  // --- PBI-17: Workspace Disbursements (Custom Router) ---
+  api.use('/workspace/disbursements', createWorkspaceDisbursementsRouter());
+
+  // --- PBI-18: Workspace Expense Evidence ---
+  api.use('/workspace/expenses', createWorkspaceExpensesRouter());
+
+  // --- PBI-21: Report Review (Perusahaan & Mitra) ---
+  api.use('/workspace/report-reviews', createReportReviewRouter());
+
+  // --- PBI-22: CSR & ESG Reports (Perusahaan) ---
+  api.use('/esg-reports', createEsgReportsRouter());
 
   for (const name of WORKSPACE_COLLECTIONS) {
-    api.use(`/workspace/${name}`, collectionRouter((d) => d.workspaceData[name]));
+    const route = `/workspace/${name}`;
+    const router = collectionRouter((d) => d.workspaceData[name]);
+    if (name === 'budgetItems') {
+      api.use(route, (req, res, next) => {
+        if (!['POST', 'PUT', 'PATCH'].includes(req.method) || req.body?.plan === undefined) {
+          return next();
+        }
+
+        const plan = Number(req.body.plan);
+        if (req.body.plan === '' || req.body.plan === null || !Number.isFinite(plan) || plan < 0) {
+          return next(new HttpError(400, 'Nominal rencana anggaran harus berupa angka nol atau lebih.'));
+        }
+
+        const items = db.data.workspaceData?.budgetItems || [];
+        const itemId = req.path.split('/').filter(Boolean)[0];
+        const projectedBudget = items.reduce((sum, item) => {
+          if (itemId && String(item.id) === String(itemId)) return sum + plan;
+          return sum + (Number(item.plan) || 0);
+        }, itemId ? 0 : plan);
+        const allocated = (db.data.workspaceData?.disbursements || [])
+          .filter((item) => item.status !== 'Dibatalkan')
+          .reduce((sum, item) => {
+            const rawAmount = item.amountNum ?? item.amount ?? 0;
+            const amount = Number(typeof rawAmount === 'string' ? rawAmount.replace(/[^\d-]/g, '') : rawAmount);
+            return sum + (Number.isFinite(amount) ? amount : 0);
+          }, 0);
+
+        if (projectedBudget < allocated) {
+          return next(new HttpError(
+            400,
+            `Total anggaran baru (Rp ${projectedBudget.toLocaleString('id-ID')}) tidak dapat lebih rendah dari total termin yang telah dialokasikan (Rp ${allocated.toLocaleString('id-ID')}).`
+          ));
+        }
+        return next();
+      }, router);
+    } else {
+      api.use(route, router);
+    }
   }
+
+  // --- PBI-07: Matching Criteria ---
+  api.use('/matching-criteria', createMatchingCriteriaRouter());
 
   // --- Authentication System ---
   api.use('/auth', createAuthRouter());
 
-  // --- Registered Users Collection ---
-  api.use('/users', collectionRouter((d) => d.users));
+  // --- PBI-23: Trust & Safety Reports ---
+  api.use('/trust-safety', createTrustSafetyReportsRouter());
+
+  // --- Registered Users Collection (sanitized read-only for internal lookups) ---
+  api.get('/users', (req, res) => {
+    const users = (db.data.users || []).map((u) => sanitizeUser(u));
+    res.json(users);
+  });
+  api.get('/users/:id', (req, res) => {
+    const user = (db.data.users || []).find((u) => String(u.id) === String(req.params.id));
+    if (!user) throw new HttpError(404, 'Akun pengguna tidak ditemukan.');
+    res.json(sanitizeUser(user));
+  });
+
+  // --- PBI-25: Admin User Administration (Protected RBAC) ---
+  api.use('/admin/users', createAdminUsersRouter({ resolveAuthUser: (req) => {
+    const sessionUser = authenticateRequest(req, { optional: true });
+    if (sessionUser) {
+      return { user: sessionUser, role: sessionUser.role, email: sessionUser.email, userId: sessionUser.id };
+    }
+    return resolveAuthUser(req);
+  } }));
 
   // --- PBI-21..28: admin ---
+  api.use('/admin/moderation-cases', createModerationCasesRouter());
+  api.use('/admin/verifications', createOrganizationVerificationsRouter());
+  api.use('/admin', requireAuth, requireRoles('Admin'));
   for (const name of ADMIN_COLLECTIONS) {
     api.use(`/admin/${name}`, collectionRouter((d) => d.adminData[name]));
   }
@@ -1405,12 +1620,20 @@ export function createApiRouter() {
     res.status(404).json({ error: `Endpoint ${req.method} ${req.originalUrl} tidak ada` });
   });
 
-  // eslint-disable-next-line no-unused-vars
   api.use((err, req, res, next) => {
+    void next;
     const status = err.status || err.statusCode || 500;
     if (status >= 500) console.error(err);
-    res.status(status).json({ error: err.message || 'Terjadi kesalahan server' });
+    res.status(status).json({
+      error: err.message || 'Terjadi kesalahan server',
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.fields ? { fields: err.fields } : {}),
+    });
   });
 
   return api;
 }
+
+
+
+

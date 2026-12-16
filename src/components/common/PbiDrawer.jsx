@@ -4,7 +4,13 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 
 export default function PbiDrawer() {
-  const { isPbiDrawerOpen, togglePbiDrawer, switchView } = useApp();
+  const {
+    isPbiDrawerOpen,
+    togglePbiDrawer,
+    switchView,
+    currentRole,
+    setAdminTab,
+  } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
 
   const pbiList = [
@@ -58,7 +64,7 @@ export default function PbiDrawer() {
       group: '5. Administrasi, Moderasi & Audit',
       icon: 'fa-user-shield',
       items: [
-        { code: 'PBI-23', title: 'Laporan Penyalahgunaan', view: 'dash-admin' },
+        { code: 'PBI-23', title: 'Laporan Penyalahgunaan', view: 'reports' },
         { code: 'PBI-24', title: 'Tindak Lanjut Moderasi', view: 'dash-admin' },
         { code: 'PBI-25', title: 'Akun & Status Pengguna', view: 'dash-admin' },
         { code: 'PBI-26', title: 'Verifikasi Organisasi', view: 'dash-admin' },
@@ -68,8 +74,16 @@ export default function PbiDrawer() {
     },
   ];
 
-  const handleNavigate = (view) => {
-    switchView(view);
+  const handleNavigate = (item) => {
+    if (
+      item.code === 'PBI-24' ||
+      (item.code === 'PBI-23' && currentRole === 'Admin')
+    ) {
+      setAdminTab('adm-moderasi');
+      switchView('dash-admin');
+    } else {
+      switchView(item.view);
+    }
     togglePbiDrawer();
   };
 
@@ -130,7 +144,7 @@ export default function PbiDrawer() {
                 <div
                   className="pbi-row-item"
                   key={it.code}
-                  onClick={() => handleNavigate(it.view)}
+                  onClick={() => handleNavigate(it)}
                   role="button"
                   tabIndex={0}
                 >

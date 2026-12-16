@@ -41,10 +41,6 @@ export function validatePartnerProfile(input) {
     }
   }
 
-  if (Array.isArray(input.legalDocuments)) {
-    data.legalDocuments = input.legalDocuments;
-  }
-
   if (errors.length) return { valid: false, errors };
 
   for (const field of ['visi', 'pengalaman']) {

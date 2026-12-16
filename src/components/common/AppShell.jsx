@@ -13,7 +13,6 @@ import SvgSprite from './SvgSprite';
 import Header from './Header';
 import Breadcrumb from './Breadcrumb';
 import Toast from './Toast';
-import PbiDrawer from './PbiDrawer';
 
 // Modals
 import AddMemberModal from '../modals/AddMemberModal';
@@ -24,6 +23,7 @@ import ProgramDetailModal from '../modals/ProgramDetailModal';
 import CreateProgramModal from '../modals/CreateProgramModal';
 import PartnerDetailModal from '../modals/PartnerDetailModal';
 import InterestModal from '../modals/InterestModal';
+import CreateMatchingCriteriaModal from '../modals/CreateMatchingCriteriaModal';
 import WorkspaceModal from '../modals/WorkspaceModal';
 
 function RouteSecurityGuard({ children }) {
@@ -193,10 +193,10 @@ export default function AppShell({ children }) {
       <CreateProgramModal />
       <PartnerDetailModal />
       <InterestModal />
+      <CreateMatchingCriteriaModal />
       <WorkspaceModal />
 
-      {/* PBI Floating Guide Drawer & Toasts */}
-      <PbiDrawer />
+      {/* Toasts */}
       <Toast />
     </AppProvider>
   );

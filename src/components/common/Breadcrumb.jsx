@@ -18,6 +18,7 @@ export default function Breadcrumb() {
       case 'workspace': return 'Ruang Kolaborasi Proyek';
       case 'dash-admin': return 'Portal Tata Kelola & Admin';
       case 'partner-profile': return 'Profil Mitra Pelaksana';
+      case 'reports': return 'Laporan Penyalahgunaan Saya';
       case 'login': return 'Masuk Akun Pengguna';
       case 'login-admin': return 'Portal Super Admin';
       case 'register': return 'Daftar Akun Baru';
@@ -26,7 +27,9 @@ export default function Breadcrumb() {
   };
 
   return (
-    <div className="context-breadcrumb-bar">
+    <div
+      className={`context-breadcrumb-bar${currentView === 'dash-admin' ? ' is-admin' : ''}`}
+    >
       <div className="context-breadcrumb-inner">
         <div className="breadcrumb-trail" id="breadcrumbTrail">
           <Link href="/" onClick={(e) => { e.preventDefault(); switchView('landing'); }}>Co-Care</Link>

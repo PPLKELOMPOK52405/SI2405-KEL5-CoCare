@@ -23,16 +23,138 @@ export const STATE_KEYS = [
   'workspaceData',
   'adminData',
   'users',
+  'matchingCriteria',
   'shortlists',
   'csrProfile',
   'partnerProfiles',
   'programBeneficiaries',
+  'esgReports',
 ];
 
 let cache = null;
 
 function readSeed() {
   return JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+}
+
+function migrateTrustSafetyState(data) {
+  let dirty = false;
+  const legacyReports = Array.isArray(data.adminData?.abuseReports)
+    ? data.adminData.abuseReports
+    : [];
+
+  if (!Array.isArray(data.trustSafetyReports)) {
+    data.trustSafetyReports = legacyReports.map((legacy, index) => {
+      const id = Number(legacy.id) || index + 1;
+      const createdAt = '2026-10-08T08:00:00.000Z';
+      return {
+        id,
+        reportNumber: `RPT-2026-${String(id).padStart(4, '0')}`,
+        reporterId: null,
+        reporterSnapshot: {
+          name: legacy.reporter || 'Pelapor Legacy',
+          email: '',
+          role: 'Legacy',
+          organization: legacy.reporter || '',
+        },
+        targetType: 'PROGRAM',
+        targetId: null,
+        targetLabelSnapshot: legacy.reportedName || 'Objek laporan legacy',
+        category: String(legacy.reason || '').toLowerCase().includes('duplikasi')
+          ? 'DUPLICATE_CONTENT'
+          : 'OTHER',
+        description: legacy.reason || 'Laporan yang dimigrasikan dari format lama.',
+        status: legacy.status === 'Penyelidikan' ? 'IN_REVIEW' : 'SUBMITTED',
+        evidence: [],
+        additions: [],
+        moderationCaseId: legacy.status === 'Penyelidikan' ? id : null,
+        withdrawalReason: '',
+        history: [
+          {
+            id: `legacy-report-${id}`,
+            action: 'LEGACY_REPORT_IMPORTED',
+            actor: {
+              id: null,
+              name: 'Migrasi Sistem Co-Care',
+              email: '',
+              role: 'System',
+            },
+            details: {
+              previousStatus: legacy.status || '',
+              previousAction: legacy.action || '',
+            },
+            visibility: 'REPORTER',
+            createdAt,
+          },
+        ],
+        createdAt,
+        updatedAt: createdAt,
+        legacyImported: true,
+      };
+    });
+    dirty = true;
+  }
+
+  if (!Array.isArray(data.moderationCases)) {
+    data.moderationCases = data.trustSafetyReports
+      .filter((report) => report.moderationCaseId)
+      .map((report) => ({
+        id: report.moderationCaseId,
+        caseNumber: `MOD-2026-${String(report.moderationCaseId).padStart(4, '0')}`,
+        reportIds: [report.id],
+        status: 'IN_REVIEW',
+        priority: 'MEDIUM',
+        assignedAdminId: 11,
+        followUps: [],
+        decision: '',
+        decisionReason: '',
+        resolutionType: '',
+        mergedIntoCaseId: null,
+        history: [
+          {
+            id: `legacy-case-${report.moderationCaseId}`,
+            action: 'LEGACY_CASE_IMPORTED',
+            actor: {
+              id: null,
+              name: 'Migrasi Sistem Co-Care',
+              email: '',
+              role: 'System',
+            },
+            details: { reportId: report.id },
+            visibility: 'REPORTER',
+            createdAt: report.createdAt,
+          },
+        ],
+        createdBy: {
+          id: null,
+          name: 'Migrasi Sistem Co-Care',
+          email: '',
+          role: 'System',
+        },
+        createdAt: report.createdAt,
+        updatedAt: report.updatedAt,
+        closedAt: null,
+        legacyImported: true,
+      }));
+    dirty = true;
+  }
+
+  if (!Array.isArray(data.authSessions)) {
+    data.authSessions = [];
+    dirty = true;
+  }
+
+  if (data.adminData?.abuseReports !== undefined) {
+    delete data.adminData.abuseReports;
+    dirty = true;
+  }
+
+  if (data.schemaVersion !== 2) {
+    data.schemaVersion = 2;
+    dirty = true;
+  }
+
+  return dirty;
 }
 
 function load() {
@@ -42,6 +164,7 @@ function load() {
     // Pastikan field csrProfile ada sejak awal
     if (cache.csrProfile === undefined) cache.csrProfile = null;
     if (!Array.isArray(cache.partnerProfiles)) cache.partnerProfiles = [];
+    migrateTrustSafetyState(cache);
     save();
   } else {
     try {
@@ -52,6 +175,14 @@ function load() {
     let dirty = false;
     if (!cache.users) {
       cache.users = readSeed().users || [];
+      dirty = true;
+    }
+    if (!cache.matchingCriteria) {
+      cache.matchingCriteria = readSeed().matchingCriteria || [];
+      dirty = true;
+    }
+    if (!cache.shortlists) {
+      cache.shortlists = readSeed().shortlists || [];
       dirty = true;
     }
     // Migrasi: tambahkan field csrProfile jika belum ada di db yang sudah ada
@@ -80,6 +211,29 @@ function load() {
       ];
       dirty = true;
     }
+    if (migrateTrustSafetyState(cache)) dirty = true;
+    if (cache.workspaceData && !Array.isArray(cache.workspaceData.reportReviews)) {
+      cache.workspaceData.reportReviews = readSeed().workspaceData?.reportReviews || [];
+      dirty = true;
+    }
+    if (cache.workspaceData && Array.isArray(cache.workspaceData.progressReports)) {
+      const seedReports = readSeed().workspaceData?.progressReports || [];
+      for (const rep of cache.workspaceData.progressReports) {
+        const seedMatch = seedReports.find((sr) => sr.id === rep.id);
+        if (seedMatch) {
+          if (!rep.period) { rep.period = seedMatch.period; dirty = true; }
+          if (!rep.summary) { rep.summary = seedMatch.summary; dirty = true; }
+          if (!rep.submittedBy) { rep.submittedBy = seedMatch.submittedBy; dirty = true; }
+          if (!Array.isArray(rep.evidence)) { rep.evidence = seedMatch.evidence; dirty = true; }
+          if (!Array.isArray(rep.decisionHistory)) { rep.decisionHistory = seedMatch.decisionHistory || []; dirty = true; }
+          if (rep.status === 'Disetujui Perusahaan') { rep.status = seedMatch.status; dirty = true; }
+        }
+      }
+    }
+    if (!Array.isArray(cache.esgReports)) {
+      cache.esgReports = readSeed().esgReports || [];
+      dirty = true;
+    }
     if (dirty) save();
   }
   return cache;
@@ -88,18 +242,18 @@ function load() {
 // Write safely; on Windows renameSync can hit EPERM if file handle is momentarily held
 function save() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-  const tmp = `${dbFile}.${process.pid}.${Date.now()}.tmp`;
+  const tmp = `${dbFile}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(cache, null, 2));
   try {
     fs.renameSync(tmp, dbFile);
-  } catch (err) {
+  } catch {
     // Windows renameSync can fail with EPERM/EBUSY if file handle is briefly held
     try {
       fs.copyFileSync(tmp, dbFile);
-      try { fs.unlinkSync(tmp); } catch {}
+      try { fs.unlinkSync(tmp); } catch { }
     } catch {
       fs.writeFileSync(dbFile, JSON.stringify(cache, null, 2));
-      try { fs.unlinkSync(tmp); } catch {}
+      try { fs.unlinkSync(tmp); } catch { }
     }
   }
 }
@@ -118,6 +272,7 @@ export const db = {
 
   reset() {
     cache = readSeed();
+    migrateTrustSafetyState(cache);
     save();
     return cache;
   },

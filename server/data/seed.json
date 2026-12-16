@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 2,
   "programs": [
     {
       "id": 1,
@@ -892,6 +893,182 @@
         "proof": "-"
       }
     ],
+    "expenses": [
+      {
+        "id": 1,
+        "description": "Nota pembelian bibit Rhizophora untuk penanaman kloter pertama",
+        "amount": 180000000,
+        "date": "2026-01-22",
+        "budgetItemId": 1,
+        "category": "Pengadaan Bibit Rhizophora (15.000 pohon)",
+        "disbursementId": 1,
+        "disbursementName": "Termin 1 (Uang Muka 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Invoice_Bibit_1.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Disahkan",
+        "uploadedAt": "2026-01-22T09:00:00.000Z",
+        "uploadedBy": "Bambang Sudiro",
+        "verifiedAt": "2026-01-23T09:00:00.000Z",
+        "verifiedBy": "Bambang Sudiro",
+        "updatedAt": "2026-01-23T09:00:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 1,
+            "oldValues": null,
+            "newValues": {
+              "amount": 180000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Invoice_Bibit_1.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-01-22T09:00:00.000Z"
+          },
+          {
+            "action": "VERIFY",
+            "expenseId": 1,
+            "oldValues": {
+              "status": "Menunggu Verifikasi"
+            },
+            "newValues": {
+              "status": "Disahkan"
+            },
+            "reason": "Dokumen dan transaksi telah diperiksa",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-01-23T09:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "description": "Kwitansi upah tenaga kerja warga untuk penanaman mangrove",
+        "amount": 65000000,
+        "date": "2026-02-10",
+        "budgetItemId": 3,
+        "category": "Pelatihan Nelayan & Bibit Kepiting Bakau",
+        "disbursementId": 1,
+        "disbursementName": "Termin 1 (Uang Muka 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Kwitansi_Padat_Karya.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Menunggu Verifikasi",
+        "uploadedAt": "2026-02-10T10:00:00.000Z",
+        "uploadedBy": "PIC Lapangan",
+        "updatedAt": "2026-02-10T10:00:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 2,
+            "oldValues": null,
+            "newValues": {
+              "amount": 65000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Kwitansi_Padat_Karya.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "PIC Lapangan",
+            "actorRole": "Mitra",
+            "timestamp": "2026-02-10T10:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "description": "Nota bambu pemecah ombak dan logistik pemasangan",
+        "amount": 95000000,
+        "date": "2026-02-28",
+        "budgetItemId": 2,
+        "category": "Pemecah Ombak Bambu & Logistik Lapangan",
+        "disbursementId": 2,
+        "disbursementName": "Termin 2 (Progress 50% - 40%)",
+        "file": {
+          "url": "/uploads/expenses/seed-demo.pdf",
+          "name": "Nota_Bambu_Pemecah.pdf",
+          "storedName": "seed-demo.pdf",
+          "mimeType": "application/pdf",
+          "size": 657
+        },
+        "status": "Dibatalkan",
+        "uploadedAt": "2026-02-28T08:30:00.000Z",
+        "uploadedBy": "PIC Lapangan",
+        "cancelledAt": "2026-03-02T08:30:00.000Z",
+        "cancelledBy": "Bambang Sudiro",
+        "updatedAt": "2026-03-02T08:30:00.000Z",
+        "auditTrail": [
+          {
+            "action": "CREATE",
+            "expenseId": 3,
+            "oldValues": null,
+            "newValues": {
+              "amount": 95000000,
+              "status": "Menunggu Verifikasi",
+              "file": {
+                "name": "Nota_Bambu_Pemecah.pdf",
+                "url": "/uploads/expenses/seed-demo.pdf",
+                "mimeType": "application/pdf",
+                "size": 657
+              }
+            },
+            "reason": "Unggah bukti penggunaan dana",
+            "actorName": "PIC Lapangan",
+            "actorRole": "Mitra",
+            "timestamp": "2026-02-28T08:30:00.000Z"
+          },
+          {
+            "action": "VERIFY",
+            "expenseId": 3,
+            "oldValues": {
+              "status": "Menunggu Verifikasi"
+            },
+            "newValues": {
+              "status": "Disahkan"
+            },
+            "reason": "Dokumen dan transaksi telah diperiksa",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-03-01T08:30:00.000Z"
+          },
+          {
+            "action": "CANCEL",
+            "expenseId": 3,
+            "oldValues": {
+              "status": "Disahkan",
+              "amount": 95000000
+            },
+            "newValues": {
+              "status": "Dibatalkan",
+              "amount": 95000000
+            },
+            "reason": "Tagihan diganti dengan dokumen faktur final",
+            "actorName": "Bambang Sudiro",
+            "actorRole": "Perusahaan",
+            "timestamp": "2026-03-02T08:30:00.000Z"
+          }
+        ]
+      }
+    ],
     "proofs": [
       {
         "id": 1,
@@ -922,25 +1099,102 @@
       {
         "id": 1,
         "title": "Laporan Kemajuan Triwulan I (Jan - Mar 2026)",
+        "period": "Triwulan I (Jan - Mar 2026)",
         "submitDate": "05 Apr 2026",
-        "status": "Disetujui Perusahaan",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Disetujui",
         "doc": "Laporan_Triwulan_1_Mangrove.pdf",
-        "notes": "Target penanaman kloter 1 terpenuhi dengan baik.",
         "referencedTaskIds": [
           1,
           2
+        ],
+        "summary": "Penanaman 5.000 bibit mangrove kloter 1 dan pemasangan pemecah ombak bambu 400m telah selesai 100%.",
+        "evidence": [
+          "Foto_Penanaman_Kloter1.jpg",
+          "Berita_Acara_Serah_Terima_Triwulan1.pdf",
+          "Rekap_Absensi_Nelayan_Sayung.xlsx"
+        ],
+        "notes": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+        "lastReviewedAt": "2026-04-08T10:30:00.000Z",
+        "lastReviewedBy": "Bambang Sudiro (PT Pertiwi Nusantara)",
+        "decisionHistory": [
+          {
+            "from": "Menunggu Review",
+            "to": "Disetujui",
+            "note": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+            "changedBy": "Bambang Sudiro",
+            "changedByEmail": "bambang@pertiwi.co.id",
+            "changedAt": "2026-04-08T10:30:00.000Z"
+          }
         ]
       },
       {
         "id": 2,
         "title": "Laporan Kemajuan Triwulan II (Apr - Jun 2026)",
+        "period": "Triwulan II (Apr - Jun 2026)",
         "submitDate": "10 Jul 2026",
-        "status": "Disetujui Perusahaan",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Menunggu Review",
         "doc": "Laporan_Triwulan_2_Mangrove.pdf",
-        "notes": "Pelatihan silvofishery berjalan sesuai jadwal.",
         "referencedTaskIds": [
           3
-        ]
+        ],
+        "summary": "Pelatihan silvofishery 4 kelompok nelayan (60 orang) dan persiapan penanaman kloter 2.",
+        "evidence": [
+          "Dokumentasi_Pelatihan_Silvofishery.jpg",
+          "Nota_Pembelian_Bibit_Kloter2.pdf"
+        ],
+        "notes": "Menunggu verifikasi dan persetujuan tim CSR Perusahaan.",
+        "lastReviewedAt": null,
+        "lastReviewedBy": null,
+        "decisionHistory": []
+      },
+      {
+        "id": 3,
+        "title": "Laporan Kemajuan Triwulan III (Jul - Sep 2026)",
+        "period": "Triwulan III (Jul - Sep 2026)",
+        "submitDate": "12 Okt 2026",
+        "submittedBy": "Siti Rahmawati, S.Hut (Yayasan Hutan Lestari)",
+        "status": "Menunggu Review",
+        "doc": "",
+        "summary": "Audit awal kelangsungan hidup bibit mangrove tahap 3 (menunggu lampiran bukti lapangan).",
+        "evidence": [],
+        "notes": "Lampiran dokumen dan bukti lapangan belum diunggah oleh mitra.",
+        "lastReviewedAt": null,
+        "lastReviewedBy": null,
+        "decisionHistory": []
+      }
+    ],
+    "reportReviews": [
+      {
+        "id": 1,
+        "reportId": 1,
+        "period": "Triwulan I (Jan - Mar 2026)",
+        "decision": "Disetujui",
+        "status": "FINAL",
+        "note": "Target penanaman kloter 1 terpenuhi dengan baik sesuai KAK.",
+        "authorEmail": "bambang@pertiwi.co.id",
+        "authorName": "Bambang Sudiro",
+        "authorRole": "Perusahaan",
+        "isCorrection": false,
+        "previousDecision": null,
+        "createdAt": "2026-04-08T10:30:00.000Z",
+        "updatedAt": "2026-04-08T10:30:00.000Z"
+      },
+      {
+        "id": 2,
+        "reportId": 2,
+        "period": "Triwulan II (Apr - Jun 2026)",
+        "decision": "Catatan",
+        "status": "DRAFT",
+        "note": "Draft catatan internal: Perlu cek kesesuaian jumlah peserta pelatihan dengan daftar hadir.",
+        "authorEmail": "bambang@pertiwi.co.id",
+        "authorName": "Bambang Sudiro",
+        "authorRole": "Perusahaan",
+        "isCorrection": false,
+        "previousDecision": null,
+        "createdAt": "2026-07-11T09:15:00.000Z",
+        "updatedAt": "2026-07-11T09:15:00.000Z"
       }
     ],
     "impactMetrics": [
@@ -988,6 +1242,186 @@
       "updatedAt": "2026-01-15T08:00:00.000Z"
     }
   ],
+  "trustSafetyReports": [
+    {
+      "id": 1,
+      "reportNumber": "RPT-2026-0001",
+      "reporterId": 1,
+      "reporterSnapshot": {
+        "name": "Bambang Sudiro",
+        "email": "bambang@pertiwi.co.id",
+        "role": "Perusahaan",
+        "organization": "PT Pertiwi Nusantara"
+      },
+      "targetType": "PROGRAM",
+      "targetId": 3,
+      "targetLabelSnapshot": "Digitalisasi & Beasiswa Coding Pelajar Pelosok Kalimantan",
+      "category": "DUPLICATE_CONTENT",
+      "description": "Proposal program memiliki bagian anggaran dan narasi dampak yang identik dengan dokumen program lain yang pernah kami tinjau.",
+      "status": "IN_REVIEW",
+      "evidence": [],
+      "additions": [],
+      "moderationCaseId": 1,
+      "withdrawalReason": "",
+      "history": [
+        {
+          "id": "seed-report-1-created",
+          "action": "REPORT_SUBMITTED",
+          "actor": {
+            "id": 1,
+            "name": "Bambang Sudiro",
+            "email": "bambang@pertiwi.co.id",
+            "role": "Perusahaan"
+          },
+          "details": {
+            "status": "SUBMITTED",
+            "evidenceCount": 0
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T03:30:00.000Z"
+        },
+        {
+          "id": "seed-report-1-case",
+          "action": "MODERATION_CASE_CREATED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "caseId": 1,
+            "caseNumber": "MOD-2026-0001",
+            "fromStatus": "SUBMITTED",
+            "toStatus": "IN_REVIEW"
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:00:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-08T03:30:00.000Z",
+      "updatedAt": "2026-10-08T05:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "reportNumber": "RPT-2026-0002",
+      "reporterId": 2,
+      "reporterSnapshot": {
+        "name": "Siti Rahmawati, S.Hut",
+        "email": "siti@hutanlestari.org",
+        "role": "Mitra",
+        "organization": "Yayasan Hutan Lestari"
+      },
+      "targetType": "ACCOUNT",
+      "targetId": 3,
+      "targetLabelSnapshot": "Arif Wicaksono — Independen Konsultan",
+      "category": "ACCOUNT_MISUSE",
+      "description": "Akun mengirimkan permintaan akses dokumen proyek berulang kali di luar ruang lingkup penugasannya.",
+      "status": "SUBMITTED",
+      "evidence": [],
+      "additions": [],
+      "moderationCaseId": null,
+      "withdrawalReason": "",
+      "history": [
+        {
+          "id": "seed-report-2-created",
+          "action": "REPORT_SUBMITTED",
+          "actor": {
+            "id": 2,
+            "name": "Siti Rahmawati, S.Hut",
+            "email": "siti@hutanlestari.org",
+            "role": "Mitra"
+          },
+          "details": {
+            "status": "SUBMITTED",
+            "evidenceCount": 0
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-10T02:15:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-10T02:15:00.000Z",
+      "updatedAt": "2026-10-10T02:15:00.000Z"
+    }
+  ],
+  "moderationCases": [
+    {
+      "id": 1,
+      "caseNumber": "MOD-2026-0001",
+      "reportIds": [1],
+      "status": "IN_REVIEW",
+      "priority": "HIGH",
+      "assignedAdminId": 11,
+      "followUps": [
+        {
+          "id": 1,
+          "actionType": "INVESTIGATION",
+          "note": "Tim moderasi sedang membandingkan dokumen proposal dan metadata unggahan terkait.",
+          "decision": "",
+          "visibility": "REPORTER",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "createdAt": "2026-10-08T05:15:00.000Z"
+        }
+      ],
+      "decision": "",
+      "decisionReason": "",
+      "resolutionType": "",
+      "mergedIntoCaseId": null,
+      "history": [
+        {
+          "id": "seed-case-1-created",
+          "action": "CASE_CREATED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "reportId": 1,
+            "reportNumber": "RPT-2026-0001",
+            "priority": "HIGH"
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:00:00.000Z"
+        },
+        {
+          "id": "seed-case-1-follow-up",
+          "action": "FOLLOW_UP_ADDED",
+          "actor": {
+            "id": 11,
+            "name": "Super Admin Co-Care",
+            "email": "admin@cocare.id",
+            "role": "Admin"
+          },
+          "details": {
+            "followUpId": 1,
+            "actionType": "INVESTIGATION",
+            "fromStatus": "OPEN",
+            "toStatus": "IN_REVIEW",
+            "note": "Tim moderasi sedang membandingkan dokumen proposal dan metadata unggahan terkait."
+          },
+          "visibility": "REPORTER",
+          "createdAt": "2026-10-08T05:15:00.000Z"
+        }
+      ],
+      "createdBy": {
+        "id": 11,
+        "name": "Super Admin Co-Care",
+        "email": "admin@cocare.id",
+        "role": "Admin"
+      },
+      "createdAt": "2026-10-08T05:00:00.000Z",
+      "updatedAt": "2026-10-08T05:15:00.000Z",
+      "closedAt": null
+    }
+  ],
+  "authSessions": [],
   "adminData": {
     "verifications": [
       {
@@ -1005,17 +1439,6 @@
         "date": "09 Okt 2026",
         "docs": "NIB, NPWP Perusahaan",
         "status": "Menunggu Verifikasi"
-      }
-    ],
-    "abuseReports": [
-      {
-        "id": 1,
-        "reportedName": "Program Bantuan Ternak Fiktif",
-        "reporter": "PT Mitra Sejati",
-        "reason": "Indikasi proposal duplikasi dari platform lain",
-        "date": "08 Okt 2026",
-        "status": "Penyelidikan",
-        "action": "Menunggu Tindak Lanjut"
       }
     ],
     "auditLogs": [
@@ -1045,7 +1468,9 @@
       "maintenanceMode": false,
       "maxUploadMb": 25,
       "autoMatchingThreshold": 85,
-      "backupLastRun": "11 Okt 2026, 04:00 WIB"
+      "backupLastRun": "11 Okt 2026, 04:00 WIB",
+      "allowManualAccountCreation": true,
+      "selfRegistrationEnabled": true
     }
   },
   "users": [
@@ -1228,9 +1653,155 @@
     }
   ],
   "programBeneficiaries": [
-    { "id": 1, "program_id": 1, "category": "Keluarga Nelayan & Petani Tambak", "target_count": 1200, "unit": "KK", "description": "Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau", "is_reported": true },
-    { "id": 2, "program_id": 1, "category": "Kelompok Usaha Ibu Pesisir", "target_count": 60, "unit": "Kelompok", "description": "Pelatihan pengolahan produk mangrove bernilai tambah", "is_reported": false },
-    { "id": 3, "program_id": 2, "category": "Keluarga Desa Rawan Kekeringan", "target_count": 850, "unit": "Keluarga", "description": "Menerima sambungan pipa air bersih langsung ke tandon rumah tangga", "is_reported": false },
-    { "id": 4, "program_id": 3, "category": "Siswa Sekolah Dasar Pesisir", "target_count": 320, "unit": "Siswa", "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah", "is_reported": false }
+    {
+      "id": 1,
+      "program_id": 1,
+      "category": "Keluarga Nelayan & Petani Tambak",
+      "target_count": 1200,
+      "unit": "KK",
+      "description": "Mendapat manfaat langsung restorasi tambak dan pelatihan kepiting bakau",
+      "is_reported": true
+    },
+    {
+      "id": 2,
+      "program_id": 1,
+      "category": "Kelompok Usaha Ibu Pesisir",
+      "target_count": 60,
+      "unit": "Kelompok",
+      "description": "Pelatihan pengolahan produk mangrove bernilai tambah",
+      "is_reported": false
+    },
+    {
+      "id": 3,
+      "program_id": 2,
+      "category": "Keluarga Desa Rawan Kekeringan",
+      "target_count": 850,
+      "unit": "Keluarga",
+      "description": "Menerima sambungan pipa air bersih langsung ke tandon rumah tangga",
+      "is_reported": false
+    },
+    {
+      "id": 4,
+      "program_id": 3,
+      "category": "Siswa Sekolah Dasar Pesisir",
+      "target_count": 320,
+      "unit": "Siswa",
+      "description": "Menerima modul edukasi ekologi mangrove dan beasiswa perlengkapan sekolah",
+      "is_reported": false
+    }
+  ],
+  "esgReports": [
+    {
+      "id": 1,
+      "title": "Ringkasan Dampak CSR & ESG Triwulan I 2026",
+      "period": "Triwulan I (Jan - Mar 2026)",
+      "companyName": "PT Pertiwi Nusantara Tbk",
+      "programIds": [1],
+      "status": "FINAL",
+      "version": "v1.0",
+      "notes": "Laporan resmi Q1 mencakup restorasi mangrove Demak dan realisasi termin 1-2.",
+      "authorEmail": "bambang@pertiwi.co.id",
+      "authorName": "Bambang Sudiro",
+      "parentReportId": null,
+      "isCorrection": false,
+      "programScope": [
+        {
+          "id": 1,
+          "title": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+          "category": "Lingkungan",
+          "location": "Sayung, Demak, Jawa Tengah"
+        }
+      ],
+      "reviewStatusSummary": "Seluruhnya Disetujui (1/1)",
+      "summaryMetrics": {
+        "totalPrograms": 1,
+        "totalPlannedBudget": 750000000,
+        "actualRealizedBudget": 600000000,
+        "actualBeneficiariesCount": 1260,
+        "impactMetricCount": 4,
+        "unavailableCount": 0
+      },
+      "impactHighlights": [
+        { "metric": "Bibit Mangrove Tertanam", "val": "10.000 dari 15.000 Pohon", "status": "66.7% Tercapai" },
+        { "metric": "Estimasi Penyerapan Karbon", "val": "128 Ton CO2 eq / tahun", "status": "On-Track" },
+        { "metric": "Kelompok Nelayan Terbina", "val": "4 Kelompok (60 Nelayan)", "status": "100% Tercapai" },
+        { "metric": "Panjang Pantai Terlindungi", "val": "400 Meter Garis Pantai", "status": "100% Tercapai" }
+      ],
+      "dataSources": [
+        { "key": "programs", "label": "Katalog Program CSR (PBI-05)", "available": true, "valueText": "1 program dalam cakupan" },
+        { "key": "budget", "label": "Realisasi Anggaran Workspace (PBI-16)", "available": true, "valueText": "Rp 600.000.000" },
+        { "key": "beneficiaries", "label": "Data Penerima Manfaat (PBI-06)", "available": true, "valueText": "1.260 jiwa/unit" },
+        { "key": "reportReviews", "label": "Status Review Laporan Progres (PBI-19 & 21)", "available": true, "valueText": "Seluruhnya Disetujui (1/1)" },
+        { "key": "impactMetrics", "label": "Indikator Dampak ESG (PBI-20)", "available": true, "valueText": "4 indikator terukur" }
+      ],
+      "createdAt": "2026-04-10T09:00:00.000Z",
+      "updatedAt": "2026-04-10T09:00:00.000Z",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "action": "Dibuat & Difinalkan",
+          "updatedBy": "Bambang Sudiro",
+          "updatedAt": "2026-04-10T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Draft Ringkasan ESG Triwulan II 2026",
+      "period": "Triwulan II (Apr - Jun 2026)",
+      "companyName": "PT Pertiwi Nusantara Tbk",
+      "programIds": [1, 2],
+      "status": "DRAFT",
+      "version": "v1.0",
+      "notes": "Draft agregasi Q2 sebelum finalisasi laporan semester.",
+      "authorEmail": "bambang@pertiwi.co.id",
+      "authorName": "Bambang Sudiro",
+      "parentReportId": null,
+      "isCorrection": false,
+      "programScope": [
+        {
+          "id": 1,
+          "title": "Restorasi Ekosistem Mangrove & Pesisir Demak 15.000 Pohon",
+          "category": "Lingkungan",
+          "location": "Sayung, Demak, Jawa Tengah"
+        },
+        {
+          "id": 2,
+          "title": "Akses Air Bersih & Filtrasi Tenaga Surya Desa Kering",
+          "category": "Air Bersih",
+          "location": "Gunungkidul, DI Yogyakarta"
+        }
+      ],
+      "reviewStatusSummary": "0 Disetujui, 1 Menunggu Review",
+      "summaryMetrics": {
+        "totalPrograms": 2,
+        "totalPlannedBudget": 1270000000,
+        "actualRealizedBudget": 600000000,
+        "actualBeneficiariesCount": 2110,
+        "impactMetricCount": 4,
+        "unavailableCount": 0
+      },
+      "impactHighlights": [
+        { "metric": "Bibit Mangrove Tertanam", "val": "10.000 dari 15.000 Pohon", "status": "66.7% Tercapai" },
+        { "metric": "Estimasi Penyerapan Karbon", "val": "128 Ton CO2 eq / tahun", "status": "On-Track" }
+      ],
+      "dataSources": [
+        { "key": "programs", "label": "Katalog Program CSR (PBI-05)", "available": true, "valueText": "2 program dalam cakupan" },
+        { "key": "budget", "label": "Realisasi Anggaran Workspace (PBI-16)", "available": true, "valueText": "Rp 600.000.000" },
+        { "key": "beneficiaries", "label": "Data Penerima Manfaat (PBI-06)", "available": true, "valueText": "2.110 jiwa/unit" },
+        { "key": "reportReviews", "label": "Status Review Laporan Progres (PBI-19 & 21)", "available": true, "valueText": "0 Disetujui, 1 Menunggu Review" },
+        { "key": "impactMetrics", "label": "Indikator Dampak ESG (PBI-20)", "available": true, "valueText": "4 indikator terukur" }
+      ],
+      "createdAt": "2026-07-12T10:00:00.000Z",
+      "updatedAt": "2026-07-12T10:00:00.000Z",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "action": "Draft Snapshot Dibuat",
+          "updatedBy": "Bambang Sudiro",
+          "updatedAt": "2026-07-12T10:00:00.000Z"
+        }
+      ]
+    }
   ]
 }

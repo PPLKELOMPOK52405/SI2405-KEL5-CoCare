@@ -10,9 +10,9 @@ export default function Header() {
     currentView,
     switchView,
     savedProgramIds,
-    openModal,
     currentUser,
     logoutUser,
+    setAdminTab,
   } = useApp();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -144,6 +144,13 @@ export default function Header() {
                 >
                   <i className="fa-solid fa-chart-pie"></i> Dashboard Saya
                 </Link>
+                <Link
+                  href="/reports"
+                  className={`nav-link ${currentView === 'reports' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('reports'); }}
+                >
+                  <i className="fa-solid fa-shield-heart"></i> Laporan Saya
+                </Link>
               </div>
             </>
           )}
@@ -180,6 +187,13 @@ export default function Header() {
                   onClick={(e) => { e.preventDefault(); switchView('workspace'); }}
                 >
                   <i className="fa-solid fa-handshake"></i> Ruang Kolaborasi
+                </Link>
+                <Link
+                  href="/reports"
+                  className={`nav-link ${currentView === 'reports' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('reports'); }}
+                >
+                  <i className="fa-solid fa-shield-heart"></i> Laporan Saya
                 </Link>
               </div>
             </>
@@ -223,6 +237,7 @@ export default function Header() {
             <div className="flex items-center gap-2">
               <div className="relative" ref={dropdownRef} style={{ position: 'relative' }}>
                 <div
+                  className="account-trigger"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   style={{
                     display: 'flex',
@@ -265,14 +280,14 @@ export default function Header() {
                   >
                     {getInitials(currentUser.name)}
                   </div>
-                  <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
+                  <div className="account-trigger-copy" style={{ textAlign: 'left', lineHeight: 1.15 }}>
                     <span
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
+                        fontSize: '0.8rem',
                         fontWeight: 700,
                         color: 'var(--color-charcoal)',
-                        maxWidth: '120px',
+                        maxWidth: '140px',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -283,8 +298,9 @@ export default function Header() {
                     <span
                       style={{
                         display: 'block',
-                        fontSize: '0.65rem',
+                        fontSize: '0.66rem',
                         color: 'var(--text-secondary)',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {getRoleLabel()}
@@ -298,142 +314,210 @@ export default function Header() {
 
                 {/* Profile Dropdown Menu */}
                 {isDropdownOpen && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: 0,
-                      top: 'calc(100% + 8px)',
-                      width: '240px',
-                      background: 'var(--bg-card)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                      zIndex: 100,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div
-                      style={{
-                        padding: '0.85rem 1rem',
-                        borderBottom: '1px solid var(--border-subtle)',
-                        background: 'var(--bg-surface)',
-                      }}
-                    >
-                      <p
+                  <div className="account-menu" role="menu">
+                    <div className="account-menu-head">
+                      <span
+                        className="account-menu-avatar"
                         style={{
-                          margin: 0,
-                          fontWeight: 800,
-                          fontSize: '0.85rem',
-                          color: 'var(--color-charcoal)',
+                          background:
+                            currentUser.role === 'Admin'
+                              ? '#FEE2E2'
+                              : currentUser.role === 'Perusahaan'
+                              ? 'var(--color-pale-green)'
+                              : '#FEF3C7',
+                          color:
+                            currentUser.role === 'Admin'
+                              ? '#DC2626'
+                              : currentUser.role === 'Perusahaan'
+                              ? 'var(--color-deep-green)'
+                              : '#B45309',
                         }}
                       >
-                        {currentUser.name}
-                      </p>
-                      <p style={{ margin: '2px 0 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                        {currentUser.email}
-                      </p>
-                      <div style={{ marginTop: '0.35rem' }}>
+                        {getInitials(currentUser.name)}
+                      </span>
+                      <div className="account-menu-identity">
+                        <strong>{currentUser.name}</strong>
+                        <span>{currentUser.email}</span>
                         <span
                           className={`badge ${
                             currentUser.role === 'Admin'
                               ? 'badge-sand'
                               : 'badge-green'
                           }`}
-                          style={{ fontSize: '0.65rem', padding: '0.1rem 0.45rem' }}
                         >
                           {currentUser.role} — {currentUser.org || 'Pengguna'}
                         </span>
                       </div>
                     </div>
 
-                    <div style={{ padding: '0.4rem 0' }}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsDropdownOpen(false);
-                          logoutUser('login');
-                        }}
-                        style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          padding: '0.55rem 1rem',
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.8rem',
-                          color: 'var(--text-primary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem',
-                          cursor: 'pointer',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-surface)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
-                        }}
-                      >
-                        <i className="fa-solid fa-users-gear text-muted" style={{ width: '16px' }}></i>
-                        <span>Keluar & Ganti Role Akun</span>
-                      </button>
+                    <div className="account-menu-body">
+                      <p className="account-menu-eyebrow">Ringkasan akun</p>
+                      <div className="account-menu-stats">
+                        <div className="account-menu-stat">
+                          <strong>{savedProgramIds.length}</strong>
+                          <span>Program tersimpan</span>
+                        </div>
+                        <div className="account-menu-stat">
+                          <strong>{currentUser.status || 'Aktif'}</strong>
+                          <span>Status akun</span>
+                        </div>
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsDropdownOpen(false);
-                          logoutUser('landing');
-                        }}
-                        style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          padding: '0.55rem 1rem',
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.8rem',
-                          color: '#DC2626',
-                          fontWeight: 600,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem',
-                          cursor: 'pointer',
-                          borderTop: '1px solid var(--border-subtle)',
-                          marginTop: '0.2rem',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = '#FEF2F2';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
-                        }}
-                      >
-                        <i className="fa-solid fa-arrow-right-from-bracket" style={{ width: '16px' }}></i>
-                        <span>Keluar (Logout)</span>
-                      </button>
+                      <p className="account-menu-eyebrow">Pintasan</p>
+                      <div className="account-menu-list">
+                        {currentUser.role === 'Perusahaan' && (
+                          <>
+                            <button
+                              type="button"
+                              className="account-menu-action"
+                              role="menuitem"
+                              onClick={() => {
+                                setIsDropdownOpen(false);
+                                switchView('saved');
+                              }}
+                            >
+                              <i className="fa-solid fa-bookmark"></i>
+                              <span>Shortlist Saya</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="account-menu-action"
+                              role="menuitem"
+                              onClick={() => {
+                                setIsDropdownOpen(false);
+                                switchView('profile-csr');
+                              }}
+                            >
+                              <i className="fa-solid fa-address-card"></i>
+                              <span>Profil CSR</span>
+                            </button>
+                          </>
+                        )}
+
+                        {currentUser.role === 'Mitra' && (
+                          <button
+                            type="button"
+                            className="account-menu-action"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsDropdownOpen(false);
+                              switchView('partner-profile');
+                            }}
+                          >
+                            <i className="fa-solid fa-building-user"></i>
+                            <span>Profil Mitra</span>
+                          </button>
+                        )}
+
+                        {['Perusahaan', 'Mitra'].includes(currentUser.role) && (
+                          <button
+                            type="button"
+                            className="account-menu-action"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsDropdownOpen(false);
+                              switchView('workspace');
+                            }}
+                          >
+                            <i className="fa-solid fa-diagram-project"></i>
+                            <span>Ruang Kolaborasi</span>
+                          </button>
+                        )}
+
+                        {currentUser.role === 'Admin' && (
+                          <>
+                            <button
+                              type="button"
+                              className="account-menu-action"
+                              role="menuitem"
+                              onClick={() => {
+                                setIsDropdownOpen(false);
+                                switchView('dash-admin');
+                              }}
+                            >
+                              <i className="fa-solid fa-user-shield"></i>
+                              <span>Portal Admin</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="account-menu-action"
+                              role="menuitem"
+                              onClick={() => {
+                                setIsDropdownOpen(false);
+                                switchView('partner-profile');
+                              }}
+                            >
+                              <i className="fa-solid fa-file-circle-check"></i>
+                              <span>Verifikasi Mitra</span>
+                            </button>
+                          </>
+                        )}
+
+                        {['Perusahaan', 'Mitra'].includes(currentUser.role) && (
+                          <button
+                            type="button"
+                            className="account-menu-action"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsDropdownOpen(false);
+                              switchView('reports');
+                            }}
+                          >
+                            <i className="fa-solid fa-shield-heart"></i>
+                            <span>Laporan Penyalahgunaan Saya</span>
+                          </button>
+                        )}
+
+                        {currentUser.role === 'Admin' && (
+                          <button
+                            type="button"
+                            className="account-menu-action"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsDropdownOpen(false);
+                              setAdminTab('adm-moderasi');
+                              switchView('dash-admin');
+                            }}
+                          >
+                            <i className="fa-solid fa-scale-balanced"></i>
+                            <span>Moderasi &amp; Laporan</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="account-menu-divider" aria-hidden="true"></div>
+
+                      <div className="account-menu-list">
+                        <button
+                          type="button"
+                          className="account-menu-action"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            logoutUser('login');
+                          }}
+                        >
+                          <i className="fa-solid fa-users-gear"></i>
+                          <span>Keluar & Ganti Role Akun</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="account-menu-action account-menu-action-danger"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            logoutUser('landing');
+                          }}
+                        >
+                          <i className="fa-solid fa-arrow-right-from-bracket"></i>
+                          <span>Keluar (Logout)</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
               </div>
-
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => logoutUser('landing')}
-                title="Keluar dari akun role saat ini"
-                style={{
-                  fontSize: '0.78rem',
-                  padding: '0.4rem 0.75rem',
-                  color: '#DC2626',
-                  borderColor: '#FECACA',
-                  background: '#FEF2F2',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  fontWeight: 700,
-                }}
-              >
-                <i className="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-                <span>Keluar</span>
-              </button>
             </div>
           ) : (
             <button

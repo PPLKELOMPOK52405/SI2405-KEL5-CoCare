@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '../../context/AppContext';
 import DeletePartnerProfileDialog from './DeletePartnerProfileDialog';
 import { validatePartnerProfile } from '../../../shared/partnerProfileValidation.js';
+import { downloadProtectedFile } from '../../utils/authApi';
 
 export type LegalDocument = {
   id: string;
@@ -33,6 +34,7 @@ type PartnerProfile = PartnerFormData & {
   organizationId: string;
   organizationName: string;
   hasActiveProject: boolean;
+  verificationReason?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -49,28 +51,43 @@ const EMPTY_FORM: PartnerFormData = {
   legalDocuments: [],
 };
 
-const DEFAULT_DOC_SAMPLES: LegalDocument[] = [
-  {
-    id: 'doc-sk-01',
-    name: 'Surat Keputusan Pengesahan Badan Hukum',
-    type: 'SK Kemenkumham',
-    documentNumber: 'AHU-0014298.AH.01.04.Tahun 2018',
-    fileName: 'SK_Kemenkumham_Pengesahan.pdf',
-    fileSize: '2.4 MB',
-    uploadDate: '15 Jan 2026',
-    status: 'Siap Ditinjau',
-  },
-  {
-    id: 'doc-npwp-01',
-    name: 'Nomor Pokok Wajib Pajak Badan / Organisasi',
-    type: 'NPWP Organisasi',
-    documentNumber: '01.234.567.8-901.000',
-    fileName: 'NPWP_Badan_Organisasi.pdf',
-    fileSize: '1.1 MB',
-    uploadDate: '15 Jan 2026',
-    status: 'Siap Ditinjau',
-  },
-];
+const DRAFT_KEY = 'cocare_partner_profile_draft';
+
+const FORM_SECTIONS = [
+  { id: 'section-identitas', label: 'Identitas & Visi Misi', icon: 'fa-bullseye' },
+  { id: 'section-pengalaman', label: 'Pengalaman & Portofolio', icon: 'fa-award' },
+  { id: 'section-legalitas', label: 'Dokumen Legalitas', icon: 'fa-file-contract' },
+  { id: 'section-status', label: 'Status Verifikasi', icon: 'fa-user-shield' },
+] as const;
+
+const FIELD_INPUT_IDS: Record<string, string> = {
+  visi: 'visi',
+  misi: 'misi',
+  pengalaman: 'pengalaman',
+  informasiLegalitas: 'legalitas',
+};
+
+function computeFieldErrors(form: PartnerFormData): Record<string, string> {
+  const errors: Record<string, string> = {};
+  const visi = form.visi.trim();
+  const pengalaman = form.pengalaman.trim();
+  const legalitas = form.informasiLegalitas.trim();
+
+  if (!visi) errors.visi = 'Visi wajib diisi.';
+  else if (visi.length < 20) errors.visi = `Visi minimal 20 karakter (saat ini ${visi.length}).`;
+  else if (visi.length > 1000) errors.visi = 'Visi maksimal 1000 karakter.';
+
+  if (!form.misi.trim()) errors.misi = 'Misi wajib diisi.';
+
+  if (!pengalaman) errors.pengalaman = 'Pengalaman wajib diisi.';
+  else if (pengalaman.length < 20) errors.pengalaman = `Pengalaman minimal 20 karakter (saat ini ${pengalaman.length}).`;
+  else if (pengalaman.length > 1000) errors.pengalaman = 'Pengalaman maksimal 1000 karakter.';
+
+  if (!legalitas) errors.informasiLegalitas = 'Informasi legalitas wajib diisi.';
+  else if (legalitas.length < 5) errors.informasiLegalitas = 'Informasi legalitas minimal 5 karakter.';
+
+  return errors;
+}
 
 export default function PartnerProfileManager() {
   const router = useRouter();
@@ -81,7 +98,6 @@ export default function PartnerProfileManager() {
 
   const isAdmin = currentUser?.role === 'Admin';
   const [profile, setProfile] = useState<PartnerProfile | null>(null);
-  const [allProfiles, setAllProfiles] = useState<PartnerProfile[]>([]);
   const [formData, setFormData] = useState<PartnerFormData>(EMPTY_FORM);
   const [documents, setDocuments] = useState<LegalDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -90,6 +106,11 @@ export default function PartnerProfileManager() {
   const [message, setMessage] = useState('');
   const [loadError, setLoadError] = useState('');
   const [showDelete, setShowDelete] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>(FORM_SECTIONS[0].id);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const draftRestoredRef = useRef(false);
 
   // Form Upload state for PBI-02
   const [newDocCategory, setNewDocCategory] = useState('SK Kemenkumham');
@@ -102,30 +123,27 @@ export default function PartnerProfileManager() {
   const [replacingDocId, setReplacingDocId] = useState<string | null>(null);
 
   const userEmail = currentUser?.email || '';
-  const userHeaders = { 'x-user-email': userEmail };
+  const storedToken = typeof window === 'undefined' ? '' : localStorage.getItem('cocare_token') || '';
 
   const loadProfile = useCallback(async () => {
     setIsLoading(true);
     setLoadError('');
     try {
+      const authHeaders = storedToken ? { Authorization: `Bearer ${storedToken}` } : {};
       if (isAdmin) {
         // Admin loads all profiles and selects the target profile
-        const response = await fetch('/api/partner-profiles', { cache: 'no-store' });
+        const response = await fetch('/api/partner-profiles', { cache: 'no-store', headers: authHeaders });
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || 'Gagal memuat profil mitra.');
 
         const profiles: PartnerProfile[] = result.data || [];
-        setAllProfiles(profiles);
-
         const target = queryProfileId
           ? profiles.find((p) => String(p.id) === String(queryProfileId)) || profiles[0]
           : profiles[0] || null;
 
         setProfile(target);
         if (target) {
-          const docList = target.legalDocuments && target.legalDocuments.length > 0
-            ? target.legalDocuments
-            : DEFAULT_DOC_SAMPLES;
+          const docList = target.legalDocuments || [];
           setDocuments(docList);
           setFormData({
             visi: target.visi || '',
@@ -137,7 +155,7 @@ export default function PartnerProfileManager() {
             legalDocuments: docList,
           });
         } else {
-          setDocuments(DEFAULT_DOC_SAMPLES);
+          setDocuments([]);
           setFormData(EMPTY_FORM);
         }
       } else {
@@ -148,7 +166,7 @@ export default function PartnerProfileManager() {
         }
         const response = await fetch('/api/partner-profiles/me', {
           cache: 'no-store',
-          headers: userHeaders,
+          headers: authHeaders,
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || 'Gagal memuat profil mitra.');
@@ -156,9 +174,7 @@ export default function PartnerProfileManager() {
         const loadedProfile = result.data as PartnerProfile | null;
         setProfile(loadedProfile);
         if (loadedProfile) {
-          const docList = loadedProfile.legalDocuments && loadedProfile.legalDocuments.length > 0
-            ? loadedProfile.legalDocuments
-            : (loadedProfile.informasiLegalitas ? DEFAULT_DOC_SAMPLES : []);
+          const docList = loadedProfile.legalDocuments || [];
           setDocuments(docList);
           setFormData({
             visi: loadedProfile.visi || '',
@@ -170,7 +186,7 @@ export default function PartnerProfileManager() {
             legalDocuments: docList,
           });
         } else {
-          setDocuments(DEFAULT_DOC_SAMPLES);
+          setDocuments([]);
           setFormData(EMPTY_FORM);
         }
       }
@@ -179,27 +195,115 @@ export default function PartnerProfileManager() {
     } finally {
       setIsLoading(false);
     }
-  }, [isAdmin, queryProfileId, userEmail]);
+  }, [isAdmin, queryProfileId, userEmail, storedToken]);
 
   useEffect(() => {
     void loadProfile();
   }, [loadProfile]);
+
+  // Item 21: pulihkan draft otomatis saat belum ada profil tersimpan
+  useEffect(() => {
+    if (isLoading || profile || draftRestoredRef.current) return;
+    draftRestoredRef.current = true;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as
+        | { formData?: Partial<PartnerFormData>; documents?: LegalDocument[] }
+        | null;
+      if (!parsed?.formData) return;
+      const restoredDocuments = Array.isArray(parsed.documents) ? parsed.documents : [];
+      setFormData({
+        ...EMPTY_FORM,
+        ...parsed.formData,
+        verificationStatus: 'Pending',
+        legalDocuments: restoredDocuments,
+      });
+      setDocuments(restoredDocuments);
+      showToast?.('Draft profil sebelumnya berhasil dipulihkan.');
+    } catch {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+  }, [isLoading, profile, showToast]);
+
+  // Item 21: simpan draft otomatis (debounce) selama profil belum tersimpan
+  useEffect(() => {
+    if (isLoading || profile) return;
+    const hasContent = Boolean(
+      formData.visi
+        || formData.misi
+        || formData.pengalaman
+        || formData.portofolio
+        || formData.informasiLegalitas
+        || documents.length,
+    );
+    if (!hasContent) {
+      localStorage.removeItem(DRAFT_KEY);
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({ formData, documents, savedAt: new Date().toISOString() }),
+        );
+      } catch {
+        /* penyimpanan draft bersifat opsional */
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [formData, documents, isLoading, profile]);
+
+  // Item 15: gulir ke pesan feedback dan sembunyikan otomatis saat sukses
+  useEffect(() => {
+    if (feedback === 'idle') return;
+    feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (feedback !== 'success') return;
+    const timer = setTimeout(() => {
+      setFeedback('idle');
+      setMessage('');
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  // Item 11: sorot bagian formulir yang sedang terlihat
+  useEffect(() => {
+    const sections = FORM_SECTIONS
+      .map((item) => document.getElementById(item.id))
+      .filter((element): element is HTMLElement => Boolean(element));
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: '-140px 0px -55% 0px', threshold: [0, 0.15, 0.4] },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isLoading, profile, isEditMode]);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     const { name, value } = event.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
+    setFieldErrors((previous) => {
+      if (!previous[name]) return previous;
+      const next = { ...previous };
+      delete next[name];
+      return next;
+    });
     setFeedback('idle');
     setMessage('');
   };
 
   // PBI-02: Document Upload handler
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const applySelectedFile = (file: File) => {
     setUploadError('');
-    const file = e.target.files?.[0];
-    if (!file) return;
-
     const allowedTypes = [
       'application/pdf',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -221,48 +325,61 @@ export default function PartnerProfileManager() {
     }
   };
 
-  const handleAddDocument = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!uploadFile && !newDocName) {
-      setUploadError('Silakan pilih berkas atau tuliskan nama dokumen.');
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setUploadError('');
       return;
     }
+    applySelectedFile(file);
+  };
 
-    const docSize = uploadFile
-      ? `${(uploadFile.size / (1024 * 1024)).toFixed(1)} MB`
-      : '1.5 MB';
-    const docFileName = uploadFile ? uploadFile.name : `${newDocName.replace(/\s+/g, '_')}.pdf`;
+  // Item 20: terima berkas lewat drag & drop
+  const handleFileDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) applySelectedFile(file);
+  };
 
-    const newDoc: LegalDocument = {
-      id: `doc-${Date.now()}`,
-      name: newDocName || `${newDocCategory} Resmi`,
-      type: newDocCategory,
-      documentNumber: newDocNumber || 'NOMOR-SEDANG-DIVERIFIKASI',
-      fileName: docFileName,
-      fileSize: docSize,
-      uploadDate: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
-      status: 'Siap Ditinjau',
-    };
-
-    const updated = [...documents, newDoc];
-    setDocuments(updated);
-    setFormData((prev) => ({
-      ...prev,
-      legalDocuments: updated,
-      // Auto-supplement legal summary if blank or too short
-      informasiLegalitas:
-        prev.informasiLegalitas.trim().length >= 5
-          ? prev.informasiLegalitas
-          : `Dokumen Legalitas: ${newDoc.type} (${newDoc.documentNumber})`,
-    }));
-
-    // Reset upload form
-    setUploadFile(null);
-    setNewDocName('');
-    setNewDocNumber('');
+  const handleAddDocument = async () => {
+    if (!profile?.id) {
+      setUploadError('Simpan profil organisasi terlebih dahulu sebelum mengunggah dokumen.');
+      return;
+    }
+    if (!uploadFile || !newDocName.trim() || !newDocNumber.trim()) {
+      setUploadError('Pilih berkas, isi nama dokumen, dan isi nomor dokumen.');
+      return;
+    }
+    setIsSaving(true);
     setUploadError('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    showToast?.('Dokumen legalitas berhasil dilampirkan!');
+    try {
+      const body = new FormData();
+      body.append('file', uploadFile);
+      body.append('name', newDocName.trim());
+      body.append('type', newDocCategory);
+      body.append('documentNumber', newDocNumber.trim());
+      const token = localStorage.getItem('cocare_token');
+      const response = await fetch(`/api/partner-profiles/${profile.id}/documents`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Dokumen gagal diunggah.');
+      const updated = [...documents, result.data as LegalDocument];
+      setDocuments(updated);
+      setFormData((prev) => ({ ...prev, legalDocuments: updated }));
+      setUploadFile(null);
+      setNewDocName('');
+      setNewDocNumber('');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      showToast?.('Dokumen legalitas tersimpan.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Dokumen gagal diunggah.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // PBI-02: Ganti Berkas (Replace Document)
@@ -273,112 +390,88 @@ export default function PartnerProfileManager() {
     }
   };
 
-  const handleExecuteReplace = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleExecuteReplace = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !replacingDocId) return;
-
-    const docSize = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
-    const updated = documents.map((doc) =>
-      doc.id === replacingDocId
-        ? {
-            ...doc,
-            fileName: file.name,
-            fileSize: docSize,
-            uploadDate: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
-            status: 'Siap Ditinjau' as const,
-          }
-        : doc,
-    );
-
-    setDocuments(updated);
-    setFormData((prev) => ({ ...prev, legalDocuments: updated }));
-    setReplacingDocId(null);
-    if (replaceFileInputRef.current) replaceFileInputRef.current.value = '';
-    showToast?.(`Berkas dokumen berhasil diperbarui dengan ${file.name}.`);
+    if (!file || !replacingDocId || !profile?.id) return;
+    setIsSaving(true);
+    try {
+      const body = new FormData();
+      body.append('file', file);
+      const token = localStorage.getItem('cocare_token');
+      const response = await fetch(`/api/partner-profiles/${profile.id}/documents/${replacingDocId}/file`, {
+        method: 'PUT',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Berkas gagal diganti.');
+      const updated = documents.map((doc) => doc.id === replacingDocId ? result.data as LegalDocument : doc);
+      setDocuments(updated);
+      setFormData((prev) => ({ ...prev, legalDocuments: updated }));
+      showToast?.('Berkas dokumen berhasil diganti.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Berkas gagal diganti.');
+    } finally {
+      setIsSaving(false);
+      setReplacingDocId(null);
+      if (replaceFileInputRef.current) replaceFileInputRef.current.value = '';
+    }
   };
 
   // PBI-02: Hapus Berkas (Delete Document)
-  const handleDeleteDocument = (docId: string) => {
-    const updated = documents.filter((doc) => doc.id !== docId);
-    setDocuments(updated);
-    setFormData((prev) => ({ ...prev, legalDocuments: updated }));
-    showToast?.('Dokumen legalitas dihapus dari daftar.');
+  const handleDeleteDocument = async (docId: string) => {
+    if (!profile?.id) return;
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem('cocare_token');
+      const response = await fetch(`/api/partner-profiles/${profile.id}/documents/${docId}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const result = response.status === 204 ? {} : await response.json();
+      if (!response.ok) throw new Error(result.message || 'Dokumen gagal dihapus.');
+      const updated = documents.filter((doc) => doc.id !== docId);
+      setDocuments(updated);
+      setFormData((prev) => ({ ...prev, legalDocuments: updated }));
+      showToast?.('Dokumen legalitas dihapus.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Dokumen gagal dihapus.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // PBI-02: Melihat / Mengunduh Dokumen
-  const handleDownloadDoc = (doc: LegalDocument) => {
-    const fileContent = `================================================================================
-                    CO-CARE CSR COLLABORATION PLATFORM
-              Sistem Repositori Legalitas Organisasi (PBI-02)
-================================================================================
-
-Nama Dokumen       : ${doc.name}
-Kategori Berkas    : ${doc.type}
-Nomor Surat/Izin   : ${doc.documentNumber || '-'}
-Nama Berkas Asli   : ${doc.fileName}
-Ukuran Berkas      : ${doc.fileSize}
-Tanggal Pengunggahan: ${doc.uploadDate}
-Status Verifikasi  : ${doc.status}
-
-INFORMASI ORGANISASI:
-- Nama Organisasi  : ${profile?.organizationName || currentUser?.org || 'Mitra Pelaksana'}
-- Nomor Identitas  : ${profile?.organizationId || 'ORG-002'}
-- Pengunggah       : ${currentUser?.name || 'Perwakilan Organisasi'} (${currentUser?.email || ''})
-
-RINGKASAN LEGALITAS:
-${formData.informasiLegalitas || 'Dokumen resmi terdaftar pada kepatuhan Co-Care.'}
-================================================================================
-Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
-`;
-    const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = doc.fileName || `${doc.name}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast?.(`Mengunduh berkas ${doc.fileName}...`);
-  };
-
-  // Admin Quick Verification Status Action
-  const handleAdminStatusChange = async (newStatus: 'Pending' | 'Verified' | 'Rejected') => {
-    if (!isAdmin || !profile) return;
-    setIsSaving(true);
+  const handleDownloadDoc = async (doc: LegalDocument) => {
+    if (!profile?.id) return;
     try {
-      const response = await fetch(`/api/partner-profiles/${profile.id}/status`, {
-        method: 'PATCH',
-        headers: { ...userHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ verificationStatus: newStatus }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Gagal mengubah status verifikasi.');
-
-      setProfile(result.data);
-      setFormData((prev) => ({ ...prev, verificationStatus: newStatus }));
-      setFeedback('success');
-      setMessage(`Status verifikasi berhasil diubah menjadi: ${newStatus}`);
-      showToast?.(`Status mitra berhasil diperbarui: ${newStatus}`);
-    } catch (err) {
-      setFeedback('error');
-      setMessage(err instanceof Error ? err.message : 'Gagal memperbarui status.');
-    } finally {
-      setIsSaving(false);
+      await downloadProtectedFile(`/api/partner-profiles/${profile.id}/documents/${doc.id}/file`, doc.fileName);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Berkas tidak dapat diunduh.');
     }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    // Item 12: validasi per-field sebelum mengirim payload
+    const fieldValidationErrors = computeFieldErrors(formData);
+    if (Object.keys(fieldValidationErrors).length > 0) {
+      setFieldErrors(fieldValidationErrors);
+      setFeedback('error');
+      setMessage('Mohon lengkapi kolom yang ditandai sebelum menyimpan.');
+      const firstInvalid = Object.keys(fieldValidationErrors)[0];
+      const targetId = FIELD_INPUT_IDS[firstInvalid] || firstInvalid;
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setFieldErrors({});
+
     // Prepare payload with documents
     const payload: PartnerFormData = {
       ...formData,
       legalDocuments: documents,
-      // If not Admin, enforce that verificationStatus cannot be changed by the user
-      verificationStatus: isAdmin
-        ? formData.verificationStatus
-        : (profile?.verificationStatus || 'Pending'),
+      verificationStatus: profile?.verificationStatus || 'Pending',
     };
 
     const validation = validatePartnerProfile(payload);
@@ -396,7 +489,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
         profile ? `/api/partner-profiles/${profile.id}` : '/api/partner-profiles',
         {
           method: profile ? 'PUT' : 'POST',
-          headers: { ...userHeaders, 'Content-Type': 'application/json' },
+          headers: { ...(storedToken ? { Authorization: `Bearer ${storedToken}` } : {}), 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         },
       );
@@ -412,7 +505,10 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
       setFeedback('success');
       setMessage(result.message || 'Profil mitra dan berkas legalitas berhasil disimpan.');
       showToast?.('Profil mitra berhasil diperbarui!');
-      if (!profile) router.replace('/partner-profile');
+      if (!profile) {
+        localStorage.removeItem(DRAFT_KEY);
+        router.replace('/partner-profile');
+      }
     } catch (error) {
       setFeedback('error');
       setMessage(error instanceof Error ? error.message : 'Gagal menyimpan profil mitra.');
@@ -426,21 +522,16 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
     setFormData(EMPTY_FORM);
     setDocuments([]);
     setShowDelete(false);
+    localStorage.removeItem(DRAFT_KEY);
     setFeedback('success');
     setMessage('Profil mitra berhasil dihapus.');
     showToast?.('Profil mitra telah dihapus.');
     router.replace('/partner-profile');
   };
 
+  // Item 14: skeleton loading agar transisi lebih halus
   if (isLoading) {
-    return (
-      <main className="view-section active" style={{ minHeight: '65vh', padding: '3rem 1.5rem' }}>
-        <div role="status" style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>
-          <i className="fa-solid fa-spinner fa-spin fa-2x" style={{ marginBottom: '1rem', color: 'var(--color-primary-green)' }}></i>
-          <p>Memuat data profil dan dokumen mitra...</p>
-        </div>
-      </main>
-    );
+    return <PartnerProfileSkeleton />;
   }
 
   if (loadError) {
@@ -481,26 +572,37 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
 
   // SUMMARY VIEW (When profile exists and not in edit mode)
   if (profile && !isEditMode) {
+    // Item 10: ringkasan kelengkapan profil
+    const completenessChecks = [
+      { label: 'Visi organisasi', done: (profile.visi || '').trim().length >= 20 },
+      { label: 'Misi organisasi', done: Boolean((profile.misi || '').trim()) },
+      { label: 'Pengalaman pelaksanaan', done: (profile.pengalaman || '').trim().length >= 20 },
+      { label: 'Informasi legalitas', done: (profile.informasiLegalitas || '').trim().length >= 5 },
+      { label: 'Dokumen legalitas', done: documents.length > 0 },
+    ];
+    const completenessDone = completenessChecks.filter((item) => item.done).length;
+    const completenessPercent = Math.round((completenessDone / completenessChecks.length) * 100);
+
     return (
       <main className="view-section active" style={{ minHeight: '75vh', padding: '2.5rem 1.5rem' }}>
         {replaceInputElement}
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
           {/* Header Bar */}
           <section style={cardStyle} data-testid="partner-profile-summary">
-            <div style={headerRowStyle}>
+            <div style={headerRowStyle} className="app-hero app-hero-bleed">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
                   <span className="badge badge-sand">
-                    <i className="fa-solid fa-building"></i> PBI-01 Profil Organisasi
+                    <i className="fa-solid fa-building"></i> Profil Organisasi
                   </span>
                   <span className="badge badge-sand">
-                    <i className="fa-solid fa-file-shield"></i> PBI-02 Dokumen Legalitas
+                    <i className="fa-solid fa-file-shield"></i> Dokumen Legalitas
                   </span>
                   <span className="badge badge-sand">
-                    <i className="fa-solid fa-user-check"></i> PBI-04 Mitra Pelaksana
+                    <i className="fa-solid fa-user-check"></i> Mitra Pelaksana
                   </span>
                 </div>
-                <h1 style={titleStyle}>{profile.organizationName}</h1>
+                <h1 style={{ ...titleStyle, color: '#FBF7EE' }}>{profile.organizationName}</h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
                   <span style={statusBadgeStyle(profile.verificationStatus)}>
                     {profile.verificationStatus === 'Verified' && <i className="fa-solid fa-circle-check"></i>}
@@ -508,7 +610,8 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                     {profile.verificationStatus === 'Rejected' && <i className="fa-solid fa-triangle-exclamation"></i>}
                     {' '}Status Verifikasi: {profile.verificationStatus}
                   </span>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  {profile.verificationReason && <p className="text-sm text-muted">Alasan: {profile.verificationReason}</p>}
+                  <span style={{ fontSize: '0.82rem', color: 'rgba(246, 241, 230, 0.72)' }}>
                     ID: {profile.organizationId}
                   </span>
                 </div>
@@ -539,54 +642,65 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
               </div>
             </div>
 
-            {feedback === 'success' && <FeedbackMessage kind="success" message={message} />}
-            {feedback === 'error' && <FeedbackMessage kind="error" message={message} />}
+            {feedback !== 'idle' && (
+              <div ref={feedbackRef} className="partner-feedback">
+                <FeedbackMessage kind={feedback} message={message} />
+              </div>
+            )}
 
-            {/* Admin Verification Control Box (Only visible for Super Admin) */}
+            {/* Item 10: Kelengkapan Profil */}
+            <div style={completenessCardStyle} role="region" aria-label="Kelengkapan profil mitra">
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+                <div>
+                  <strong style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                    <i className="fa-solid fa-clipboard-check" style={{ color: 'var(--color-primary-green)' }} aria-hidden="true"></i>
+                    Kelengkapan Profil
+                  </strong>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    {completenessPercent === 100
+                      ? 'Semua informasi dan dokumen wajib sudah lengkap.'
+                      : 'Lengkapi bagian berikut agar profil siap ditinjau Administrator.'}
+                  </p>
+                </div>
+                <span className="badge badge-sand" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
+                  {completenessDone}/{completenessChecks.length} · {completenessPercent}%
+                </span>
+              </div>
+              <div
+                className="partner-progress"
+                role="progressbar"
+                aria-valuenow={completenessPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Persentase kelengkapan profil"
+              >
+                <span style={{ width: `${completenessPercent}%` }} />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '0.4rem 1rem', marginTop: '0.9rem' }}>
+                {completenessChecks.map((item) => (
+                  <div
+                    key={item.label}
+                    style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', color: item.done ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+                  >
+                    <i
+                      className={`fa-solid ${item.done ? 'fa-circle-check' : 'fa-circle-xmark'}`}
+                      style={{ color: item.done ? 'var(--color-primary-green)' : 'var(--accent-amber)' }}
+                      aria-hidden="true"
+                    ></i>
+                    <span>{item.label}</span>
+                    <span className="sr-only">{item.done ? '(lengkap)' : '(belum lengkap)'}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Admin Verification Link (Only visible for Super Admin) */}
             {isAdmin && (
               <div style={adminControlBoxStyle}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-                  <div>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--color-primary-green)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      <i className="fa-solid fa-user-shield"></i> Panel Kontrol Verifikator Admin (PBI-02 & PBI-26)
-                    </span>
-                    <h3 style={{ margin: '0.2rem 0', fontSize: '1rem', color: 'var(--text-primary)' }}>
-                      Tinjauan Status Verifikasi Organisasi
-                    </h3>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Sebagai Super Admin, Anda berwenang memvalidasi dokumen legalitas mitra ini dan menetapkan status kelayakan kemitraan.
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      style={{ backgroundColor: 'var(--color-primary-green)', fontSize: '0.8rem', padding: '0.45rem 0.85rem' }}
-                      onClick={() => void handleAdminStatusChange('Verified')}
-                      disabled={isSaving || profile.verificationStatus === 'Verified'}
-                    >
-                      <i className="fa-solid fa-check"></i> Setujui (Verified)
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem' }}
-                      onClick={() => void handleAdminStatusChange('Rejected')}
-                      disabled={isSaving || profile.verificationStatus === 'Rejected'}
-                    >
-                      <i className="fa-solid fa-xmark"></i> Tolak (Rejected)
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem' }}
-                      onClick={() => void handleAdminStatusChange('Pending')}
-                      disabled={isSaving || profile.verificationStatus === 'Pending'}
-                    >
-                      <i className="fa-solid fa-clock"></i> Tahan (Pending)
-                    </button>
-                  </div>
-                </div>
+                <strong>Catatan pemeriksaan</strong>
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Tetapkan atau koreksi keputusan beserta alasannya dari tab Verifikasi Organisasi di panel Admin.
+                </p>
               </div>
             )}
 
@@ -595,17 +709,17 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
               <SummaryItem
                 icon="fa-bullseye"
                 label="Visi Organisasi"
-                value={profile.visi}
+                value={profile.visi || 'Belum diisi.'}
               />
               <SummaryItem
                 icon="fa-list-check"
                 label="Misi Organisasi"
-                value={profile.misi}
+                value={profile.misi || 'Belum diisi.'}
               />
               <SummaryItem
                 icon="fa-award"
                 label="Rekam Jejak Pengalaman"
-                value={profile.pengalaman}
+                value={profile.pengalaman || 'Belum diisi.'}
               />
               <SummaryItem
                 icon="fa-folder-open"
@@ -615,7 +729,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
               <SummaryItem
                 icon="fa-file-signature"
                 label="Ringkasan Legalitas & Perizinan"
-                value={profile.informasiLegalitas}
+                value={profile.informasiLegalitas || 'Belum diisi.'}
               />
               <SummaryItem
                 icon="fa-handshake"
@@ -666,7 +780,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                             <h4 style={{ margin: 0, fontSize: '0.92rem', color: 'var(--text-primary)', fontWeight: 700 }}>
                               {doc.name}
                             </h4>
-                            <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                               {doc.type} • {doc.documentNumber}
                             </span>
                           </div>
@@ -675,11 +789,12 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                           {doc.status}
                         </span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
                         <span><i className="fa-solid fa-paperclip"></i> {doc.fileName} ({doc.fileSize})</span>
-                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <div className="partner-doc-actions" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.4rem' }}>
                           <button
                             type="button"
+                            className="partner-doc-action"
                             onClick={() => handleDownloadDoc(doc)}
                             style={docActionBtnStyle}
                             title="Unduh / Lihat Dokumen"
@@ -699,7 +814,6 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
         {showDelete && (
           <DeletePartnerProfileDialog
             profile={profile}
-            userEmail={userEmail}
             onCancel={() => setShowDelete(false)}
             onDeleted={handleDeleted}
           />
@@ -715,22 +829,22 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
       <div style={{ maxWidth: '960px', margin: '0 auto' }}>
         <section style={cardStyle}>
           {/* Header Banner */}
-          <div style={{ marginBottom: '1.75rem' }}>
+          <div className="app-hero app-hero-bleed app-hero-stack" style={{ marginBottom: '1.75rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
               <span className="badge badge-sand">
-                <i className="fa-solid fa-building"></i> PBI-01 Organisasi
+                <i className="fa-solid fa-building"></i> Organisasi
               </span>
               <span className="badge badge-sand">
-                <i className="fa-solid fa-file-shield"></i> PBI-02 Dokumen Legalitas
+                <i className="fa-solid fa-file-shield"></i> Dokumen Legalitas
               </span>
               <span className="badge badge-sand">
-                <i className="fa-solid fa-user-check"></i> PBI-04 Profil Mitra
+                <i className="fa-solid fa-user-check"></i> Profil Mitra
               </span>
             </div>
-            <h1 style={titleStyle}>
+            <h1 style={{ ...titleStyle, color: '#FBF7EE' }}>
               {isEditMode && profile ? 'Edit Profil & Dokumen Mitra' : 'Pendaftaran Profil Mitra Pelaksana'}
             </h1>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 0.85rem' }}>
+            <p style={{ color: 'rgba(246, 241, 230, 0.78)', lineHeight: 1.6, margin: '0 0 0.85rem' }}>
               Lengkapi informasi resmi organisasi, visi, misi, pengalaman lapangan, dan unggah dokumen legalitas (SK Kemenkumham & NPWP) agar siap ditinjau oleh Administrator Co-Care.
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
@@ -739,11 +853,27 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
               </span>
               {profile && (
                 <span style={statusBadgeStyle(formData.verificationStatus)}>
-                  Status: {formData.verificationStatus}
+                  Status Verifikasi: {formData.verificationStatus}
                 </span>
               )}
             </div>
           </div>
+
+          {/* Item 11: navigasi cepat antar bagian formulir */}
+          <nav className="partner-section-nav" aria-label="Navigasi bagian formulir profil mitra">
+            {FORM_SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={`partner-section-chip${activeSection === section.id ? ' is-active' : ''}`}
+                onClick={() => document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                aria-current={activeSection === section.id ? 'true' : undefined}
+              >
+                <i className={`fa-solid ${section.icon}`} aria-hidden="true"></i>
+                {section.label}
+              </button>
+            ))}
+          </nav>
 
           {isEditMode && !profile && (
             <div
@@ -763,12 +893,15 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
             </div>
           )}
 
-          {feedback === 'success' && <FeedbackMessage kind="success" message={message} />}
-          {feedback === 'error' && <FeedbackMessage kind="error" message={message} />}
+          {feedback !== 'idle' && (
+            <div ref={feedbackRef} className="partner-feedback">
+              <FeedbackMessage kind={feedback} message={message} />
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} noValidate>
             {/* SECTION 1: VISI & MISI ORGANISASI (PBI-01 & PBI-04) */}
-            <div style={sectionBoxStyle}>
+            <div id="section-identitas" className="partner-form-section" style={sectionBoxStyle}>
               <div style={sectionHeaderStyle}>
                 <div style={sectionIconStyle}>
                   <i className="fa-solid fa-bullseye"></i>
@@ -787,6 +920,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                   htmlFor="visi"
                   counterText={`${formData.visi.length} / 1000 karakter (minimal 20)`}
                   isCounterValid={formData.visi.trim().length >= 20 && formData.visi.trim().length <= 1000}
+                  error={fieldErrors.visi}
                 >
                   <textarea
                     id="visi"
@@ -798,6 +932,8 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                     onChange={handleChange}
                     placeholder="Contoh: Mewujudkan masyarakat tangguh, mandiri, dan lingkungan pesisir yang lestari melalui konservasi berbasis komunitas..."
                     required
+                    aria-invalid={Boolean(fieldErrors.visi)}
+                    aria-describedby={fieldErrors.visi ? 'visi-error' : undefined}
                     style={inputStyle}
                   />
                 </Field>
@@ -807,6 +943,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                   htmlFor="misi"
                   counterText={`${formData.misi.length} karakter`}
                   isCounterValid={formData.misi.trim().length > 0}
+                  error={fieldErrors.misi}
                 >
                   <textarea
                     id="misi"
@@ -817,6 +954,8 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                     onChange={handleChange}
                     placeholder="Contoh: 1. Melaksanakan penanaman mangrove dan restorasi lahan kritis.&#10;2. Membangun kapasitas ekonomi warga pesisir melalui pelatihan UMKM..."
                     required
+                    aria-invalid={Boolean(fieldErrors.misi)}
+                    aria-describedby={fieldErrors.misi ? 'misi-error' : undefined}
                     style={inputStyle}
                   />
                 </Field>
@@ -824,7 +963,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
             </div>
 
             {/* SECTION 2: PENGALAMAN & PORTOFOLIO (PBI-04) */}
-            <div style={sectionBoxStyle}>
+            <div id="section-pengalaman" className="partner-form-section" style={sectionBoxStyle}>
               <div style={sectionHeaderStyle}>
                 <div style={sectionIconStyle}>
                   <i className="fa-solid fa-award"></i>
@@ -843,6 +982,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                   htmlFor="pengalaman"
                   counterText={`${formData.pengalaman.length} / 1000 karakter (minimal 20)`}
                   isCounterValid={formData.pengalaman.trim().length >= 20 && formData.pengalaman.trim().length <= 1000}
+                  error={fieldErrors.pengalaman}
                 >
                   <textarea
                     id="pengalaman"
@@ -854,6 +994,8 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                     onChange={handleChange}
                     placeholder="Contoh: Melaksanakan program konservasi dan pemberdayaan pesisir sejak 2018 dengan 15.000 pohon tertanam di 4 kabupaten..."
                     required
+                    aria-invalid={Boolean(fieldErrors.pengalaman)}
+                    aria-describedby={fieldErrors.pengalaman ? 'pengalaman-error' : undefined}
                     style={inputStyle}
                   />
                 </Field>
@@ -879,7 +1021,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
             </div>
 
             {/* SECTION 3: DOKUMEN LEGALITAS & PERIZINAN (PBI-02) */}
-            <div id="section-legalitas" style={sectionBoxStyle}>
+            <div id="section-legalitas" className="partner-form-section" style={sectionBoxStyle}>
               <div style={sectionHeaderStyle}>
                 <div style={sectionIconStyle}>
                   <i className="fa-solid fa-file-contract"></i>
@@ -897,6 +1039,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                 htmlFor="legalitas"
                 counterText={`${formData.informasiLegalitas.length} karakter (minimal 5)`}
                 isCounterValid={formData.informasiLegalitas.trim().length >= 5}
+                error={fieldErrors.informasiLegalitas}
               >
                 <textarea
                   id="legalitas"
@@ -907,6 +1050,8 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                   onChange={handleChange}
                   placeholder="Contoh: Akta Notaris No. 12 Tahun 2018, SK Kemenkumham AHU-0014298.AH.01.04.2018, NPWP Yayasan 01.234.567.8-901.000"
                   required
+                  aria-invalid={Boolean(fieldErrors.informasiLegalitas)}
+                  aria-describedby={fieldErrors.informasiLegalitas ? 'legalitas-error' : undefined}
                   style={inputStyle}
                 />
               </Field>
@@ -958,47 +1103,73 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <label
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      padding: '0.55rem 1rem',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-color)',
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--text-primary)',
-                      cursor: 'pointer',
-                      fontSize: '0.84rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <i className="fa-solid fa-paperclip"></i>
-                    {uploadFile ? uploadFile.name : 'Pilih File Dokumen'}
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      accept=".pdf,.docx,.doc,.jpg,.jpeg,.png"
-                      style={{ display: 'none' }}
-                    />
-                  </label>
-
-                  {uploadFile && (
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      ({(uploadFile.size / (1024 * 1024)).toFixed(1)} MB)
+                {/* Item 20: area unggah dengan dukungan drag & drop */}
+                <div
+                  className={`partner-upload-zone${isDraggingFile ? ' is-dragging' : ''}`}
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDraggingFile(true);
+                  }}
+                  onDragLeave={(event) => {
+                    event.preventDefault();
+                    setIsDraggingFile(false);
+                  }}
+                  onDrop={handleFileDrop}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Pilih atau tarik berkas dokumen legalitas"
+                >
+                  <i className={uploadFile ? getFileIcon(uploadFile.name) : 'fa-solid fa-cloud-arrow-up'} aria-hidden="true"></i>
+                  <div>
+                    <strong>{uploadFile ? uploadFile.name : 'Tarik & lepas berkas di sini'}</strong>
+                    <span>
+                      {uploadFile
+                        ? `(${(uploadFile.size / (1024 * 1024)).toFixed(1)} MB) · klik untuk mengganti`
+                        : 'atau klik untuk memilih berkas · PDF, DOCX, JPG, PNG · maks. 10 MB'}
                     </span>
-                  )}
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept=".pdf,.docx,.doc,.jpg,.jpeg,.png"
+                  style={{ display: 'none' }}
+                />
 
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.75rem' }}>
                   <button
                     type="button"
                     onClick={handleAddDocument}
+                    disabled={isSaving}
                     className="btn btn-primary btn-sm"
                     style={{ fontSize: '0.84rem', padding: '0.55rem 1rem' }}
                   >
-                    <i className="fa-solid fa-plus"></i> Lampirkan Dokumen
+                    <i className={`fa-solid ${isSaving ? 'fa-spinner fa-spin' : 'fa-plus'}`}></i>
+                    {' '}{isSaving ? 'Mengunggah...' : 'Lampirkan Dokumen'}
                   </button>
+
+                  {uploadFile && !isSaving && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '0.84rem', padding: '0.55rem 1rem' }}
+                      onClick={() => {
+                        setUploadFile(null);
+                        setUploadError('');
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                    >
+                      Batalkan pilihan
+                    </button>
+                  )}
                 </div>
 
                 {uploadError && (
@@ -1031,7 +1202,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                                 {doc.name}
                               </div>
-                              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                                 {doc.type} • {doc.documentNumber}
                               </div>
                             </div>
@@ -1041,11 +1212,12 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                           </span>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
                           <span>{doc.fileName} ({doc.fileSize})</span>
-                          <div style={{ display: 'flex', gap: '0.4rem' }}>
+                          <div className="partner-doc-actions" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.4rem' }}>
                             <button
                               type="button"
+                              className="partner-doc-action"
                               onClick={() => handleDownloadDoc(doc)}
                               style={docActionBtnStyle}
                               title="Unduh / Lihat Dokumen"
@@ -1054,6 +1226,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                             </button>
                             <button
                               type="button"
+                              className="partner-doc-action"
                               onClick={() => handleTriggerReplace(doc.id)}
                               style={docActionBtnStyle}
                               title="Ganti Berkas dengan Versi Baru"
@@ -1062,6 +1235,7 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
                             </button>
                             <button
                               type="button"
+                              className="partner-doc-action partner-doc-action-danger"
                               onClick={() => handleDeleteDocument(doc.id)}
                               style={{ ...docActionBtnStyle, color: 'var(--accent-red)' }}
                               title="Hapus Dokumen"
@@ -1077,100 +1251,84 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
               </div>
             </div>
 
-            {/* SECTION 4: STATUS VERIFIKASI (ROLE-BASED: ADMIN ONLY CAN EDIT) */}
-            <div style={sectionBoxStyle}>
-              <div style={sectionHeaderStyle}>
-                <div style={{ ...sectionIconStyle, backgroundColor: isAdmin ? 'var(--color-soft-green)' : 'var(--bg-surface)' }}>
-                  <i className={`fa-solid ${isAdmin ? 'fa-user-shield' : 'fa-lock'}`}></i>
-                </div>
-                <div>
-                  <h2 style={sectionTitleStyle}>
-                    4. Status Verifikasi Organisasi {isAdmin ? '(Otoritas Admin)' : '(Tinjauan Khusus Admin)'}
-                  </h2>
-                  <p style={sectionDescStyle}>
-                    {isAdmin
-                      ? 'Sebagai Super Admin, Anda berwenang mengubah status verifikasi mitra ini (Pending, Verified, atau Rejected).'
-                      : 'Status verifikasi dikelola secara terpusat oleh Super Admin Co-Care setelah berkas legalitas resmi ditinjau.'}
-                  </p>
-                </div>
-              </div>
-
-              {isAdmin ? (
-                /* Admin view: Fully editable selector with fast actions */
-                <div>
-                  <div style={{ padding: '1rem', backgroundColor: 'var(--color-pale-green)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-primary-green)', marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', color: 'var(--color-deep-green)', fontWeight: 700, fontSize: '0.86rem' }}>
-                      <i className="fa-solid fa-shield-halved"></i> Anda login sebagai Super Admin
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-                      Pilih status hasil verifikasi dokumen legalitas mitra di bawah ini, atau gunakan tombol cepat.
+            {/* SECTION 4: STATUS VERIFIKASI (ADMIN) / RINGKASAN READ-ONLY (MITRA) */}
+            {isAdmin ? (
+              <div id="section-status" className="partner-form-section" style={sectionBoxStyle}>
+                <div style={sectionHeaderStyle}>
+                  <div style={{ ...sectionIconStyle, backgroundColor: 'var(--color-soft-green)' }}>
+                    <i className="fa-solid fa-user-shield"></i>
+                  </div>
+                  <div>
+                    <h2 style={sectionTitleStyle}>4. Status Verifikasi Organisasi (Otoritas Admin)</h2>
+                    <p style={sectionDescStyle}>
+                      Sebagai Super Admin, Anda berwenang mengubah status verifikasi mitra ini (Pending, Verified, atau Rejected).
                     </p>
                   </div>
-
-                  <Field label="Status Verifikasi (Otoritas Admin)" htmlFor="status-verifikasi">
-                    <select
-                      id="status-verifikasi"
-                      name="verificationStatus"
-                      data-testid="select-status-verifikasi"
-                      value={formData.verificationStatus}
-                      onChange={handleChange}
-                      style={inputStyle}
-                    >
-                      <option value="Pending">Pending (Menunggu Peninjauan)</option>
-                      <option value="Verified">Verified (Terverifikasi Resmi & Layak)</option>
-                      <option value="Rejected">Rejected (Ditolak / Memerlukan Perbaikan)</option>
-                    </select>
-                  </Field>
                 </div>
-              ) : (
-                /* Mitra / non-admin view: STRICTLY READ-ONLY with clear security notice */
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', padding: '1.25rem', backgroundColor: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ fontSize: '1.5rem', color: 'var(--color-primary-green)', marginTop: '0.2rem' }}>
-                      <i className="fa-solid fa-shield-check"></i>
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
-                        <span style={statusBadgeStyle(formData.verificationStatus)}>
-                          {formData.verificationStatus === 'Verified' && <i className="fa-solid fa-circle-check"></i>}
-                          {formData.verificationStatus === 'Pending' && <i className="fa-solid fa-clock-rotate-left"></i>}
-                          {formData.verificationStatus === 'Rejected' && <i className="fa-solid fa-triangle-exclamation"></i>}
-                          {' '}Status Saat Ini: {formData.verificationStatus}
-                        </span>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                          <i className="fa-solid fa-lock"></i> Otoritas Khusus Super Admin
-                        </span>
-                      </div>
-                      <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                        {formData.verificationStatus === 'Verified'
-                          ? 'Selamat! Dokumen legalitas dan profil organisasi Anda telah diverifikasi oleh Administrator Co-Care. Profil Anda aktif dan dapat berkolaborasi pada proyek CSR.'
-                          : formData.verificationStatus === 'Rejected'
-                          ? 'Pengajuan verifikasi memerlukan perbaikan. Mohon periksa kembali berkas legalitas yang diunggah dan simpan pembaruan untuk ditinjau ulang.'
-                          : 'Dokumen legalitas dan profil organisasi Anda saat ini berstatus Menunggu Peninjauan (Pending). Administrator Co-Care akan memeriksa keabsahan dokumen sebelum mengaktifkan status Terverifikasi.'}
-                      </p>
-                      <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                        * Sesuai tata kelola platform Co-Care, perwakilan mitra tidak dapat mengubah status verifikasi secara mandiri.
-                      </span>
-                    </div>
+                <div style={{ padding: '1rem', backgroundColor: 'var(--color-pale-green)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-primary-green)', marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', color: 'var(--color-deep-green)', fontWeight: 700, fontSize: '0.86rem' }}>
+                    <i className="fa-solid fa-shield-halved"></i> Anda login sebagai Super Admin
                   </div>
-
-                  {/* Hidden or read-only input preserving data-testid compatibility */}
-                  <select
-                    id="status-verifikasi"
-                    name="verificationStatus"
-                    data-testid="select-status-verifikasi"
-                    value={formData.verificationStatus}
-                    disabled
-                    style={{ display: 'none' }}
-                  >
-                    <option value={formData.verificationStatus}>{formData.verificationStatus}</option>
-                  </select>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                    Keputusan dan alasannya dikelola pada tab Verifikasi Organisasi di panel Admin.
+                  </p>
                 </div>
-              )}
-            </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <span style={statusBadgeStyle(formData.verificationStatus)}>Status Verifikasi: {formData.verificationStatus}</span>
+                  {profile?.verificationReason && (
+                    <p className="text-sm text-muted" style={{ margin: 0 }}>Alasan: {profile.verificationReason}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* Item 13: mitra hanya melihat ringkasan status yang padat, bukan section penuh */
+              <div id="section-status" className="partner-form-section partner-status-banner" role="status">
+                <i className="fa-solid fa-shield-halved partner-status-icon" aria-hidden="true"></i>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <span style={statusBadgeStyle(formData.verificationStatus)}>
+                      {formData.verificationStatus === 'Verified' && <i className="fa-solid fa-circle-check"></i>}
+                      {formData.verificationStatus === 'Pending' && <i className="fa-solid fa-clock-rotate-left"></i>}
+                      {formData.verificationStatus === 'Rejected' && <i className="fa-solid fa-triangle-exclamation"></i>}
+                      {' '}Status Verifikasi: {formData.verificationStatus}
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <i className="fa-solid fa-lock" aria-hidden="true"></i> Dikelola Super Admin
+                    </span>
+                  </div>
+                  <p style={{ margin: '0.5rem 0 0', fontSize: '0.84rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                    {formData.verificationStatus === 'Verified'
+                      ? 'Selamat! Dokumen legalitas dan profil organisasi Anda telah diverifikasi oleh Administrator Co-Care. Profil Anda aktif dan dapat berkolaborasi pada proyek CSR.'
+                      : formData.verificationStatus === 'Rejected'
+                      ? 'Pengajuan verifikasi memerlukan perbaikan. Mohon periksa kembali berkas legalitas yang diunggah dan simpan pembaruan untuk ditinjau ulang.'
+                      : 'Dokumen legalitas dan profil organisasi Anda saat ini berstatus Menunggu Peninjauan (Pending). Administrator Co-Care akan memeriksa keabsahan dokumen sebelum mengaktifkan status Terverifikasi.'}
+                  </p>
+                  {profile?.verificationReason && (
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-primary)' }}>
+                      Alasan pemeriksaan: {profile.verificationReason}
+                    </p>
+                  )}
+                  <span style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    * Sesuai tata kelola platform Co-Care, perwakilan mitra tidak dapat mengubah status verifikasi secara mandiri.
+                  </span>
+                </div>
+
+                {/* Hidden or read-only input preserving data-testid compatibility */}
+                <select
+                  id="status-verifikasi"
+                  name="verificationStatus"
+                  data-testid="select-status-verifikasi"
+                  value={formData.verificationStatus}
+                  disabled
+                  style={{ display: 'none' }}
+                >
+                  <option value={formData.verificationStatus}>{formData.verificationStatus}</option>
+                </select>
+              </div>
+            )}
 
             {/* ACTION BUTTONS */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
+            <div className="partner-form-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2rem', justifyContent: 'flex-end' }}>
               <button
                 id="btn-batal-mitra"
                 name="cancel"
@@ -1214,7 +1372,6 @@ Dokumen ini diunduh secara sah melalui platform Co-Care CSR.
       {showDelete && profile && (
         <DeletePartnerProfileDialog
           profile={profile}
-          userEmail={userEmail}
           onCancel={() => setShowDelete(false)}
           onDeleted={handleDeleted}
         />
@@ -1229,25 +1386,59 @@ function Field({
   children,
   counterText,
   isCounterValid = true,
+  error,
 }: {
   label: string;
   htmlFor: string;
   children: React.ReactNode;
   counterText?: string;
   isCounterValid?: boolean;
+  error?: string;
 }) {
   return (
-    <div style={{ marginBottom: '1.1rem' }}>
+    <div className={`partner-field${error ? ' has-error' : ''}`} style={{ marginBottom: '1.1rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
         <label htmlFor={htmlFor} style={labelStyle}>{label}</label>
         {counterText && (
-          <span style={{ fontSize: '0.75rem', color: isCounterValid ? 'var(--color-primary-green)' : 'var(--accent-red)', fontWeight: 500 }}>
+          <span style={{ fontSize: '0.78rem', color: isCounterValid ? 'var(--color-primary-green)' : 'var(--accent-red)', fontWeight: 500 }}>
             {counterText}
           </span>
         )}
       </div>
       {children}
+      {error && (
+        <p className="partner-field-error" id={`${htmlFor}-error`} role="alert">
+          <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+          <span>{error}</span>
+        </p>
+      )}
     </div>
+  );
+}
+
+// Item 14: kerangka pemuatan (skeleton) untuk halaman profil
+function PartnerProfileSkeleton() {
+  return (
+    <main className="view-section active" style={{ minHeight: '75vh', padding: '2.5rem 1.5rem' }}>
+      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+        <section style={cardStyle} role="status" aria-live="polite">
+          <span className="sr-only">Memuat data profil dan dokumen mitra...</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }} aria-hidden="true">
+            <div className="partner-skeleton" style={{ width: '120px', height: '22px', borderRadius: '999px' }} />
+            <div className="partner-skeleton" style={{ width: '150px', height: '22px', borderRadius: '999px' }} />
+            <div className="partner-skeleton" style={{ width: '110px', height: '22px', borderRadius: '999px' }} />
+          </div>
+          <div className="partner-skeleton" style={{ width: 'min(60%, 380px)', height: '32px', marginTop: '1rem' }} aria-hidden="true" />
+          <div className="partner-skeleton" style={{ width: 'min(40%, 260px)', height: '22px', marginTop: '0.65rem', borderRadius: '999px' }} aria-hidden="true" />
+          <div className="partner-skeleton" style={{ width: '100%', height: '14px', marginTop: '1.75rem' }} aria-hidden="true" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '0.85rem', marginTop: '1.5rem' }} aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((item) => (
+              <div key={item} className="partner-skeleton" style={{ height: '104px', borderRadius: 'var(--radius-md)' }} />
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
 
@@ -1326,7 +1517,7 @@ const titleStyle: React.CSSProperties = {
 const kickerStyle: React.CSSProperties = {
   display: 'inline-block',
   color: 'var(--color-primary-green)',
-  fontSize: '0.76rem',
+  fontSize: '0.78rem',
   fontWeight: 700,
   letterSpacing: '0.05em',
   textTransform: 'uppercase',
@@ -1458,11 +1649,10 @@ const docIconBadgeStyle = (fileName: string): React.CSSProperties => {
 };
 
 const docActionBtnStyle: React.CSSProperties = {
-  background: 'none',
   border: 'none',
   color: 'var(--color-primary-green)',
   cursor: 'pointer',
-  fontSize: '0.74rem',
+  fontSize: '0.78rem',
   fontWeight: 600,
   display: 'inline-flex',
   alignItems: 'center',
@@ -1477,6 +1667,14 @@ const adminControlBoxStyle: React.CSSProperties = {
   borderRadius: 'var(--radius-lg)',
   border: '1px solid var(--color-primary-green)',
   marginBottom: '1.5rem',
+};
+
+const completenessCardStyle: React.CSSProperties = {
+  padding: '1.15rem 1.35rem',
+  marginBottom: '1.5rem',
+  borderRadius: 'var(--radius-lg)',
+  border: '1px solid var(--border-subtle)',
+  backgroundColor: 'var(--bg-surface)',
 };
 
 function statusBadgeStyle(status: string): React.CSSProperties {
@@ -1505,7 +1703,7 @@ function docStatusBadgeStyle(status: string): React.CSSProperties {
     alignItems: 'center',
     padding: '0.2rem 0.55rem',
     borderRadius: 'var(--radius-pill)',
-    fontSize: '0.72rem',
+    fontSize: '0.78rem',
     fontWeight: 700,
     backgroundColor: isVerified ? 'var(--color-soft-green)' : isReview ? '#FEF3C7' : '#FEE2E2',
     color: isVerified ? 'var(--color-deep-green)' : isReview ? 'var(--accent-amber)' : 'var(--accent-red)',

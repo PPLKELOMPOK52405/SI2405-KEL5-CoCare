@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import DeleteCSRConfirmDialog from './DeleteCSRConfirmDialog';
 import type { CSRProfile } from './CSRProfileCard';
 import { validateCsrProfile } from '../../../shared/csrProfileValidation.js';
+import { CSR_SDG_OPTIONS } from '../../../shared/csrSdgs.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 type FormData = {
@@ -425,7 +426,7 @@ export default function CreateCSRForm() {
   const isDisabled   = isSubmitting || submitStatus === 'success' || isLoadingData;
 
   const headerTitle = mode === 'edit' ? 'Edit Prioritas CSR' : 'Prioritas CSR Perusahaan';
-  const headerKicker = mode === 'edit' ? 'Perbarui Profil — PBI-03' : 'Pengaturan Profil — PBI-03';
+  const headerKicker = mode === 'edit' ? 'Perbarui Profil CSR' : 'Pengaturan Profil CSR';
   const submitLabel = isSubmitting
     ? (mode === 'edit' ? 'Memperbarui...' : 'Menyimpan...')
     : submitStatus === 'success'
@@ -445,50 +446,51 @@ export default function CreateCSRForm() {
         margin: '0 auto',
         backgroundColor: 'var(--bg-card)',
         borderRadius: 'var(--radius-xl)',
-        padding: '2.75rem',
+        padding: 'clamp(1.4rem, 3.5vw, 2.75rem)',
         boxShadow: 'var(--shadow-subtle)',
         border: '1px solid var(--border-color)',
       }}>
 
-        {/* ── Mode badge ── */}
-        {mode === 'edit' && (
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-            backgroundColor: 'var(--color-soft-green)',
-            color: 'var(--color-deep-green)',
-            border: '1px solid var(--color-primary-green)',
-            borderRadius: 'var(--radius-pill)',
-            padding: '0.3rem 0.8rem',
-            fontSize: '0.75rem', fontWeight: 700,
-            marginBottom: '1.25rem',
-          }}>
-            <i className="fa-solid fa-pen-to-square" style={{ fontSize: '0.68rem' }} />
-            Mode Edit
-          </div>
-        )}
+        <div className="app-hero csr-hero-band">
+          {/* ── Mode badge ── */}
+          {mode === 'edit' && (
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+              backgroundColor: 'var(--color-soft-green)',
+              color: 'var(--color-deep-green)',
+              border: '1px solid var(--color-primary-green)',
+              borderRadius: 'var(--radius-pill)',
+              padding: '0.3rem 0.8rem',
+              fontSize: '0.75rem', fontWeight: 700,
+            }}>
+              <i className="fa-solid fa-pen-to-square" style={{ fontSize: '0.68rem' }} />
+              Mode Edit
+            </div>
+          )}
 
-        {/* ── Header form ── */}
-        <div style={{ marginBottom: '2.25rem' }}>
-          <span style={{
-            display: 'block', fontSize: '0.75rem', fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: '0.06em',
-            color: 'var(--color-primary-green)', marginBottom: '0.5rem',
-          }}>
-            {headerKicker}
-          </span>
-          <h2 style={{
-            margin: 0,
-            fontSize: 'clamp(1.4rem, 2.4vw, 1.8rem)',
-            fontWeight: 700, letterSpacing: '-0.03em',
-            color: 'var(--text-primary)',
-          }}>
-            {headerTitle}
-          </h2>
-          <p style={{ marginTop: '0.5rem', fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            {mode === 'edit'
-              ? 'Perbarui fokus dan preferensi CSR. Perubahan akan langsung diterapkan ke rekomendasi program.'
-              : 'Tentukan fokus dan preferensi CSR agar platform menampilkan program yang paling relevan.'}
-          </p>
+          {/* ── Header form ── */}
+          <div style={{ width: '100%' }}>
+            <span style={{
+              display: 'block', fontSize: '0.75rem', fontWeight: 700,
+              textTransform: 'uppercase', letterSpacing: '0.06em',
+              color: '#cfe0c7', marginBottom: '0.5rem',
+            }}>
+              {headerKicker}
+            </span>
+            <h2 style={{
+              margin: 0,
+              fontSize: 'clamp(1.4rem, 2.4vw, 1.8rem)',
+              fontWeight: 700, letterSpacing: '-0.03em',
+              color: '#fbf7ee',
+            }}>
+              {headerTitle}
+            </h2>
+            <p style={{ marginTop: '0.5rem', fontSize: '0.88rem', color: 'rgba(246, 241, 230, 0.78)', lineHeight: 1.6 }}>
+              {mode === 'edit'
+                ? 'Perbarui fokus dan preferensi CSR. Perubahan akan langsung diterapkan ke rekomendasi program.'
+                : 'Tentukan fokus dan preferensi CSR agar platform menampilkan program yang paling relevan.'}
+            </p>
+          </div>
         </div>
 
         {/* ── Loading skeleton saat pre-fill data ── */}
@@ -564,7 +566,8 @@ export default function CreateCSRForm() {
                   marginBottom: '0.75rem',
                 }}
               >
-                {SDG_OPTIONS.map((opt) => (
+                <option value="">-- Pilih Target SDGs Utama --</option>
+                {CSR_SDG_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
