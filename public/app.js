@@ -1702,18 +1702,23 @@ function openProgramDetailModal(programId) {
       <span class="badge badge-green text-xs mt-2">Dukungan Termin & Pelaporan ESG Lengkap</span>
     </div>
 
-    <div class="dash-panel" style="background: var(--bg-surface); padding: 1.25rem;">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-3">
-          <i class="fa-regular fa-file-pdf text-2xl text-red"></i>
+    <div class="dash-panel mb-4" style="background: var(--bg-surface); padding: 1.25rem;">
+      <div class="flex justify-between items-center flex-wrap gap-3">
+        <div class="flex items-center gap-3" style="cursor: pointer;" onclick="openProposalReviewModal(${prog.id})" title="Klik untuk meninjau / review dokumen proposal">
+          <i class="fa-regular fa-file-pdf text-3xl text-red"></i>
           <div>
-            <h5 class="font-bold text-sm">${prog.proposalFile}</h5>
-            <p class="text-xs text-muted">Dokumen Proposal Lengkap • 4.2 MB</p>
+            <h5 class="font-bold text-sm" style="color: var(--color-primary-green);">${prog.proposalFile || 'Proposal_Program.pdf'}</h5>
+            <p class="text-xs text-muted">Dokumen Proposal Lengkap • 4.2 MB • <span class="text-green font-bold">Siap Ditinjau</span></p>
           </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="showToast('Mengunduh dokumen proposal...')">
-          <i class="fa-solid fa-download"></i> Unduh Proposal
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openProposalReviewModal(${prog.id})">
+            <i class="fa-solid fa-eye"></i> Review Dokumen
+          </button>
+          <button type="button" class="btn btn-green btn-sm" onclick="downloadProposal(${prog.id})">
+            <i class="fa-solid fa-download"></i> Unduh Proposal
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -1755,6 +1760,189 @@ function toggleModalProgramSave() {
 
 function closeProgramDetailModal() {
   document.getElementById('programDetailModal').classList.remove('open');
+}
+
+function downloadProposal(progId) {
+  const prog = (AppState.programs || []).find(p => p.id === Number(progId)) || activeModalProgram;
+  if (!prog) return;
+  const fileName = prog.proposalFile || `Proposal_${prog.id || 1}_${(prog.title || 'Program').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+  const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const docNumber = `COC-PROP/${new Date().getFullYear()}/${String(prog.id || 1).padStart(4, '0')}`;
+  const totalBudget = prog.budgetFormatted || ('Rp ' + Number(prog.budget || 0).toLocaleString('id-ID'));
+
+  const fileContent = `================================================================================
+                    CO-CARE CSR COLLABORATION PLATFORM
+              Sistem Repositori Dokumen Proposal Program CSR (PBI-05)
+================================================================================
+
+Nama Dokumen       : ${fileName}
+Nomor Surat/Reg    : ${docNumber}
+Tanggal Terbit     : ${dateStr}
+Judul Inisiatif    : ${prog.title || '-'}
+Organisasi Mitra   : ${prog.partner || 'Mitra Pelaksana Program'}
+Kategori Program   : ${prog.category || 'Lingkungan & Sosial'}
+Estimasi Anggaran  : ${totalBudget}
+Wilayah Sasaran    : ${prog.location || '-'}
+Penerima Manfaat   : ${prog.beneficiaries || '-'}
+Timeline Kerja     : ${prog.timeline || '-'}
+Status Verifikasi  : Terverifikasi Resmi Tata Kelola Governance Co-Care (E-Signed)
+
+--------------------------------------------------------------------------------
+1. RINGKASAN EKSEKUTIF INISIATIF
+--------------------------------------------------------------------------------
+${prog.desc || 'Inisiatif kolaborasi CSR berkelanjutan yang berfokus pada pemberdayaan masyarakat dan pelestarian lingkungan hidup.'}
+
+--------------------------------------------------------------------------------
+2. LATAR BELAKANG & ANALISIS PERMASALAHAN LAPANGAN
+--------------------------------------------------------------------------------
+${prog.background || 'Program ini diinisiasi berdasarkan asesmen mendalam kebutuhan riil masyarakat di wilayah sasaran yang menghadapi tantangan pembangunan berkelanjutan.'}
+
+--------------------------------------------------------------------------------
+3. KESESUAIAN SASARAN SDGS (SUSTAINABLE DEVELOPMENT GOALS)
+--------------------------------------------------------------------------------
+${(prog.sdgs || []).map((s, idx) => `[${idx + 1}] ${s}`).join('\n') || '- SDG 13: Penanganan Perubahan Iklim\n- SDG 17: Kemitraan untuk Mencapai Tujuan'}
+
+--------------------------------------------------------------------------------
+4. TUJUAN STRATEGIS & TARGET DAMPAK
+--------------------------------------------------------------------------------
+${prog.objectives || 'Mewujudkan perbaikan taraf hidup masyarakat dan capaian indikator ESG terukur melalui kolaborasi strategis.'}
+
+--------------------------------------------------------------------------------
+5. RENCANA ANGGARAN BIAYA (RAB) & ALOKASI DANA
+--------------------------------------------------------------------------------
+- Operasional & Implementasi Lapangan : 60%
+- Pelatihan & Pemberdayaan Komunitas  : 25%
+- Monitoring, Evaluasi & Audit ESG   : 15%
+TOTAL ESTIMASI ANGGARAN: ${totalBudget}
+
+--------------------------------------------------------------------------------
+6. PROFIL WILAYAH & SASARAN PENERIMA MANFAAT
+--------------------------------------------------------------------------------
+Wilayah Pelaksanaan : ${prog.location || '-'}
+Sasaran Penerima    : ${prog.beneficiaries || 'Masyarakat wilayah sasaran'}
+
+--------------------------------------------------------------------------------
+7. RENCANA KERJA (TIMELINE) & INDIKATOR KEBERHASILAN (KPI)
+--------------------------------------------------------------------------------
+Timeline Pelaksanaan: ${prog.timeline || 'Januari 2026 - Desember 2026'}
+Indikator Kunci KPI : ${prog.kpi || 'Tercapainya target sasaran pendampingan secara terverifikasi dengan tingkat kelangsungan manfaat >85%.'}
+
+--------------------------------------------------------------------------------
+8. PENGESAHAN & TANDA TANGAN DIGITAL RESMI
+--------------------------------------------------------------------------------
+Diajukan Oleh:
+${prog.partner || 'Mitra Pelaksana'}
+[Tanda Tangan Digital Terverifikasi - Kemitraan CSR]
+
+Divalidasi & Diverifikasi Oleh:
+Co-Care Platform Governance & Compliance Directorate
+[Sertifikat Validasi Dokumen Legal Aktif: VALID/2026/CSR]
+
+================================================================================
+KETERANGAN KEABSAHAN:
+Dokumen proposal ini diunduh secara resmi melalui platform Co-Care CSR Collaboration
+Platform dan dilindungi hak tata kelola serta transparansi kemitraan CSR.
+================================================================================
+`;
+
+  const blob = new Blob([fileContent], { type: 'application/pdf;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+  if (typeof showToast === 'function') {
+    showToast(`Dokumen "${fileName}" berhasil diunduh ke komputer Anda.`, 'fa-circle-check');
+  }
+}
+
+function openProposalReviewModal(progId) {
+  const prog = (AppState.programs || []).find(p => p.id === Number(progId)) || activeModalProgram;
+  if (!prog) return;
+
+  let modal = document.getElementById('proposalReviewModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.className = 'modal-backdrop';
+    modal.id = 'proposalReviewModal';
+    modal.style.zIndex = '1150';
+    document.body.appendChild(modal);
+  }
+
+  const docNumber = `COC-PROP/${new Date().getFullYear()}/${String(prog.id || 1).padStart(4, '0')}`;
+  const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  modal.innerHTML = `
+    <div class="modal-dialog" style="max-width: 860px; width: 95vw; max-height: 92vh; background: #FAF7F0;">
+      <div class="modal-header" style="background: #FFFFFF; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 10;">
+        <div>
+          <span class="badge badge-sand mb-1"><span class="badge-pbi">PBI-05</span> Tinjauan Dokumen Proposal CSR</span>
+          <h3 class="modal-title" style="font-size: 1.15rem;">${prog.title}</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-green btn-sm" onclick="downloadProposal(${prog.id})">
+            <i class="fa-solid fa-download"></i> Unduh Berkas
+          </button>
+          <button type="button" class="modal-close-btn" onclick="closeProposalReviewModal()">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 1.5rem;">
+        <div style="background: #FFFFFF; border-radius: var(--radius-lg); border: 1px solid #E5DFD3; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 2.5rem; color: #1F2937;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #1B382B; padding-bottom: 1.25rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.35rem; fontWeight: 800; color: #1B382B; margin: 0;">CO-CARE COLLABORATION PLATFORM</h2>
+              <div style="font-size: 0.75rem; color: #64748B; margin-top: 2px; text-transform: uppercase; font-weight: 600;">Platform Tata Kelola Kemitraan CSR Terpadu & Berkelanjutan</div>
+            </div>
+            <div style="background: #DCFCE7; border: 1px solid #86EFAC; color: #166534; padding: 6px 14px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-circle-check"></i> DOKUMEN RESMI TERVERIFIKASI
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; background: #FAF7F0; border: 1px solid #EBE4D6; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.75rem; font-size: 0.8rem;">
+            <div><strong>Nomor Dokumen:</strong> <div>${docNumber}</div></div>
+            <div><strong>Tanggal Terbit:</strong> <div>${dateStr}</div></div>
+            <div><strong>Mitra Pengusul:</strong> <div>${prog.partner}</div></div>
+            <div><strong>Status Legalitas:</strong> <div style="color: #15803D; font-weight: 700;">Terverifikasi Resmi Governance</div></div>
+          </div>
+          <h1 style="font-size: 1.35rem; font-weight: 800; color: #1B382B; line-height: 1.35; margin: 0 0 1.25rem;">${prog.title}</h1>
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 0.88rem; font-weight: 800; color: #1B382B; text-transform: uppercase; border-bottom: 1px solid #E5DFD3; padding-bottom: 4px; margin-bottom: 8px;">1. Ringkasan Eksekutif Inisiatif</h4>
+            <p style="font-size: 0.85rem; line-height: 1.6; color: #374151; margin: 0;">${prog.desc}</p>
+          </div>
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 0.88rem; font-weight: 800; color: #1B382B; text-transform: uppercase; border-bottom: 1px solid #E5DFD3; padding-bottom: 4px; margin-bottom: 8px;">2. Latar Belakang & Analisis Masalah</h4>
+            <p style="font-size: 0.85rem; line-height: 1.6; color: #374151; margin: 0;">${prog.background}</p>
+          </div>
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 0.88rem; font-weight: 800; color: #1B382B; text-transform: uppercase; border-bottom: 1px solid #E5DFD3; padding-bottom: 4px; margin-bottom: 8px;">3. Rencana Anggaran Biaya (RAB)</h4>
+            <div style="background: #FAF7F0; padding: 10px 14px; border-radius: 6px; border: 1px solid #EBE4D6; font-size: 0.82rem;">
+              <div>Operasional & Lapangan: <strong>60%</strong></div>
+              <div>Pelatihan Komunitas: <strong>25%</strong></div>
+              <div>Monitoring & Audit ESG: <strong>15%</strong></div>
+              <div style="margin-top: 6px; font-weight: 700; color: #15803D;">TOTAL USULAN: ${prog.budgetFormatted}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #FFFFFF; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <span class="text-xs text-muted"><i class="fa-solid fa-shield-halved text-green"></i> Dokumen resmi diverifikasi oleh Co-Care.</span>
+        <button type="button" class="btn btn-secondary" onclick="closeProposalReviewModal()">Tutup Pratinjau</button>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('open');
+  modal.onclick = (e) => {
+    if (e.target.id === 'proposalReviewModal') closeProposalReviewModal();
+  };
+}
+
+function closeProposalReviewModal() {
+  const modal = document.getElementById('proposalReviewModal');
+  if (modal) modal.classList.remove('open');
 }
 
 function triggerInterestSubmission() {

@@ -386,6 +386,7 @@ secara sah pada database Co-Care CSR Platform untuk pemenuhan verifikasi PBI-02 
             <p className="text-sm text-muted">{partner.desc}</p>
           </div>
 
+          {/* PBI-02: Dokumen Legalitas Organisasi */}
           <div
             className="dash-panel mb-4"
             style={{ background: 'var(--bg-surface)', padding: '1.25rem' }}
