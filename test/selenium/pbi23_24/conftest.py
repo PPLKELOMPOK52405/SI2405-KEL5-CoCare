@@ -8,6 +8,7 @@ from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
+from screen_video import start_screen_recording, stop_screen_recording
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -57,6 +58,7 @@ def _chrome_options(headed):
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--log-level=3")
+    options.add_argument("--remote-allow-origins=*")
     options.add_experimental_option(
         "prefs",
         {
@@ -114,6 +116,10 @@ def driver(request, base_url):
     _navigate(browser, base_url)
     _reset_state(browser)
     browser.execute_script("window.localStorage.clear();")
+    recorder = None
+    video_path = None
+    if headed and browser_name == "chrome":
+        recorder, video_path = start_screen_recording(request.node.name, browser)
 
     yield browser
 
@@ -124,6 +130,8 @@ def driver(request, base_url):
         print(f"\n[EVIDENSI] Screenshot tersimpan: {screenshot_path}")
     except Exception as error:
         print(f"\n[WARN] Screenshot gagal dibuat: {error}")
+
+    stop_screen_recording(recorder, video_path)
 
     try:
         _navigate(browser, base_url)

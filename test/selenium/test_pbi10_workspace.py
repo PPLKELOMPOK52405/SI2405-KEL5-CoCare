@@ -20,6 +20,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException, ElementClickInterceptedException
+from screen_video import start_screen_recording, stop_screen_recording
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -103,6 +104,7 @@ def driver(request):
         chrome_options.add_argument("--disable-dev-shm-usage")
         chrome_options.add_argument("--window-size=1920,1080")
         chrome_options.add_argument("--log-level=3")
+        chrome_options.add_argument("--remote-allow-origins=*")
         try:
             _driver = webdriver.Chrome(options=chrome_options)
         except Exception:
@@ -124,6 +126,10 @@ def driver(request):
         pass
 
     test_name = request.node.name.replace("/", "_").replace("[", "_").replace("]", "_")
+    video_process = None
+    video_path = None
+    if request.config.getoption("--headed"):
+        video_process, video_path = start_screen_recording(test_name, _driver)
 
     yield _driver
 
@@ -136,6 +142,7 @@ def driver(request):
     except Exception as e:
         print(f"\n[WARN] Gagal mengambil screenshot {test_name}: {e}")
     finally:
+        stop_screen_recording(video_process, video_path)
         _driver.quit()
 
 
