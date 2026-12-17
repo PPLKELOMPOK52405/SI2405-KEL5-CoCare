@@ -30,6 +30,8 @@ export default function MitraView() {
     openModal,
     showToast,
     currentUser,
+    currentRole,
+    switchView,
     fetchInterests,
     updateInterestStatus,
   } = useApp();
@@ -56,36 +58,70 @@ export default function MitraView() {
       }
     }
   }, []);
-  // Filter mitra organization in incoming tab: 'mine' | 'all' | string(partnerId)
-  const [partnerFilter, setPartnerFilter] = useState('all');
+  // Filter mitra organization in incoming tab (Admin only): 'all' | 'mine' | string(partnerId)
+  const [partnerFilter, setPartnerFilter] = useState('mine');
 
   const isMitraLoggedIn = currentUser?.role === 'Mitra';
+  const isAdminLoggedIn = currentUser?.role === 'Admin';
+  const canAccessIncomingTab = isMitraLoggedIn || isAdminLoggedIn;
 
-  // Fetch all incoming interests so data is fresh and supports demo switching
+  // Fetch all incoming interests so data is fresh
   useEffect(() => {
     fetchInterests({});
   }, [fetchInterests]);
 
-  // Find partnerId that belongs to currently logged in mitra org
-  const myPartnerId = partners.find(
-    (p) => p.name === currentUser?.org || p.name?.includes(currentUser?.org?.split(' ').pop() || '___'),
-  )?.id;
+  // Strict partner match for logged in Mitra organization (no loose .pop() substring collisions)
+  const myPartner = partners.find((p) => {
+    const org = (currentUser?.org || '').trim().toLowerCase();
+    const pName = (p.name || '').trim().toLowerCase();
+    if (!org || !pName) return false;
+    return pName === org || pName.startsWith(`${org} `) || org.startsWith(`${pName} `);
+  });
+  const myPartnerId = myPartner?.id
+    ? String(myPartner.id)
+    : isMitraLoggedIn && currentUser?.id
+    ? String(1000 + Number(currentUser.id))
+    : null;
 
-  // Filter interests relevant to the chosen partner filter
+  const isInterestOwnedByCurrentMitra = (item) => {
+    if (!currentUser) return false;
+    if (myPartnerId && String(item.partnerId) === String(myPartnerId)) return true;
+    const org = (currentUser.org || '').trim().toLowerCase();
+    if (!org) return false;
+    const prog = programs.find((p) => String(p.id) === String(item.programId));
+    const progPartnerName = (prog?.partner_name || prog?.partner || item.partnerName || '').trim().toLowerCase();
+    if (!progPartnerName) return false;
+    return (
+      progPartnerName === org ||
+      progPartnerName.startsWith(`${org} `) ||
+      org.startsWith(`${progPartnerName} `)
+    );
+  };
+
+  // Filter interests: Mitra ALWAYS sees ONLY their own organization's requests; Admin can filter across all
   const incomingInterests = interests.filter((i) => {
+    if (isMitraLoggedIn) {
+      return isInterestOwnedByCurrentMitra(i);
+    }
+    if (!isAdminLoggedIn) return false;
     if (partnerFilter === 'all') return true;
-    const targetId = partnerFilter === 'mine' ? myPartnerId : partnerFilter;
-    if (!targetId) return true;
-    return String(i.partnerId) === String(targetId);
+    if (partnerFilter === 'mine') return isInterestOwnedByCurrentMitra(i);
+    return String(i.partnerId) === String(partnerFilter);
   });
 
   const myPendingInterests = interests.filter(
-    (i) => (String(i.partnerId) === String(myPartnerId)) && (i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra')
+    (i) =>
+      isInterestOwnedByCurrentMitra(i) &&
+      (i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra')
   );
 
   const totalPendingInterests = interests.filter(
     (i) => i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra'
   );
+
+  const visiblePendingBadgeCount = isAdminLoggedIn
+    ? totalPendingInterests.length
+    : myPendingInterests.length;
 
   const pendingInterests = incomingInterests.filter(
     (i) => i.status === 'PENDING' || i.status === 'Menunggu Respon Mitra'
@@ -162,43 +198,41 @@ export default function MitraView() {
           >
             <i className="fa-solid fa-users"></i> Direktori Mitra
           </button>
-          <button
-            type="button"
-            id="tabIncomingInterests"
-            data-testid="tab-incoming-interests"
-            data-active={activeTab === 'incoming' ? 'true' : 'false'}
-            className={`btn btn-sm ${activeTab === 'incoming' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0', position: 'relative' }}
-            onClick={() => setActiveTab('incoming')}
-          >
-            <i className="fa-solid fa-inbox"></i> Permintaan Masuk
-            {(myPendingInterests.length > 0 || totalPendingInterests.length > 0) && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: -6,
-                  right: -6,
-                  background: myPendingInterests.length > 0 ? '#ef4444' : '#eab308',
-                  color: '#fff',
-                  borderRadius: '50%',
-                  width: 20,
-                  height: 20,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                title={
-                  myPendingInterests.length > 0
-                    ? `${myPendingInterests.length} permintaan masuk untuk organisasi Anda`
-                    : `${totalPendingInterests.length} permintaan masuk untuk mitra lain (mode demo)`
-                }
-              >
-                {myPendingInterests.length > 0 ? myPendingInterests.length : totalPendingInterests.length}
-              </span>
-            )}
-          </button>
+          {canAccessIncomingTab && (
+            <button
+              type="button"
+              id="tabIncomingInterests"
+              data-testid="tab-incoming-interests"
+              data-active={activeTab === 'incoming' ? 'true' : 'false'}
+              className={`btn btn-sm ${activeTab === 'incoming' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ borderRadius: 'var(--radius-md) var(--radius-md) 0 0', position: 'relative' }}
+              onClick={() => setActiveTab('incoming')}
+            >
+              <i className="fa-solid fa-inbox"></i> Permintaan Masuk
+              {visiblePendingBadgeCount > 0 && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -6,
+                    background: '#ef4444',
+                    color: '#fff',
+                    borderRadius: '50%',
+                    width: 20,
+                    height: 20,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                  title={`${visiblePendingBadgeCount} permintaan masuk menunggu respon`}
+                >
+                  {visiblePendingBadgeCount}
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
         {/* ═══════ TAB: Direktori Mitra ═══════ */}
@@ -252,64 +286,49 @@ export default function MitraView() {
         )}
 
         {/* ═══════ TAB: Permintaan Masuk (Incoming Interests) ═══════ */}
-        {activeTab === 'incoming' && (
+        {activeTab === 'incoming' && canAccessIncomingTab && (
           <div className="dash-panel">
             <div className="dash-panel-header">
               <div>
                 <h3 className="font-bold text-base">
                   Permintaan Ketertarikan Masuk —{' '}
-                  {partnerFilter === 'all'
+                  {isMitraLoggedIn
+                    ? (currentUser?.org || 'Organisasi Anda')
+                    : partnerFilter === 'all'
                     ? 'Semua Permintaan Masuk'
                     : partnerFilter === 'mine'
                     ? (currentUser?.org || 'Organisasi Anda')
                     : (partners.find((p) => String(p.id) === String(partnerFilter))?.name || 'Organisasi Pilihan')}
                 </h3>
                 <p className="text-xs text-muted mt-0.5">
-                  Kelola respon persetujuan proposal CSR untuk menghasilkan kesepakatan Mutual Match.
+                  Kelola respon persetujuan proposal CSR untuk organisasi Anda guna menghasilkan kesepakatan Mutual Match.
                 </p>
               </div>
               <span className="badge badge-sand">
-                <span className="badge-pbi">PBI-09</span> Interest &amp; Match
+                {isMitraLoggedIn ? (currentUser?.org || 'Mitra') : 'Interest & Match'}
               </span>
             </div>
 
-            {/* Filter Organisasi Mitra (Demo Helper & Multi-tenancy Switcher) */}
-            <div
-              style={{
-                background: 'rgba(53, 75, 54, 0.04)',
-                border: '1px solid var(--color-soft-green)',
-                borderRadius: 'var(--radius-md)',
-                padding: '0.85rem 1rem',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
-            >
-              <div className="flex justify-between items-center flex-wrap gap-2">
+            {isAdminLoggedIn && (
+              <div
+                style={{
+                  background: 'rgba(53, 75, 54, 0.04)',
+                  border: '1px solid var(--color-soft-green)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '0.85rem 1rem',
+                  marginBottom: '1.25rem',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                }}
+              >
                 <div className="flex items-center gap-2 flex-wrap">
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-deep-green)' }}>
                     <i className="fa-solid fa-filter" style={{ marginRight: 6 }}></i>
-                    Filter Permintaan:
+                    Filter Mitra (Admin):
                   </span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <button
-                      type="button"
-                      className={`btn btn-sm ${partnerFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
-                      style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.75rem', padding: '0.25rem 0.75rem' }}
-                      onClick={() => setPartnerFilter('all')}
-                    >
-                      🌐 Semua Permintaan ({interests.length})
-                    </button>
-                    <button
-                      type="button"
-                      className={`btn btn-sm ${partnerFilter === 'mine' ? 'btn-primary' : 'btn-outline'}`}
-                      style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.75rem', padding: '0.25rem 0.75rem' }}
-                      onClick={() => setPartnerFilter('mine')}
-                    >
-                      🏢 Organisasi Saya ({currentUser?.org || 'Mitra Login'})
-                    </button>
-                  </div>
                   <select
                     className="select select-sm"
                     style={{
@@ -326,83 +345,33 @@ export default function MitraView() {
                     onChange={(e) => setPartnerFilter(e.target.value)}
                   >
                     <option value="all">
-                      🌐 Semua Permintaan Masuk ({interests.length} Program)
+                      Semua Permintaan Masuk ({interests.length})
                     </option>
-                    <option value="mine">
-                      🏢 Organisasi Saya ({currentUser?.org || 'Mitra Login'})
-                    </option>
-                    <optgroup label="Pilih Berdasarkan Mitra:">
-                      {partners.map((p) => {
-                        const count = interests.filter(
-                          (i) => String(i.partnerId) === String(p.id)
-                        ).length;
-                        return (
-                          <option key={p.id} value={p.id}>
-                            {p.name} {count > 0 ? `(${count} Permintaan)` : ''}
-                          </option>
-                        );
-                      })}
-                    </optgroup>
+                    {partners.map((p) => {
+                      const count = interests.filter(
+                        (i) => String(i.partnerId) === String(p.id)
+                      ).length;
+                      return (
+                        <option key={p.id} value={p.id}>
+                          {p.name} {count > 0 ? `(${count} Permintaan)` : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
-
                 <span className="text-xs text-muted">
-                  <i className="fa-solid fa-circle-info" style={{ marginRight: 4, color: 'var(--color-primary-green)' }}></i>
-                  Login aktif: <strong>{currentUser?.name}</strong> ({currentUser?.org})
+                  Login aktif: <strong>{currentUser?.name}</strong> ({currentRole})
                 </span>
-              </div>
-            </div>
-
-            {/* Notification alert if user has 0 pending but other mitra have pending items */}
-            {partnerFilter === 'mine' && myPendingInterests.length === 0 && totalPendingInterests.length > 0 && (
-              <div
-                style={{
-                  background: 'rgba(234, 179, 8, 0.08)',
-                  border: '1px solid rgba(234, 179, 8, 0.3)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '0.75rem 1rem',
-                  marginBottom: '1.25rem',
-                  fontSize: '0.825rem',
-                  color: '#854d0e',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '0.5rem',
-                }}
-              >
-                <div>
-                  <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: 6 }}></i>
-                  Terdapat <strong>{totalPendingInterests.length} pengajuan ketertarikan baru</strong> yang ditujukan ke mitra lain (misal: Yayasan Sehat Anak Bangsa atau Yayasan Tirta Mandiri).
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-                  onClick={() => setPartnerFilter('all')}
-                >
-                  <i className="fa-solid fa-eye" style={{ marginRight: 4 }}></i>
-                  Tampilkan Semua Permintaan
-                </button>
               </div>
             )}
 
             {incomingInterests.length === 0 ? (
-              <div style={{ padding: '2.5rem 1rem', textAlign: 'center' }}>
+              <div style={{ padding: '3rem 1.25rem', textAlign: 'center' }}>
                 <i className="fa-solid fa-inbox text-muted" style={{ fontSize: '2.5rem', marginBottom: 12 }}></i>
                 <h4 style={{ fontWeight: 700, color: 'var(--color-charcoal)' }}>Belum Ada Permintaan Masuk</h4>
                 <p className="text-muted text-sm mt-1">
-                  Belum ada permintaan ketertarikan yang masuk untuk organisasi ini.
+                  Belum ada pengajuan ketertarikan dari perusahaan untuk program milik <strong>{currentUser?.org || 'organisasi Anda'}</strong>.
                 </p>
-                {partnerFilter === 'mine' && totalPendingInterests.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm mt-3"
-                    onClick={() => setPartnerFilter('all')}
-                  >
-                    Beralih ke Semua Mitra (Lihat {totalPendingInterests.length} Pengajuan Baru)
-                  </button>
-                )}
               </div>
             ) : (
               <table className="editorial-table" id="tablePermintaanMasuk" data-testid="table-permintaan-masuk">

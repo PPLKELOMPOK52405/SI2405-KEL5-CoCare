@@ -29,11 +29,12 @@ export default function Header() {
   }, []);
 
   const getRoleLabel = () => {
+    const orgLabel = currentUser?.org?.trim();
     switch (currentRole) {
       case 'Perusahaan':
-        return 'Perusahaan (PT Pertiwi)';
+        return orgLabel ? `Perusahaan (${orgLabel})` : 'Perusahaan';
       case 'Mitra':
-        return 'Mitra (Yayasan Hutan)';
+        return orgLabel ? `Mitra (${orgLabel})` : 'Mitra';
       case 'Admin':
         return 'Super Admin Platform';
       default:
@@ -166,11 +167,18 @@ export default function Header() {
                   Beranda
                 </Link>
                 <Link
+                  href="/explore"
+                  className={`nav-link ${currentView === 'explore' ? 'active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); switchView('explore'); }}
+                >
+                  <i className="fa-solid fa-compass"></i> Katalog Program
+                </Link>
+                <Link
                   href="/mitra"
                   className={`nav-link ${currentView === 'mitra' ? 'active' : ''}`}
                   onClick={(e) => { e.preventDefault(); switchView('mitra'); }}
                 >
-                  <i className="fa-solid fa-id-card"></i> Profil & Direktori
+                  <i className="fa-solid fa-id-card"></i> Profil &amp; Direktori
                 </Link>
                 <Link
                   href="/partner-profile"

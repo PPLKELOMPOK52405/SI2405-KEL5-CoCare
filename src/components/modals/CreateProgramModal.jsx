@@ -18,11 +18,29 @@ const SDG_OPTIONS = [
 ];
 
 export default function CreateProgramModal() {
-  const { activeModal, closeModal, createProgram, updateProgram, showToast, partners } = useApp();
+  const { activeModal, closeModal, createProgram, updateProgram, showToast, partners, currentUser, currentRole } = useApp();
 
   const isEditMode = activeModal?.type === 'editProgram';
   const isOpen = activeModal?.type === 'createProgram' || isEditMode;
   const initialData = activeModal?.payload?.program || null;
+
+  const myPartner = React.useMemo(() => {
+    const org = (currentUser?.org || '').trim().toLowerCase();
+    if (!org) return null;
+    return (
+      (partners || []).find((pt) => {
+        const pName = (pt.name || '').trim().toLowerCase();
+        return pName === org || pName.startsWith(`${org} `) || org.startsWith(`${pName} `);
+      }) || null
+    );
+  }, [partners, currentUser?.org]);
+
+  const mitraOwnPartnerId = myPartner?.id
+    ? myPartner.id
+    : currentUser?.id
+    ? 1000 + Number(currentUser.id)
+    : 999;
+  const mitraOwnPartnerName = myPartner?.name || currentUser?.org || 'Organisasi Mitra';
 
   const [partnerId, setPartnerId] = useState(1);
   const [title, setTitle] = useState('');
@@ -58,7 +76,7 @@ export default function CreateProgramModal() {
       setImg(initialData.img || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80');
     } else {
       // Reset form default
-      setPartnerId(1);
+      setPartnerId(currentRole === 'Mitra' ? mitraOwnPartnerId : 1);
       setTitle('');
       setCategory('Lingkungan');
       setLocation('');
@@ -72,7 +90,7 @@ export default function CreateProgramModal() {
       setProposalFile('Proposal_Program_CSR_2026.pdf');
       setImg('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80');
     }
-  }, [isEditMode, initialData, isOpen]);
+    }, [isEditMode, initialData, isOpen, currentRole, mitraOwnPartnerId]);
 
   if (!isOpen) return null;
 
@@ -103,8 +121,17 @@ export default function CreateProgramModal() {
 
     setIsSubmitting(true);
 
+    const selectedPartnerObj = (partners || []).find((pt) => String(pt.id) === String(partnerId));
+    const resolvedPartnerId = currentRole === 'Mitra' ? Number(mitraOwnPartnerId) : Number(partnerId);
+    const resolvedPartnerName =
+      currentRole === 'Mitra'
+        ? mitraOwnPartnerName
+        : selectedPartnerObj?.name || initialData?.partner || 'Yayasan Mitra Kolaborasi';
+
     const payload = {
-      partner_id: Number(partnerId),
+      partner_id: resolvedPartnerId,
+      partner: resolvedPartnerName,
+      partner_name: resolvedPartnerName,
       title: title.trim(),
       category,
       location: location.trim(),
@@ -228,23 +255,34 @@ export default function CreateProgramModal() {
                 <label className="form-label font-bold text-sm">
                   Organisasi Mitra Pelaksana <span className="text-red">*</span>
                 </label>
-                <select
-                  className="form-select"
-                  id="programPartner"
-                  name="partner_id"
-                  value={partnerId}
-                  onChange={(e) => setPartnerId(e.target.value)}
-                >
-                  {partners && partners.length > 0 ? (
-                    partners.map((pt) => (
-                      <option key={pt.id} value={pt.id}>
-                        {pt.name} {pt.verified ? '✓ (Verified)' : '(Pending)'}
-                      </option>
-                    ))
-                  ) : (
-                    <option value={1}>Yayasan Hutan Lestari Indonesia (Verified)</option>
-                  )}
-                </select>
+                {currentRole === 'Mitra' ? (
+                  <input
+                    type="text"
+                    className="form-input"
+                    id="programPartner"
+                    value={mitraOwnPartnerName}
+                    readOnly
+                    style={{ backgroundColor: 'var(--bg-surface)', fontWeight: 600 }}
+                  />
+                ) : (
+                  <select
+                    className="form-select"
+                    id="programPartner"
+                    name="partner_id"
+                    value={partnerId}
+                    onChange={(e) => setPartnerId(e.target.value)}
+                  >
+                    {partners && partners.length > 0 ? (
+                      partners.map((pt) => (
+                        <option key={pt.id} value={pt.id}>
+                          {pt.name} {pt.verified ? '✓ (Verified)' : '(Pending)'}
+                        </option>
+                      ))
+                    ) : (
+                      <option value={1}>Yayasan Hutan Lestari Indonesia (Verified)</option>
+                    )}
+                  </select>
+                )}
               </div>
 
               <div className="form-group">

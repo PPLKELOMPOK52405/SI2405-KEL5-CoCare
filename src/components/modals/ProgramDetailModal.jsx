@@ -14,6 +14,7 @@ export default function ProgramDetailModal() {
     activeModal,
     closeModal,
     programs,
+    partners,
     savedProgramIds,
     toggleBookmark,
     openModal,
@@ -24,6 +25,7 @@ export default function ProgramDetailModal() {
     deleteBeneficiary,
     deleteProgram,
     currentRole,
+    currentUser,
   } = useApp();
 
   const [innerTab, setInnerTab] = useState('overview');
@@ -46,6 +48,36 @@ export default function ProgramDetailModal() {
   const isOpen = activeModal?.type === 'programDetail';
   const programId = Number(activeModal?.payload?.programId);
   const prog = programs.find((p) => p.id === programId) || programs[0];
+
+  const canManageProgram = React.useMemo(() => {
+    if (!prog) return false;
+    if (currentRole === 'Admin') return true;
+    if (currentRole !== 'Mitra' || !currentUser) return false;
+
+    const org = (currentUser.org || '').trim().toLowerCase();
+    const myPartner = org
+      ? (partners || []).find((pt) => {
+          const pName = (pt.name || '').trim().toLowerCase();
+          return pName === org || pName.startsWith(`${org} `) || org.startsWith(`${pName} `);
+        })
+      : null;
+    const myDerivedId = myPartner?.id
+      ? String(myPartner.id)
+      : currentUser.id
+      ? String(1000 + Number(currentUser.id))
+      : null;
+
+    const progPartnerId = String(prog.partner_id ?? prog.partnerId ?? '');
+    if (myDerivedId && progPartnerId === myDerivedId) return true;
+
+    const progPartnerName = (prog.partner_name || prog.partner || '').trim().toLowerCase();
+    if (!org || !progPartnerName) return false;
+    return (
+      progPartnerName === org ||
+      progPartnerName.startsWith(`${org} `) ||
+      org.startsWith(`${progPartnerName} `)
+    );
+  }, [prog, currentRole, currentUser, partners]);
 
   // Load beneficiaries when modal opens or programId changes
   useEffect(() => {
@@ -414,21 +446,23 @@ export default function ProgramDetailModal() {
                   >
                     <i className="fa-solid fa-arrows-rotate"></i> Segarkan
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => {
-                      if (showAddForm && !editingTargetId) {
-                        setShowAddForm(false);
-                      } else {
-                        resetForm();
-                        setShowAddForm(true);
-                      }
-                    }}
-                  >
-                    <i className={`fa-solid ${showAddForm ? 'fa-xmark' : 'fa-plus'}`}></i>{' '}
-                    {showAddForm ? 'Tutup Form' : 'Tambah Sasaran'}
-                  </button>
+                  {canManageProgram && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        if (showAddForm && !editingTargetId) {
+                          setShowAddForm(false);
+                        } else {
+                          resetForm();
+                          setShowAddForm(true);
+                        }
+                      }}
+                    >
+                      <i className={`fa-solid ${showAddForm ? 'fa-xmark' : 'fa-plus'}`}></i>{' '}
+                      {showAddForm ? 'Tutup Form' : 'Tambah Sasaran'}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -648,9 +682,11 @@ export default function ProgramDetailModal() {
                         <th style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#F4EFE3' }}>
                           Status Laporan
                         </th>
-                        <th style={{ padding: '0.75rem 1rem', fontWeight: 700, textAlign: 'right', color: '#F4EFE3' }}>
-                          Aksi
-                        </th>
+                        {canManageProgram && (
+                          <th style={{ padding: '0.75rem 1rem', fontWeight: 700, textAlign: 'right', color: '#F4EFE3' }}>
+                            Aksi
+                          </th>
+                        )}
                       </tr>
                     </thead>
                     <tbody>
@@ -688,34 +724,36 @@ export default function ProgramDetailModal() {
                               </span>
                             )}
                           </td>
-                          <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
-                            <div className="flex justify-end gap-1">
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                data-testid={`btn-edit-beneficiary-${b.id}`}
-                                style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                                onClick={() => startEdit(b)}
-                                title="Ubah jumlah atau kategori target (AC-3)"
-                              >
-                                <i className="fa-solid fa-pen-to-square"></i>
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm text-red"
-                                data-testid={`btn-delete-beneficiary-${b.id}`}
-                                style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                                onClick={() => handleDeleteBeneficiary(b)}
-                                title={
-                                  b.is_reported
-                                    ? 'Tidak dapat dihapus karena sudah dipakai dalam laporan final (AC-4)'
-                                    : 'Hapus target penerima manfaat'
-                                }
-                              >
-                                <i className="fa-solid fa-trash"></i>
-                              </button>
-                            </div>
-                          </td>
+                          {canManageProgram && (
+                            <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                              <div className="flex justify-end gap-1">
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  data-testid={`btn-edit-beneficiary-${b.id}`}
+                                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                                  onClick={() => startEdit(b)}
+                                  title="Ubah jumlah atau kategori target (AC-3)"
+                                >
+                                  <i className="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm text-red"
+                                  data-testid={`btn-delete-beneficiary-${b.id}`}
+                                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                                  onClick={() => handleDeleteBeneficiary(b)}
+                                  title={
+                                    b.is_reported
+                                      ? 'Tidak dapat dihapus karena sudah dipakai dalam laporan final (AC-4)'
+                                      : 'Hapus target penerima manfaat'
+                                  }
+                                >
+                                  <i className="fa-solid fa-trash"></i>
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -892,40 +930,42 @@ export default function ProgramDetailModal() {
               </div>
 
               {/* Admin / Owner Quick Action Card */}
-              <div
-                style={{
-                  backgroundColor: 'var(--color-pale-green)',
-                  border: '1px solid var(--color-border-neutral)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '1.1rem',
-                }}
-              >
-                <h5 className="font-bold text-sm mb-2 text-charcoal">
-                  <i className="fa-solid fa-gear text-green"></i> Aksi Pengelolaan Program (PBI-05)
-                </h5>
-                <p className="text-xs text-muted mb-3">
-                  Mitra pelaksana atau administrator dapat memperbarui metadata atau menonaktifkan program sesuai Acceptance Criteria PBI-05.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      closeModal();
-                      openModal('editProgram', { program: prog });
-                    }}
-                  >
-                    <i className="fa-solid fa-pen-to-square"></i> Edit Data Program &amp; Proposal
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm text-red"
-                    onClick={handleDeleteProgram}
-                  >
-                    <i className="fa-solid fa-trash"></i> Hapus / Nonaktifkan Program
-                  </button>
+              {canManageProgram && (
+                <div
+                  style={{
+                    backgroundColor: 'var(--color-pale-green)',
+                    border: '1px solid var(--color-border-neutral)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '1.1rem',
+                  }}
+                >
+                  <h5 className="font-bold text-sm mb-2 text-charcoal">
+                    <i className="fa-solid fa-gear text-green"></i> Aksi Pengelolaan Program
+                  </h5>
+                  <p className="text-xs text-muted mb-3">
+                    Organisasi mitra pemilik atau administrator dapat memperbarui metadata atau menonaktifkan program ini.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        closeModal();
+                        openModal('editProgram', { program: prog });
+                      }}
+                    >
+                      <i className="fa-solid fa-pen-to-square"></i> Edit Data Program &amp; Proposal
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm text-red"
+                      onClick={handleDeleteProgram}
+                    >
+                      <i className="fa-solid fa-trash"></i> Hapus / Nonaktifkan Program
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
         </div>

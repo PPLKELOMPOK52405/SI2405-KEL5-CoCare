@@ -6,6 +6,7 @@ import { useApp } from '../../context/AppContext';
 export default function ExploreView() {
   const {
     programs,
+    partners,
     savedProgramIds,
     toggleBookmark,
     openModal,
@@ -14,6 +15,7 @@ export default function ExploreView() {
     searchKeyword,
     setSearchKeyword,
     currentRole,
+    currentUser,
     matchingCriteria,
     deleteProgram,
     showToast,
@@ -66,9 +68,47 @@ export default function ExploreView() {
     return [...programs].sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0)).slice(0, 5);
   }, [programs]);
 
-  // Handle Delete with AC-4 Active Project Protection
+  const myPartner = useMemo(() => {
+    const org = (currentUser?.org || '').trim().toLowerCase();
+    if (!org) return null;
+    return (
+      (partners || []).find((pt) => {
+        const pName = (pt.name || '').trim().toLowerCase();
+        return pName === org || pName.startsWith(`${org} `) || org.startsWith(`${pName} `);
+      }) || null
+    );
+  }, [partners, currentUser?.org]);
+
+  const myDerivedPartnerId = useMemo(() => {
+    if (myPartner?.id) return String(myPartner.id);
+    if (currentRole === 'Mitra' && currentUser?.id) return String(1000 + Number(currentUser.id));
+    return null;
+  }, [myPartner, currentRole, currentUser?.id]);
+
+  const canManageProgram = (program) => {
+    if (currentRole === 'Admin') return true;
+    if (currentRole !== 'Mitra' || !currentUser) return false;
+    const progPartnerId = String(program.partner_id ?? program.partnerId ?? '');
+    if (myDerivedPartnerId && progPartnerId === myDerivedPartnerId) return true;
+    const org = (currentUser.org || '').trim().toLowerCase();
+    const progPartnerName = (program.partner_name || program.partner || '').trim().toLowerCase();
+    if (!org || !progPartnerName) return false;
+    return (
+      progPartnerName === org ||
+      progPartnerName.startsWith(`${org} `) ||
+      org.startsWith(`${progPartnerName} `)
+    );
+  };
+
+  const canProposeOrManage = currentRole === 'Mitra' || currentRole === 'Admin';
+
+  // Handle Delete with AC-4 Active Project Protection & Ownership Check
   const handleDelete = async (program, e) => {
     e.stopPropagation();
+    if (!canManageProgram(program)) {
+      showToast('Akses ditolak: Anda hanya dapat menghapus program milik organisasi Anda sendiri.', 'fa-circle-exclamation');
+      return;
+    }
 
     if (program.has_active_project || program.status === 'Sedang Berjalan') {
       showToast(
@@ -85,6 +125,10 @@ export default function ExploreView() {
 
   const handleEdit = (program, e) => {
     e.stopPropagation();
+    if (!canManageProgram(program)) {
+      showToast('Akses ditolak: Anda hanya dapat mengubah program milik organisasi Anda sendiri.', 'fa-circle-exclamation');
+      return;
+    }
     openModal('editProgram', { program });
   };
 
@@ -338,38 +382,42 @@ export default function ExploreView() {
               >
                 <i className="fa-solid fa-grip"></i> Grid
               </button>
-              <button
-                type="button"
-                data-testid="btn-table-manajemen"
-                className={`btn btn-sm ${viewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{
-                  borderRadius: 'var(--radius-pill)',
-                  border: 'none',
-                  padding: '0.35rem 0.85rem',
-                  fontSize: '0.8rem',
-                }}
-                onClick={() => setViewMode('table')}
-              >
-                <i className="fa-solid fa-table-list"></i> Tabel Manajemen (PBI-05)
-              </button>
+              {canProposeOrManage && (
+                <button
+                  type="button"
+                  data-testid="btn-table-manajemen"
+                  className={`btn btn-sm ${viewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{
+                    borderRadius: 'var(--radius-pill)',
+                    border: 'none',
+                    padding: '0.35rem 0.85rem',
+                    fontSize: '0.8rem',
+                  }}
+                  onClick={() => setViewMode('table')}
+                >
+                  <i className="fa-solid fa-table-list"></i> Tabel Manajemen
+                </button>
+              )}
             </div>
 
-            {/* Action Button: Tambah / Usulkan Program CSR (PBI-05) */}
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              data-testid="btn-add-program"
-              onClick={() => openModal('createProgram')}
-              style={{
-                borderRadius: 'var(--radius-pill)',
-                padding: '0.45rem 1.1rem',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-              }}
-              title="Tambah & Usulkan Program CSR Baru (PBI-05)"
-            >
-              <i className="fa-solid fa-plus"></i> Usulkan Program
-            </button>
+            {/* Action Button: Tambah / Usulkan Program CSR */}
+            {canProposeOrManage && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                data-testid="btn-add-program"
+                onClick={() => openModal('createProgram')}
+                style={{
+                  borderRadius: 'var(--radius-pill)',
+                  padding: '0.45rem 1.1rem',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                }}
+                title="Tambah & Usulkan Program CSR Baru"
+              >
+                <i className="fa-solid fa-plus"></i> Usulkan Program
+              </button>
+            )}
           </div>
         </div>
 
@@ -609,26 +657,34 @@ export default function ExploreView() {
                           >
                             <i className="fa-solid fa-users"></i> {'Detail & Sasaran'}
                           </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
-                            onClick={(e) => handleEdit(p, e)}
-                            title="Edit"
-                            aria-label="Edit"
-                          >
-                            <i className="fa-solid fa-pen-to-square"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm text-red"
-                            style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
-                            onClick={(e) => handleDelete(p, e)}
-                            title="Hapus"
-                            aria-label="Hapus"
-                          >
-                            <i className="fa-solid fa-trash"></i>
-                          </button>
+                          {canManageProgram(p) ? (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
+                                onClick={(e) => handleEdit(p, e)}
+                                title="Edit"
+                                aria-label="Edit"
+                              >
+                                <i className="fa-solid fa-pen-to-square"></i>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm text-red"
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
+                                onClick={(e) => handleDelete(p, e)}
+                                title="Hapus"
+                                aria-label="Hapus"
+                              >
+                                <i className="fa-solid fa-trash"></i>
+                              </button>
+                            </>
+                          ) : (
+                            <span className="badge badge-outline text-xs" title="Hanya organisasi pemilik yang dapat mengubah program ini">
+                              <i className="fa-solid fa-lock text-xs"></i> Hanya Lihat
+                            </span>
+                          )}
                         </div>
                       </td>
                     </tr>
