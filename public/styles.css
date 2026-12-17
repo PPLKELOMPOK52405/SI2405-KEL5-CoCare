@@ -6367,3 +6367,472 @@ body.modal-open {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   REPORT REVIEW MODAL - detail & review laporan (workspace)
+   ========================================================================== */
+.report-review-backdrop.modal-backdrop {
+  background: rgba(16, 23, 27, 0.6);
+  backdrop-filter: blur(6px);
+  padding: 1.25rem;
+}
+
+.report-review-dialog {
+  width: min(820px, 94vw);
+  max-height: min(90vh, 920px);
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+}
+
+.report-review-head {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.35rem 1.75rem 1.2rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.report-review-head-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.report-review-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-primary-green);
+}
+
+.report-review-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-charcoal);
+}
+
+.report-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.report-review-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.report-review-meta i {
+  font-size: 0.75rem;
+  color: var(--color-primary-green);
+}
+
+.report-review-meta strong {
+  color: var(--color-charcoal);
+  font-weight: 700;
+}
+
+.report-review-head-side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.report-review-close {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.report-review-close:hover {
+  background: var(--color-soft-green);
+  border-color: var(--color-primary-green);
+  color: var(--color-deep-green);
+}
+
+.report-review-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.35rem 1.75rem 1.6rem;
+  overflow-y: auto;
+  background: var(--bg-card);
+}
+
+.report-review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.report-review-summary-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.report-review-summary-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+
+.report-review-files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.report-review-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.report-review-file-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--color-pale-green);
+  color: var(--color-primary-green);
+  font-size: 0.82rem;
+}
+
+.report-review-file-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.report-review-file-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.report-review-file-copy strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-charcoal);
+  overflow-wrap: anywhere;
+}
+
+.report-review-file-copy strong.is-missing {
+  color: #B91C1C;
+}
+
+.report-review-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.report-review-evidence-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: var(--color-pale-green);
+  border: 1px solid var(--color-soft-green);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-deep-green);
+  overflow-wrap: anywhere;
+}
+
+.report-review-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem 0.95rem;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #991B1B;
+}
+
+.report-review-alert > i {
+  margin-top: 0.15rem;
+  color: #DC2626;
+}
+
+.report-review-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.report-review-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--color-charcoal);
+}
+
+.report-review-section-title i {
+  color: var(--color-primary-green);
+  font-size: 0.82rem;
+}
+
+.report-review-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.report-review-history-item {
+  padding: 0.7rem 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.report-review-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+
+.report-review-history-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.report-review-history-flow i {
+  font-size: 0.65rem;
+  color: var(--color-primary-green);
+}
+
+.report-review-history-note {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.report-review-date {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.report-review-empty {
+  padding: 0.9rem 1rem;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.report-review-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.report-review-note {
+  padding: 0.85rem 0.95rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.report-review-note.is-draft {
+  background: #FFFBF0;
+  border-color: #EAD9A8;
+}
+
+.report-review-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+}
+
+.report-review-note-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.report-review-author {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.report-review-note-text {
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+  white-space: pre-wrap;
+}
+
+.report-review-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.report-review-danger-solid {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.report-review-danger-solid:hover {
+  background: #B91C1C;
+  border-color: #B91C1C;
+}
+
+.report-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.report-review-form-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--color-charcoal);
+}
+
+.report-review-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #1E40AF;
+}
+
+.report-review-info > i {
+  margin-top: 0.15rem;
+}
+
+.report-review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.report-review-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.report-review-form .form-select,
+.report-review-form .form-textarea {
+  background: var(--bg-card);
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.report-review-form .form-textarea {
+  min-height: 88px;
+  line-height: 1.55;
+}
+
+.report-review-error {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #DC2626;
+}
+
+.report-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.15rem;
+}
+
+@media (max-width: 720px) {
+  .report-review-head {
+    padding: 1.1rem 1.15rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .report-review-body {
+    padding: 1.1rem 1.15rem 1.35rem;
+    gap: 1rem;
+  }
+
+  .report-review-files {
+    grid-template-columns: 1fr;
+  }
+
+  .report-review-dialog {
+    max-height: 92vh;
+  }
+}

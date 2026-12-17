@@ -475,113 +475,142 @@ export default function ReportReviewPanel() {
         )}
       </div>
 
-      {/* Modal Detail & Review Laporan (PBI-21) */}
+      {/* Modal Detail & Review Laporan */}
       {selectedReport && (
         <ModalPortal>
           <div
-            className="modal-backdrop open"
             id="reportReviewModal"
+            className="modal-backdrop open report-review-backdrop"
             onClick={(e) => {
               if (e.target.id === 'reportReviewModal') closeReportDetail();
             }}
           >
             <div
-              className="modal-dialog"
-              style={{ maxWidth: '780px', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}
+              className="modal-dialog report-review-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reportReviewTitle"
             >
-              <div className="modal-header">
-                <div>
-                  <span className="badge badge-green mb-1">
-                    <span className="badge-pbi">PBI-21</span> Review Laporan Program
-                  </span>
-                  <h3 className="modal-title">{selectedReport.title}</h3>
-                  <p className="text-xs text-muted mt-1">
-                    Periode: <strong>{selectedReport.period}</strong> • Pengirim:{' '}
-                    {selectedReport.submittedBy || 'Mitra Pelaksana'}
-                  </p>
-                </div>
-                <button type="button" className="modal-close-btn" onClick={closeReportDetail}>
-                  &times;
-                </button>
-              </div>
-
-              <div className="modal-body" style={{ overflowY: 'auto', padding: '1.25rem' }}>
-                {/* Ringkasan & Kelengkapan Data */}
-                <div
-                  className="p-3 rounded-lg mb-4"
-                  style={{ background: '#FAF7F0', border: '1px solid #E5DFD3' }}
-                >
-                  <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                    <span className="text-xs font-bold uppercase text-muted">Status Laporan Saat Ini</span>
-                    <span className="badge" style={getStatusBadgeStyle(selectedReport.status)}>
-                      {selectedReport.status}
+              <header className="report-review-head">
+                <div className="report-review-head-main">
+                  <span className="report-review-kicker">Review Laporan</span>
+                  <h3 id="reportReviewTitle" className="report-review-title">
+                    {selectedReport.title}
+                  </h3>
+                  <div className="report-review-meta">
+                    <span>
+                      <i className="fa-regular fa-calendar"></i>
+                      Periode: <strong>{selectedReport.period}</strong>
+                    </span>
+                    <span>
+                      <i className="fa-regular fa-user"></i>
+                      Pengirim: <strong>{selectedReport.submittedBy || 'Mitra Pelaksana'}</strong>
                     </span>
                   </div>
-                  <p className="text-sm mb-2">{selectedReport.summary || 'Tidak ada ringkasan.'}</p>
-                  <div className="text-xs text-muted mb-2">
-                    <strong>Dokumen Laporan:</strong>{' '}
-                    {selectedReport.doc ? selectedReport.doc : <span style={{ color: '#B91C1C' }}>Belum diunggah</span>}
-                  </div>
-                  <div className="text-xs text-muted">
-                    <strong>Bukti Pendukung ({selectedReport.evidence?.length || 0}):</strong>{' '}
-                    {selectedReport.evidence?.length > 0 ? (
-                      selectedReport.evidence.join(', ')
-                    ) : (
-                      <span style={{ color: '#B91C1C' }}>Belum ada bukti pendukung</span>
-                    )}
-                  </div>
                 </div>
+                <div className="report-review-head-side">
+                  <span className="badge" style={getStatusBadgeStyle(selectedReport.status)}>
+                    {selectedReport.status}
+                  </span>
+                  <button
+                    type="button"
+                    className="report-review-close"
+                    onClick={closeReportDetail}
+                    aria-label="Tutup detail laporan"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </header>
+
+              <div className="report-review-body">
+                {/* Ringkasan & Kelengkapan Data */}
+                <section className="report-review-summary">
+                  <span className="report-review-summary-label">Ringkasan Laporan</span>
+                  <p className="report-review-summary-text">
+                    {selectedReport.summary || 'Tidak ada ringkasan.'}
+                  </p>
+                  <div className="report-review-files">
+                    <div className="report-review-file">
+                      <span className="report-review-file-icon">
+                        <i className="fa-regular fa-file-lines"></i>
+                      </span>
+                      <div className="report-review-file-copy">
+                        <span className="report-review-file-label">Dokumen Laporan</span>
+                        <strong className={selectedReport.doc ? '' : 'is-missing'}>
+                          {selectedReport.doc || 'Belum diunggah'}
+                        </strong>
+                      </div>
+                    </div>
+                    <div className="report-review-file">
+                      <span className="report-review-file-icon">
+                        <i className="fa-regular fa-images"></i>
+                      </span>
+                      <div className="report-review-file-copy">
+                        <span className="report-review-file-label">
+                          Bukti Pendukung ({selectedReport.evidence?.length || 0})
+                        </span>
+                        {selectedReport.evidence?.length > 0 ? (
+                          <div className="report-review-evidence">
+                            {selectedReport.evidence.map((item, idx) => (
+                              <span key={idx} className="report-review-evidence-chip">
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <strong className="is-missing">Belum ada bukti pendukung</strong>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </section>
 
                 {!selectedReport.isEligibleForApproval && (
-                  <div
-                    className="p-3 rounded-lg mb-4 text-xs"
-                    style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B' }}
-                  >
-                    <strong>
-                      <i className="fa-solid fa-triangle-exclamation mr-1"></i> Syarat Persetujuan Belum Terpenuhi:
-                    </strong>{' '}
-                    Laporan belum dapat ditetapkan <em>Disetujui</em> karena data wajib/bukti berikut belum tersedia:{' '}
-                    {(selectedReport.missingRequirements || []).join(', ')}.
+                  <div className="report-review-alert">
+                    <i className="fa-solid fa-triangle-exclamation"></i>
+                    <div>
+                      <strong>Syarat Persetujuan Belum Terpenuhi:</strong> Laporan belum dapat ditetapkan{' '}
+                      <em>Disetujui</em> karena data wajib/bukti berikut belum tersedia:{' '}
+                      {(selectedReport.missingRequirements || []).join(', ')}.
+                    </div>
                   </div>
                 )}
 
                 {/* Riwayat Perubahan Keputusan */}
                 {selectedReport.decisionHistory && selectedReport.decisionHistory.length > 0 && (
-                  <div className="mb-4">
-                    <h4 className="font-bold text-sm mb-2">
-                      <i className="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Perubahan Keputusan
+                  <section className="report-review-section">
+                    <h4 className="report-review-section-title">
+                      <i className="fa-solid fa-clock-rotate-left"></i> Riwayat Perubahan Keputusan
                     </h4>
-                    <div className="flex flex-col gap-2">
+                    <div className="report-review-history">
                       {selectedReport.decisionHistory.map((h, idx) => (
-                        <div
-                          key={idx}
-                          className="p-2 rounded text-xs"
-                          style={{ background: '#F8FAFC', border: '1px solid #E2E8F0' }}
-                        >
-                          <div className="flex flex-wrap justify-between gap-2 font-semibold">
-                            <span>
-                              {h.from} &rarr; {h.to} {h.isCorrection ? '(Koreksi Lanjutan)' : ''}
+                        <div key={idx} className="report-review-history-item">
+                          <div className="report-review-history-row">
+                            <span className="report-review-history-flow">
+                              {h.from} <i className="fa-solid fa-arrow-right"></i> {h.to}{' '}
+                              {h.isCorrection ? '(Koreksi Lanjutan)' : ''}
                             </span>
-                            <span className="text-muted">{formatDateTime(h.changedAt)}</span>
+                            <span className="report-review-date">{formatDateTime(h.changedAt)}</span>
                           </div>
-                          <div className="text-muted mt-1">
+                          <div className="report-review-history-note">
                             Oleh: {h.changedBy} • &ldquo;{h.note}&rdquo;
                           </div>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </section>
                 )}
 
                 {/* Daftar Catatan Review */}
-                <div className="mb-4">
-                  <h4 className="font-bold text-sm mb-2">
-                    <i className="fa-regular fa-comments mr-1"></i> Catatan Review ({selectedReport.reviews?.length || 0})
+                <section className="report-review-section">
+                  <h4 className="report-review-section-title">
+                    <i className="fa-regular fa-comments"></i> Catatan Review ({selectedReport.reviews?.length || 0})
                   </h4>
                   {(!selectedReport.reviews || selectedReport.reviews.length === 0) ? (
-                    <p className="text-xs text-muted">Belum ada catatan review pada laporan ini.</p>
+                    <p className="report-review-empty">Belum ada catatan review pada laporan ini.</p>
                   ) : (
-                    <div className="flex flex-col gap-2">
+                    <div className="report-review-notes">
                       {selectedReport.reviews.map((rev) => {
                         const isDraft = rev.status === 'DRAFT';
                         const isOwner =
@@ -591,14 +620,10 @@ export default function ReportReviewPanel() {
                         return (
                           <div
                             key={rev.id}
-                            className="p-3 rounded-lg"
-                            style={{
-                              background: isDraft ? '#FFFBEB' : '#FFFFFF',
-                              border: isDraft ? '1px solid #FDE68A' : '1px solid #E2E8F0',
-                            }}
+                            className={`report-review-note${isDraft ? ' is-draft' : ''}`}
                           >
-                            <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
-                              <div className="flex items-center gap-2">
+                            <div className="report-review-note-head">
+                              <div className="report-review-note-who">
                                 <span
                                   className="badge"
                                   style={
@@ -617,14 +642,14 @@ export default function ReportReviewPanel() {
                                     Catatan Koreksi
                                   </span>
                                 )}
-                                <strong className="text-xs">{rev.authorName}</strong>
+                                <strong className="report-review-author">{rev.authorName}</strong>
                               </div>
-                              <span className="text-xs text-muted">{formatDateTime(rev.createdAt)}</span>
+                              <span className="report-review-date">{formatDateTime(rev.createdAt)}</span>
                             </div>
-                            <p className="text-sm mb-2">{rev.note}</p>
+                            <p className="report-review-note-text">{rev.note}</p>
 
                             {canReview && isDraft && isOwner && (
-                              <div className="flex flex-wrap gap-2">
+                              <div className="report-review-note-actions">
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"
@@ -637,8 +662,7 @@ export default function ReportReviewPanel() {
                                   <>
                                     <button
                                       type="button"
-                                      className="btn btn-sm"
-                                      style={{ background: '#DC2626', color: '#FFFFFF' }}
+                                      className="btn btn-danger btn-sm report-review-danger-solid"
                                       onClick={() => handleDeleteDraft(rev.id)}
                                       disabled={submitting}
                                     >
@@ -655,8 +679,7 @@ export default function ReportReviewPanel() {
                                 ) : (
                                   <button
                                     type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    style={{ color: '#DC2626', borderColor: '#FCA5A5' }}
+                                    className="btn btn-danger btn-sm"
                                     onClick={() => setConfirmDeleteId(rev.id)}
                                     disabled={submitting}
                                   >
@@ -670,16 +693,12 @@ export default function ReportReviewPanel() {
                       })}
                     </div>
                   )}
-                </div>
+                </section>
 
                 {/* Form Tambah / Koreksi Review (Khusus Perusahaan & Admin) */}
                 {canReview && (
-                  <form
-                    onSubmit={handleSubmitReview}
-                    className="p-4 rounded-lg"
-                    style={{ background: '#F8FAFC', border: '1px solid #CBD5E1' }}
-                  >
-                    <h4 className="font-bold text-sm mb-2">
+                  <form onSubmit={handleSubmitReview} className="report-review-form">
+                    <h4 className="report-review-form-title">
                       {editingDraftId
                         ? 'Edit / Publikasikan Catatan Draft'
                         : isAdmin
@@ -689,16 +708,18 @@ export default function ReportReviewPanel() {
                         : 'Tambah Catatan Review & Tetapkan Keputusan'}
                     </h4>
                     {isAdmin ? (
-                      <div
-                        className="p-2 rounded text-xs mb-3"
-                        style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF' }}
-                      >
-                        <i className="fa-solid fa-shield-halved mr-1"></i> Mode Audit Super Admin: Keputusan{' '}
-                        <strong>Disetujui / Perlu Revisi</strong> hanya ditetapkan oleh Perusahaan sponsor.
+                      <div className="report-review-info">
+                        <i className="fa-solid fa-shield-halved"></i>
+                        <span>
+                          Mode Audit Super Admin: Keputusan <strong>Disetujui / Perlu Revisi</strong> hanya
+                          ditetapkan oleh Perusahaan sponsor.
+                        </span>
                       </div>
                     ) : (
-                      <div className="form-group mb-3">
-                        <label className="form-label text-xs font-bold">Keputusan / Status Catatan</label>
+                      <div className="report-review-field">
+                        <label className="report-review-label" htmlFor="reviewDecisionSelect">
+                          Keputusan / Status Catatan
+                        </label>
                         <select
                           id="reviewDecisionSelect"
                           className="form-select"
@@ -711,8 +732,10 @@ export default function ReportReviewPanel() {
                         </select>
                       </div>
                     )}
-                    <div className="form-group mb-3">
-                      <label className="form-label text-xs font-bold">Catatan Review</label>
+                    <div className="report-review-field">
+                      <label className="report-review-label" htmlFor="reviewNoteInput">
+                        Catatan Review
+                      </label>
                       <textarea
                         id="reviewNoteInput"
                         className="form-textarea"
@@ -722,12 +745,8 @@ export default function ReportReviewPanel() {
                         onChange={(e) => setNoteInput(e.target.value)}
                       />
                     </div>
-                    {formError && (
-                      <div className="text-xs font-semibold mb-2" style={{ color: '#DC2626' }}>
-                        {formError}
-                      </div>
-                    )}
-                    <div className="flex flex-wrap gap-2">
+                    {formError && <div className="report-review-error">{formError}</div>}
+                    <div className="report-review-actions">
                       <button
                         type="submit"
                         id="btnSubmitReportReview"
