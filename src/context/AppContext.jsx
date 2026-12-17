@@ -460,15 +460,6 @@ const defaultWorkspaceData = {
     { id: 2, name: "Surat_Perintah_Kerja_SPK_Termin1.pdf", type: "SPK Legal", date: "20 Jan 2026", status: "Terverifikasi" },
     { id: 3, name: "Kerangka_Acuan_Kerja_KAK_Teknis_Mangrove.pdf", type: "KAK Lapangan", date: "10 Jan 2026", status: "Disetujui" }
   ],
-  meetings: [
-    { id: 1, title: "Kick-off Meeting Koordinasi Lapangan Tahap II", date: "18 Okt 2026, 14:00 WIB", host: "Siti Rahmawati", link: "meet.google.com/cocare-csr-demak" },
-    { id: 2, title: "Review Progres Triwulan II & Audit Anggaran", date: "25 Okt 2026, 10:00 WIB", host: "Bambang Sudiro", link: "meet.google.com/cocare-csr-review" }
-  ],
-  messages: [
-    { id: 1, sender: "Siti Rahmawati", time: "09:30 WIB", text: "Selamat pagi tim PT Pertiwi Nusantara, bibit kloter 2 sebanyak 5.000 pohon sudah tiba di posko Sayung.", mine: false },
-    { id: 2, sender: "Bambang Sudiro", time: "09:45 WIB", text: "Terima kasih infonya Bu Siti. Mohon dokumentasi serah terima dan foto penanaman dilampirkan ya.", mine: true },
-    { id: 3, sender: "Siti Rahmawati", time: "10:15 WIB", text: "Siap Pak Bambang, form laporan termin ke-2 sudah kami unggah di tab Laporan Progres beserta bukti nota.", mine: false }
-  ],
   tasks: [
     { id: 1, type: "task", title: "Penanaman 5.000 bibit mangrove kloter pertama", text: "Penanaman 5.000 bibit mangrove kloter pertama", milestone: "Tahap 1 - Penanaman Awal", description: "Penanaman bibit Rhizophora Mucronata di zona pesisir Sayung sektor utara.", dueDate: "2026-03-31", status: "Selesai", completed: true, picId: 2, picName: "Siti Rahmawati, S.Hut", picEmail: "siti@hutanlestari.org", archived: false },
     { id: 2, type: "milestone", title: "Pemasangan pemecah ombak bambu sepanjang 400 meter", text: "Pemasangan pemecah ombak bambu sepanjang 400 meter", milestone: "Tahap 1 - Proteksi Fisik", description: "Konstruksi APO bambu penahan abrasi sebelum gelombang pasang.", dueDate: "2026-03-15", status: "Selesai", completed: true, picId: 2, picName: "Siti Rahmawati, S.Hut", picEmail: "siti@hutanlestari.org", archived: false },
@@ -1077,18 +1068,20 @@ export function AppProvider({ children }) {
   // Workspace Operations (PBI-11: Members & Roles)
   const [isMembersLoading, setIsMembersLoading] = useState(false);
   const [membersError, setMembersError] = useState(null);
+  const membersRequest = useRef(0);
 
   const fetchWorkspaceMembers = useCallback(async () => {
+    const requestId = ++membersRequest.current;
     setIsMembersLoading(true);
     setMembersError(null);
+    setWorkspaceData((prev) => ({ ...prev, members: [] }));
     try {
-      const res = await fetch(`${API_BASE}/workspace/members`, {
-        headers: {
-          'x-user-role': currentRole,
-        },
+      const res = await fetch(`${API_BASE}/workspaces/${selectedWorkspaceId}/members`, {
+        headers: getAuthHeaders(),
         cache: 'no-store'
       });
       const data = await res.json();
+      if (requestId !== membersRequest.current) return null;
       if (!res.ok) throw new Error(data.error || 'Gagal memuat daftar anggota.');
 
       setWorkspaceData((prev) => ({
@@ -1097,12 +1090,14 @@ export function AppProvider({ children }) {
       }));
       return data;
     } catch (err) {
+      if (requestId !== membersRequest.current) return null;
       setMembersError(err.message);
+      setWorkspaceData((prev) => ({ ...prev, members: [] }));
       return null;
     } finally {
-      setIsMembersLoading(false);
+      if (requestId === membersRequest.current) setIsMembersLoading(false);
     }
-  }, [currentRole]);
+  }, [selectedWorkspaceId, getAuthHeaders]);
 
   // Workspace Operations (PBI-11: Add Member)
   const addWorkspaceMember = useCallback(async ({ email, name, org, role }) => {
@@ -1113,12 +1108,9 @@ export function AppProvider({ children }) {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/workspace/members`, {
+      const res = await fetch(`${API_BASE}/workspaces/${selectedWorkspaceId}/members`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-role': currentRole,
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ email, name, org, role, requesterRole: currentRole })
       });
 
@@ -1141,7 +1133,7 @@ export function AppProvider({ children }) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, closeModal, syncToServer]);
+  }, [currentRole, showToast, closeModal, syncToServer, selectedWorkspaceId, getAuthHeaders]);
 
   // PBI-15 helper: Tasks & Milestones Progress
   const computeProgressPercent = useCallback((tasksList) => {
@@ -1162,12 +1154,9 @@ export function AppProvider({ children }) {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/workspace/members/${memberId}`, {
+      const res = await fetch(`${API_BASE}/workspaces/${selectedWorkspaceId}/members/${memberId}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-role': currentRole,
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ role: newRole, requesterRole: currentRole })
       });
 
@@ -1189,7 +1178,7 @@ export function AppProvider({ children }) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, syncToServer]);
+  }, [currentRole, showToast, syncToServer, selectedWorkspaceId, getAuthHeaders]);
 
   // Workspace Operations (PBI-11 AC-4: Remove Member)
   const removeWorkspaceMember = useCallback(async (memberId, memberName) => {
@@ -1200,11 +1189,9 @@ export function AppProvider({ children }) {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/workspace/members/${memberId}`, {
+      const res = await fetch(`${API_BASE}/workspaces/${selectedWorkspaceId}/members/${memberId}`, {
         method: 'DELETE',
-        headers: {
-          'x-user-role': currentRole,
-        },
+        headers: getAuthHeaders(),
       });
 
       const data = await res.json();
@@ -1223,7 +1210,7 @@ export function AppProvider({ children }) {
       showToast(err.message, "fa-circle-exclamation");
       return { success: false, error: err.message };
     }
-  }, [currentRole, showToast, syncToServer]);
+  }, [currentRole, showToast, syncToServer, selectedWorkspaceId, getAuthHeaders]);
 
   // Workspace Documents (PBI-12)
   const addWorkspaceDocument = useCallback(async (docData) => {
@@ -1938,24 +1925,6 @@ export function AppProvider({ children }) {
     }
   }, [currentRole, showToast]);
 
-  // Message Send
-  const sendWorkspaceMessage = useCallback((text) => {
-    if (!text?.trim()) return;
-    const newMsg = {
-      id: Date.now(),
-      sender: currentRole === 'Perusahaan' ? "PT Pertiwi Nusantara" : "Yayasan Mitra",
-      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB",
-      text: text.trim(),
-      mine: true
-    };
-    setWorkspaceData((prev) => {
-      const updated = { ...prev, messages: [...prev.messages, newMsg] };
-      syncToServer({ workspaceData: updated });
-      return updated;
-    });
-    showToast("Pesan terkirim ke ruang kolaborasi!");
-  }, [currentRole, showToast, syncToServer]);
-
   // PBI-05: Create Program (connected to Express.js / MySQL API)
   const createProgram = useCallback(async (prog) => {
     try {
@@ -2272,7 +2241,7 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspaces`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -2286,7 +2255,7 @@ export function AppProvider({ children }) {
       showToast(err.message, 'fa-circle-exclamation');
       return null;
     }
-  }, [closeModal, showToast]);
+  }, [closeModal, showToast, getAuthHeaders]);
 
   /**
    * Update workspace metadata.
@@ -2295,7 +2264,7 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspaces/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -2312,7 +2281,7 @@ export function AppProvider({ children }) {
       showToast(err.message, 'fa-circle-exclamation');
       return null;
     }
-  }, [closeModal, showToast]);
+  }, [closeModal, showToast, getAuthHeaders]);
 
   /**
    * Archive a workspace (change status to ARCHIVED).
@@ -2321,7 +2290,7 @@ export function AppProvider({ children }) {
     try {
       const res = await fetch(`${API_BASE}/workspaces/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ status: 'ARCHIVED' }),
       });
       const data = await res.json();
@@ -2334,14 +2303,14 @@ export function AppProvider({ children }) {
       showToast(err.message, 'fa-circle-exclamation');
       return null;
     }
-  }, [showToast]);
+  }, [showToast, getAuthHeaders]);
 
   /**
    * Hard-delete a workspace (protected if it has documents, budgets, or reports).
    */
   const deleteWorkspace = useCallback(async (id) => {
     try {
-      const res = await fetch(`${API_BASE}/workspaces/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/workspaces/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || 'Gagal menghapus ruang proyek.');
@@ -2353,7 +2322,7 @@ export function AppProvider({ children }) {
       showToast(err.message, 'fa-circle-exclamation');
       return false;
     }
-  }, [showToast]);
+  }, [showToast, getAuthHeaders]);
 
   // Legacy alias kept for backward compat (old submitInterest signature)
   const submitInterest = useCallback((noteOrProgramId, maybeNote) => {
@@ -2522,7 +2491,6 @@ export function AppProvider({ children }) {
     approveWorkspaceBudgetItem,
     deleteOrReviseWorkspaceBudgetItem,
     updateWorkspaceDisbursement,
-    sendWorkspaceMessage,
     createProgram,
     updateProgram,
     deleteProgram,

@@ -385,11 +385,15 @@ export function deleteWorkspace(id) {
     const item = list[idx];
 
     // Proteksi data berelasi / data turunan:
-    if (item.hasDocuments || item.hasBudgets || item.hasReports) {
+    if (item.hasDocuments || item.hasBudgets || item.hasReports ||
+      data.collaboration?.meetings.some((m) => String(m.workspaceId) === String(id)) ||
+      data.collaboration?.messages.some((m) => String(m.workspaceId) === String(id))) {
       const activeRelations = [];
       if (item.hasDocuments) activeRelations.push('dokumen kerjasama');
       if (item.hasBudgets) activeRelations.push('pos anggaran');
       if (item.hasReports) activeRelations.push('laporan progres');
+      if (data.collaboration?.meetings.some((m) => String(m.workspaceId) === String(id))) activeRelations.push('jadwal pertemuan');
+      if (data.collaboration?.messages.some((m) => String(m.workspaceId) === String(id))) activeRelations.push('pesan kolaborasi');
 
       throw new HttpError(
         400,
@@ -398,6 +402,9 @@ export function deleteWorkspace(id) {
     }
 
     list.splice(idx, 1);
+    if (data.collaboration) {
+      data.collaboration.members = data.collaboration.members.filter((m) => String(m.workspaceId) !== String(id));
+    }
     return true;
   });
 }

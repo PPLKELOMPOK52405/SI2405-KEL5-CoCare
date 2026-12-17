@@ -14,6 +14,10 @@ import { createWorkspaceTasksRouter } from './tasks.js';
 import { createWorkspaceBudgetRouter } from './budget.js';
 import { createReportReviewRouter } from './reportReviews.js';
 import { createEsgReportsRouter } from './esgReports.js';
+import { createMeetingsRouter } from './meetings.js';
+import { createMessagesRouter } from './messages.js';
+import { createCollaborationMembersRouter } from './collaborationMembers.js';
+import { publicWorkspaceData, collaborationStore } from '../lib/collaboration.js';
 import {
   authenticateRequest,
   issueSession,
@@ -25,8 +29,6 @@ import {
 
 const WORKSPACE_COLLECTIONS = [
   'documents', // PBI-12
-  'meetings', // PBI-13
-  'messages', // PBI-14
   // 'tasks' - handled by custom router (PBI-15)
   // 'budgetItems' - handled by custom router (PBI-16)
   // 'disbursements' - handled by custom router (PBI-17)
@@ -227,180 +229,6 @@ function createAuthRouter() {
   router.post('/logout', (req, res) => {
     revokeSession(req);
     res.json({ success: true, message: 'Logout berhasil. Sesi telah diakhiri.' });
-  });
-
-  return router;
-}
-
-function createWorkspaceMembersRouter() {
-  const router = Router();
-
-  router.get('/', (req, res) => {
-    res.json(db.data.workspaceData?.members || []);
-  });
-
-  router.get('/:id', (req, res) => {
-    const list = db.data.workspaceData?.members || [];
-    const item = list.find((m) => String(m.id) === String(req.params.id));
-    if (!item) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
-    res.json(item);
-  });
-
-  // POST /api/workspace/members (PBI-11: Add project member)
-  router.post('/', (req, res) => {
-    // 1. Role permission check (Only Perusahaan, Mitra, and Admin can manage project members)
-    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
-    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
-    if (requesterRole && !allowedRoles.includes(requesterRole)) {
-      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat menambahkan anggota.');
-    }
-
-    // 2. Validate input fields
-    const { email, role, name, org } = req.body ?? {};
-    if (!email || !String(email).trim()) {
-      throw new HttpError(400, 'Email anggota wajib diisi.');
-    }
-    if (!role || !String(role).trim()) {
-      throw new HttpError(400, 'Peran (role) anggota dalam proyek wajib ditentukan.');
-    }
-
-    const normalizedEmail = String(email).trim().toLowerCase();
-
-    // 3. Registered user check: must be a registered account in system
-    const registeredUsers = db.data.users || [];
-    const user = registeredUsers.find((u) => u.email && u.email.toLowerCase() === normalizedEmail);
-    if (!user) {
-      throw new HttpError(400, `Pengguna dengan email "${email}" tidak terdaftar dalam sistem Co-Care.`);
-    }
-
-    // 4. Account validity / status check: only active accounts can be added
-    if (user.status !== 'Aktif') {
-      throw new HttpError(400, `Akun pengguna "${user.name}" (${user.email}) belum aktif (status: ${user.status}). Hanya akun aktif yang dapat ditambahkan.`);
-    }
-
-    // 5. Duplicate membership check in the workspace
-    const membersList = db.data.workspaceData?.members || [];
-    const isDuplicate = membersList.some(
-      (m) => m.email && m.email.toLowerCase() === normalizedEmail,
-    );
-    if (isDuplicate) {
-      throw new HttpError(409, `Pengguna "${user.name}" (${user.email}) sudah menjadi anggota dalam workspace proyek ini.`);
-    }
-
-    // 6. Save member relation to workspace
-    const created = db.update((d) => {
-      const list = d.workspaceData.members;
-      const newMember = {
-        id: nextId(list),
-        userId: user.id,
-        name: (name && String(name).trim()) || user.name,
-        role: String(role).trim(),
-        org: (org && String(org).trim()) || user.org,
-        email: user.email,
-        joinedAt: new Date().toISOString(),
-      };
-      list.push(newMember);
-      return newMember;
-    });
-
-    res.status(201).json(created);
-  });
-
-  // PUT/PATCH /api/workspace/members/:id (PBI-11 AC-3: Update member role based on permission matrix)
-  const updateMember = (req, res) => {
-    const requesterRole = req.headers['x-user-role'] || req.body?.requesterRole || req.query?.role;
-    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
-
-    if (requesterRole && !allowedRoles.includes(requesterRole)) {
-      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengubah peran anggota.');
-    }
-
-    const { role } = req.body ?? {};
-    if (!role || !String(role).trim()) {
-      throw new HttpError(400, 'Peran (role) baru wajib ditentukan.');
-    }
-
-    const VALID_ROLES = [
-      'Project Sponsor',
-      'Field Project Lead',
-      'CSR Finance PIC',
-      'M&E Specialist',
-      'Project Coordinator',
-      'Field Officer',
-      'ESG Reporting Specialist',
-    ];
-    if (!VALID_ROLES.includes(String(role).trim())) {
-      throw new HttpError(400, `Peran "${role}" tidak valid. Pilih dari matriks peran yang tersedia.`);
-    }
-
-    const updated = db.update((d) => {
-      const list = d.workspaceData.members;
-      const item = list.find((m) => String(m.id) === String(req.params.id));
-      if (!item) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
-
-      // Business rule: If target is the last primary project lead/sponsor, prevent changing them into a non-lead role if needed
-      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
-      if (primaryLeadRoles.includes(item.role) && !primaryLeadRoles.includes(String(role).trim())) {
-        const remainingLeads = list.filter(
-          (m) => String(m.id) !== String(item.id) && primaryLeadRoles.includes(m.role)
-        );
-        if (remainingLeads.length === 0) {
-          throw new HttpError(
-            400,
-            `Tidak dapat mengubah peran "${item.name}". Proyek wajib memiliki minimal satu pengelola utama (${primaryLeadRoles.join(' / ')}).`
-          );
-        }
-      }
-
-      item.role = String(role).trim();
-      if (req.body.org) item.org = String(req.body.org).trim();
-      return item;
-    });
-
-    res.json(updated);
-  };
-  router.put('/:id', updateMember);
-  router.patch('/:id', updateMember);
-
-  // DELETE /api/workspace/members/:id (PBI-11 AC-4: Remove member & prevent deleting last project lead)
-  router.delete('/:id', (req, res) => {
-    const requesterRole = req.headers['x-user-role'] || req.query?.role;
-    const allowedRoles = ['Perusahaan', 'Mitra', 'Admin'];
-
-    if (requesterRole && !allowedRoles.includes(requesterRole)) {
-      throw new HttpError(403, 'Akses ditolak: Hanya pengelola proyek (Perusahaan/Mitra) atau Admin yang dapat mengeluarkan anggota.');
-    }
-
-    db.update((d) => {
-      const list = d.workspaceData.members;
-      const idx = list.findIndex((m) => String(m.id) === String(req.params.id));
-      if (idx === -1) throw new HttpError(404, `Anggota dengan id ${req.params.id} tidak ditemukan`);
-
-      const targetMember = list[idx];
-
-      // Rule AC-4: Prevent deleting the last primary manager/lead who is required to manage the project
-      const primaryLeadRoles = ['Project Sponsor', 'Field Project Lead'];
-      if (primaryLeadRoles.includes(targetMember.role)) {
-        const remainingLeads = list.filter(
-          (m) => String(m.id) !== String(targetMember.id) && primaryLeadRoles.includes(m.role)
-        );
-        if (remainingLeads.length === 0) {
-          throw new HttpError(
-            400,
-            `Sistem mencegah pengeluaran anggota: "${targetMember.name}" adalah satu-satunya pengelola proyek tersisa (${targetMember.role}). Workspace wajib memiliki minimal satu pengelola proyek aktif.`
-          );
-        }
-      }
-
-      // Also prevent deleting if total active members is 1
-      if (list.length <= 1) {
-        throw new HttpError(400, 'Sistem mencegah pengeluaran anggota: Proyek wajib memiliki minimal satu anggota aktif.');
-      }
-
-      list.splice(idx, 1);
-    });
-
-    res.status(200).json({ success: true, message: 'Anggota berhasil dikeluarkan dari proyek.' });
   });
 
   return router;
@@ -1424,6 +1252,7 @@ function createShortlistRouter() {
 }
 
 export function createApiRouter() {
+  collaborationStore();
   const api = Router();
   api.use(express.json({ limit: '5mb' }));
 
@@ -1433,6 +1262,7 @@ export function createApiRouter() {
 
   // --- Full state snapshot: the static UI hydrates from here and syncs back ---
   api.get('/state', (req, res) => {
+    collaborationStore();
     const data = db.data;
     const authUser = authenticateRequest(req, { optional: true });
     const safeState = Object.fromEntries(
@@ -1442,7 +1272,7 @@ export function createApiRouter() {
           key,
           key === 'users'
             ? (data.users || []).map((user) => publicUser(user))
-            : data[key],
+             : key === 'workspaceData' ? publicWorkspaceData(data[key]) : data[key],
         ]),
     );
     if (authUser?.role === 'Admin') {
@@ -1453,16 +1283,21 @@ export function createApiRouter() {
 
   api.put('/state', (req, res) => {
     const incoming = req.body ?? {};
-    const protectedKeys = new Set(['users', 'adminData']);
+    const protectedKeys = new Set(['users', 'adminData', 'workspaces']);
     const keys = STATE_KEYS.filter((k) => k in incoming && !protectedKeys.has(k));
     if (keys.length === 0) throw new HttpError(400, 'Tidak ada data state yang valid');
     db.update((data) => {
-      for (const k of keys) data[k] = incoming[k];
+      for (const k of keys) {
+        if (k === 'workspaceData') {
+          data[k] = { ...publicWorkspaceData(incoming[k]), members: data[k]?.members || [],
+            meetings: data[k]?.meetings || [], messages: data[k]?.messages || [] };
+        } else data[k] = incoming[k];
+      }
     });
     res.json({ saved: keys });
   });
 
-  api.post('/state/reset', (req, res) => {
+  api.post('/state/reset', requireAuth, requireRoles('Admin'), (req, res) => {
     db.reset();
     res.json({ reset: true });
   });
@@ -1485,9 +1320,15 @@ export function createApiRouter() {
 
   // --- PBI: CRUD Ruang Proyek Kolaborasi (Workspaces) ---
   api.use('/workspaces', createWorkspaceRouter());
+  api.use('/workspaces/:workspaceId/members', createCollaborationMembersRouter());
+  api.use('/workspaces/:workspaceId/meetings', createMeetingsRouter());
+  api.use('/workspaces/:workspaceId/messages', createMessagesRouter());
+  api.use(['/workspace/meetings', '/workspace/messages'], (_req, res) => {
+    res.status(410).json({ error: 'Gunakan endpoint kolaborasi dengan workspaceId.' });
+  });
 
   // --- PBI-10..20: collaboration workspace ---
-  api.get('/workspace', (req, res) => res.json(db.data.workspaceData));
+  api.get('/workspace', (req, res) => res.json(publicWorkspaceData(db.data.workspaceData)));
   api.patch('/workspace', (req, res) => {
     const ws = db.update((d) => {
       const { projectName, company, partner, progressPercent, status } = req.body ?? {};
@@ -1501,11 +1342,11 @@ export function createApiRouter() {
       );
       return d.workspaceData;
     });
-    res.json(ws);
+    res.json(publicWorkspaceData(ws));
   });
 
   // --- PBI-11: Workspace Members & Roles ---
-  api.use('/workspace/members', createWorkspaceMembersRouter());
+  api.use('/workspace/members', createCollaborationMembersRouter());
 
   // --- PBI-12: Workspace Documents & MoU ---
   api.use('/workspace/documents', createWorkspaceDocumentsRouter());

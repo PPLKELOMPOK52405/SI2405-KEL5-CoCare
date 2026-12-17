@@ -8,6 +8,8 @@ import ReportReviewPanel from '../workspace/ReportReviewPanel';
 import EsgReportsPanel from '../workspace/EsgReportsPanel';
 import ProgressReportsTab from '../workspace/ProgressReportsTab';
 import ImpactMetricsTab from '../workspace/ImpactMetricsTab';
+import MeetingSchedulePanel, { NextMeetingLabel } from '../workspace/MeetingSchedulePanel';
+import CollaborationMessagesPanel from '../workspace/CollaborationMessagesPanel';
 
 // Helper Portal untuk me-render modal langsung di document.body
 // agar backdrop blur menutupi seluruh layar (viewport) tanpa terkekang container parent
@@ -115,7 +117,6 @@ export default function WorkspaceView() {
     approveWorkspaceBudgetItem,
     deleteOrReviseWorkspaceBudgetItem,
     updateWorkspaceDisbursement,
-    sendWorkspaceMessage,
     openModal,
     showToast,
     workspaces,
@@ -131,7 +132,6 @@ export default function WorkspaceView() {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState(workspaceData.currentTab || 'ws-ringkasan');
-  const [chatInput, setChatInput] = useState('');
   const [taskFilter, setTaskFilter] = useState('aktif'); // 'aktif' | 'milestone' | 'task' | 'Dibatalkan' | 'archived'
   const [picFilter, setPicFilter] = useState('all');
   const [budgetCategoryFilter, setBudgetCategoryFilter] = useState('all');
@@ -305,38 +305,14 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
 
   // Fetch / refresh project members when entering ws-anggota tab
   useEffect(() => {
-    if (activeTab === 'ws-anggota' && fetchWorkspaceMembers) {
+    if (fetchWorkspaceMembers) {
       fetchWorkspaceMembers();
     }
-  }, [activeTab, fetchWorkspaceMembers]);
+  }, [fetchWorkspaceMembers]);
 
   const [extraWorkspaceState, setExtraWorkspaceState] = useState({});
   const currentWsKey = `ws_${currentWorkspace?.id || 'new'}`;
   const customWsData = extraWorkspaceState[currentWsKey] || {};
-
-  const handleSendMessage = () => {
-    if (!chatInput.trim()) return;
-    if (isInitialWorkspace) {
-      sendWorkspaceMessage(chatInput.trim());
-    } else {
-      const newMsg = {
-        id: Date.now(),
-        sender: currentUser?.name || 'Saya',
-        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
-        text: chatInput.trim(),
-        mine: true,
-      };
-      setExtraWorkspaceState((prev) => ({
-        ...prev,
-        [currentWsKey]: {
-          ...prev[currentWsKey],
-          messages: [...(prev[currentWsKey]?.messages || []), newMsg],
-        },
-      }));
-      showToast('Pesan terkirim ke ruang kolaborasi!');
-    }
-    setChatInput('');
-  };
 
   const handleToggleTask = (taskId) => {
     if (isInitialWorkspace) {
@@ -359,26 +335,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     }
   };
 
-  const members = useMemo(() => {
-    if (isInitialWorkspace) return workspaceData.members || [];
-    if (customWsData.members) return customWsData.members;
-    return [
-      {
-        id: 1,
-        name: currentUser?.name || 'Bambang Sudiro',
-        role: 'Project Sponsor',
-        org: companyName,
-        email: currentUser?.email || 'bambang@pertiwi.co.id',
-      },
-      {
-        id: 2,
-        name: currentPartner?.pic || 'PIC Mitra Pelaksana',
-        role: 'Field Project Lead',
-        org: partnerName,
-        email: currentPartner?.email || 'mitra@cocare.id',
-      },
-    ];
-  }, [isInitialWorkspace, workspaceData.members, customWsData.members, currentUser, companyName, currentPartner, partnerName]);
+  const members = useMemo(() => workspaceData.members || [], [workspaceData.members]);
 
   const tasks = useMemo(() => {
     if (isInitialWorkspace) return workspaceData.tasks || [];
@@ -504,10 +461,6 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
     .filter((item) => item.status !== 'Dibatalkan' && String(item.id) !== String(editingTerminId))
     .reduce((sum, item) => sum + getTerminAmount(item), 0);
 
-  const messages = useMemo(() => {
-    if (isInitialWorkspace) return workspaceData.messages || [];
-    return customWsData.messages || [];
-  }, [isInitialWorkspace, workspaceData.messages, customWsData.messages]);
 
   const documents = useMemo(() => {
     if (isInitialWorkspace) return workspaceData.documents || [];
@@ -1435,7 +1388,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
               <div>
                 <div className="ws-stat-label">Jadwal Terdekat</div>
                 <div className="ws-stat-value">
-                  {isInitialWorkspace ? '18 Okt 2026' : '-'}
+                  <NextMeetingLabel key={currentWorkspace.id} workspaceId={currentWorkspace.id} />
                 </div>
               </div>
             </div>
@@ -1667,72 +1620,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
                     </button>
                   </div>
 
-                  {isInitialWorkspace ? (
-                    <div className="flex flex-col gap-3">
-                      <div
-                        style={{
-                          background: 'var(--color-pale-green)',
-                          padding: '1rem',
-                          borderRadius: 'var(--radius-md)',
-                          border: '1px solid var(--color-soft-green)',
-                          borderLeft: '4px solid var(--color-primary-green)',
-                        }}
-                      >
-                        <div className="flex justify-between items-start">
-                          <p
-                            className="font-bold text-sm"
-                            style={{ color: 'var(--color-charcoal)' }}
-                          >
-                            Kick-off Meeting Koordinasi Lapangan Tahap II
-                          </p>
-                          <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                            Wajib Hadir
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted mt-1">
-                          <i
-                            className="fa-regular fa-clock"
-                            style={{ color: 'var(--color-primary-green)' }}
-                          ></i>{' '}
-                          18 Okt 2026, 14:00 WIB • Google Meet
-                        </p>
-                        <p className="text-xs text-muted">Host: Siti Rahmawati (Yayasan Hutan Lestari)</p>
-                        <div className="mt-3">
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() =>
-                              showToast(
-                                'Membuka tautan Google Meet: meet.google.com/cocare-csr-demak'
-                              )
-                            }
-                          >
-                            <i className="fa-solid fa-video"></i> Gabung Pertemuan
-                          </button>
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          background: 'var(--bg-surface)',
-                          padding: '1rem',
-                          borderRadius: 'var(--radius-md)',
-                          border: '1px solid var(--border-color)',
-                        }}
-                      >
-                        <p className="font-bold text-sm">Review Progres Triwulan II & Audit Anggaran</p>
-                        <p className="text-xs text-muted mt-1">
-                          <i className="fa-regular fa-clock"></i> 25 Okt 2026, 10:00 WIB
-                        </p>
-                        <p className="text-xs text-muted">Host: Bambang Sudiro (PT Pertiwi Nusantara)</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 text-muted">
-                      <i className="fa-regular fa-calendar-xmark text-2xl mb-2" style={{ color: '#8C9A8E' }}></i>
-                      <p className="text-xs">Belum ada jadwal koordinasi terdekat untuk proyek ini.</p>
-                    </div>
-                  )}
+                  <MeetingSchedulePanel key={currentWorkspace.id} workspaceId={currentWorkspace.id} summary />
                 </div>
 
                 <div
@@ -5482,76 +5370,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
         {/* TAB 4: JADWAL PERTEMUAN (PBI-13) */}
         {activeTab === 'ws-jadwal' && (
           <div className="ws-tab-content active" id="ws-jadwal">
-            <div className="dash-panel">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-base">Jadwal Rapat Koordinasi Kolaborasi</h3>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => showToast('Modal buat jadwal meeting baru dibuka!')}
-                >
-                  <i className="fa-solid fa-calendar-plus"></i> Buat Jadwal Pertemuan
-                </button>
-              </div>
-              {isInitialWorkspace ? (
-                <table className="editorial-table">
-                  <thead>
-                    <tr>
-                      <th>Agenda Pertemuan</th>
-                      <th>Waktu Pelaksanaan</th>
-                      <th>Penyelenggara</th>
-                      <th>Tautan Virtual</th>
-                      <th>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Kick-off Meeting Koordinasi Lapangan Tahap II</strong></td>
-                      <td>18 Okt 2026, 14:00 WIB</td>
-                      <td>Siti Rahmawati (Mitra)</td>
-                      <td>meet.google.com/cocare-csr-demak</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-green btn-sm"
-                          onClick={() => showToast('Membuka video call...')}
-                        >
-                          Gabung
-                        </button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><strong>Review Progres Triwulan II & Audit Anggaran</strong></td>
-                      <td>25 Okt 2026, 10:00 WIB</td>
-                      <td>Bambang Sudiro (Perusahaan)</td>
-                      <td>meet.google.com/cocare-csr-review</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => showToast('Kirim pengingat email kalender')}
-                        >
-                          Ingatkan
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              ) : (
-                <div className="text-center py-10" style={{ background: '#FAF7F0', borderRadius: '12px', border: '1px dashed #DDD5CB' }}>
-                  <i className="fa-regular fa-calendar-plus text-3xl mb-2" style={{ color: '#8C9A8E' }}></i>
-                  <h4 className="font-bold text-sm mb-1">Belum Ada Jadwal Koordinasi</h4>
-                  <p className="text-xs text-muted mb-3">Belum ada agenda rapat atau pertemuan lapangan yang dijadwalkan.</p>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => showToast('Modal buat jadwal meeting baru dibuka!')}
-                  >
-                    <i className="fa-solid fa-plus"></i> Buat Jadwal Rapat
-                  </button>
-                </div>
-              )}
-            </div>
+            <MeetingSchedulePanel key={currentWorkspace.id} workspaceId={currentWorkspace.id} />
 
             {/* PBI-22: Pelaporan dan Ringkasan CSR/ESG */}
             <div className="mt-6">
@@ -5563,82 +5382,7 @@ dan terikat dengan hak akses ruang kolaborasi kerja sama.
         {/* TAB 5: PESAN & LAMPIRAN */}
         {activeTab === 'ws-pesan' && (
           <div className="ws-tab-content active" id="ws-pesan">
-            <div className="chat-container">
-              <div className="chat-header">
-                <div>
-                  <h3 className="chat-header-title">Pesan &amp; Koordinasi Tim</h3>
-                  <p className="chat-header-sub">
-                    Komunikasi langsung antara {companyName} &amp; {partnerName}
-                  </p>
-                </div>
-                <span className="badge badge-green">
-                  {messages.length} Pesan
-                </span>
-              </div>
-
-              <div className="chat-messages" id="wsChatMessages">
-                {messages.length === 0 ? (
-                  <div className="text-center py-12 text-muted">
-                    <i className="fa-regular fa-comments text-4xl mb-2" style={{ color: '#8C9A8E' }}></i>
-                    <p className="text-sm font-semibold">Belum Ada Pesan di Ruang Kolaborasi Ini</p>
-                    <p className="text-xs">Kirim pesan pertama kepada tim mitra untuk memulai koordinasi proyek.</p>
-                  </div>
-                ) : (
-                  messages.map((msg) => {
-                    const senderLabel = msg.senderName || msg.sender || 'Anggota Tim';
-                    const isMine =
-                      Boolean(msg.mine) ||
-                      (currentUser?.name && senderLabel.toLowerCase().includes(currentUser.name.toLowerCase())) ||
-                      (!currentUser && msg.senderRole === 'perusahaan') ||
-                      (currentUser?.role === 'Perusahaan' && msg.senderRole === 'perusahaan') ||
-                      (currentUser?.role === 'Mitra' && msg.senderRole === 'mitra');
-
-                    return (
-                      <div
-                        key={msg.id}
-                        className={`chat-bubble ${isMine ? 'me mine' : 'them theirs'}`}
-                      >
-                        <div className="chat-bubble-header">
-                          <span className="chat-bubble-sender">
-                            {senderLabel}
-                          </span>
-                          {msg.senderOrg && (
-                            <span className="chat-bubble-org">{msg.senderOrg}</span>
-                          )}
-                        </div>
-                        <div className="chat-bubble-text">{msg.text}</div>
-                        <div className="chat-bubble-time">{msg.time}</div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-              <div className="chat-input-bar">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => showToast('Simulasi lampiran file (PDF/Foto) siap dilampirkan.')}
-                  title="Lampirkan File"
-                >
-                  <i className="fa-solid fa-paperclip"></i>
-                  <span>Lampirkan</span>
-                </button>
-                <input
-                  type="text"
-                  id="wsChatInput"
-                  className="form-input"
-                  placeholder="Tulis pesan atau koordinasi proyek di sini..."
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSendMessage();
-                  }}
-                />
-                <button type="button" className="btn btn-primary btn-sm" onClick={handleSendMessage}>
-                  Kirim <i className="fa-solid fa-paper-plane text-xs"></i>
-                </button>
-              </div>
-            </div>
+            <CollaborationMessagesPanel key={currentWorkspace.id} workspaceId={currentWorkspace.id} />
           </div>
         )}
 

@@ -3,12 +3,23 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import { createApiRouter } from '../server/api/index.js';
 import { db } from '../server/db.js';
+import { issueSession } from '../server/lib/auth.js';
+
+const tokens = {};
+function fetch(url, options = {}) {
+  const role = options.headers?.['x-user-role'] || 'Perusahaan';
+  return globalThis.fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${tokens[role]}` } });
+}
 
 let server;
 let baseUrl;
 
 test.before(async () => {
   db.reset();
+  for (const role of ['Perusahaan', 'Mitra', 'Pengunjung']) {
+    const user = db.data.users.find((u) => u.role === role && u.status === 'Aktif');
+    tokens[role] = issueSession(user.id).token;
+  }
   const app = express();
   app.use('/api', createApiRouter());
   await new Promise((resolve) => {
@@ -107,7 +118,7 @@ test('PBI-11: Validasi menolak role yang tidak memiliki izin (Pengunjung) dengan
 
   assert.equal(res.status, 403);
   const body = await res.json();
-  assert.match(body.error, /Hanya pengelola proyek/i);
+  assert.match(body.error, /Hanya anggota aktif proyek/i);
 });
 
 test('PBI-11: Validasi menolak penambahan anggota duplikat dengan 409', async () => {

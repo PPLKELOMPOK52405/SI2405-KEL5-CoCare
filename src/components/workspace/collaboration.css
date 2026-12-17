@@ -1,0 +1,56 @@
+.collab-panel { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.collab-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.collab-heading h3 { font-size: 1.2rem; font-weight: 750; }
+.collab-heading h4 { font-size: 1rem; font-weight: 700; flex: 1; min-width: 180px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.collab-meta { color: var(--text-secondary); font-size: .8rem; line-height: 1.6; }
+.collab-empty { padding: 32px 20px; text-align: center; color: var(--text-secondary); background: var(--bg-surface); border-radius: 12px; }
+.collab-error { color: var(--accent-red); padding: 12px 16px; border: 1px solid currentColor; border-radius: 10px; font-size: .86rem; }
+.collab-error button { margin-left: 12px; }
+.collab-notice { background: var(--bg-surface); padding: 12px 16px; border-radius: 10px; font-size: .85rem; overflow-wrap: anywhere; }
+.collab-filter { display: flex; align-items: center; gap: 12px; font-size: .85rem; }
+.collab-filter select { width: auto; min-width: 180px; }
+.collab-meetings, .collab-summary { display: grid; gap: 16px; }
+.collab-card { padding: 20px; border: 1px solid var(--border-color); background: var(--bg-card); border-radius: 14px; display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.collab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.collab-dialog.modal-dialog { width: min(680px, 100%); max-height: 90dvh; padding: 0; overflow: hidden; }
+.collab-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+.collab-modal-head h3 { font-size: 1.15rem; font-weight: 750; }
+.collab-modal-body { padding: 24px; overflow-y: auto; min-height: 0; }
+.collab-form, .collab-form > fieldset { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.collab-form > fieldset { border: 0; margin: 0; padding: 0; }
+.collab-form label { display: flex; flex-direction: column; gap: 8px; font-size: .85rem; font-weight: 600; min-width: 0; }
+.collab-form input, .collab-form textarea { width: 100%; min-width: 0; }
+.collab-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.collab-participants { border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 16px; max-height: 230px; overflow-y: auto; }
+.collab-participants legend { font-size: .85rem; font-weight: 600; padding: 0 4px; }
+.collab-participants label { flex-direction: row; align-items: center; padding: 8px 0; gap: 12px; font-weight: 500; }
+.collab-participants input { width: 18px; height: 18px; accent-color: var(--color-primary-green); flex-shrink: 0; }
+.collab-participants small, .collab-file small { display: block; font-size: .72rem; color: var(--text-secondary); font-weight: 400; }
+.collab-history { list-style: none; display: grid; gap: 16px; padding: 0; }
+.collab-history li { border-left: 3px solid var(--color-soft-green); padding: 8px 16px; font-size: .86rem; overflow-wrap: anywhere; }
+.collab-thread { height: min(55vh, 620px); min-height: 250px; overflow-y: auto; overscroll-behavior: contain; padding: 20px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; }
+.collab-message { width: fit-content; max-width: 88%; padding: 16px 20px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; margin: 12px 0; display: grid; gap: 8px; overflow-wrap: anywhere; min-width: 0; }
+.collab-message > strong { font-size: .85rem; }
+.collab-message.is-mine { background: var(--color-pale-green); border-color: var(--color-soft-green); margin-left: auto; }
+.collab-message-text { white-space: pre-wrap; font-size: .92rem; line-height: 1.65; overflow-wrap: anywhere; }
+.collab-day { text-align: center; font-size: .75rem; color: var(--text-secondary); padding: 8px; }
+.collab-composer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 4px; min-width: 0; }
+.collab-composer > * { min-width: 0; max-width: 100%; }
+.collab-composer > label { font-size: .88rem; font-weight: 650; }
+.collab-composer > button { justify-self: end; }
+.collab-composer input[type=file] { max-width: 100%; font: inherit; font-size: .85rem; }
+.collab-selected-files { list-style: none; padding: 0; display: grid; gap: 8px; }
+.collab-selected-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .8rem; overflow-wrap: anywhere; }
+.collab-attachments { display: grid; gap: 8px; min-width: 0; }
+.collab-file { display: flex; text-align: left; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border-color); background: var(--bg-card); border-radius: 10px; font: inherit; font-size: .8rem; color: var(--color-deep-green); cursor: pointer; min-width: 0; }
+.collab-file span { min-width: 0; overflow-wrap: anywhere; }
+.collab-panel button:disabled { cursor: not-allowed; opacity: .55; }
+.collab-panel button:focus-visible, .collab-dialog button:focus-visible { outline: 2px solid var(--color-primary-green); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .collab-backdrop { padding: 12px; }
+  .collab-modal-head, .collab-modal-body { padding: 18px; }
+  .collab-form-grid { grid-template-columns: 1fr; }
+  .collab-thread { padding: 10px; }
+  .collab-message { max-width: 96%; padding: 14px; }
+  .collab-card { padding: 16px; }
+}
