@@ -64,7 +64,7 @@ describe('CSR profile API', () => {
     const createResponse = await request('POST', profileInput);
     assert.equal(createResponse.status, 201);
     const created = (await createResponse.json()).data;
-    assert.equal(created.temaSDGsLabel, 'SDG 4: Pendidikan Berkualitas');
+    assert.equal(created.temaSDGsLabel, 'SDG 4 — Pendidikan Bermutu');
     assert.equal(created.fokusCsr, profileInput.fokusCsr);
     assert.equal(created.pilarSdgs, profileInput.pilarSdgs);
     assert.equal(created.organizationId, 'ORG-001');
@@ -130,23 +130,23 @@ describe('CSR profile API', () => {
 
   test('accepts and labels every official SDG pillar', async () => {
     const expectedLabels = [
-      'SDG 1: Tanpa Kemiskinan',
-      'SDG 2: Tanpa Kelaparan',
-      'SDG 3: Kehidupan Sehat dan Sejahtera',
-      'SDG 4: Pendidikan Berkualitas',
-      'SDG 5: Kesetaraan Gender',
-      'SDG 6: Air Bersih dan Sanitasi Layak',
-      'SDG 7: Energi Bersih dan Terjangkau',
-      'SDG 8: Pekerjaan Layak dan Pertumbuhan Ekonomi',
-      'SDG 9: Industri, Inovasi, dan Infrastruktur',
-      'SDG 10: Berkurangnya Kesenjangan',
-      'SDG 11: Kota dan Permukiman yang Berkelanjutan',
-      'SDG 12: Konsumsi dan Produksi yang Bertanggung Jawab',
-      'SDG 13: Penanganan Perubahan Iklim',
-      'SDG 14: Ekosistem Lautan',
-      'SDG 15: Ekosistem Daratan',
-      'SDG 16: Perdamaian, Keadilan, dan Kelembagaan yang Tangguh',
-      'SDG 17: Kemitraan untuk Mencapai Tujuan',
+      'SDG 1 — Tanpa Kemiskinan',
+      'SDG 2 — Tanpa Kelaparan',
+      'SDG 3 — Kehidupan Sehat & Sejahtera',
+      'SDG 4 — Pendidikan Bermutu',
+      'SDG 5 — Kesetaraan Gender',
+      'SDG 6 — Air Bersih & Sanitasi Layak',
+      'SDG 7 — Energi Bersih & Terjangkau',
+      'SDG 8 — Pekerjaan Layak & Pertumbuhan Ekonomi',
+      'SDG 9 — Industri, Inovasi & Infrastruktur',
+      'SDG 10 — Berkurangnya Kesenjangan',
+      'SDG 11 — Kota & Pemukiman Berkelanjutan',
+      'SDG 12 — Konsumsi & Produksi Bertanggung Jawab',
+      'SDG 13 — Penanganan Perubahan Iklim',
+      'SDG 14 — Ekosistem Lautan',
+      'SDG 15 — Ekosistem Daratan',
+      'SDG 16 — Perdamaian, Keadilan & Kelembagaan',
+      'SDG 17 — Kemitraan untuk Mencapai Tujuan',
     ];
 
     for (const [index, label] of expectedLabels.entries()) {
